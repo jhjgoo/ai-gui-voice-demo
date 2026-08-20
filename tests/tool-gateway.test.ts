@@ -46,6 +46,40 @@ it('resolves a request only when its session and request id match', async () => 
   expect(gateway.resolve(result)).toBe(false)
 })
 
+it('keeps an observe request pending when it receives an execute result', async () => {
+  const gateway = new ClientToolGateway(100)
+  const pending = gateway.request('s-1', {
+    type: 'page.observe.request',
+    payload: {},
+  })
+  const [request] = gateway.drain('s-1')
+
+  const wrongResult = {
+    protocolVersion: 1,
+    sessionId: 's-1',
+    requestId: request!.requestId,
+    type: 'page.execute.result' as const,
+    payload: {
+      result: {
+        status: 'succeeded' as const,
+        message: '输入成功',
+        observation,
+      },
+    },
+  }
+
+  expect(gateway.resolve(wrongResult)).toBe(false)
+  expect(gateway.pendingCount()).toBe(1)
+
+  const correctResult = {
+    ...wrongResult,
+    type: 'page.observe.result' as const,
+    payload: { result: { status: 'succeeded' as const, observation } },
+  }
+  expect(gateway.resolve(correctResult)).toBe(true)
+  await expect(pending).resolves.toEqual(correctResult.payload.result)
+})
+
 it('cleans a timed-out request', async () => {
   vi.useFakeTimers()
   try {

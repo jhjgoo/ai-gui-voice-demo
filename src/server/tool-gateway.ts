@@ -23,6 +23,7 @@ export type ToolCommand =
 
 interface PendingRequest {
   sessionId: string
+  resultType: 'page.observe.result' | 'page.execute.result'
   resolve: (result: ToolResult) => void
   timeout: ReturnType<typeof setTimeout>
 }
@@ -49,7 +50,15 @@ export class ClientToolGateway {
         reject(new Error('Tool request timed out'))
       }, this.timeoutMs)
 
-      this.pending.set(requestId, { sessionId, resolve, timeout })
+      this.pending.set(requestId, {
+        sessionId,
+        resultType:
+          message.type === 'page.observe.request'
+            ? 'page.observe.result'
+            : 'page.execute.result',
+        resolve,
+        timeout,
+      })
       this.queues.set(sessionId, [...(this.queues.get(sessionId) ?? []), message])
     })
   }
@@ -71,7 +80,11 @@ export class ClientToolGateway {
     }
 
     const pending = this.pending.get(parsed.data.requestId)
-    if (!pending || pending.sessionId !== parsed.data.sessionId) {
+    if (
+      !pending ||
+      pending.sessionId !== parsed.data.sessionId ||
+      pending.resultType !== parsed.data.type
+    ) {
       return false
     }
 
