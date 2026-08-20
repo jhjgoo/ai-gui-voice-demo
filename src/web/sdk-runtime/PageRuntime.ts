@@ -50,6 +50,7 @@ export class PageRuntime {
   private readonly documentId = `document-${this.runtimeId}`
   private pageRevision = 0
   private observationId = ''
+  private nextElementId = 0
   private readonly indexByElementId = new Map<string, number>()
   private readonly nameByElementId = new Map<string, string | undefined>()
 
@@ -62,7 +63,7 @@ export class PageRuntime {
     this.indexByElementId.clear()
     this.nameByElementId.clear()
     const handle = (index: number): ElementHandle => {
-      const elementId = `element-${index}`
+      const elementId = `handle-${++this.nextElementId}`
       this.indexByElementId.set(elementId, index)
       return { documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, elementId }
     }
@@ -82,7 +83,7 @@ export class PageRuntime {
     }
     try {
       const result = await this.dispatch(action)
-      if (!result.success) return this.observedResult('failed', result.message)
+      if (!result.success) return { status: 'uncertain', message: result.message, observation: null }
       return this.observedResult('succeeded', result.message || 'Action completed')
     } catch (error) {
       return { status: 'uncertain', message: error instanceof Error ? error.message : 'Page action did not complete', observation: null }

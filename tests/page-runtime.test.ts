@@ -28,7 +28,7 @@ it('blocks a submit-like click without invoking PageController', async () => {
     .resolves.toMatchObject({ status: 'blocked' })
 })
 
-it('maps PageController simplified HTML indexes without exposing them in handles', async () => {
+it('maps PageController indexes to opaque handles without leaking the raw index', async () => {
   const controller = {
     getBrowserState: async () => browserState('[12]<button >添加费用明细 />'),
     clickElement: async () => ({ success: true, message: 'ok' }),
@@ -37,8 +37,11 @@ it('maps PageController simplified HTML indexes without exposing them in handles
     scroll: async () => ({ success: true, message: 'ok' }),
   }
   const observation = await new PageRuntime(controller).observe()
+  const [element] = observation.elements
 
-  expect(observation.elements).toMatchObject([{ name: '添加费用明细', handle: { elementId: 'element-12' } }])
+  expect(element).toMatchObject({ name: '添加费用明细' })
+  expect(element!.handle.elementId).toBe('handle-1')
+  expect(element!.handle.elementId).not.toContain('12')
   expect(JSON.stringify(observation)).not.toContain('"index":12')
 })
 
@@ -68,6 +71,31 @@ it('returns uncertain when a dispatched input rejects', async () => {
     inputText: async () => {
       throw new Error('write interrupted')
     },
+    selectOption: async () => ({ success: true, message: 'ok' }),
+    scroll: async () => ({ success: true, message: 'ok' }),
+  }
+  const runtime = new PageRuntime(controller)
+  const observation = await runtime.observe()
+
+  await expect(
+    runtime.execute({
+      type: 'input',
+      target: observation.elements[0]!.handle,
+      value: '上海客户交流差旅报销',
+    }),
+  ).resolves.toEqual({
+    status: 'uncertain',
+    message: 'write interrupted',
+    observation: null,
+  })
+})
+
+it('returns uncertain without an observation when a dispatched mutation reports failure', async () => {
+  const controller = {
+    getBrowserState: async () =>
+      browserState('<input data-index="1" aria-label="报销标题" />'),
+    clickElement: async () => ({ success: true, message: 'ok' }),
+    inputText: async () => ({ success: false, message: 'write interrupted' }),
     selectOption: async () => ({ success: true, message: 'ok' }),
     scroll: async () => ({ success: true, message: 'ok' }),
   }
