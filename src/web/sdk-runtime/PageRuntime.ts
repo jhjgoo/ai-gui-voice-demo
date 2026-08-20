@@ -29,8 +29,11 @@ const interactiveElements = (content: string, handle: (index: number) => Element
     if (!indexText) continue
     const index = Number(indexText)
     if (!Number.isInteger(index) || seen.has(index)) continue
-    seen.add(index)
     const tag = match[2] ?? 'element'
+    const interactive = /^(?:input|textarea|select|button)$/i.test(tag)
+      || attribute(attributes, 'contenteditable') === 'true'
+    if (!interactive) continue
+    seen.add(index)
     const text = (match[4] ?? '').replace(/\s*\/>\s*$/, '').trim()
     const name = (attribute(attributes, 'aria-label') ?? attribute(attributes, 'title') ?? attribute(attributes, 'placeholder') ?? text) || undefined
     elements.push({

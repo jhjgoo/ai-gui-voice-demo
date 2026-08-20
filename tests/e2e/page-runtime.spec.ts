@@ -15,6 +15,8 @@ test('observes the real expense form with opaque PageController handles', async 
   expect(observation.elements.map((element) => element.name)).toEqual(
     expect.arrayContaining(['报销标题', '添加费用明细']),
   )
+  expect(observation.elements.find((element) => element.name === '报销标题')).toMatchObject({ role: 'input' })
+  expect(observation.elements.find((element) => element.name === '法人实体')).toMatchObject({ role: 'select' })
   for (const { handle } of observation.elements) {
     expect(handle.elementId).toMatch(/^handle-\d+$/)
     expect(handle.elementId).not.toMatch(/^element-\d+$/)

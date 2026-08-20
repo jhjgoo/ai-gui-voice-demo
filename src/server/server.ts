@@ -41,6 +41,12 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
   const runs = new Map<string, RunContext>()
 
   return createServer(async (request, response) => {
+    if (request.method === 'GET' && request.url === '/health') {
+      withCors(request, response)
+      response.statusCode = 204
+      response.end()
+      return
+    }
     const route = routeFor(request)
     if (!route) {
       response.statusCode = 404
