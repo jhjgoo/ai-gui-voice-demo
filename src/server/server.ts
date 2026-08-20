@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { pathToFileURL } from 'node:url'
-import { formSessionSchema, toolMessageSchema, type AgentEvent } from '../shared/protocol.js'
+import { formSessionSchema, toolResultMessageSchema, type AgentEvent } from '../shared/protocol.js'
 import { AgentCore, type AgentCoreOptions, type RunContext } from './agent.js'
 
 const allowedOrigin = 'http://127.0.0.1:5173'
@@ -97,7 +97,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       return
     }
 
-    const message = toolMessageSchema.safeParse(payload)
+    const message = toolResultMessageSchema.safeParse(payload)
     if (!message.success || message.data.sessionId !== route.sessionId) {
       writeJson(response, 400, { message: 'Invalid tool result' })
       return

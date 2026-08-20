@@ -12,6 +12,26 @@ import {
 const activeSessionId = 'demo-expense-001'
 const agentCoreUrl = 'http://127.0.0.1:8000'
 
+const assertActiveSession = (event: AgentEvent, sessionId: string) => {
+  if (
+    (event.type === 'tool.request' || event.type === 'tool.result')
+    && event.message.sessionId !== sessionId
+  ) {
+    throw new Error('AgentCore 返回了其他会话的工具事件')
+  }
+  return event
+}
+
+export const consumeSseEvent = (
+  payload: string,
+  sessionId: string,
+  consumeEvent: (event: AgentEvent) => void,
+) => {
+  const event = agentEventSchema.safeParse(JSON.parse(payload))
+  if (!event.success) throw new Error('AgentCore 返回了无效事件')
+  consumeEvent(assertActiveSession(event.data, sessionId))
+}
+
 export function AgentPanel({ testBridge = false }: { testBridge?: boolean }) {
   const pendingRequestId = useRef<string | null>(null)
   const runningRef = useRef(false)
@@ -134,9 +154,7 @@ export function AgentPanel({ testBridge = false }: { testBridge?: boolean }) {
         buffer = events.pop() ?? ''
         for (const item of events) {
           if (!item.startsWith('data: ')) continue
-          const event = agentEventSchema.safeParse(JSON.parse(item.slice('data: '.length)))
-          if (!event.success) throw new Error('AgentCore 返回了无效事件')
-          consumeEvent(event.data)
+          consumeSseEvent(item.slice('data: '.length), activeSessionId, consumeEvent)
         }
       }
     } catch (error) {

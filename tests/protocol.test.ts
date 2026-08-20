@@ -92,6 +92,26 @@ it('rejects events with an unknown type or invalid tool message payload', () => 
   ).toThrow()
 })
 
+it('rejects tool events with the message direction reversed', () => {
+  const observeResult = {
+    protocolVersion: 1,
+    sessionId: 's-1',
+    requestId: 'r-1',
+    type: 'page.observe.result',
+    payload: { result: { status: 'failed', message: 'unavailable', observation: null } },
+  }
+  const observeRequest = {
+    protocolVersion: 1,
+    sessionId: 's-1',
+    requestId: 'r-1',
+    type: 'page.observe.request',
+    payload: {},
+  }
+
+  expect(() => agentEventSchema.parse({ type: 'tool.request', message: observeResult })).toThrow()
+  expect(() => agentEventSchema.parse({ type: 'tool.result', message: observeRequest })).toThrow()
+})
+
 it('accepts only the two observation result states', () => {
   expect(
     pageObserveResultSchema.parse({ status: 'succeeded', observation }),

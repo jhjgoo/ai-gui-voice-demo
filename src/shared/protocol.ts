@@ -164,23 +164,45 @@ const envelopeSchema = z.object({
   requestId: z.string().min(1),
 })
 
+const pageObserveRequestMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.observe.request'),
+  payload: z.object({}).strict(),
+})
+
+const pageObserveResultMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.observe.result'),
+  payload: z.object({ result: pageObserveResultSchema }),
+})
+
+const pageExecuteRequestMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.execute.request'),
+  payload: z.object({ action: pageActionSchema }),
+})
+
+const pageExecuteResultMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.execute.result'),
+  payload: z.object({ result: pageActionResultSchema }),
+})
+
+export const toolRequestMessageSchema = z.discriminatedUnion('type', [
+  pageObserveRequestMessageSchema,
+  pageExecuteRequestMessageSchema,
+])
+
+export type ToolRequestMessage = z.infer<typeof toolRequestMessageSchema>
+
+export const toolResultMessageSchema = z.discriminatedUnion('type', [
+  pageObserveResultMessageSchema,
+  pageExecuteResultMessageSchema,
+])
+
+export type ToolResultMessage = z.infer<typeof toolResultMessageSchema>
+
 export const toolMessageSchema = z.discriminatedUnion('type', [
-  envelopeSchema.extend({
-    type: z.literal('page.observe.request'),
-    payload: z.object({}).strict(),
-  }),
-  envelopeSchema.extend({
-    type: z.literal('page.observe.result'),
-    payload: z.object({ result: pageObserveResultSchema }),
-  }),
-  envelopeSchema.extend({
-    type: z.literal('page.execute.request'),
-    payload: z.object({ action: pageActionSchema }),
-  }),
-  envelopeSchema.extend({
-    type: z.literal('page.execute.result'),
-    payload: z.object({ result: pageActionResultSchema }),
-  }),
+  pageObserveRequestMessageSchema,
+  pageObserveResultMessageSchema,
+  pageExecuteRequestMessageSchema,
+  pageExecuteResultMessageSchema,
 ])
 
 export type ToolMessage = z.infer<typeof toolMessageSchema>
@@ -192,11 +214,11 @@ export const agentEventSchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('tool.request'),
-    message: toolMessageSchema,
+    message: toolRequestMessageSchema,
   }),
   z.object({
     type: z.literal('tool.result'),
-    message: toolMessageSchema,
+    message: toolResultMessageSchema,
   }),
   z.object({
     type: z.literal('task.ready_for_submit'),

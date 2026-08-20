@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import {
-  toolMessageSchema,
   type ToolMessage,
+  toolRequestMessageSchema,
+  toolMessageSchema,
+  type ToolRequestMessage,
 } from '../shared/protocol.js'
 
 type ObserveRequest = Extract<
@@ -23,7 +25,7 @@ export type ToolCommand =
 
 interface PendingRequest {
   sessionId: string
-  message: ToolMessage
+  message: ToolRequestMessage
   resultType: 'page.observe.result' | 'page.execute.result'
   resolve: (result: ToolResult) => void
   reject: (error: Error) => void
@@ -38,7 +40,7 @@ export class ClientToolGateway {
 
   request(sessionId: string, command: ToolCommand, priority = false): Promise<ToolResult> {
     const requestId = randomUUID()
-    const message = toolMessageSchema.parse({
+    const message = toolRequestMessageSchema.parse({
       ...command,
       protocolVersion: 1,
       sessionId,
@@ -63,7 +65,7 @@ export class ClientToolGateway {
     })
   }
 
-  drain(sessionId: string): ToolMessage[] {
+  drain(sessionId: string): ToolRequestMessage[] {
     if (this.active.has(sessionId)) return []
 
     const queue = this.queues.get(sessionId)
