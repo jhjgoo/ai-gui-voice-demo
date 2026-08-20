@@ -1,0 +1,88 @@
+import { expect, it } from 'vitest'
+import { PageRuntime } from '../src/web/sdk-runtime/PageRuntime.js'
+
+const browserState = (content: string) => ({
+  url: 'http://127.0.0.1:5173/',
+  title: '费用报销单',
+  header: '',
+  content,
+  footer: '',
+})
+
+it('blocks a submit-like click without invoking PageController', async () => {
+  const controller = {
+    getBrowserState: async () =>
+      browserState('<button data-index="1">提交</button>'),
+    clickElement: async () => {
+      throw new Error('must not click')
+    },
+    inputText: async () => ({ success: true, message: 'ok' }),
+    selectOption: async () => ({ success: true, message: 'ok' }),
+    scroll: async () => ({ success: true, message: 'ok' }),
+  }
+  const runtime = new PageRuntime(controller)
+  const observation = await runtime.observe()
+  const target = observation.elements.find((item) => item.name === '提交')!
+
+  await expect(runtime.execute({ type: 'click', target: target.handle }))
+    .resolves.toMatchObject({ status: 'blocked' })
+})
+
+it('maps PageController simplified HTML indexes without exposing them in handles', async () => {
+  const controller = {
+    getBrowserState: async () => browserState('[12]<button >添加费用明细 />'),
+    clickElement: async () => ({ success: true, message: 'ok' }),
+    inputText: async () => ({ success: true, message: 'ok' }),
+    selectOption: async () => ({ success: true, message: 'ok' }),
+    scroll: async () => ({ success: true, message: 'ok' }),
+  }
+  const observation = await new PageRuntime(controller).observe()
+
+  expect(observation.elements).toMatchObject([{ name: '添加费用明细', handle: { elementId: 'element-12' } }])
+  expect(JSON.stringify(observation)).not.toContain('"index":12')
+})
+
+it('returns stale with a fresh observation for an old handle', async () => {
+  const controller = {
+    getBrowserState: async () =>
+      browserState('<input data-index="1" aria-label="报销标题" />'),
+    clickElement: async () => ({ success: true, message: 'ok' }),
+    inputText: async () => ({ success: true, message: 'ok' }),
+    selectOption: async () => ({ success: true, message: 'ok' }),
+    scroll: async () => ({ success: true, message: 'ok' }),
+  }
+  const runtime = new PageRuntime(controller)
+  const first = await runtime.observe()
+  await runtime.observe()
+
+  await expect(
+    runtime.execute({ type: 'click', target: first.elements[0]!.handle }),
+  ).resolves.toMatchObject({ status: 'stale', observation: { page: { pageRevision: 3 } } })
+})
+
+it('returns uncertain when a dispatched input rejects', async () => {
+  const controller = {
+    getBrowserState: async () =>
+      browserState('<input data-index="1" aria-label="报销标题" />'),
+    clickElement: async () => ({ success: true, message: 'ok' }),
+    inputText: async () => {
+      throw new Error('write interrupted')
+    },
+    selectOption: async () => ({ success: true, message: 'ok' }),
+    scroll: async () => ({ success: true, message: 'ok' }),
+  }
+  const runtime = new PageRuntime(controller)
+  const observation = await runtime.observe()
+
+  await expect(
+    runtime.execute({
+      type: 'input',
+      target: observation.elements[0]!.handle,
+      value: '上海客户交流差旅报销',
+    }),
+  ).resolves.toEqual({
+    status: 'uncertain',
+    message: 'write interrupted',
+    observation: null,
+  })
+})
