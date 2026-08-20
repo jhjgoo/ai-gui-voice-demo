@@ -184,3 +184,29 @@ export const toolMessageSchema = z.discriminatedUnion('type', [
 ])
 
 export type ToolMessage = z.infer<typeof toolMessageSchema>
+
+export const agentEventSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('task.started'),
+    sessionId: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal('tool.request'),
+    message: toolMessageSchema,
+  }),
+  z.object({
+    type: z.literal('tool.result'),
+    message: toolMessageSchema,
+  }),
+  z.object({
+    type: z.literal('task.ready_for_submit'),
+    sessionId: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal('task.failed'),
+    sessionId: z.string().min(1),
+    message: z.string().min(1),
+  }),
+])
+
+export type AgentEvent = z.infer<typeof agentEventSchema>

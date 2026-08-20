@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import {
+  agentEventSchema,
   formSessionSchema,
   pageActionResultSchema,
   pageObserveResultSchema,
@@ -53,6 +54,40 @@ it('rejects a payload for the wrong message type', () => {
       requestId: 'r-1',
       type: 'page.execute.request',
       payload: { observation },
+    }),
+  ).toThrow()
+})
+
+it('accepts valid lifecycle and tool events', () => {
+  expect(agentEventSchema.parse({ type: 'task.started', sessionId: 's-1' })).toMatchObject({
+    type: 'task.started',
+  })
+  expect(
+    agentEventSchema.parse({
+      type: 'tool.request',
+      message: {
+        protocolVersion: 1,
+        sessionId: 's-1',
+        requestId: 'r-1',
+        type: 'page.observe.request',
+        payload: {},
+      },
+    }),
+  ).toMatchObject({ type: 'tool.request' })
+})
+
+it('rejects events with an unknown type or invalid tool message payload', () => {
+  expect(() => agentEventSchema.parse({ type: 'task.completed', sessionId: 's-1' })).toThrow()
+  expect(() =>
+    agentEventSchema.parse({
+      type: 'tool.request',
+      message: {
+        protocolVersion: 1,
+        sessionId: 's-1',
+        requestId: 'r-1',
+        type: 'page.execute.request',
+        payload: {},
+      },
     }),
   ).toThrow()
 })

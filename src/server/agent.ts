@@ -4,22 +4,15 @@ import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
 import { z } from 'zod'
 import {
   pageActionSchema,
+  type AgentEvent,
   type FormSession,
   type PageAction,
   type PageActionResult,
   type PageObservation,
-  type ToolMessage,
 } from '../shared/protocol.js'
 import { ClientToolGateway, type ToolCommand, type ToolResult } from './tool-gateway.js'
 
 export const MAX_AGENT_STEPS = 40
-
-export type AgentEvent =
-  | { type: 'task.started'; sessionId: string }
-  | { type: 'tool.request'; message: ToolMessage }
-  | { type: 'tool.result'; message: ToolMessage }
-  | { type: 'task.ready_for_submit'; sessionId: string }
-  | { type: 'task.failed'; sessionId: string; message: string }
 
 export interface RunContext {
   session: FormSession

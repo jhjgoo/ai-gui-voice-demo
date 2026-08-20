@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import formSessionJson from '../../../fixtures/form-session.json'
-import { formSessionSchema, toolMessageSchema, type ElementHandle, type ToolMessage } from '../../shared/protocol.js'
+import {
+  agentEventSchema,
+  formSessionSchema,
+  toolMessageSchema,
+  type AgentEvent,
+  type ElementHandle,
+  type ToolMessage,
+} from '../../shared/protocol.js'
 
 const activeSessionId = 'demo-expense-001'
 const agentCoreUrl = 'http://127.0.0.1:8000'
-
-type AgentEvent = { type: string; message?: unknown }
 
 export function AgentPanel({ testBridge = false }: { testBridge?: boolean }) {
   const pendingRequestId = useRef<string | null>(null)
@@ -129,7 +134,9 @@ export function AgentPanel({ testBridge = false }: { testBridge?: boolean }) {
         buffer = events.pop() ?? ''
         for (const item of events) {
           if (!item.startsWith('data: ')) continue
-          consumeEvent(JSON.parse(item.slice('data: '.length)) as AgentEvent)
+          const event = agentEventSchema.safeParse(JSON.parse(item.slice('data: '.length)))
+          if (!event.success) throw new Error('AgentCore 返回了无效事件')
+          consumeEvent(event.data)
         }
       }
     } catch (error) {
