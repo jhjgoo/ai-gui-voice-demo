@@ -56,7 +56,7 @@ npm test
 npm run test:e2e
 ```
 
-结果：三个命令均以退出码 0 完成。Vitest 为 5 个文件、27 个测试通过；Playwright 为 6 个 Chrome 用例通过，覆盖协议、Gateway、PageRuntime、确定性 Agent、桌面完整填单流和移动端同文档 Modal。构建仅报告了上游 PageController 包内 `eval` 的 Vite 警告，未影响构建结果。
+结果：三个命令均以退出码 0 完成。构建仅报告了上游 PageController 包内 `eval` 的 Vite 警告，未影响构建结果；Vitest 为 6 个文件、31 个测试通过；Playwright 为 6 个 Chrome 用例通过，覆盖协议、Gateway、PageRuntime、确定性 Agent、桌面完整填单流和移动端同文档 Modal。
 
 ### 真实模型手工验证
 
