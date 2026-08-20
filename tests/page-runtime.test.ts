@@ -45,6 +45,40 @@ it('maps PageController indexes to opaque handles without leaking the raw index'
   expect(JSON.stringify(observation)).not.toContain('"index":12')
 })
 
+it('retains PageController indexed links and ARIA buttons as actionable elements', async () => {
+  const controller = {
+    getBrowserState: async () => browserState([
+      '[12]<a role="button" aria-label="打开通用操作">打开</a>',
+      '[13]<div role="button" aria-label="展开更多">更多</div>',
+    ].join('\n')),
+    clickElement: async () => ({ success: true, message: 'ok' }),
+    inputText: async () => ({ success: true, message: 'ok' }),
+    selectOption: async () => ({ success: true, message: 'ok' }),
+    scroll: async () => ({ success: true, message: 'ok' }),
+  }
+
+  const observation = await new PageRuntime(controller).observe()
+
+  expect(observation.elements).toEqual(expect.arrayContaining([
+    expect.objectContaining({ role: 'button', name: '打开通用操作' }),
+    expect.objectContaining({ role: 'button', name: '展开更多' }),
+  ]))
+})
+
+it('uses adjacent serialized label text as a native field name when attributes are absent', async () => {
+  const controller = {
+    getBrowserState: async () => browserState('[3]<label>报销标题\n[4]<input />'),
+    clickElement: async () => ({ success: true, message: 'ok' }),
+    inputText: async () => ({ success: true, message: 'ok' }),
+    selectOption: async () => ({ success: true, message: 'ok' }),
+    scroll: async () => ({ success: true, message: 'ok' }),
+  }
+
+  const observation = await new PageRuntime(controller).observe()
+
+  expect(observation.elements).toContainEqual(expect.objectContaining({ role: 'input', name: '报销标题' }))
+})
+
 it('returns stale with a fresh observation for an old handle', async () => {
   const controller = {
     getBrowserState: async () =>

@@ -22,3 +22,34 @@ test('observes the real expense form with opaque PageController handles', async 
     expect(handle.elementId).not.toMatch(/^element-\d+$/)
   }
 })
+
+test('observes and clicks a generic ARIA link with an opaque handle', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const action = document.createElement('a')
+    action.href = '#generic-action'
+    action.setAttribute('role', 'button')
+    action.setAttribute('aria-label', '打开通用操作')
+    action.textContent = '打开'
+    action.addEventListener('click', (event) => {
+      event.preventDefault()
+      document.body.dataset.genericActionClicked = 'true'
+    })
+    document.body.append(action)
+  })
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath)
+    const runtime = await createPageRuntime()
+    const observation = await runtime.observe() as PageObservation
+    const action = observation.elements.find((element) => element.name === '打开通用操作')
+    if (!action) throw new Error('Generic ARIA link was not observed')
+    return { handle: action.handle, result: await runtime.execute({ type: 'click', target: action.handle }) }
+  })
+
+  expect(result.handle.elementId).toMatch(/^handle-\d+$/)
+  expect(result.handle.elementId).not.toMatch(/^element-\d+$/)
+  expect(result.result.status).toBe('succeeded')
+  await expect.poll(() => page.evaluate(() => document.body.dataset.genericActionClicked)).toBe('true')
+})

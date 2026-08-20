@@ -19,6 +19,25 @@ const attribute = (attributes: string, name: string) => {
   return match?.[1] ?? match?.[2] ?? match?.[3]
 }
 
+const interactiveRole = /^(?:button|link|checkbox|radio|switch|combobox|listbox|option|menuitem(?:checkbox|radio)?|tab|textbox|searchbox|slider|spinbutton)$/i
+const nativeActionableTag = /^(?:a|area|button|input|textarea|select|option)$/i
+
+const isActionable = (tag: string, attributes: string) => {
+  const role = attribute(attributes, 'role')
+  return nativeActionableTag.test(tag)
+    || attribute(attributes, 'contenteditable') === 'true'
+    || interactiveRole.test(role ?? '')
+    || (tag.toLowerCase() === 'label' && Boolean(attribute(attributes, 'for')))
+}
+
+const nearbyText = (content: string, position: number) => content
+  .slice(Math.max(0, position - 160), position)
+  .replace(/\[\d+\]|<[^>]*>/g, ' ')
+  .split(/\n/)
+  .map((line) => line.trim())
+  .filter(Boolean)
+  .at(-1)
+
 const interactiveElements = (content: string, handle: (index: number) => ElementHandle): MappedElement[] => {
   const elements: MappedElement[] = []
   const seen = new Set<number>()
@@ -30,12 +49,11 @@ const interactiveElements = (content: string, handle: (index: number) => Element
     const index = Number(indexText)
     if (!Number.isInteger(index) || seen.has(index)) continue
     const tag = match[2] ?? 'element'
-    const interactive = /^(?:input|textarea|select|button)$/i.test(tag)
-      || attribute(attributes, 'contenteditable') === 'true'
-    if (!interactive) continue
+    if (!isActionable(tag, attributes)) continue
     seen.add(index)
     const text = (match[4] ?? '').replace(/\s*\/>\s*$/, '').trim()
-    const name = (attribute(attributes, 'aria-label') ?? attribute(attributes, 'title') ?? attribute(attributes, 'placeholder') ?? text) || undefined
+    const name = ((attribute(attributes, 'aria-label') ?? attribute(attributes, 'name') ?? attribute(attributes, 'placeholder')
+      ?? attribute(attributes, 'title') ?? text) || nearbyText(content, match.index ?? 0)) || undefined
     elements.push({
       index,
       element: {
