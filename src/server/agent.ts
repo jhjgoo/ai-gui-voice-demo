@@ -10,7 +10,7 @@ import {
   type PageObservation,
   type ToolMessage,
 } from '../shared/protocol.js'
-import { ClientToolGateway, type ToolCommand } from './tool-gateway.js'
+import { ClientToolGateway, type ToolCommand, type ToolResult } from './tool-gateway.js'
 
 export const MAX_AGENT_STEPS = 40
 
@@ -33,6 +33,7 @@ export type AgentCoreOptions = {
   mode?: 'model' | 'scripted'
   model?: BaseChatModel
   toolTimeoutMs?: number
+  maxSteps?: number
 }
 
 const systemPrompt = `你是费用报销单的页面协作 Agent。必须先观察页面，再定位元素。
@@ -94,18 +95,35 @@ export class AgentCore {
   }
 
   private mode(): 'model' | 'scripted' {
-    return this.options.mode ?? (process.env.DEMO_MODEL === 'scripted' ? 'scripted' : 'model')
+    if (!this.options.mode && process.env.DEMO_MODEL === 'scripted') {
+      if (process.env.NODE_ENV !== 'test') {
+        throw new TerminalAgentError('DEMO_MODEL=scripted 仅允许在 NODE_ENV=test 下使用')
+      }
+      return 'scripted'
+    }
+    return this.options.mode ?? 'model'
   }
 
-  private async request(context: RunContext, command: ToolCommand) {
+  private emitNext(context: RunContext): void {
+    const [message] = context.gateway.drain(context.session.sessionId)
+    if (message) context.emit({ type: 'tool.request', message })
+  }
+
+  private maxSteps(): number {
+    return this.options.maxSteps ?? MAX_AGENT_STEPS
+  }
+
+  private async request(
+    context: RunContext,
+    command: ToolCommand,
+    priority = false,
+  ): Promise<ToolResult> {
     if (context.terminal) throw new TerminalAgentError('本次执行已经结束')
     context.steps += 1
-    if (context.steps > MAX_AGENT_STEPS) this.fail(context, `超过最大执行步数 ${MAX_AGENT_STEPS}`)
+    if (context.steps > this.maxSteps()) this.fail(context, `超过最大执行步数 ${this.maxSteps()}`)
 
-    const pending = context.gateway.request(context.session.sessionId, command)
-    const [message] = context.gateway.drain(context.session.sessionId)
-    if (!message) throw new TerminalAgentError('未能创建页面工具请求')
-    context.emit({ type: 'tool.request', message })
+    const pending = context.gateway.request(context.session.sessionId, command, priority)
+    this.emitNext(context)
     let result
     try {
       result = await pending
@@ -115,12 +133,21 @@ export class AgentCore {
     if (command.type === 'page.observe.request' && result.status === 'failed') this.fail(context, result.message)
     if (command.type === 'page.execute.request' && result.status === 'uncertain') this.fail(context, result.message)
     if (command.type === 'page.execute.request' && result.status === 'blocked') this.ready(context)
+    if (command.type === 'page.execute.request' && result.status === 'stale') {
+      const observation = await this.request(context, {
+        type: 'page.observe.request', payload: {},
+      }, true)
+      if (observation.status !== 'succeeded') this.fail(context, observation.message)
+      return { ...result, observation: observation.observation }
+    }
+    if (!context.terminal) this.emitNext(context)
     return result
   }
 
   private fail(context: RunContext, message: string): never {
     if (!context.terminal) {
       context.terminal = true
+      context.gateway.abort(context.session.sessionId, new TerminalAgentError(message))
       context.emit({ type: 'task.failed', sessionId: context.session.sessionId, message })
     }
     throw new TerminalAgentError(message)
@@ -129,6 +156,7 @@ export class AgentCore {
   private ready(context: RunContext): void {
     if (!context.terminal) {
       context.terminal = true
+      context.gateway.abort(context.session.sessionId, new TerminalAgentError('本次执行已经结束'))
       context.emit({ type: 'task.ready_for_submit', sessionId: context.session.sessionId })
     }
   }
@@ -222,7 +250,7 @@ export class AgentCore {
     })
     await agent.invoke({
       messages: [{ role: 'user', content: `执行已确认的 FormSession：${JSON.stringify(context.session)}` }],
-    }, { recursionLimit: MAX_AGENT_STEPS * 2 })
+    }, { recursionLimit: this.maxSteps() * 3 })
   }
 
   private model(): BaseChatModel {

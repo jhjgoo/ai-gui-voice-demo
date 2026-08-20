@@ -12,7 +12,7 @@ type ExecuteRequest = Extract<
   ToolMessage,
   { type: 'page.execute.request' }
 >
-type ToolResult = Extract<
+export type ToolResult = Extract<
   ToolMessage,
   { type: 'page.observe.result' | 'page.execute.result' }
 >['payload']['result']
@@ -23,18 +23,20 @@ export type ToolCommand =
 
 interface PendingRequest {
   sessionId: string
+  message: ToolMessage
   resultType: 'page.observe.result' | 'page.execute.result'
   resolve: (result: ToolResult) => void
-  timeout: ReturnType<typeof setTimeout>
+  reject: (error: Error) => void
+  timeout?: ReturnType<typeof setTimeout>
 }
 
 export class ClientToolGateway {
-  private readonly pending = new Map<string, PendingRequest>()
-  private readonly queues = new Map<string, ToolMessage[]>()
+  private readonly active = new Map<string, PendingRequest>()
+  private readonly queues = new Map<string, PendingRequest[]>()
 
   constructor(private readonly timeoutMs = 10_000) {}
 
-  request(sessionId: string, command: ToolCommand): Promise<ToolResult> {
+  request(sessionId: string, command: ToolCommand, priority = false): Promise<ToolResult> {
     const requestId = randomUUID()
     const message = toolMessageSchema.parse({
       ...command,
@@ -44,29 +46,39 @@ export class ClientToolGateway {
     })
 
     return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        this.pending.delete(requestId)
-        this.removeQueuedRequest(sessionId, requestId)
-        reject(new Error('Tool request timed out'))
-      }, this.timeoutMs)
-
-      this.pending.set(requestId, {
+      const pending: PendingRequest = {
         sessionId,
+        message,
         resultType:
           message.type === 'page.observe.request'
             ? 'page.observe.result'
             : 'page.execute.result',
         resolve,
-        timeout,
-      })
-      this.queues.set(sessionId, [...(this.queues.get(sessionId) ?? []), message])
+        reject,
+      }
+      const queue = this.queues.get(sessionId) ?? []
+      if (priority) queue.unshift(pending)
+      else queue.push(pending)
+      this.queues.set(sessionId, queue)
     })
   }
 
   drain(sessionId: string): ToolMessage[] {
-    const messages = this.queues.get(sessionId) ?? []
-    this.queues.delete(sessionId)
-    return messages
+    if (this.active.has(sessionId)) return []
+
+    const queue = this.queues.get(sessionId)
+    const pending = queue?.shift()
+    if (!pending) return []
+    if (queue?.length) this.queues.set(sessionId, queue)
+    else this.queues.delete(sessionId)
+
+    pending.timeout = setTimeout(() => {
+      if (this.active.get(sessionId)?.message.requestId !== pending.message.requestId) return
+      this.active.delete(sessionId)
+      pending.reject(new Error('Tool request timed out'))
+    }, this.timeoutMs)
+    this.active.set(sessionId, pending)
+    return [pending.message]
   }
 
   resolve(message: unknown): boolean {
@@ -79,31 +91,34 @@ export class ClientToolGateway {
       return false
     }
 
-    const pending = this.pending.get(parsed.data.requestId)
+    const pending = this.active.get(parsed.data.sessionId)
     if (
       !pending ||
-      pending.sessionId !== parsed.data.sessionId ||
+      pending.message.requestId !== parsed.data.requestId ||
       pending.resultType !== parsed.data.type
     ) {
       return false
     }
 
-    this.pending.delete(parsed.data.requestId)
-    clearTimeout(pending.timeout)
+    this.active.delete(parsed.data.sessionId)
+    if (pending.timeout) clearTimeout(pending.timeout)
     pending.resolve(parsed.data.payload.result)
     return true
   }
 
   pendingCount(): number {
-    return this.pending.size
+    return this.active.size
   }
 
-  private removeQueuedRequest(sessionId: string, requestId: string): void {
-    const queue = this.queues.get(sessionId)
-    if (!queue) return
-
-    const remaining = queue.filter((message) => message.requestId !== requestId)
-    if (remaining.length) this.queues.set(sessionId, remaining)
-    else this.queues.delete(sessionId)
+  abort(sessionId: string, error: Error): void {
+    const active = this.active.get(sessionId)
+    if (active) {
+      this.active.delete(sessionId)
+      if (active.timeout) clearTimeout(active.timeout)
+      active.reject(error)
+    }
+    const queued = this.queues.get(sessionId) ?? []
+    this.queues.delete(sessionId)
+    for (const pending of queued) pending.reject(error)
   }
 }

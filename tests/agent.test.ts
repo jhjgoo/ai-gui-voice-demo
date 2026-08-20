@@ -89,10 +89,46 @@ const resultFor = (request: ToolMessage): ToolMessage => {
   throw new Error('Only tool requests are expected from AgentCore')
 }
 
+const waitFor = async (predicate: () => boolean, timeoutMs = 1_000) => {
+  const deadline = Date.now() + timeoutMs
+  while (!predicate()) {
+    if (Date.now() > deadline) throw new Error('Timed out waiting for SSE event')
+    await new Promise((resolve) => setTimeout(resolve, 5))
+  }
+}
+
+const streamEvents = (response: Response) => {
+  const events: Array<{ type: string; message?: ToolMessage; [key: string]: unknown }> = []
+  const done = (async () => {
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader()
+    let buffer = ''
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += value
+      const chunks = buffer.split('\n\n')
+      buffer = chunks.pop() ?? ''
+      for (const chunk of chunks) {
+        events.push(JSON.parse(chunk.slice('data: '.length)))
+      }
+    }
+  })()
+  return { events, done }
+}
+
+const postResult = (baseUrl: string, message: ToolMessage) => fetch(
+  `${baseUrl}/api/sessions/${session.sessionId}/tool-results`,
+  {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(resultFor(message)),
+  },
+)
+
 it('streams exactly one pending page request at a time and stops after blocked submission', async () => {
   const baseUrl = await start()
   const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(session),
+    method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1:5173' }, body: JSON.stringify(session),
   })
   expect(response.status).toBe(200)
   expect(response.headers.get('access-control-allow-origin')).toBe('http://127.0.0.1:5173')
@@ -200,4 +236,192 @@ it('ends the LangChain run after an uncertain action instead of issuing another 
 
   expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
   expect(events.at(-1)).toMatchObject({ type: 'task.failed', message: '页面状态不确定' })
+})
+
+it('serializes parallel LangChain page tools until the preceding tool result arrives', async () => {
+  const baseUrl = await start({
+    mode: 'model',
+    model: new FakeToolCallingModel({ toolCalls: [
+      [
+        { name: 'execute_page_action', args: {
+          action: { type: 'click', target: observation().elements[0]!.handle },
+        }, id: 'parallel-1' },
+        { name: 'execute_page_action', args: {
+          action: { type: 'click', target: observation().elements[1]!.handle },
+        }, id: 'parallel-2' },
+      ],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(session),
+  })
+  const { events, done } = streamEvents(response)
+
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 1)
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(1)
+  const first = events.find((event) => event.type === 'tool.request')!.message!
+  expect((await postResult(baseUrl, first)).status).toBe(204)
+
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 2)
+  const requests = events.filter((event) => event.type === 'tool.request')
+  expect(requests).toHaveLength(2)
+  expect((await postResult(baseUrl, requests[1]!.message!)).status).toBe(204)
+
+  await done
+  expect(events.at(-1)?.type).toBe('task.ready_for_submit')
+})
+
+it('re-observes after a stale LangChain action before completing the run', async () => {
+  const baseUrl = await start({
+    mode: 'model',
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: observation().elements[0]!.handle },
+      }, id: 'stale-1' }],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(session),
+  })
+  const { events, done } = streamEvents(response)
+
+  await waitFor(() => events.some((event) => event.type === 'tool.request'))
+  const action = events.find((event) => event.type === 'tool.request')!.message!
+  expect(action.type).toBe('page.execute.request')
+  const stale = {
+    protocolVersion: 1,
+    sessionId: action.sessionId,
+    requestId: action.requestId,
+    type: 'page.execute.result' as const,
+    payload: { result: { status: 'stale' as const, message: '页面已变化', observation: observation() } },
+  }
+  const posted = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/tool-results`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(stale),
+  })
+  expect(posted.status).toBe(204)
+
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 2)
+  const reobserve = events.filter((event) => event.type === 'tool.request')[1]!.message!
+  expect(reobserve.type).toBe('page.observe.request')
+  expect((await postResult(baseUrl, reobserve)).status).toBe(204)
+  await done
+  expect(events.at(-1)?.type).toBe('task.ready_for_submit')
+})
+
+it('emits a terminal failure when a page tool times out', async () => {
+  const baseUrl = await start({
+    mode: 'model',
+    model: new FakeToolCallingModel({ toolCalls: [[{ name: 'observe_page', args: {}, id: 'timeout-1' }]] }),
+    toolTimeoutMs: 10,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(session),
+  })
+  const { events, done } = streamEvents(response)
+
+  await done
+  expect(events.at(-1)).toMatchObject({ type: 'task.failed', message: 'Tool request timed out' })
+})
+
+it('emits a terminal failure before issuing page tool request beyond the step limit', async () => {
+  const maxSteps = 2
+  const baseUrl = await start({
+    mode: 'model',
+    model: new FakeToolCallingModel({ toolCalls: Array.from({ length: maxSteps + 1 }, (_, index) => [{
+      name: 'observe_page', args: {}, id: `step-${index}`,
+    }]) }),
+    toolTimeoutMs: 1_000,
+    maxSteps,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(session),
+  })
+  const { events, done } = streamEvents(response)
+
+  for (let completed = 0; completed < maxSteps; completed += 1) {
+    await waitFor(() => events.filter((event) => event.type === 'tool.request').length > completed)
+    const request = events.filter((event) => event.type === 'tool.request')[completed]!.message!
+    expect((await postResult(baseUrl, request)).status).toBe(204)
+  }
+  await done
+
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(maxSteps)
+  expect(events.at(-1)).toMatchObject({
+    type: 'task.failed', message: `超过最大执行步数 ${maxSteps}`,
+  })
+})
+
+it('restricts CORS to the demo origin and returns 405 for unsupported methods', async () => {
+  const baseUrl = await start()
+  const route = `${baseUrl}/api/sessions/${session.sessionId}/runs`
+  const allowed = await fetch(route, {
+    method: 'OPTIONS', headers: { origin: 'http://127.0.0.1:5173' },
+  })
+  expect(allowed.status).toBe(204)
+  expect(allowed.headers.get('access-control-allow-origin')).toBe('http://127.0.0.1:5173')
+
+  const denied = await fetch(route, {
+    method: 'OPTIONS', headers: { origin: 'https://untrusted.example' },
+  })
+  expect(denied.status).toBe(204)
+  expect(denied.headers.get('access-control-allow-origin')).toBeNull()
+
+  const unsupported = await fetch(route, { method: 'GET' })
+  expect(unsupported.status).toBe(405)
+})
+
+it('refuses DEMO_MODEL=scripted outside test mode', async () => {
+  const previousMode = process.env.DEMO_MODEL
+  const previousNodeEnv = process.env.NODE_ENV
+  process.env.DEMO_MODEL = 'scripted'
+  process.env.NODE_ENV = 'production'
+  try {
+    const baseUrl = await start({ toolTimeoutMs: 1_000 })
+    const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(session),
+    })
+    const { events, done } = streamEvents(response)
+    await done
+    expect(events.at(-1)).toMatchObject({ type: 'task.failed', message: expect.stringContaining('DEMO_MODEL=scripted') })
+  } finally {
+    if (previousMode === undefined) delete process.env.DEMO_MODEL
+    else process.env.DEMO_MODEL = previousMode
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = previousNodeEnv
+  }
+})
+
+it('requires OpenAI configuration for the default runtime mode', async () => {
+  const previousScripted = process.env.DEMO_MODEL
+  const previousNodeEnv = process.env.NODE_ENV
+  const previousApiKey = process.env.OPENAI_API_KEY
+  const previousModel = process.env.OPENAI_MODEL
+  delete process.env.DEMO_MODEL
+  delete process.env.OPENAI_API_KEY
+  delete process.env.OPENAI_MODEL
+  process.env.NODE_ENV = 'production'
+  try {
+    const baseUrl = await start({ toolTimeoutMs: 1_000 })
+    const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(session),
+    })
+    const { events, done } = streamEvents(response)
+    await done
+    expect(events.at(-1)).toMatchObject({
+      type: 'task.failed', message: '需要同时设置 OPENAI_API_KEY 和 OPENAI_MODEL',
+    })
+  } finally {
+    if (previousScripted === undefined) delete process.env.DEMO_MODEL
+    else process.env.DEMO_MODEL = previousScripted
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = previousNodeEnv
+    if (previousApiKey === undefined) delete process.env.OPENAI_API_KEY
+    else process.env.OPENAI_API_KEY = previousApiKey
+    if (previousModel === undefined) delete process.env.OPENAI_MODEL
+    else process.env.OPENAI_MODEL = previousModel
+  }
 })

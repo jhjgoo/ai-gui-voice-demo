@@ -7,7 +7,8 @@ const allowedOrigin = 'http://127.0.0.1:5173'
 
 export type AgentServerOptions = AgentCoreOptions
 
-const withCors = (response: ServerResponse) => {
+const withCors = (request: IncomingMessage, response: ServerResponse) => {
+  if (request.headers.origin !== allowedOrigin) return
   response.setHeader('Access-Control-Allow-Origin', allowedOrigin)
   response.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
   response.setHeader('Access-Control-Allow-Headers', 'Content-Type')
@@ -46,7 +47,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       response.end()
       return
     }
-    withCors(response)
+    withCors(request, response)
     if (request.method === 'OPTIONS') {
       response.statusCode = 204
       response.end()

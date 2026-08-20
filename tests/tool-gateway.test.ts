@@ -88,6 +88,7 @@ it('cleans a timed-out request', async () => {
       type: 'page.observe.request',
       payload: {},
     })
+    gateway.drain('s-1')
     const rejection = expect(pending).rejects.toThrow('Tool request timed out')
 
     await vi.advanceTimersByTimeAsync(101)
