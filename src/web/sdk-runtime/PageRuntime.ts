@@ -1,4 +1,4 @@
-import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageAction, PageActionFailureCode, PageActionResult, PageElement, PageObservation } from '../../shared/page-protocol.js'
+import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageActionFailureCode, PageActionResult, PageElement, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
 import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
 import { DomActionExecutor } from './DomActionExecutor.js'
@@ -39,7 +39,7 @@ export type PageControllerPort = {
   selectOption(index: number, value: string): Promise<ControllerResult>
   scroll(options: { target?: number, direction: 'up' | 'down' | 'left' | 'right', amount: number }): Promise<ControllerResult>
   focusElement?(index: number): Promise<ControllerResult>
-  pressKeyElement?(index: number | undefined, key: Extract<PageAction, { type: 'pressKey' }>['key']): Promise<ControllerResult>
+  pressKeyElement?(index: number | undefined, key: Extract<RuntimePageAction, { type: 'pressKey' }>['key']): Promise<ControllerResult>
   highlightElement?(index: number): Promise<ControllerResult>
   getElementIndex?(target: EventTarget | null): number | undefined
   getElementDebugInfo?(index: number): Promise<unknown>
@@ -111,7 +111,7 @@ class SameDocumentController implements PageControllerPort {
     return this.actionExecutor.focus(index)
   }
 
-  async pressKeyElement(index: number | undefined, key: Extract<PageAction, { type: 'pressKey' }>['key']): Promise<ControllerResult> {
+  async pressKeyElement(index: number | undefined, key: Extract<RuntimePageAction, { type: 'pressKey' }>['key']): Promise<ControllerResult> {
     return this.actionExecutor.pressKey(index, key)
   }
 
@@ -596,7 +596,7 @@ export class PageRuntime {
     return observation
   }
 
-  async execute(action: PageAction): Promise<PageActionResult> {
+  async execute(action: RuntimePageAction): Promise<PageActionResult> {
     const target = action.target
     const effectTarget = action.expectedEffect && 'target' in action.expectedEffect ? action.expectedEffect.target : undefined
     const previousIndices = new Map(this.indexByElementId)
@@ -738,7 +738,7 @@ export class PageRuntime {
   }
 
   private expectedEffectSatisfied(
-    action: PageAction,
+    action: RuntimePageAction,
     _observation: PageObservation,
     previousIndices: Map<string, number>,
     previousScrollOffsets: Map<number, { x: number, y: number }>,
@@ -765,7 +765,7 @@ export class PageRuntime {
     if (effect.kind === 'value') return element.value === effect.equals
     return element.state?.[effect.key] === effect.equals
   }
-  private dispatch(action: PageAction): Promise<ControllerResult> {
+  private dispatch(action: RuntimePageAction): Promise<ControllerResult> {
     switch (action.type) {
       case 'click': return this.controller.clickElement(this.indexByElementId.get(action.target.elementId)!)
       case 'input': return this.controller.inputText(this.indexByElementId.get(action.target.elementId)!, action.value)
@@ -787,7 +787,7 @@ export class PageRuntime {
   private failureForRuntime(message: string, code: ControllerFailureCode): ControllerResult { return { success: false, message, failure: { code } } }
 
   private logExecution(
-    action: PageAction,
+    action: RuntimePageAction,
     result: PageActionResult,
     evidence: unknown,
     timing?: { dispatchMs: number, observeMs: number, effectCheckMs: number, totalMs: number },

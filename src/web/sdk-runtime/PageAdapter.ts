@@ -1,4 +1,4 @@
-import type { Affordance, PageAction, PageActionResult, PageObservation } from '../../shared/page-protocol.js'
+import type { Affordance, PageActionResult, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
 
 export type PageAdapterSupplement = {
   accessibleName?: string
@@ -7,14 +7,15 @@ export type PageAdapterSupplement = {
 }
 
 export type PageAdapter = {
-  supplement(element: Element, current: Required<Pick<PageAdapterSupplement, 'role' | 'affordances'>> & { accessibleName?: string }): PageAdapterSupplement | undefined
+  platform?: string
+  supplement?(element: Element, current: Required<Pick<PageAdapterSupplement, 'role' | 'affordances'>> & { accessibleName?: string }): PageAdapterSupplement | undefined
 }
 
-export type PageAdapterPrimitive = (observation: PageObservation) => PageAction | undefined
+export type PageAdapterPrimitive = (observation: PageObservation) => RuntimePageAction | undefined
 
 type PageCore = {
   observe(): Promise<PageObservation>
-  execute(action: PageAction): Promise<PageActionResult>
+  execute(action: RuntimePageAction): Promise<PageActionResult>
 }
 
 export type PageAdapterPlanResult = {
@@ -31,7 +32,9 @@ export const loadPageAdapter = (
   if (!load) return Promise.resolve(undefined)
   const existing = loadedAdapters.get(document)
   if (existing) return existing
-  const loading = load().catch(() => undefined)
+  const loading = load()
+    .then((adapter) => typeof adapter.supplement === 'function' ? adapter : undefined)
+    .catch(() => undefined)
   loadedAdapters.set(document, loading)
   return loading
 }
@@ -51,7 +54,7 @@ export const executePageAdapterPlan = async (
       return { handled: dispatched, ...(latest ? { result: latest } : {}) }
     }
     latest = await core.execute(action)
-    if (latest.dispatch === 'sent') dispatched = true
+    if ('dispatch' in latest && latest.dispatch === 'sent') dispatched = true
     if (latest.observation) observation = latest.observation
     if (latest.status !== 'succeeded') {
       if (!dispatched && genericFallback) return { handled: false, result: await genericFallback() }

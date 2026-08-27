@@ -31,6 +31,7 @@ const keyRoles = new Set([
 const widgetRoles = new Set([
   ...keyRoles, 'menubar', 'tablist', 'slider', 'spinbutton', 'row', 'dialog', 'alertdialog',
 ])
+const structuralRoles = new Set(['listbox', 'menu', 'tree', 'grid', 'menubar', 'tablist', 'dialog', 'alertdialog'])
 
 export class DomObservation {
   private readonly stableIds = new WeakMap<HTMLElement, number>()
@@ -43,8 +44,15 @@ export class DomObservation {
     const documents = this.collectDocuments()
     const allElements = documents.flatMap(({ document, key }) =>
       this.collectComposedElements(document).map((element) => ({ document, documentKey: key, element })))
-    const reachable = allElements.filter(({ document, element }) => this.isReachable(element, this.modalSurface(document)))
-    const candidates = reachable.filter(({ document, element }) => this.affordancesFor(element, document).length > 0)
+    const candidates = allElements.filter(({ document, element }) => {
+      const modal = this.modalSurface(document)
+      if (this.isReachable(element, modal) && this.affordancesFor(element, document).length > 0) return true
+      return structuralRoles.has(element.getAttribute('role') ?? '')
+        && element.isConnected
+        && !this.inRuntimeRoot(element)
+        && !element.closest?.('[hidden], [inert], [aria-hidden="true"]')
+        && (!modal || this.composedContains(modal, element))
+    })
     const indexByElement = new Map(candidates.map(({ element }, index) => [element, index]))
     this.observed = candidates.map(({ document, documentKey, element }, index) => ({
       element,
@@ -224,7 +232,7 @@ export class DomObservation {
     const baseAffordances = this.affordancesFor(element, document)
     const baseName = this.accessibleName(element)
     const baseRole = element.getAttribute('role') ?? tagName
-    const supplement = this.adapter?.supplement(element, {
+    const supplement = this.adapter?.supplement?.(element, {
       role: baseRole,
       affordances: baseAffordances,
       ...(baseName ? { accessibleName: baseName } : {}),
@@ -253,7 +261,8 @@ export class DomObservation {
     const affordances: Affordance[] = []
     const tag = element.tagName.toLowerCase()
     const role = element.getAttribute('role')
-    const nativeClickable = tag === 'button' || tag === 'summary' || tag === 'label'
+    const nativeClickable = tag === 'button' || tag === 'summary'
+      || tag === 'label' && !element.querySelector('button,input,select,textarea')
       || tag === 'a' && element.hasAttribute('href')
       || tag === 'input' && (element as HTMLInputElement).type !== 'hidden'
     if (nativeClickable) affordances.push({ action: 'click', source: 'native', evidence: [{ kind: 'native-element' }] })
@@ -287,16 +296,17 @@ export class DomObservation {
 
   private inferredClickEvidence(element: HTMLElement): Affordance['evidence'] | undefined {
     const name = this.accessibleName(element)
-    if (!name || name.length > 160 || !this.hasLocalBoundary(element) || !this.hitTestContained(element)) return undefined
     const parent = this.composedParent(element)
+    const repeated = Boolean(parent && this.scrollStateFor(parent) && this.hasRepeatedSibling(element))
+    if (!name || name.length > 160 || !(this.hasLocalBoundary(element) || repeated) || !this.hitTestContained(element)) return undefined
     if (parent && this.hasDirectClickContract(parent)) return undefined
     const independentDescendants = [...element.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[role],[tabindex],[onclick]')]
       .filter((candidate) => candidate !== element && this.isVisible(candidate) && this.hasDirectClickContract(candidate))
-    if (independentDescendants.length > 1) return undefined
+    if (independentDescendants.length > 0) return undefined
     const evidence: Affordance['evidence'] = [
       { kind: 'active-surface' }, { kind: 'hit-test-contained' }, { kind: 'named-local-boundary' },
     ]
-    if (this.hasRepeatedSibling(element)) evidence.push({ kind: 'repeated-sibling-group' })
+    if (repeated) evidence.push({ kind: 'repeated-sibling-group' })
     const cursor = element.ownerDocument.defaultView?.getComputedStyle?.(element).cursor
     if (cursor === 'pointer') evidence.push({ kind: 'pointer-cursor' })
     return evidence

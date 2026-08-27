@@ -151,7 +151,12 @@ export const pageActionSchema = z.discriminatedUnion('type', [
   withExpectedEffect({ type: z.literal('focus'), target: elementHandleSchema }),
 ])
 
-export type PageAction = z.infer<typeof pageActionSchema>
+export type RuntimePageAction = z.infer<typeof pageActionSchema>
+type RuntimePressKeyAction = Extract<RuntimePageAction, { type: 'pressKey' }>
+
+/** Legacy source-compatible action type; runtime schema inputs may omit a pressKey target. */
+export type PageAction = Exclude<RuntimePageAction, { type: 'pressKey' }>
+  | (RuntimePressKeyAction & { target: ElementHandle })
 
 export const pageObserveResultSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('succeeded'), observation: pageObservationSchema }).strict(),

@@ -10,6 +10,7 @@ import {
   type PageActionResult,
   type PageObservation,
   type RunOptions,
+  type RuntimePageAction,
 } from '../shared/protocol.js'
 import { ClientToolGateway, type ToolCommand, type ToolResult } from './tool-gateway.js'
 import type { ExecutionChannel } from './execution-channel.js'
@@ -63,7 +64,10 @@ export type AgentCoreOptions = {
 
 export type ScriptExecutionPort = {
   observe: () => Promise<PageObservation>
-  execute: (action: PageAction) => Promise<PageActionResult>
+  // Legacy scripted demos only issue targeted form actions. The untyped result
+  // keeps their pre-v3 test doubles source-compatible; the runtime wire schema
+  // remains the authoritative validation boundary.
+  execute: (action: PageAction) => Promise<any>
   activity: (text: string) => void
   waitForUser: (message: string) => void
 }
@@ -101,7 +105,7 @@ const resultText = (result: unknown) => JSON.stringify(result)
 const isRecoverable = (result: PageActionResult): boolean =>
   result.status === 'rejected'
 
-const actionSignature = (action: PageAction, target: string, effectTarget = ''): string => {
+const actionSignature = (action: RuntimePageAction, target: string, effectTarget = ''): string => {
   const effect = action.expectedEffect
     ? effectSignature(action.expectedEffect, effectTarget)
     : ''
@@ -110,13 +114,13 @@ const actionSignature = (action: PageAction, target: string, effectTarget = ''):
   return `${action.type}:${target}:${'value' in action ? action.value : ''}:${effect}`
 }
 
-const atomicActionSignature = (action: PageAction, target: string): string => {
+const atomicActionSignature = (action: RuntimePageAction, target: string): string => {
   if (action.type === 'scroll') return `${action.type}:${target}:${action.direction}:${action.amount}`
   if (action.type === 'pressKey') return `${action.type}:${target}:${action.key}`
   return `${action.type}:${target}:${'value' in action ? action.value : ''}`
 }
 
-const effectSignature = (effect: NonNullable<PageAction['expectedEffect']>, target: string): string => {
+const effectSignature = (effect: NonNullable<RuntimePageAction['expectedEffect']>, target: string): string => {
   if (effect.kind === 'state') return `${effect.kind}:${target}:${effect.key}:${effect.equals}`
   if (effect.kind === 'value') return `${effect.kind}:${target}:${effect.equals}`
   return `${effect.kind}:${target}:${effect.moved}`
@@ -136,7 +140,7 @@ const registerObservation = (context: RunContext, observation: PageObservation):
   }
 }
 
-const logicalTarget = (context: RunContext, action: PageAction): string => {
+const logicalTarget = (context: RunContext, action: RuntimePageAction): string => {
   if (action.type === 'scroll') return action.target
     ? context.handleTargets.get(handleKey(action.target)) ?? `scroll:${action.target.elementId}`
     : `scroll:${action.direction}`
@@ -144,7 +148,7 @@ const logicalTarget = (context: RunContext, action: PageAction): string => {
   return context.handleTargets.get(handleKey(action.target)) ?? `element:${action.target.elementId}`
 }
 
-const actionProgress = (context: RunContext, action: PageAction): { ongoing: string, completed: string } => {
+const actionProgress = (context: RunContext, action: RuntimePageAction): { ongoing: string, completed: string } => {
   if (action.type === 'scroll') {
     const direction = ({ up: '向上', down: '向下', left: '向左', right: '向右' })[action.direction]
     return { ongoing: `正在滚动页面：${direction}`, completed: `滚动页面：${direction}` }
@@ -432,7 +436,7 @@ export class AgentCore {
     context.activity?.(text)
   }
 
-  private execute(context: RunContext, action: PageAction): Promise<PageActionResult> {
+  private execute(context: RunContext, action: RuntimePageAction): Promise<PageActionResult> {
     return this.request(context, { type: 'page.execute.request', payload: { action } }) as Promise<PageActionResult>
   }
 
@@ -522,7 +526,7 @@ export class AgentCore {
           ? `已执行：${progress.completed}\n预期变化尚未从 DOM 确认，正基于最新页面继续判断`
           : `已完成：${progress.completed}${result.effect === 'satisfied' ? '\n已验证：页面预期变化已出现' : ''}`)
       } else if (result.status === 'rejected' || result.status === 'stale') {
-        this.activity(context, `未完成：${progress.completed}\n${result.message}${'effect' in result && result.effect === 'not-observed' ? '\n验证：预期页面变化未出现' : ''}`)
+        this.activity(context, `未完成：${progress.completed}\n${result.message}`)
       }
       if (isRecoverable(result as PageActionResult) && result.status === 'rejected') {
         context.recoverableSignatures.add(signature)

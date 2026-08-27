@@ -29,6 +29,7 @@ export class DomActionExecutor {
     if (!events.every((event) => hit.dispatchEvent(event))) {
       return this.rejected('Element rejected pointer input', 'ELEMENT_NOT_INTERACTABLE')
     }
+    prepared.element.focus({ preventScroll: true })
     hit.click()
     return this.succeeded([...prepared.evidence, { kind: 'hit-test-contained' }, { kind: 'event-dispatched' }])
   }
