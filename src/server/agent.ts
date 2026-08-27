@@ -32,7 +32,6 @@ export interface RunContext {
   waitingForUser: boolean
   latestObservation?: PageObservation
   handleTargets: Map<string, string>
-  recoverableSignatures: Set<string>
   recoverableFailures: Map<string, number>
   dispatchedSignatures: Set<string>
   lastRecoverableFailure?: { key: string, count: number }
@@ -105,25 +104,10 @@ const resultText = (result: unknown) => JSON.stringify(result)
 const isRecoverable = (result: PageActionResult): boolean =>
   result.status === 'rejected'
 
-const actionSignature = (action: RuntimePageAction, target: string, effectTarget = ''): string => {
-  const effect = action.expectedEffect
-    ? effectSignature(action.expectedEffect, effectTarget)
-    : ''
-  if (action.type === 'scroll') return `${action.type}:${target}:${action.direction}:${action.amount}:${effect}`
-  if (action.type === 'pressKey') return `${action.type}:${target}:${action.key}:${effect}`
-  return `${action.type}:${target}:${'value' in action ? action.value : ''}:${effect}`
-}
-
 const atomicActionSignature = (action: RuntimePageAction, target: string): string => {
   if (action.type === 'scroll') return `${action.type}:${target}:${action.direction}:${action.amount}`
   if (action.type === 'pressKey') return `${action.type}:${target}:${action.key}`
   return `${action.type}:${target}:${'value' in action ? action.value : ''}`
-}
-
-const effectSignature = (effect: NonNullable<RuntimePageAction['expectedEffect']>, target: string): string => {
-  if (effect.kind === 'state') return `${effect.kind}:${target}:${effect.key}:${effect.equals}`
-  if (effect.kind === 'value') return `${effect.kind}:${target}:${effect.equals}`
-  return `${effect.kind}:${target}:${effect.moved}`
 }
 
 const handleKey = (handle: PageObservation['elements'][number]['handle']): string =>
@@ -192,7 +176,6 @@ export class AgentCore {
       terminal: false,
       waitingForUser: false,
       handleTargets: new Map(),
-      recoverableSignatures: new Set(),
       recoverableFailures: new Map(),
       dispatchedSignatures: new Set(),
     }
@@ -264,7 +247,6 @@ export class AgentCore {
       terminal: false,
       waitingForUser: false,
       handleTargets: new Map(),
-      recoverableSignatures: new Set(),
       recoverableFailures: new Map(),
       dispatchedSignatures: new Set(),
     }
@@ -500,26 +482,11 @@ export class AgentCore {
         })
       }
       const target = logicalTarget(context, action)
-      const expectedEffect = action.expectedEffect
-      const effectTarget = expectedEffect && 'target' in expectedEffect && expectedEffect.target
-        ? context.handleTargets.get(handleKey(expectedEffect.target)) ?? `element:${expectedEffect.target.elementId}`
-        : ''
-      const signature = actionSignature(action, target, effectTarget)
       const atomicSignature = atomicActionSignature(action, target)
       if (context.dispatchedSignatures.has(atomicSignature)) {
         this.activity(context, `已停止重复操作\n未执行：${progress.completed}；上次动作已派发`)
         return resultText({
           status: 'rejected', message: '相同原子动作已经派发，不能自动重放', duplicate: true,
-          dispatch: 'not-sent', effect: 'not-applicable', evidence: [{ kind: 'preflight-rejected' }],
-          observation: context.latestObservation,
-        })
-      }
-      if (context.recoverableSignatures.has(signature)) {
-        this.activity(context, `已停止重复操作\n未执行：${progress.completed}；请根据当前页面信息重新规划`)
-        return resultText({
-          status: 'rejected',
-          message: '相同恢复动作已拒绝；请根据当前观察重新规划',
-          duplicate: true,
           dispatch: 'not-sent', effect: 'not-applicable', evidence: [{ kind: 'preflight-rejected' }],
           observation: context.latestObservation,
         })
@@ -542,7 +509,6 @@ export class AgentCore {
         this.activity(context, `未完成：${progress.completed}\n${result.message}`)
       }
       if (isRecoverable(result as PageActionResult) && result.status === 'rejected') {
-        context.recoverableSignatures.add(signature)
         const failureKey = `${target}:${action.type}:${result.failure.code}`
         const failures = context.lastRecoverableFailure?.key === failureKey
           ? context.lastRecoverableFailure.count + 1 : 1

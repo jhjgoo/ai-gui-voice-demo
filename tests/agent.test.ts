@@ -1703,7 +1703,7 @@ it('does not replay a dispatched action when only its expected-effect target cha
   expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
 })
 
-it('does not send the same logical recovered Agent action with a fresh handle to the page gateway twice', async () => {
+it('sends the second same logical recovery attempt so its failure can accumulate', async () => {
   const first = selectObservation('observation-1')
   const refreshed = selectObservation('observation-2')
   const baseUrl = await start({
@@ -1737,10 +1737,17 @@ it('does not send the same logical recovered Agent action with a fresh handle to
     failure: { code: 'OPTION_NOT_AVAILABLE' },
     observation: refreshed,
   })).toMatchObject({ status: 204 })
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
+    status: 'rejected',
+    message: '页面再次拒绝选择',
+    failure: { code: 'OPTION_NOT_AVAILABLE' },
+    observation: selectObservation('observation-3'),
+  })).toMatchObject({ status: 204 })
 
   await done
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
-  expect(events.at(-1)?.type).toBe('task.ready_for_submit')
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
 })
 
 it('does not send a stale old-handle recovery action to the page gateway twice', async () => {
@@ -1828,7 +1835,7 @@ it('waits for the user after two recoverable failures on one logical Agent targe
         reason: '测试第一次恢复失败。',
       }, id: 'recover-one' }],
       [{ name: 'execute_page_action', args: {
-        action: { type: 'select', target: second.elements[1]!.handle, value: 'bad-two' },
+        action: { type: 'select', target: second.elements[1]!.handle, value: 'bad-one' },
         reason: '测试第二次恢复失败。',
       }, id: 'recover-two' }],
       [],
