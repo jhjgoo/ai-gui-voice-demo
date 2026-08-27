@@ -20,8 +20,7 @@ export class DomActionExecutor {
   async click(index: number): Promise<DomExecutorResult> {
     const prepared = await this.prepare(index, 'click')
     if ('result' in prepared) return prepared.result
-    const hit = this.hitTarget(prepared.element)
-    if (!hit) return this.rejected('Element is covered by another page element', 'ELEMENT_NOT_INTERACTABLE')
+    const hit = prepared.hit!
     const view = prepared.element.ownerDocument.defaultView
     const mouseEvent = (type: string) => new (view?.MouseEvent ?? MouseEvent)(type, { bubbles: true, cancelable: true, view })
     const pointerEvent = (type: string) => view?.PointerEvent
@@ -137,7 +136,7 @@ export class DomActionExecutor {
   }
 
   private async prepare(index: number, action: 'click' | 'input' | 'select' | 'scroll' | 'focus' | 'pressKey'):
-    Promise<{ element: HTMLElement, evidence: ExecutionEvidence[] } | { result: DomExecutorResult }> {
+    Promise<{ element: HTMLElement, hit?: HTMLElement, evidence: ExecutionEvidence[] } | { result: DomExecutorResult }> {
     const element = this.observation.elementAt(index)
     if (!element || !element.isConnected) return { result: this.rejected('Element is not attached', 'ELEMENT_NOT_ATTACHED') }
     if (!this.observation.isVisible(element)) return { result: this.rejected('Element is not visible', 'ELEMENT_NOT_VISIBLE') }
@@ -147,11 +146,20 @@ export class DomActionExecutor {
     if (this.observation.isDisabled(element)) return { result: this.rejected('Element is disabled', 'ELEMENT_DISABLED') }
     if (action === 'input' && this.observation.isReadOnly(element)) return { result: this.rejected('Element is read only', 'ELEMENT_READ_ONLY') }
     element.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+    if (!this.observation.isVisible(element) || !this.observation.isOnActiveSurface(element)) {
+      return { result: this.rejected('Element is no longer on the active page surface', 'ELEMENT_NOT_INTERACTABLE') }
+    }
+    const hit = action === 'scroll' ? undefined : this.hitTarget(element)
+    if (action !== 'scroll' && !hit) {
+      return { result: this.rejected('Element is covered by another page element', 'ELEMENT_NOT_INTERACTABLE') }
+    }
     return {
       element,
+      ...(hit ? { hit } : {}),
       evidence: [
         { kind: 'handle-current' }, { kind: 'element-attached' }, { kind: 'element-visible' },
         { kind: 'element-stable' }, { kind: 'element-enabled' }, { kind: 'scrolled-into-view' },
+        ...(hit ? [{ kind: 'hit-test-contained' as const }] : []),
       ],
     }
   }
@@ -183,10 +191,20 @@ export class DomActionExecutor {
       [0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75],
     ] as const
     for (const [x, y] of points) {
-      const hit = element.ownerDocument.elementFromPoint?.(left + width * x, top + height * y)
+      const hit = this.deepElementFromPoint(element.ownerDocument, left + width * x, top + height * y)
       if (hit && this.observation.composedContains(element, hit as HTMLElement)) return hit as HTMLElement
     }
     return undefined
+  }
+
+  private deepElementFromPoint(document: Document, x: number, y: number): Element | null | undefined {
+    let hit = document.elementFromPoint?.(x, y)
+    while (hit && 'shadowRoot' in hit && (hit as HTMLElement).shadowRoot?.mode === 'open') {
+      const nested = (hit as HTMLElement).shadowRoot!.elementFromPoint?.(x, y)
+      if (!nested || nested === hit) break
+      hit = nested
+    }
+    return hit
   }
 
   private deepActiveElement(document: Document): HTMLElement | undefined {

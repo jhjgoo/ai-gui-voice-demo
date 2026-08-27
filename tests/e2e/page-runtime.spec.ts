@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import type { PageObservation } from '../../src/shared/protocol.js'
+import type { ElementHandle, PageObservation, RuntimePageAction } from '../../src/shared/protocol.js'
 
 test('observes the real expense form with opaque PageController handles', async ({ page }) => {
   await page.goto('/')
@@ -725,6 +725,75 @@ test('rejects a click when an external overlay covers the observed target', asyn
 
   expect(result.action).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
   expect(result.clicked).toBeUndefined()
+})
+
+test('revalidates event reachability for input select focus and keyboard actions', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const input = document.createElement('input')
+    input.setAttribute('aria-label', 'Covered input')
+    const select = document.createElement('select')
+    select.setAttribute('aria-label', 'Covered select')
+    select.innerHTML = '<option>Before</option><option>After</option>'
+    const focus = document.createElement('button')
+    focus.type = 'button'
+    focus.setAttribute('aria-label', 'Covered focus')
+    const key = document.createElement('div')
+    key.setAttribute('role', 'button')
+    key.setAttribute('aria-label', 'Covered key')
+    key.tabIndex = 0
+    key.textContent = 'Key target'
+    let keydowns = 0
+    key.addEventListener('keydown', () => { keydowns += 1 })
+    const overlay = document.createElement('div')
+    document.body.append(input, select, focus, key, overlay)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const original = document.elementFromPoint.bind(document)
+    const executeCovered = async (name: string, action: (target: ElementHandle) => RuntimePageAction) => {
+      document.elementFromPoint = original
+      const target = (await runtime.observe()).elements.find((element) => element.accessibleName === name)!
+      document.elementFromPoint = () => overlay
+      return runtime.execute(action(target.handle))
+    }
+    const results = {
+      input: await executeCovered('Covered input', (target) => ({ type: 'input', target, value: 'After' })),
+      select: await executeCovered('Covered select', (target) => ({ type: 'select', target, value: 'After' })),
+      focus: await executeCovered('Covered focus', (target) => ({ type: 'focus', target })),
+      key: await executeCovered('Covered key', (target) => ({ type: 'pressKey', target, key: 'Enter' })),
+    }
+    document.elementFromPoint = original
+    return { results, inputValue: input.value, selected: select.selectedOptions[0]?.text, focused: document.activeElement === focus, keydowns }
+  })
+
+  for (const action of Object.values(result.results)) {
+    expect(action).toMatchObject({ status: 'rejected', dispatch: 'not-sent', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
+  }
+  expect(result).toMatchObject({ inputValue: '', selected: 'Before', focused: false, keydowns: 0 })
+})
+
+test('recursively descends open shadow roots during action hit testing', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const host = document.createElement('div')
+    host.style.cssText = 'position:fixed;left:20px;top:20px'
+    const shadow = host.attachShadow({ mode: 'open' })
+    shadow.innerHTML = '<input aria-label="Shadow editable" style="width:160px;height:32px">'
+    document.body.append(host)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Shadow editable')!
+    const input = shadow.querySelector('input') as HTMLInputElement
+    document.elementFromPoint = () => host
+    shadow.elementFromPoint = () => input
+    const action = await runtime.execute({ type: 'input', target: target.handle, value: 'inside' })
+    return { action, value: input.value }
+  })
+
+  expect(result.action).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.value).toBe('inside')
 })
 
 test('observes without modifying the host root or iframe boundary', async ({ page }) => {

@@ -158,6 +158,10 @@ export class DomObservation {
       || ['INPUT', 'TEXTAREA'].includes(element.tagName) && Boolean((element as HTMLInputElement).readOnly)
   }
 
+  isOnActiveSurface(element: HTMLElement): boolean {
+    return this.isReachable(element, this.activeSurfaceRoots(element.ownerDocument))
+  }
+
   scrollStateFor(element: HTMLElement): PageElement['scroll'] | undefined {
     const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
     const canScrollY = Boolean(style && /auto|scroll|overlay/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 4)
@@ -395,9 +399,11 @@ export class DomObservation {
   private instrumentClosedShadowRoots(document: Document): void {
     const view = document.defaultView
     if (!view || instrumentedShadowWindows.has(view)) return
+    const ElementType = (view as unknown as { Element?: typeof Element }).Element
+    if (!ElementType?.prototype.attachShadow) return
     const hosts = new WeakSet<HTMLElement>()
     closedShadowHosts.set(view, hosts)
-    const prototype = view.Element.prototype
+    const prototype = ElementType.prototype
     const original = prototype.attachShadow
     prototype.attachShadow = function (init: ShadowRootInit): ShadowRoot {
       const shadow = original.call(this, init)
