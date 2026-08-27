@@ -7,6 +7,8 @@ export type DomExecutorResult = {
   message: string
   failure?: { code: PageActionFailureCode }
   evidence: ExecutionEvidence[]
+  dispatch?: 'sent' | 'not-sent'
+  effect?: 'satisfied' | 'not-observed' | 'not-applicable'
 }
 
 type Direction = 'up' | 'down' | 'left' | 'right'
@@ -27,7 +29,7 @@ export class DomActionExecutor {
       : mouseEvent(type)
     const events = [pointerEvent('pointerdown'), mouseEvent('mousedown'), pointerEvent('pointerup'), mouseEvent('mouseup')]
     if (!events.every((event) => hit.dispatchEvent(event))) {
-      return this.rejected('Element rejected pointer input', 'ELEMENT_NOT_INTERACTABLE')
+      return this.dispatchedUnconfirmed('Pointer input was dispatched but its effect was not confirmed')
     }
     prepared.element.focus({ preventScroll: true })
     hit.click()
@@ -48,7 +50,9 @@ export class DomActionExecutor {
     const beforeInput = InputEventType
       ? new InputEventType('beforeinput', { bubbles: true, cancelable: true, data: value, inputType: 'insertText' })
       : new Event('beforeinput', { bubbles: true, cancelable: true })
-    if (!element.dispatchEvent(beforeInput)) return this.rejected('Value was not applied', 'VALUE_NOT_APPLIED')
+    if (!element.dispatchEvent(beforeInput)) {
+      return this.dispatchedUnconfirmed('Input was dispatched but its effect was not confirmed')
+    }
     if (this.isContentEditable(element)) element.textContent = value
     else this.setNativeValue(element as HTMLInputElement | HTMLTextAreaElement, value)
     element.dispatchEvent(new Event('input', { bubbles: true }))
@@ -58,7 +62,7 @@ export class DomActionExecutor {
       : (element as HTMLInputElement | HTMLTextAreaElement).value === value
     return applied
       ? this.succeeded([...prepared.evidence, { kind: 'element-editable' }, { kind: 'event-dispatched' }, { kind: 'value-applied' }])
-      : this.rejected('Value was not applied', 'VALUE_NOT_APPLIED')
+      : this.dispatchedUnconfirmed('Input was dispatched but readback did not match', prepared.evidence)
   }
 
   async select(index: number, text: string): Promise<DomExecutorResult> {
@@ -75,7 +79,7 @@ export class DomActionExecutor {
     select.dispatchEvent(new Event('change', { bubbles: true }))
     return select.selectedOptions[0]?.text === text
       ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'selection-applied' }])
-      : this.rejected('Value was not applied', 'VALUE_NOT_APPLIED')
+      : this.dispatchedUnconfirmed('Selection was dispatched but readback did not match', prepared.evidence)
   }
 
   async scroll(index: number | undefined, direction: Direction, amount: number): Promise<DomExecutorResult> {
@@ -111,7 +115,7 @@ export class DomActionExecutor {
     prepared.element.focus({ preventScroll: true })
     return this.deepActiveElement(prepared.element.ownerDocument) === prepared.element
       ? this.succeeded([...prepared.evidence, { kind: 'focus-applied' }])
-      : this.rejected('Focus was not applied', 'FOCUS_NOT_APPLIED')
+      : this.dispatchedUnconfirmed('Focus was dispatched but its effect was not confirmed', prepared.evidence)
   }
 
   async pressKey(index: number | undefined, key: Key): Promise<DomExecutorResult> {
@@ -126,7 +130,9 @@ export class DomActionExecutor {
     const init: KeyboardEventInit = { key: eventKey, code: key === 'Space' ? 'Space' : key, bubbles: true, cancelable: true }
     const down = target.dispatchEvent(new KeyboardEventType('keydown', init))
     const up = target.dispatchEvent(new KeyboardEventType('keyup', init))
-    if (!down || !up) return this.rejected('Element rejected keyboard input', 'ELEMENT_NOT_INTERACTABLE')
+    if (!down || !up) {
+      return this.dispatchedUnconfirmed('Keyboard input was dispatched but its effect was not confirmed', prepared?.evidence)
+    }
     return this.succeeded([...(prepared?.evidence ?? []), { kind: 'event-dispatched' }])
   }
 
@@ -210,7 +216,17 @@ export class DomActionExecutor {
   }
 
   private succeeded(evidence: ExecutionEvidence[]): DomExecutorResult {
-    return { success: true, message: 'Action completed', evidence }
+    return { success: true, message: 'Action completed', evidence, dispatch: 'sent' }
+  }
+
+  private dispatchedUnconfirmed(message: string, evidence: ExecutionEvidence[] = []): DomExecutorResult {
+    return {
+      success: false,
+      message,
+      dispatch: 'sent',
+      effect: 'not-observed',
+      evidence: [...evidence, { kind: 'event-dispatched' }, { kind: 'effect-not-observed' }],
+    }
   }
 
   private rejected(message: string, code: PageActionFailureCode): DomExecutorResult {

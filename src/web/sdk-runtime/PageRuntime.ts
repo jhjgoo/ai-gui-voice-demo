@@ -7,7 +7,16 @@ import type { PageAdapter } from './PageAdapter.js'
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
 type HighlightRect = { top: number, left: number, width: number, height: number }
 type ControllerFailureCode = PageActionFailureCode
-type ControllerResult = { success: boolean, status?: 'rejected' | 'blocked' | 'unsupported', message: string, rect?: HighlightRect, failure?: { code: ControllerFailureCode }, evidence?: ExecutionEvidence[] }
+type ControllerResult = {
+  success: boolean
+  status?: 'rejected' | 'blocked' | 'unsupported'
+  message: string
+  rect?: HighlightRect
+  failure?: { code: ControllerFailureCode }
+  evidence?: ExecutionEvidence[]
+  dispatch?: 'sent' | 'not-sent'
+  effect?: 'satisfied' | 'not-observed' | 'not-applicable'
+}
 
 export type InteractiveElementSnapshot = {
   index: number
@@ -614,7 +623,7 @@ export class PageRuntime {
       const timingStart = this.logger.debugEnabled?.() ? performance.now() : undefined
       const result = await this.withAiAction(() => this.dispatch(action))
       const dispatchEndedAt = timingStart === undefined ? undefined : performance.now()
-      if (!result.success) {
+      if (!result.success && result.dispatch !== 'sent') {
         const pageResult = result.status === 'blocked'
           ? await this.observedResult('blocked', result.message, result.evidence ?? [{ kind: 'preflight-rejected' }], result.failure)
           : result.status === 'unsupported'
@@ -630,7 +639,7 @@ export class PageRuntime {
         ? this.expectedEffectSatisfied(action, observation, previousIndices, previousScrollOffsets)
         ? 'satisfied' as const
         : 'not-observed' as const
-        : undefined
+        : result.effect
       const effectCheckEndedAt = timingStart === undefined ? undefined : performance.now()
       const timing = timingStart === undefined || dispatchEndedAt === undefined || observeEndedAt === undefined || effectCheckEndedAt === undefined
         ? undefined

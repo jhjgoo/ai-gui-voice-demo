@@ -276,14 +276,25 @@ it('reports an unobserved scroll effect without rejecting the completed scroll',
   })).resolves.toMatchObject({ status: 'succeeded', effect: 'not-observed' })
 })
 
-it('returns a rejected result when input readback does not match', async () => {
+it('preserves sent dispatch when input readback does not match', async () => {
   const runtime = new PageRuntime(controller([{ index: 1, tagName: 'input', accessibleName: 'Title' }], {
-    inputText: async () => ({ success: false, message: 'Value was not applied', failure: { code: 'VALUE_NOT_APPLIED' as const } }),
+    inputText: async () => ({
+      success: false,
+      message: 'Value dispatch completed but readback did not match',
+      dispatch: 'sent' as const,
+      effect: 'not-observed' as const,
+      evidence: [{ kind: 'event-dispatched' as const }, { kind: 'effect-not-observed' as const }],
+    }),
   }))
   const observation = await runtime.observe()
 
   await expect(runtime.execute({ type: 'input', target: observation.elements[0]!.handle, value: 'x' }))
-    .resolves.toMatchObject({ status: 'rejected', failure: { code: 'VALUE_NOT_APPLIED' } })
+    .resolves.toMatchObject({
+      status: 'succeeded',
+      dispatch: 'sent',
+      effect: 'not-observed',
+      evidence: expect.arrayContaining([{ kind: 'event-dispatched' }, { kind: 'effect-not-observed' }]),
+    })
 })
 
 it('returns unsupported with a fresh observation when a legacy controller throws before reporting dispatch', async () => {
