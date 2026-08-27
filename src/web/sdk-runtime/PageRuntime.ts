@@ -30,6 +30,7 @@ export type InteractiveElementSnapshot = {
   type?: string
   parentIndex?: number
   relation?: PageElement['relation']
+  unsupportedBoundary?: PageElement['unsupportedBoundary']
   availableActions?: AvailableAction[]
   affordances?: Affordance[]
   scroll?: PageElement['scroll']
@@ -552,6 +553,7 @@ export class PageRuntime {
   private readonly elementByControllerIndex = new Map<number, PageElement>()
   private readonly safetyByElementId = new Map<string, SafetyDescriptor>()
   private readonly markerByElementId = new Map<string, string | undefined>()
+  private readonly boundaryByElementId = new Map<string, NonNullable<PageElement['unsupportedBoundary']>>()
   private readonly scrollOffsetsByControllerIndex = new Map<number, { x: number, y: number }>()
   private pageMarker: string | undefined
   private latestObservation: PageObservation | undefined
@@ -567,7 +569,7 @@ export class PageRuntime {
     const [state, snapshots] = await Promise.all([this.controller.getBrowserState(), this.controller.getInteractiveElements()])
     this.pageRevision += 1
     this.observationId = `observation-${this.pageRevision}`
-    this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.scrollOffsetsByControllerIndex.clear()
+    this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.scrollOffsetsByControllerIndex.clear()
     this.pageMarker = await this.controller.getPageMarker?.()
     const records = await Promise.all(snapshots.map(async (snapshot) => {
       const elementId = `handle-${++this.nextElementId}`
@@ -580,6 +582,7 @@ export class PageRuntime {
       this.actionsByElementId.set(elementId, this.actionsForSnapshot(snapshot))
       this.safetyByElementId.set(elementId, { tag: snapshot.tagName.toLowerCase(), role: snapshot.role, accessibleName: snapshot.accessibleName, value: typeof snapshot.value === 'string' ? snapshot.value : undefined, type: snapshot.type })
       this.markerByElementId.set(elementId, await this.controller.getElementMarker?.(snapshot.index))
+      if (snapshot.unsupportedBoundary) this.boundaryByElementId.set(elementId, snapshot.unsupportedBoundary)
       if (snapshot.scrollOffset) this.scrollOffsetsByControllerIndex.set(snapshot.index, snapshot.scrollOffset)
       return { handle, snapshot }
     }))
@@ -592,6 +595,7 @@ export class PageRuntime {
       ...(snapshot.parentIndex !== undefined && handlesByIndex.get(snapshot.parentIndex)
         ? { parentHandle: handlesByIndex.get(snapshot.parentIndex), relation: snapshot.relation ?? 'contains' as const }
         : {}),
+      ...(snapshot.unsupportedBoundary ? { unsupportedBoundary: snapshot.unsupportedBoundary } : {}),
       ...(snapshot.value !== undefined ? { value: snapshot.value } : {}),
       ...(snapshot.state ? { state: snapshot.state } : {}),
       affordances: this.affordancesForSnapshot(snapshot),
@@ -628,6 +632,10 @@ export class PageRuntime {
     const evidence = target && this.logger.debugEnabled?.()
       ? await this.controller.getElementDebugInfo?.(this.indexByElementId.get(target.elementId) ?? -1) : undefined
     if (!await this.isCurrent(target) || !await this.isCurrent(effectTarget)) return this.logExecution(action, await this.observedResult('stale', 'Element handle is no longer current', [{ kind: 'preflight-rejected' }]), evidence)
+    const boundary = target ? this.boundaryByElementId.get(target.elementId) : undefined
+    if (boundary) return this.logExecution(action, await this.observedResult(
+      'unsupported', 'The target is inside an unsupported DOM boundary', [{ kind: 'unsupported-boundary' }], boundary,
+    ), evidence)
     if (target && !this.actionsByElementId.get(target.elementId)?.includes(action.type)) {
       return this.logExecution(action, await this.rejectedResult('Element does not support this action', this.unsupportedActionCode(action.type, target.elementId), [{ kind: 'preflight-rejected' }]), evidence)
     }
@@ -684,7 +692,7 @@ export class PageRuntime {
     const index = this.controller.getElementIndex?.(target)
     const elementId = index === undefined ? undefined : [...this.indexByElementId.entries()].find(([, value]) => value === index)?.[0]
     const name = elementId ? this.nameByElementId.get(elementId) : undefined
-    this.pageRevision += 1; this.observationId = ''; this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.pageMarker = undefined; this.latestObservation = undefined
+    this.pageRevision += 1; this.observationId = ''; this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.pageMarker = undefined; this.latestObservation = undefined
     return { pageRevision: this.pageRevision, target: { elementId: elementId ?? `takeover-${crypto.randomUUID()}`, ...(name ? { name } : {}) } }
   }
 

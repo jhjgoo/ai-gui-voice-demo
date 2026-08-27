@@ -475,6 +475,19 @@ export class AgentCore {
           observation: context.latestObservation,
         })
       }
+      if (observedTarget?.unsupportedBoundary) {
+        this.activity(context, `需要用户接管：${progress.completed}\n目标位于当前运行时不支持的页面边界`)
+        this.waitForUser(context, '目标位于当前运行时不支持的页面边界，请用户接管后继续')
+        return resultText({
+          status: 'unsupported',
+          message: '目标位于当前运行时不支持的页面边界',
+          dispatch: 'not-sent',
+          effect: 'not-applicable',
+          failure: observedTarget.unsupportedBoundary,
+          evidence: [{ kind: 'unsupported-boundary' }],
+          observation: context.latestObservation,
+        })
+      }
       const pageScroll = action.type === 'scroll' && !action.target
       if (!pageScroll && (!action.target || !observedTarget?.affordances?.some(({ action: available }) => available === action.type))) {
         this.activity(context, `未执行：${progress.completed}\n证据：目标未声明 ${action.type} affordance`)

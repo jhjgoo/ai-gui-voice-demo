@@ -363,6 +363,48 @@ it('hands unsupported execution back to the user', async () => {
   expect(statuses).toContain('waiting_user')
 })
 
+it('hands an observed unsupported DOM boundary back without requesting execution', async () => {
+  const current = observation()
+  current.elements = [{
+    ...current.elements[0]!,
+    tagName: 'iframe',
+    affordances: [],
+    availableActions: [],
+    unsupportedBoundary: { code: 'CROSS_ORIGIN_FRAME' },
+  }]
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-boundary' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: current.elements[0]!.handle }, reason: '尝试进入外部内容。',
+      }, id: 'execute-boundary' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const statuses: string[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    undefined,
+    undefined,
+    (status) => statuses.push(status),
+  )
+
+  const running = core.run(context)
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[0]!.requestId,
+    type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: current } },
+  })).toBe(true)
+  await running
+
+  expect(requests).toHaveLength(1)
+  expect(context.waitingForUser).toBe(true)
+  expect(statuses).toContain('waiting_user')
+})
+
 it('does not expose business confirmation behavior from AgentCore', () => {
   const core = new AgentCore()
   expect('registerRuntimeConfirmation' in core).toBe(false)

@@ -13,6 +13,7 @@ export type DomElementSnapshot = {
   type?: string
   parentIndex?: number
   relation?: PageElement['relation']
+  unsupportedBoundary?: PageElement['unsupportedBoundary']
   affordances: Affordance[]
   availableActions: AvailableAction[]
   scroll?: PageElement['scroll']
@@ -32,26 +33,32 @@ const widgetRoles = new Set([
   ...keyRoles, 'menubar', 'tablist', 'slider', 'spinbutton', 'row', 'dialog', 'alertdialog',
 ])
 const structuralRoles = new Set(['listbox', 'menu', 'tree', 'grid', 'menubar', 'tablist', 'dialog', 'alertdialog'])
+const closedShadowHosts = new WeakMap<Window, WeakSet<HTMLElement>>()
+const instrumentedShadowWindows = new WeakSet<Window>()
 
 export class DomObservation {
   private readonly stableIds = new WeakMap<HTMLElement, number>()
   private nextStableId = 0
   private observed: ObservedDomElement[] = []
+  private readonly unsupportedBoundaries = new WeakMap<HTMLElement, NonNullable<PageElement['unsupportedBoundary']>>()
 
-  constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
+  constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {
+    this.instrumentClosedShadowRoots(document)
+  }
 
   observe(): ObservedDomElement[] {
     const documents = this.collectDocuments()
     const allElements = documents.flatMap(({ document, key }) =>
       this.collectComposedElements(document).map((element) => ({ document, documentKey: key, element })))
     const candidates = allElements.filter(({ document, element }) => {
-      const modal = this.modalSurface(document)
-      if (this.isReachable(element, modal) && this.affordancesFor(element, document).length > 0) return true
+      const surfaces = this.activeSurfaceRoots(document)
+      if (this.unsupportedBoundaries.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
+      if (this.isReachable(element, surfaces) && this.affordancesFor(element, document).length > 0) return true
       return structuralRoles.has(element.getAttribute('role') ?? '')
         && element.isConnected
         && !this.inRuntimeRoot(element)
         && !element.closest?.('[hidden], [inert], [aria-hidden="true"]')
-        && (!modal || this.composedContains(modal, element))
+        && (!surfaces.length || surfaces.some((surface) => this.composedContains(surface, element)))
     })
     const indexByElement = new Map(candidates.map(({ element }, index) => [element, index]))
     this.observed = candidates.map(({ document, documentKey, element }, index) => ({
@@ -75,8 +82,8 @@ export class DomObservation {
   }
 
   pageMarker(): string {
-    const modal = this.modalSurface(this.document)
-    return `${this.document.defaultView?.location.href ?? this.document.location.href}|${modal ? this.stableId(modal) : ''}`
+    const surfaces = this.activeSurfaceRoots(this.document)
+    return `${this.document.defaultView?.location.href ?? this.document.location.href}|${surfaces.map((surface) => this.stableId(surface)).join(',')}`
   }
 
   elementMarker(index: number): string | undefined {
@@ -172,9 +179,16 @@ export class DomObservation {
       for (const element of this.collectComposedElements(current.document)) {
         if (element.tagName !== 'IFRAME') continue
         try {
-          const child = (element as HTMLIFrameElement).contentDocument
+          const frame = element as HTMLIFrameElement
+          const source = frame.getAttribute('src')
+          if (source && new URL(source, current.document.baseURI).origin !== current.document.location.origin) {
+            this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' })
+            continue
+          }
+          const child = frame.contentDocument
           if (child?.documentElement) documents.push({ document: child, key: `${current.key}/frame-${this.stableId(element)}` })
-        } catch { /* Cross-origin frames remain an explicit browser boundary. */ }
+          else this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' })
+        } catch { this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' }) }
       }
     }
     return documents
@@ -187,6 +201,9 @@ export class DomObservation {
       if (visited.has(element)) return
       visited.add(element)
       elements.push(element)
+      if (document.defaultView && closedShadowHosts.get(document.defaultView)?.has(element)) {
+        this.unsupportedBoundaries.set(element, { code: 'CLOSED_SHADOW_ROOT' })
+      }
       const shadow = element.shadowRoot?.mode === 'open' ? element.shadowRoot : undefined
       if (shadow) {
         for (const child of [...shadow.children] as HTMLElement[]) visit(child)
@@ -205,15 +222,27 @@ export class DomObservation {
     return elements
   }
 
-  private modalSurface(document: Document): HTMLElement | undefined {
-    return this.collectComposedElements(document)
-      .filter((element) => element.tagName === 'DIALOG' && element.matches?.(':modal'))
-      .filter((element) => this.isVisible(element)).at(-1)
+  private activeSurfaceRoots(document: Document): HTMLElement[] {
+    const elements = this.collectComposedElements(document)
+    const popovers = elements.filter((element) => this.isVisible(element) && this.matches(element, ':popover-open'))
+    const nativeModal = elements.filter((element) => element.tagName === 'DIALOG'
+      && this.matches(element, ':modal') && this.isVisible(element)).at(-1)
+    if (nativeModal) return [nativeModal, ...popovers.filter((popover) => !this.composedContains(nativeModal, popover))]
+    const custom = elements.filter((element) => ['dialog', 'alertdialog'].includes(element.getAttribute('role') ?? '')
+      && element.getAttribute('aria-modal') === 'true' && this.isVisible(element))
+      .map((dialog) => this.blockingRoot(dialog)).filter((root): root is HTMLElement => Boolean(root)).at(-1)
+    if (!custom) return []
+    const customZ = this.zIndex(custom)
+    const portals = elements.filter((element) => !this.composedContains(custom, element)
+      && ['listbox', 'menu', 'tree', 'grid'].includes(element.getAttribute('role') ?? '')
+      && this.isVisible(element) && this.hitTestContained(element) && this.zIndex(element) > customZ)
+      .sort((left, right) => this.zIndex(left) - this.zIndex(right))
+    return [custom, ...portals]
   }
 
-  private isReachable(element: HTMLElement, modal: HTMLElement | undefined): boolean {
+  private isReachable(element: HTMLElement, surfaces: HTMLElement[]): boolean {
     if (this.inRuntimeRoot(element) || !this.isVisible(element)) return false
-    return !modal || this.composedContains(modal, element)
+    return !surfaces.length || surfaces.some((surface) => this.composedContains(surface, element))
   }
 
   private snapshot(
@@ -253,11 +282,13 @@ export class DomObservation {
       availableActions: [...new Set(affordances.map(({ action }) => action))],
       ...(scroll ? { scroll, scrollOffset: { x: element.scrollLeft, y: element.scrollTop } } : {}),
       ...(relation ? { parentIndex: relation.parentIndex, relation: relation.relation } : {}),
+      ...(this.unsupportedBoundaries.get(element) ? { unsupportedBoundary: this.unsupportedBoundaries.get(element) } : {}),
     }
   }
 
   private affordancesFor(element: HTMLElement, document: Document): Affordance[] {
-    if (!this.isReachable(element, this.modalSurface(document)) || this.isDisabled(element)) return []
+    if (this.unsupportedBoundaries.has(element)
+      || !this.isReachable(element, this.activeSurfaceRoots(document)) || this.isDisabled(element)) return []
     const affordances: Affordance[] = []
     const tag = element.tagName.toLowerCase()
     const role = element.getAttribute('role')
@@ -329,6 +360,51 @@ export class DomObservation {
     const { left, top, width, height } = element.getBoundingClientRect()
     const hit = element.ownerDocument.elementFromPoint?.(left + width / 2, top + height / 2)
     return Boolean(hit && this.composedContains(element, hit as HTMLElement))
+  }
+
+  private blockingRoot(dialog: HTMLElement): HTMLElement | undefined {
+    const view = dialog.ownerDocument.defaultView
+    if (!view) return undefined
+    let root: HTMLElement | undefined = dialog
+    while (root) {
+      const rect = root.getBoundingClientRect()
+      const coversViewport = rect.width * rect.height >= view.innerWidth * view.innerHeight * 0.8
+      if (coversViewport) {
+        const points = [[2, 2], [view.innerWidth - 2, 2], [2, view.innerHeight - 2], [view.innerWidth - 2, view.innerHeight - 2]] as const
+        const containedHits = points.filter(([x, y]) => {
+          const hit = root!.ownerDocument.elementFromPoint?.(x, y)
+          return Boolean(hit && this.composedContains(root!, hit as HTMLElement))
+        }).length
+        if (containedHits >= 3) return root
+      }
+      root = this.composedParent(root)
+    }
+    return undefined
+  }
+
+  private zIndex(element: HTMLElement): number {
+    const value = element.ownerDocument.defaultView?.getComputedStyle?.(element).zIndex
+    const parsed = Number.parseInt(value ?? '', 10)
+    return Number.isFinite(parsed) ? parsed : 0
+  }
+
+  private matches(element: HTMLElement, selector: string): boolean {
+    try { return Boolean(element.matches?.(selector)) } catch { return false }
+  }
+
+  private instrumentClosedShadowRoots(document: Document): void {
+    const view = document.defaultView
+    if (!view || instrumentedShadowWindows.has(view)) return
+    const hosts = new WeakSet<HTMLElement>()
+    closedShadowHosts.set(view, hosts)
+    const prototype = view.Element.prototype
+    const original = prototype.attachShadow
+    prototype.attachShadow = function (init: ShadowRootInit): ShadowRoot {
+      const shadow = original.call(this, init)
+      if (init.mode === 'closed') hosts.add(this as HTMLElement)
+      return shadow
+    }
+    instrumentedShadowWindows.add(view)
   }
 
   private hasRepeatedSibling(element: HTMLElement): boolean {

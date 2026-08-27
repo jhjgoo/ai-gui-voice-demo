@@ -77,6 +77,29 @@ it('derives compatible available actions from closed affordance evidence', () =>
   })).toThrow()
 })
 
+it('parses explicit unsupported DOM boundaries without fabricating affordances', () => {
+  const handle = {
+    documentId: 'doc-1', observationId: 'obs-1', pageRevision: 2, elementId: 'frame-1',
+  }
+  const parsed = pageObservationSchema.parse({
+    ...observation,
+    elements: [{
+      handle,
+      tagName: 'iframe',
+      role: 'iframe',
+      accessibleName: 'External content',
+      unsupportedBoundary: { code: 'CROSS_ORIGIN_FRAME' },
+      affordances: [],
+    }],
+  })
+
+  expect(parsed.elements[0]).toMatchObject({
+    unsupportedBoundary: { code: 'CROSS_ORIGIN_FRAME' },
+    affordances: [],
+    availableActions: [],
+  })
+})
+
 it('accepts only the supported pressKey keys', () => {
   const target = {
     documentId: 'doc-1', observationId: 'obs-1', pageRevision: 2, elementId: 'target-1',

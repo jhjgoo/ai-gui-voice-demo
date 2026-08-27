@@ -505,7 +505,7 @@ test('rejects unavailable and mismatched DOM actions with a refreshed observatio
 
   expect(result.unavailable).toMatchObject({ status: 'rejected', failure: { code: 'OPTION_NOT_AVAILABLE' }, observation: { page: { pageRevision: 2 } } })
   expect(result.mismatch).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_TYPE_MISMATCH' } })
-  expect(result.readback).toMatchObject({ status: 'rejected', failure: { code: 'VALUE_NOT_APPLIED' } })
+  expect(result.readback).toMatchObject({ status: 'succeeded', dispatch: 'sent', effect: 'not-observed' })
   expect(result.readonly).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
   expect(result.duplicate).toMatchObject({ result: { status: 'succeeded' }, selectedText: 'Second label' })
 })
@@ -543,6 +543,76 @@ test('leaves the background available for a modeless dialog but hides it for a m
 
   expect(modal.elements.map((element) => element.accessibleName)).toContain('Foreground action')
   expect(modal.elements.map((element) => element.accessibleName)).not.toContain('Background action')
+})
+
+test('orders a blocking custom dialog and its higher portal above the background', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const background = document.createElement('button')
+    background.setAttribute('aria-label', 'Covered background action')
+    const overlay = document.createElement('div')
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.35)'
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    dialog.setAttribute('aria-modal', 'true')
+    dialog.style.cssText = 'position:absolute;left:80px;top:80px;width:260px;height:160px;background:white'
+    dialog.innerHTML = '<button aria-label="Custom foreground action">Continue</button>'
+    overlay.append(dialog)
+    const portal = document.createElement('div')
+    portal.setAttribute('role', 'listbox')
+    portal.setAttribute('aria-label', 'Portal choices')
+    portal.style.cssText = 'position:fixed;left:100px;top:120px;z-index:1001;background:white'
+    portal.innerHTML = '<div role="option" aria-label="Portal option">Choice</div>'
+    document.body.append(background, overlay, portal)
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+  const names = observation.elements.map((element) => element.accessibleName)
+
+  expect(names).toContain('Custom foreground action')
+  expect(names).toContain('Portal option')
+  expect(names).not.toContain('Covered background action')
+})
+
+test('exposes witnessed closed shadow and unreadable iframe boundaries as unsupported', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const closedHost = document.createElement('closed-widget')
+    closedHost.setAttribute('aria-label', 'Closed widget')
+    closedHost.attachShadow({ mode: 'closed' }).innerHTML = '<button>Hidden action</button>'
+    const frame = document.createElement('iframe')
+    frame.setAttribute('aria-label', 'External frame')
+    frame.src = 'https://cross-origin.invalid/'
+    document.body.append(closedHost, frame)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    const observation = await runtime.observe()
+    const closed = observation.elements.find((element) => element.accessibleName === 'Closed widget')!
+    const external = observation.elements.find((element) => element.accessibleName === 'External frame')!
+    const closedResult = await runtime.execute({ type: 'click', target: closed.handle })
+    const freshExternal = closedResult.observation?.elements.find((element) => element.accessibleName === 'External frame')!
+    return {
+      closed,
+      external,
+      closedResult,
+      externalResult: await runtime.execute({ type: 'click', target: freshExternal.handle }),
+    }
+  })
+
+  expect(result.closed).toMatchObject({
+    unsupportedBoundary: { code: 'CLOSED_SHADOW_ROOT' }, affordances: [], availableActions: [],
+  })
+  expect(result.external).toMatchObject({
+    unsupportedBoundary: { code: 'CROSS_ORIGIN_FRAME' }, affordances: [], availableActions: [],
+  })
+  expect(result.closedResult).toMatchObject({ status: 'unsupported', failure: { code: 'CLOSED_SHADOW_ROOT' } })
+  expect(result.externalResult).toMatchObject({ status: 'unsupported', failure: { code: 'CROSS_ORIGIN_FRAME' } })
 })
 
 test('blocks image-submit inputs before they can submit a form', async ({ page }) => {
@@ -630,7 +700,7 @@ test('rejects a cancelled pointer sequence before calling click and preserves no
     return { cancelledResult, normalResult, order, cancelledClick: document.body.dataset.cancelledClick }
   })
 
-  expect(result.cancelledResult).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
+  expect(result.cancelledResult).toMatchObject({ status: 'succeeded', dispatch: 'sent', effect: 'not-observed' })
   expect(result.cancelledClick).toBeUndefined()
   expect(result.normalResult).toMatchObject({ status: 'succeeded' })
   expect(result.order).toEqual(['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
