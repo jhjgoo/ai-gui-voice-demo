@@ -9,6 +9,7 @@ export type PageAdapterSupplement = {
 export type PageAdapter = {
   platform?: string
   supplement?(element: Element, current: Required<Pick<PageAdapterSupplement, 'role' | 'affordances'>> & { accessibleName?: string }): PageAdapterSupplement | undefined
+  plan?(action: RuntimePageAction, observation: PageObservation): PageAdapterPrimitive[] | undefined
 }
 
 export type PageAdapterPrimitive = (observation: PageObservation) => RuntimePageAction | undefined
@@ -33,7 +34,7 @@ export const loadPageAdapter = (
   const existing = loadedAdapters.get(document)
   if (existing) return existing
   const loading = load()
-    .then((adapter) => typeof adapter.supplement === 'function' ? adapter : undefined)
+    .then((adapter) => typeof adapter.supplement === 'function' || typeof adapter.plan === 'function' ? adapter : undefined)
     .catch(() => undefined)
   loadedAdapters.set(document, loading)
   return loading
@@ -43,8 +44,9 @@ export const executePageAdapterPlan = async (
   core: PageCore,
   primitives: PageAdapterPrimitive[],
   genericFallback?: () => Promise<PageActionResult>,
+  initialObservation?: PageObservation,
 ): Promise<PageAdapterPlanResult> => {
-  let observation = await core.observe()
+  let observation = initialObservation ?? await core.observe()
   let dispatched = false
   let latest: PageActionResult | undefined
   for (const primitive of primitives) {

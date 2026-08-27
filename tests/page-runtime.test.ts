@@ -3,6 +3,7 @@ import { PageRuntime, type InteractiveElementSnapshot } from '../src/web/sdk-run
 import type { RuntimeLogger } from '../src/web/sdk-runtime/RuntimeLogger.js'
 import { executePageAdapterPlan, loadPageAdapter } from '../src/web/sdk-runtime/PageAdapter.js'
 import type { PageActionResult, PageObservation } from '../src/shared/page-protocol.js'
+import type { PageAdapter } from '../src/web/sdk-runtime/PageAdapter.js'
 
 const browserState = (content = 'Readable page context') => ({
   url: 'http://127.0.0.1:5173/', title: 'Sample page', header: '', content, footer: '',
@@ -357,6 +358,48 @@ it('never invokes generic fallback after an adapter primitive was dispatched', a
 
   expect(result).toMatchObject({ handled: true, result: { status: 'rejected' } })
   expect(fallback).not.toHaveBeenCalled()
+})
+
+it('executes a production adapter plan with fresh observations between Core primitives', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const plan = vi.fn<NonNullable<PageAdapter['plan']>>(() => [
+    (current) => ({ type: 'click', target: current.elements[0]!.handle }),
+    (current) => ({ type: 'click', target: current.elements[0]!.handle }),
+  ])
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Logical action', availableActions: ['click'],
+  }], { clickElement }), undefined, undefined, { plan })
+  const first = await runtime.observe()
+
+  const result = await runtime.execute({ type: 'click', target: first.elements[0]!.handle })
+
+  expect(plan).toHaveBeenCalledWith(
+    expect.objectContaining({ type: 'click', target: first.elements[0]!.handle }),
+    first,
+  )
+  expect(clickElement).toHaveBeenCalledTimes(2)
+  expect(result).toMatchObject({ status: 'succeeded', observation: { page: { pageRevision: 3 } } })
+})
+
+it('does not replay the generic action after a production adapter primitive dispatches', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'generic clicked' }))
+  const focusElement = vi.fn(async () => ({ success: true, message: 'adapter focused' }))
+  const adapter: PageAdapter = {
+    plan: () => [
+      (current) => ({ type: 'focus', target: current.elements[0]!.handle }),
+      () => undefined,
+    ],
+  }
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Logical action', availableActions: ['click', 'focus'],
+  }], { clickElement, focusElement }), undefined, undefined, adapter)
+  const first = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'click', target: first.elements[0]!.handle }))
+    .resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+
+  expect(focusElement).toHaveBeenCalledOnce()
+  expect(clickElement).not.toHaveBeenCalled()
 })
 
 it('isolates adapter loading failure to the current document', async () => {

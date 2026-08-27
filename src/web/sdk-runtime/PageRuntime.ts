@@ -2,7 +2,7 @@ import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, Pag
 import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
 import { DomActionExecutor } from './DomActionExecutor.js'
-import type { PageAdapter } from './PageAdapter.js'
+import { executePageAdapterPlan, type PageAdapter } from './PageAdapter.js'
 
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
 type HighlightRect = { top: number, left: number, width: number, height: number }
@@ -554,11 +554,13 @@ export class PageRuntime {
   private readonly markerByElementId = new Map<string, string | undefined>()
   private readonly scrollOffsetsByControllerIndex = new Map<number, { x: number, y: number }>()
   private pageMarker: string | undefined
+  private latestObservation: PageObservation | undefined
 
   constructor(
     private readonly controller: PageControllerPort,
     private readonly withAiAction: AiActionWindow = (fn) => fn(),
     private readonly logger: RuntimeLogger = createRuntimeLogger(),
+    private readonly adapter?: PageAdapter,
   ) {}
 
   async observe(): Promise<PageObservation> {
@@ -601,11 +603,24 @@ export class PageRuntime {
       this.elementByControllerIndex.set(records[index]!.snapshot.index, elements[index]!)
     }
     const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title }, state: 'ready' as const, content: [state.header, state.content, state.footer].filter(Boolean).join('\n'), elements, validationErrors: [] }
+    this.latestObservation = observation
     this.logger.debug('page.observe', { observation })
     return observation
   }
 
   async execute(action: RuntimePageAction): Promise<PageActionResult> {
+    const primitives = this.latestObservation && this.adapter?.plan?.(action, this.latestObservation)
+    if (!primitives?.length) return this.executeCore(action)
+    const planned = await executePageAdapterPlan(
+      { observe: () => this.observe(), execute: (primitive) => this.executeCore(primitive) },
+      primitives,
+      () => this.executeCore(action),
+      this.latestObservation,
+    )
+    return planned.result ?? this.executeCore(action)
+  }
+
+  private async executeCore(action: RuntimePageAction): Promise<PageActionResult> {
     const target = action.target
     const effectTarget = action.expectedEffect && 'target' in action.expectedEffect ? action.expectedEffect.target : undefined
     const previousIndices = new Map(this.indexByElementId)
@@ -669,7 +684,7 @@ export class PageRuntime {
     const index = this.controller.getElementIndex?.(target)
     const elementId = index === undefined ? undefined : [...this.indexByElementId.entries()].find(([, value]) => value === index)?.[0]
     const name = elementId ? this.nameByElementId.get(elementId) : undefined
-    this.pageRevision += 1; this.observationId = ''; this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.pageMarker = undefined
+    this.pageRevision += 1; this.observationId = ''; this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.pageMarker = undefined; this.latestObservation = undefined
     return { pageRevision: this.pageRevision, target: { elementId: elementId ?? `takeover-${crypto.randomUUID()}`, ...(name ? { name } : {}) } }
   }
 
@@ -813,4 +828,4 @@ export const createPageRuntime = async (
   withAiAction?: AiActionWindow,
   logger?: RuntimeLogger,
   adapter?: PageAdapter,
-): Promise<PageRuntime> => new PageRuntime(new SameDocumentController(document, adapter), withAiAction, logger)
+): Promise<PageRuntime> => new PageRuntime(new SameDocumentController(document, adapter), withAiAction, logger, adapter)
