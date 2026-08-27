@@ -33,6 +33,7 @@ P0 需要完成：
 7. 增加通用 `pressKey`，支持 ARIA 复合控件的标准键盘交互。
 8. 让 AgentCore 消费动作证据和结构关系，失败后重新观察、重新规划，不盲目重放旧动作。
 9. 建立 fixture 与 benchmark，用实测数据校准发现率、动作成功率和端到端完成率。
+10. 将现有 `/runtime` 升级为可切换原生基线与复杂 DOM 的攻防靶场，并让 Agent、Scripted 在 Generic 与 Adapter-assisted 两种执行配置下使用同一完成条件。
 
 ### 2.2 成功标准
 
@@ -54,6 +55,7 @@ P0 不包含：
 
 - Maycur selector、class token、字段名、表单编码或业务词规则；
 - Maycur Page Adapter、Maycur Task Compiler 或 Component Driver 的实现；
+- 将 Demo Page Adapter 仿真包当作生产 Maycur Adapter，或把它打入正式 SDK IIFE；
 - CDP、浏览器扩展、Playwright 注入、桌面自动化或视觉模型；
 - closed Shadow DOM、跨域 iframe、Canvas 内部元素和浏览器 chrome；
 - 依赖 trusted user activation 的上传、剪贴板、支付、弹窗等动作；
@@ -328,11 +330,12 @@ P0 先保证正确性，再通过 benchmark 限定成本：
 
 ## 13. Adapter 扩展缝
 
-本里程碑只固定边界，不实现 Adapter：
+本里程碑固定生产 Adapter 边界，并只实现一个 fixture-scoped 的 Demo Page Adapter 来验证该边界：
 
 - **Maycur Page Adapter** 位于浏览器侧，识别 Maycur 组件、surface、loading 和可见错误，并将复杂 DOM 归一化为逻辑控件；它不持有 `FormSession`。
 - **Maycur Task Compiler** 位于服务端 Scripted 路径，将 `FormSession` 编译为页面意图；它不直接操作 DOM。
 - **Component Driver** 位于 Page Adapter 内部，为 CityPicker、DatePicker、Select、Subform 等组件族生成受控动作计划。
+- **Demo Page Adapter** 只识别本项目 adversarial fixture 的自定义组件，用于仿真 Page Adapter 和 Component Driver 的协作方式；它不得进入正式 IIFE 构建产物，也不代表 Maycur 适配已经完成。
 
 未来 Adapter 只能通过两条缝参与：
 
@@ -345,9 +348,96 @@ Adapter 不直接派发 DOM 事件。只有在尚未执行任何原子动作时�
 
 本节取代 2026-08-19 Platform Adapter 设计中“Adapter 直接 `execute()` DOM 动作”的部分；旧设计的受信加载、独立发布和失败隔离原则继续有效。服务端现有 Demo Maycur FormSession parser 是 Maycur Task Compiler 的前身，不等同于浏览器侧 Maycur Page Adapter。
 
-## 14. 测试与 Benchmark
+## 14. `/runtime` 攻防靶场
 
-### 14.1 Fixture 家族
+### 14.1 页面场景
+
+不新增第二套 Demo 应用。现有 `/runtime` 继续承载同一张费用表单，通过 URL 参数选择 DOM 实现：
+
+```text
+/runtime?fixture=baseline&adapter=off
+/runtime?fixture=adversarial&adapter=off
+/runtime?fixture=adversarial&adapter=demo
+```
+
+- `fixture=baseline`：保留当前原生 input、select 和 dialog，作为基础回归；
+- `fixture=adversarial`：保持相同字段、候选值和完成条件，只替换为复杂、非原生组件；
+- `adapter=off`：只使用 Generic DOM Affordance Runtime；
+- `adapter=demo`：在相同 SDK Core 上启用 Demo Page Adapter；
+- 无参数时默认 `fixture=adversarial&adapter=off`，优先暴露通用能力缺口。
+
+Demo Page Adapter 由 `/runtime` 宿主集成通过本地受信 dynamic import 注入，URL 参数只选择已编译的 `off/demo` 配置；AgentCore 不能提供模块 URL。`baseline + adapter=demo` 不列入固定回归矩阵，因为它不能提供额外设计信息。页面只显示当前 fixture 与 adapter 状态，不增加独立的实验控制台。
+
+### 14.2 Adversarial 组件矩阵
+
+复杂场景保持一条真实、连续的填单路径：
+
+| 逻辑字段/动作 | Adversarial DOM 实现 | 主要验证点 |
+| --- | --- | --- |
+| 报销标题 | React controlled input，输入后局部重渲染 | native setter、回读、stale handle |
+| 法人实体 | 自定义 combobox + Portal listbox | surface、controls/owns、option 选择 |
+| 费用承担部门 | 可展开 tree/treeitem | declared action、pressKey、层级关系 |
+| 项目 | 异步搜索 + 虚拟列表 | 重新观察、真实滚动容器、虚拟项替换 |
+| 币种 | 无 ARIA 的命名卡片组 | inferred click、重复结构、错误点击控制 |
+| 添加费用明细 | 无原生 button 的命名 tile | 单例局部边界、hit test |
+| 明细容器 | 自定义 Modal + 遮罩，不使用 `<dialog>` | active surface、Portal、背景阻断 |
+| 费用类型 | 无语义重复卡片 | inferred 候选与文本选择 |
+| 日期 | 自定义 date picker + grid | 打开后重观察、grid/cell、pressKey/click |
+| 金额 | 格式化 controlled input | value setter、格式化后的局部验证 |
+| 说明 | `contenteditable` | 通用文本输入与回读 |
+| 保存明细 | 短暂 loading，关闭 Modal 并重渲染列表 | 动作已派发、异步效果、新 observation |
+
+open Shadow DOM、同源 iframe 和跨域 iframe 不硬塞入主填单路径；它们继续由专用浏览器 fixture 覆盖，避免把 Demo 变成脱离真实业务页面的组件陈列页。
+
+### 14.3 两种规划方式、一条执行主干
+
+未来生产形态和 Demo 仿真保持同构：
+
+```text
+Scripted: FormSession → Demo Task Compiler → PageIntent ┐
+                                                        ├→ Page Adapter / Component Driver
+Agent:    自然语言 → LLM → PageIntent                  ┘  → SDK Core → 页面
+```
+
+- Agent 和 Scripted 的区别只存在于 PageIntent 之前；
+- Scripted 不再写死目标一定是原生 `select`，也不保存 CSS selector 或旧 handle；
+- Demo Task Compiler 负责把 Demo FormSession 转为“设置字段、选择候选、打开/保存明细”等页面意图；
+- `adapter=off` 时，通用 Scripted Executor 根据当前 affordance 将 PageIntent 分解为 click/input/select/pressKey/scroll；
+- `adapter=demo` 时，Agent 与 Scripted 共同复用 Demo Page Adapter 的归一化控件和 Component Driver；
+- Component Driver 只生成 SDK Core 动作原语和后置条件，不直接调用 React state、DOM selector、测试 API 或 `dispatchEvent()`；
+- 任一原子动作执行后都必须读取 fresh observation，Adapter 不得返回未处理并让 Generic Runtime 重做。
+
+Demo Page Adapter 可以了解 adversarial fixture 的组件结构，正如未来 Maycur Page Adapter 可以了解 Maycur 组件；它不能读取 FormSession、任务文本或预期答案。这样才能独立测量 Adapter 带来的执行提升，而不是让脚本模式走隐藏捷径。
+
+### 14.4 统一完成契约
+
+所有固定回归使用同一份输入数据和完成条件：
+
+- 主表字段值全部等于预期 FormSession；
+- 费用明细数量、类型、日期、金额和说明一致；
+- 明细 Modal 已关闭，页面不存在可见 validation error；
+- 最终提交按钮未被自动触发；
+- 任务状态到达 ready-for-submit，而非仅“最后一个动作已发送”。
+
+E2E 可以读取 Demo 应用内部 state 进行确定性断言，但该 state 不进入 PageObservation、不暴露给 AgentCore，也不能被 Scripted Runner 或 Adapter 访问。用户可见页面同时展示最终值，便于手工验收。
+
+### 14.5 固定回归矩阵
+
+P0 只保留六条有区分度的路径：
+
+| Fixture | Adapter | Agent | Scripted | 目的 |
+| --- | --- | --- | --- | --- |
+| baseline | off | 必跑 | 必跑 | 基础协议与表单回归 |
+| adversarial | off | 必跑 | 必跑 | Generic Runtime 能力上限 |
+| adversarial | demo | 必跑 | 必跑 | Adapter uplift 与完整生产链路仿真 |
+
+每次运行记录完成状态、动作数、重新观察次数、rejected/stale 次数、用户接管次数和总耗时。`adapter=demo` 必须达到相同完成契约，且不得比 `adapter=off` 增加技术失败；动作数和耗时只记录基线，不在没有数据前设置伪精确门槛。
+
+Scripted 六条中的三条路径进入默认 CI。Agent 三条路径由确定性模型桩覆盖循环和协议回归，并由真实模型 opt-in E2E 在里程碑验收时执行；真实模型调用不进入每次 PR 的默认 CI，避免把网络、配额和模型波动误判为 DOM 回归。
+
+## 15. 测试与 Benchmark
+
+### 15.1 Fixture 家族
 
 至少建立以下无业务 fixture：
 
@@ -360,16 +450,17 @@ Adapter 不直接派发 DOM 事件。只有在尚未执行任何原子动作时�
 7. 编辑行为：React controlled input、contenteditable、只读、disabled、输入回读失败；
 8. 负例：大布局容器、装饰文本、不可见节点、SDK 自身 UI、trusted activation。
 
-### 14.2 测试分层
+### 15.2 测试分层
 
 - 协议测试：affordance/evidence、pressKey、新结果语义和兼容字段；
 - 单元测试：surface、composed relation、候选守卫、命中点和 failure code；
 - 浏览器集成测试：真实事件、React setter、Shadow DOM、iframe、Portal、虚拟列表；
 - AgentCore 测试：not-observed 不重放、stale 重规划、两次同因失败才等待用户；
 - E2E：6–10 步通用表单任务，验证活动日志和最终 DOM；
+- Demo matrix：执行第 14.5 节六条路径，验证统一完成契约和 Generic/Adapter 差异；
 - 手工 Spike：真实 Maycur 页面只采集失败类型、耗时和 Adapter 候选，不反向污染 fixture。
 
-### 14.3 指标采集
+### 15.3 指标采集
 
 每个 fixture 标注真实可用动作集合，自动计算：
 
@@ -382,21 +473,24 @@ Adapter 不直接派发 DOM 事件。只有在尚未执行任何原子动作时�
 
 指标按 native/declared/inferred 和 fixture 家族拆分，避免总平均掩盖某类控件退化。
 
-## 15. 实施切片与迁移顺序
+## 16. 实施切片与迁移顺序
 
 书面规格确认后，实施计划按 TDD 拆为以下纵向切片：
 
-1. 固化当前行为基线，补齐无语义卡片、surface、Shadow DOM、iframe 和结果语义的失败测试；
+1. 固化当前 baseline 行为，补齐无语义卡片、surface、Shadow DOM、iframe 和结果语义的失败测试；
 2. 扩展协议：`affordances/evidence`、`pressKey`、`dispatch/effect`，保留 `availableActions` 兼容；
-3. 提取 DOM Observation，完成 composed traversal、surface stack 和逐动作证据；
-4. 提取 DOM Action Executor，完成稳定性、滚动、多点 hit test 和统一结果；
-5. 改造 AgentCore 消费证据、fresh observation 和重复失败语义；
-6. 建立 benchmark runner，记录指标并修正 inferred 规则；
-7. 执行全量协议、单元、浏览器集成和 E2E 回归，更新 M2D 验收文档。
+3. 在同一 `ExpenseForm` 上实现 baseline/adversarial 两种 DOM 表现和统一 Completion Contract；
+4. 提取 DOM Observation，完成 composed traversal、surface stack 和逐动作证据；
+5. 提取 DOM Action Executor，完成稳定性、滚动、多点 hit test 和统一结果；
+6. 改造 AgentCore 消费证据、fresh observation 和重复失败语义；
+7. 将现有 Demo Scripted Runner 收敛为 Demo Task Compiler + 通用 PageIntent 执行，删除对控件原生类型的硬编码假设；
+8. 实现仅供 fixture 使用的 Demo Page Adapter 和最少 Component Driver，并验证 Agent/Scripted 共用；
+9. 建立 benchmark runner，执行六条固定路径、记录指标并修正 inferred 规则；
+10. 执行全量协议、单元、浏览器集成和 E2E 回归，更新 M2D 验收文档。
 
 每个切片都先写一个能证明当前缺陷的失败测试，再提交最小实现。不得在同一切片顺手实施 Maycur Adapter、视觉 fallback 或删除兼容字段。
 
-## 16. 完成定义
+## 17. 完成定义
 
 满足以下条件后，Generic DOM Affordance Runtime 才算完成：
 
@@ -407,3 +501,6 @@ Adapter 不直接派发 DOM 事件。只有在尚未执行任何原子动作时�
 5. `not-observed` 不再触发错误失败或自动重复点击；
 6. closed Shadow DOM、跨域 iframe、Canvas 和 trusted activation 均能明确交还用户；
 7. Maycur Adapter 可以在不修改 Core 协议语义和 Safety Gateway 的前提下接入。
+8. `/runtime` 可稳定切换 baseline/adversarial 和 off/demo adapter，并通过第 14.5 节六条固定路径。
+9. Demo Page Adapter 不进入正式 IIFE 构建产物，且 Agent/Scripted 不存在直接读取 Demo state 或调用组件内部 API 的捷径。
+10. 构建输出测试能证明 Demo Page Adapter 只存在于 Demo 宿主 bundle，AgentCore 不能远程选择或注入 Adapter 模块。
