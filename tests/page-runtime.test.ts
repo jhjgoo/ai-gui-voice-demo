@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest'
 import { PageRuntime, type InteractiveElementSnapshot } from '../src/web/sdk-runtime/PageRuntime.js'
 import type { RuntimeLogger } from '../src/web/sdk-runtime/RuntimeLogger.js'
+import { executePageAdapterPlan, loadPageAdapter } from '../src/web/sdk-runtime/PageAdapter.js'
+import type { PageActionResult, PageObservation } from '../src/shared/page-protocol.js'
 
 const browserState = (content = 'Readable page context') => ({
   url: 'http://127.0.0.1:5173/', title: 'Sample page', header: '', content, footer: '',
@@ -15,6 +17,16 @@ const controller = (elements: InteractiveElementSnapshot[], overrides: Record<st
   scroll: async () => ({ success: true, message: 'scrolled' }),
   ...overrides,
 })
+
+const adapterResult = (observation: PageObservation, overrides: Partial<PageActionResult> = {}): PageActionResult => ({
+  status: 'succeeded',
+  message: 'sent',
+  dispatch: 'sent',
+  effect: 'not-applicable',
+  evidence: [{ kind: 'event-dispatched' }],
+  observation,
+  ...overrides,
+} as PageActionResult)
 
 it('builds generic opaque elements exclusively from controller snapshots', async () => {
   const runtime = new PageRuntime(controller([
@@ -288,4 +300,64 @@ it('returns unsupported with a fresh observation when a legacy controller throws
       failure: { code: 'DOCUMENT_UNAVAILABLE' },
       observation: { page: { pageRevision: 2 } },
     })
+})
+
+it('replans every adapter primitive from the fresh Core observation', async () => {
+  const first = await new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'First', availableActions: ['click'],
+  }])).observe()
+  const second = { ...first, page: { ...first.page, observationId: 'observation-2', pageRevision: 2 } }
+  second.elements = first.elements.map((element) => ({
+    ...element,
+    handle: { ...element.handle, observationId: 'observation-2', pageRevision: 2, elementId: 'second-handle' },
+    accessibleName: 'Second',
+  }))
+  const execute = vi.fn(async (action) => action.target?.observationId === first.page.observationId
+    ? adapterResult(second)
+    : adapterResult({ ...second, page: { ...second.page, observationId: 'observation-3', pageRevision: 3 } }))
+
+  const result = await executePageAdapterPlan({ observe: async () => first, execute }, [
+    (observation) => ({ type: 'click', target: observation.elements[0]!.handle }),
+    (observation) => ({ type: 'click', target: observation.elements[0]!.handle }),
+  ])
+
+  expect(result.handled).toBe(true)
+  expect(execute).toHaveBeenNthCalledWith(1, expect.objectContaining({ target: expect.objectContaining({ observationId: 'observation-1' }) }))
+  expect(execute).toHaveBeenNthCalledWith(2, expect.objectContaining({ target: expect.objectContaining({ observationId: 'observation-2' }) }))
+})
+
+it('never invokes generic fallback after an adapter primitive was dispatched', async () => {
+  const observation = await new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Action', availableActions: ['click'],
+  }])).observe()
+  const rejected: PageActionResult = {
+    status: 'rejected', message: 'no longer available', failure: { code: 'ELEMENT_NOT_INTERACTABLE' },
+    dispatch: 'not-sent', effect: 'not-applicable', evidence: [{ kind: 'preflight-rejected' }], observation,
+  }
+  const execute = vi.fn()
+    .mockResolvedValueOnce(adapterResult(observation))
+    .mockResolvedValueOnce(rejected)
+  const fallback = vi.fn(async () => adapterResult(observation))
+
+  const result = await executePageAdapterPlan({ observe: async () => observation, execute }, [
+    (current) => ({ type: 'click', target: current.elements[0]!.handle }),
+    (current) => ({ type: 'click', target: current.elements[0]!.handle }),
+  ], fallback)
+
+  expect(result).toMatchObject({ handled: true, result: { status: 'rejected' } })
+  expect(fallback).not.toHaveBeenCalled()
+})
+
+it('isolates adapter loading failure to the current document', async () => {
+  const firstDocument = {} as Document
+  const secondDocument = {} as Document
+  const adapter = { supplement: () => ({ accessibleName: 'Adapted' }) }
+  const load = vi.fn()
+    .mockRejectedValueOnce(new Error('adapter unavailable'))
+    .mockResolvedValueOnce(adapter)
+
+  await expect(loadPageAdapter(firstDocument, load)).resolves.toBeUndefined()
+  await expect(loadPageAdapter(firstDocument, load)).resolves.toBeUndefined()
+  await expect(loadPageAdapter(secondDocument, load)).resolves.toBe(adapter)
+  expect(load).toHaveBeenCalledTimes(2)
 })

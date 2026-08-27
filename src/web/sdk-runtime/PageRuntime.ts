@@ -2,6 +2,7 @@ import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, Pag
 import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
 import { DomActionExecutor } from './DomActionExecutor.js'
+import type { PageAdapter } from './PageAdapter.js'
 
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
 type HighlightRect = { top: number, left: number, width: number, height: number }
@@ -61,8 +62,8 @@ class SameDocumentController implements PageControllerPort {
   private readonly elementIds = new WeakMap<HTMLElement, number>()
   private nextElementId = 0
 
-  constructor(private readonly document: Document) {
-    this.domObservation = new DomObservation(document)
+  constructor(private readonly document: Document, adapter?: PageAdapter) {
+    this.domObservation = new DomObservation(document, adapter)
     this.actionExecutor = new DomActionExecutor(document, this.domObservation)
   }
 
@@ -798,5 +799,9 @@ export class PageRuntime {
   }
 }
 
-export const createPageRuntime = async (document: Document = window.document, withAiAction?: AiActionWindow, logger?: RuntimeLogger): Promise<PageRuntime> =>
-  new PageRuntime(new SameDocumentController(document), withAiAction, logger)
+export const createPageRuntime = async (
+  document: Document = window.document,
+  withAiAction?: AiActionWindow,
+  logger?: RuntimeLogger,
+  adapter?: PageAdapter,
+): Promise<PageRuntime> => new PageRuntime(new SameDocumentController(document, adapter), withAiAction, logger)

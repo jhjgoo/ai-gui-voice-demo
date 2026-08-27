@@ -180,6 +180,35 @@ test('observes composed documents with per-action technical evidence and guarded
   expect(named('Frame action')?.handle.documentId).not.toBe(observation.page.documentId)
 })
 
+test('lets a local adapter supplement facts on the real element without dispatch access', async ({ page }) => {
+  await page.goto('/')
+  const adapted = await page.evaluate(async () => {
+    const target = document.createElement('div')
+    target.textContent = 'Neutral target'
+    target.style.cssText = 'position:fixed;left:20px;top:20px;border:1px solid;padding:8px'
+    document.body.append(target)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document, undefined, undefined, {
+      supplement(element) {
+        if (element !== target) return undefined
+        return {
+          accessibleName: 'Adapted target',
+          role: 'treeitem',
+          affordances: [{ action: 'pressKey', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+        }
+      },
+    })
+    return (await runtime.observe()).elements.find((element) => element.accessibleName === 'Adapted target')
+  })
+
+  expect(adapted).toMatchObject({
+    role: 'treeitem',
+    availableActions: ['pressKey'],
+    affordances: [{ action: 'pressKey', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+  })
+})
+
 test('discovers and clicks plain repeated rows inside a scrollable result container', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {

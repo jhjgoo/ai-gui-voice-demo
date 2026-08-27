@@ -1,4 +1,5 @@
 import type { Affordance, AvailableAction, PageElement } from '../../shared/page-protocol.js'
+import type { PageAdapter } from './PageAdapter.js'
 
 export type DomElementSnapshot = {
   index: number
@@ -36,7 +37,7 @@ export class DomObservation {
   private nextStableId = 0
   private observed: ObservedDomElement[] = []
 
-  constructor(private readonly document: Document) {}
+  constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
 
   observe(): ObservedDomElement[] {
     const documents = this.collectDocuments()
@@ -220,13 +221,22 @@ export class DomObservation {
     const state = this.stateFor(element)
     const scroll = this.scrollStateFor(element)
     const relation = this.relationFor(element, indexByElement)
-    const affordances = this.affordancesFor(element, document)
+    const baseAffordances = this.affordancesFor(element, document)
+    const baseName = this.accessibleName(element)
+    const baseRole = element.getAttribute('role') ?? tagName
+    const supplement = this.adapter?.supplement(element, {
+      role: baseRole,
+      affordances: baseAffordances,
+      ...(baseName ? { accessibleName: baseName } : {}),
+    })
+    const affordances = supplement?.affordances ?? baseAffordances
+    const accessibleName = supplement?.accessibleName ?? baseName
     return {
       index,
       documentKey,
       tagName,
-      role: element.getAttribute('role') ?? tagName,
-      ...(this.accessibleName(element) ? { accessibleName: this.accessibleName(element) } : {}),
+      role: supplement?.role ?? baseRole,
+      ...(accessibleName ? { accessibleName } : {}),
       ...(select ? { value: select.value, choices: [...select.options].map((option) => ({ text: option.text, value: option.value, disabled: option.disabled })) } : {}),
       ...(!select && this.hasValue(element) ? { value: input?.type === 'password' ? '[redacted]' : this.valueFor(element) } : {}),
       ...(state ? { state } : {}),

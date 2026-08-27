@@ -1,0 +1,148 @@
+import { createPageRuntime } from './PageRuntime.js'
+import { RuntimeClient } from './RuntimeClient.js'
+import type { RuntimeMessage } from '../../shared/runtime-protocol.js'
+import { CollaborationOverlay } from './CollaborationOverlay.js'
+import { UserTakeoverDetector } from './UserTakeoverDetector.js'
+import type { ExecutionSettingsDefaults } from './ExecutionSettings.js'
+import { createRuntimeLogger, type RuntimeLogLevel } from './RuntimeLogger.js'
+import { loadPageAdapter, type PageAdapter } from './PageAdapter.js'
+
+export type RuntimeInit = {
+  gatewayUrl: string
+  httpBase?: string
+  bootstrapToken?: string
+  platformAdapter?: { load: () => Promise<PageAdapter> }
+  defaults?: ExecutionSettingsDefaults
+  logLevel?: RuntimeLogLevel
+}
+
+export type RuntimeHandle = {
+  destroy(): void
+}
+
+const activeRuntimes = new WeakMap<Document, RuntimeHandle>()
+
+export function init(config: RuntimeInit, document: Document = window.document): RuntimeHandle {
+  const active = activeRuntimes.get(document)
+  if (active) return active
+  const { gatewayUrl, bootstrapToken, httpBase } = config
+  const logger = createRuntimeLogger(config.logLevel)
+  const root = document.createElement('div')
+  root.dataset.maycurAiRuntime = 'true'
+  const shadowRoot = root.attachShadow({ mode: 'open' })
+  document.body.append(root)
+
+  let destroyed = false
+  let starting = false
+  let client: RuntimeClient | undefined
+  let pageRuntime: Awaited<ReturnType<typeof createPageRuntime>> | undefined
+  let takeoverDetector: UserTakeoverDetector | undefined
+  const overlay = new CollaborationOverlay(shadowRoot, (execution) => {
+    if (destroyed || starting) return
+    if (client) {
+      client.start()
+      return
+    }
+    starting = true
+    takeoverDetector = new UserTakeoverDetector(document, (event) => { client?.reportUserTakeover(event) })
+    takeoverDetector.start()
+    void loadPageAdapter(document, config.platformAdapter?.load)
+      .then((adapter) => createPageRuntime(document, (fn) => takeoverDetector!.withAiAction(fn), logger, adapter))
+      .then((runtime) => {
+      starting = false
+      if (destroyed || client) return
+      const view = document.defaultView
+      if (!view) return
+      pageRuntime = runtime
+      client = new RuntimeClient({
+        gatewayUrl,
+        httpBase,
+        bootstrapToken,
+        pageId: crypto.randomUUID(),
+        execution,
+        runtime,
+        page: {
+          url: view.location.href,
+          title: document.title,
+          viewport: { width: view.innerWidth, height: view.innerHeight },
+        },
+        onMessage: showMessage,
+        onDisconnected: releaseClient,
+        logger,
+      })
+      client.start()
+      }).catch((error) => {
+      logger.error('runtime.initialize.failed', { message: error instanceof Error ? error.message : 'Page Runtime initialization failed' })
+      starting = false
+      takeoverDetector?.stop()
+      takeoverDetector = undefined
+      overlay.setTaskState('idle')
+    })
+  }, config.defaults)
+  const releaseClient = () => {
+    const activeClient = client
+    client = undefined
+    pageRuntime = undefined
+    takeoverDetector?.stop()
+    takeoverDetector = undefined
+    activeClient?.destroy()
+    overlay.setTaskState('idle')
+  }
+  overlay.setResetHandler(releaseClient)
+  const showMessage = (message: RuntimeMessage) => {
+    if (message.type === 'task.offered') {
+      overlay.renderOffer(message.summary)
+      if (!client?.accept(message.taskId)) {
+        releaseClient()
+        return
+      }
+      overlay.setTaskState('running')
+      return
+    }
+    if (message.type === 'activity.append') {
+      overlay.appendActivity(message.activity.text)
+      return
+    }
+    if (message.type === 'candidate.request') {
+      overlay.renderCandidate(
+        message,
+        (value) => { client?.confirm(message.sessionId, message.confirmationId, value) },
+        (target) => pageRuntime?.highlight(target),
+      )
+      return
+    }
+    if (message.type === 'task.status') {
+      if (message.status === 'executing' || message.status === 'confirmed') overlay.setTaskState('running')
+      if (message.status === 'waiting_user') overlay.setTaskState('waiting_user', () => { client?.resume() })
+      if (message.status === 'ready_for_submit') overlay.setTaskState('ready')
+      if (message.status === 'failed') overlay.setTaskFailed('协作未完成')
+      return
+    }
+    if (message.type === 'page.rejected') {
+      overlay.setTaskFailed(message.message)
+    }
+  }
+
+  const handle: RuntimeHandle = {
+    destroy() {
+      if (destroyed) return
+      destroyed = true
+      takeoverDetector?.stop()
+      takeoverDetector = undefined
+      client?.destroy()
+      overlay.destroy()
+      root.remove()
+      if (activeRuntimes.get(document) === handle) activeRuntimes.delete(document)
+    },
+  }
+  activeRuntimes.set(document, handle)
+  return handle
+}
+
+declare global {
+  interface Window {
+    MaycurAiPageRuntime?: { init: typeof init }
+  }
+}
+
+if (typeof window !== 'undefined') window.MaycurAiPageRuntime = { init }
