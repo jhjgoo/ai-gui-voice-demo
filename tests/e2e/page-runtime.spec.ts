@@ -263,6 +263,74 @@ test('uses browser-compatible input events and focuses the requested click targe
   expect(result.focused).toBe(true)
 })
 
+test('executes stable DOM primitives once through hit testing and keyboard dispatch', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const fixture = document.createElement('section')
+    fixture.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;background:white;padding:12px'
+    fixture.innerHTML = [
+      '<div role="button" aria-label="Wrapper action" tabindex="0" style="width:140px;height:44px;border:1px solid"><span>Run once</span></div>',
+      '<div role="treeitem" aria-label="Expandable node" tabindex="0" aria-expanded="false">Node</div>',
+      '<div role="listbox" aria-label="Custom choices" tabindex="0"><div role="option">One</div></div>',
+      '<button aria-label="Moving action" style="position:relative">Moving</button>',
+    ].join('')
+    document.body.append(fixture)
+    const wrapper = fixture.querySelector<HTMLElement>('[aria-label="Wrapper action"]')!
+    const span = wrapper.querySelector('span')!
+    let clicks = 0
+    wrapper.addEventListener('click', () => { clicks += 1 })
+    const blocker = document.createElement('div')
+    blocker.style.cssText = 'position:fixed;left:75px;top:33px;width:30px;height:18px;z-index:2147480001;background:black'
+    document.body.append(blocker)
+    const node = fixture.querySelector<HTMLElement>('[aria-label="Expandable node"]')!
+    const keys: string[] = []
+    node.addEventListener('keydown', (event) => {
+      keys.push(event.key)
+      if (event.key === 'ArrowRight') node.setAttribute('aria-expanded', 'true')
+    })
+    const moving = fixture.querySelector<HTMLElement>('[aria-label="Moving action"]')!
+    let movingClicks = 0
+    moving.addEventListener('click', () => { movingClicks += 1 })
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const first = await runtime.observe()
+    const byName = (name: string) => first.elements.find((element) => element.accessibleName === name)!
+    const wrapperResult = await runtime.execute({ type: 'click', target: byName('Wrapper action').handle })
+    const second = wrapperResult.status === 'succeeded' ? wrapperResult.observation : await runtime.observe()
+    const nodeHandle = second.elements.find((element) => element.accessibleName === 'Expandable node')!.handle
+    const keyResult = await runtime.execute({
+      type: 'pressKey', target: nodeHandle, key: 'ArrowRight',
+      expectedEffect: { kind: 'state', target: nodeHandle, key: 'expanded', equals: true },
+    })
+    const third = keyResult.status === 'succeeded' ? keyResult.observation : await runtime.observe()
+    const custom = third.elements.find((element) => element.accessibleName === 'Custom choices')!
+    const selectResult = await runtime.execute({ type: 'select', target: custom.handle, value: 'One' })
+    const fourth = selectResult.observation ?? await runtime.observe()
+    const movingHandle = fourth.elements.find((element) => element.accessibleName === 'Moving action')!.handle
+    const started = performance.now()
+    let offset = 0
+    const animate = () => {
+      offset += 3
+      moving.style.left = `${offset}px`
+      if (performance.now() - started < 420) requestAnimationFrame(animate)
+    }
+    requestAnimationFrame(animate)
+    const movingResult = await runtime.execute({ type: 'click', target: movingHandle })
+    return { wrapperResult, keyResult, selectResult, movingResult, clicks, keys, movingClicks, hitWasDescendant: span === wrapper.firstElementChild }
+  })
+
+  expect(result.wrapperResult).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.clicks).toBe(1)
+  expect(result.hitWasDescendant).toBe(true)
+  expect(result.keyResult).toMatchObject({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  expect(result.keys).toEqual(['ArrowRight'])
+  expect(result.selectResult).toMatchObject({ status: 'rejected', dispatch: 'not-sent', failure: { code: 'ELEMENT_TYPE_MISMATCH' } })
+  expect(result.movingResult).toMatchObject({ status: 'blocked', dispatch: 'not-sent', failure: { code: 'ELEMENT_NOT_STABLE' } })
+  expect(result.movingClicks).toBe(0)
+})
+
 test('allows clicking a readonly input that opens a picker but never advertises text input', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {

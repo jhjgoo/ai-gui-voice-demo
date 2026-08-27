@@ -1,150 +1,291 @@
-import { expect, it } from 'vitest'
-import { PageRuntime } from '../src/web/sdk-runtime/PageRuntime.js'
+import { expect, it, vi } from 'vitest'
+import { PageRuntime, type InteractiveElementSnapshot } from '../src/web/sdk-runtime/PageRuntime.js'
+import type { RuntimeLogger } from '../src/web/sdk-runtime/RuntimeLogger.js'
 
-const browserState = (content: string) => ({
-  url: 'http://127.0.0.1:5173/',
-  title: '费用报销单',
-  header: '',
-  content,
-  footer: '',
+const browserState = (content = 'Readable page context') => ({
+  url: 'http://127.0.0.1:5173/', title: 'Sample page', header: '', content, footer: '',
 })
 
-it('blocks a submit-like click without invoking PageController', async () => {
-  const controller = {
-    getBrowserState: async () =>
-      browserState('<button data-index="1">提交</button>'),
-    clickElement: async () => {
-      throw new Error('must not click')
-    },
-    inputText: async () => ({ success: true, message: 'ok' }),
-    selectOption: async () => ({ success: true, message: 'ok' }),
-    scroll: async () => ({ success: true, message: 'ok' }),
-  }
-  const runtime = new PageRuntime(controller)
+const controller = (elements: InteractiveElementSnapshot[], overrides: Record<string, unknown> = {}) => ({
+  getBrowserState: async () => browserState(),
+  getInteractiveElements: async () => elements,
+  clickElement: async () => ({ success: true, message: 'clicked' }),
+  inputText: async () => ({ success: true, message: 'updated' }),
+  selectOption: async () => ({ success: true, message: 'selected' }),
+  scroll: async () => ({ success: true, message: 'scrolled' }),
+  ...overrides,
+})
+
+it('builds generic opaque elements exclusively from controller snapshots', async () => {
+  const runtime = new PageRuntime(controller([
+    { index: 12, tagName: 'select', accessibleName: 'Region', value: 'north', choices: [{ text: 'North', value: 'north', disabled: false }] },
+  ], { getBrowserState: async () => browserState('[99]<button>ignored serialized control</button>') }))
+
   const observation = await runtime.observe()
-  const target = observation.elements.find((item) => item.name === '提交')!
 
-  await expect(runtime.execute({ type: 'click', target: target.handle }))
-    .resolves.toMatchObject({ status: 'blocked' })
-})
-
-it('maps PageController indexes to opaque handles without leaking the raw index', async () => {
-  const controller = {
-    getBrowserState: async () => browserState('[12]<button >添加费用明细 />'),
-    clickElement: async () => ({ success: true, message: 'ok' }),
-    inputText: async () => ({ success: true, message: 'ok' }),
-    selectOption: async () => ({ success: true, message: 'ok' }),
-    scroll: async () => ({ success: true, message: 'ok' }),
-  }
-  const observation = await new PageRuntime(controller).observe()
-  const [element] = observation.elements
-
-  expect(element).toMatchObject({ name: '添加费用明细' })
-  expect(element!.handle.elementId).toBe('handle-1')
-  expect(element!.handle.elementId).not.toContain('12')
+  expect(observation.elements).toEqual([
+    expect.objectContaining({ role: 'select', accessibleName: 'Region', value: 'north', choices: [{ text: 'North', value: 'north', disabled: false }] }),
+  ])
+  expect(observation.elements[0]!.handle.elementId).toBe('handle-1')
   expect(JSON.stringify(observation)).not.toContain('"index":12')
+  expect(observation.content).toContain('ignored serialized control')
+  expect(observation.elements).not.toContainEqual(expect.objectContaining({ accessibleName: 'ignored serialized control' }))
 })
 
-it('retains PageController indexed links and ARIA buttons as actionable elements', async () => {
-  const controller = {
-    getBrowserState: async () => browserState([
-      '[12]<a role="button" aria-label="打开通用操作">打开</a>',
-      '[13]<div role="button" aria-label="展开更多">更多</div>',
-    ].join('\n')),
-    clickElement: async () => ({ success: true, message: 'ok' }),
-    inputText: async () => ({ success: true, message: 'ok' }),
-    selectOption: async () => ({ success: true, message: 'ok' }),
-    scroll: async () => ({ success: true, message: 'ok' }),
-  }
-
-  const observation = await new PageRuntime(controller).observe()
+it('preserves standard state from the controller snapshot', async () => {
+  const observation = await new PageRuntime(controller([
+    { index: 2, tagName: 'input', role: 'checkbox', accessibleName: 'Receive updates', state: { checked: true, required: true } },
+    { index: 3, tagName: 'button', accessibleName: 'More', state: { expanded: false } },
+  ])).observe()
 
   expect(observation.elements).toEqual(expect.arrayContaining([
-    expect.objectContaining({ role: 'button', name: '打开通用操作' }),
-    expect.objectContaining({ role: 'button', name: '展开更多' }),
+    expect.objectContaining({ accessibleName: 'Receive updates', state: { checked: true, required: true } }),
+    expect.objectContaining({ accessibleName: 'More', state: { expanded: false } }),
   ]))
 })
 
-it('uses adjacent serialized label text as a native field name when attributes are absent', async () => {
-  const controller = {
-    getBrowserState: async () => browserState('[3]<label>报销标题\n[4]<input />'),
-    clickElement: async () => ({ success: true, message: 'ok' }),
-    inputText: async () => ({ success: true, message: 'ok' }),
-    selectOption: async () => ({ success: true, message: 'ok' }),
-    scroll: async () => ({ success: true, message: 'ok' }),
-  }
+it('blocks a submit-like click without invoking the PageController', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit' }], { clickElement }))
+  const observation = await runtime.observe()
 
-  const observation = await new PageRuntime(controller).observe()
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle })).resolves.toMatchObject({ status: 'blocked' })
+  expect(clickElement).not.toHaveBeenCalled()
+})
 
-  expect(observation.elements).toContainEqual(expect.objectContaining({ role: 'input', name: '报销标题' }))
+it('blocks a neutral-label file input without invoking the PageController', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'input', accessibleName: 'Attachment', type: 'file' }], { clickElement }))
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle })).resolves.toMatchObject({ status: 'blocked' })
+  expect(clickElement).not.toHaveBeenCalled()
 })
 
 it('returns stale with a fresh observation for an old handle', async () => {
-  const controller = {
-    getBrowserState: async () =>
-      browserState('<input data-index="1" aria-label="报销标题" />'),
-    clickElement: async () => ({ success: true, message: 'ok' }),
-    inputText: async () => ({ success: true, message: 'ok' }),
-    selectOption: async () => ({ success: true, message: 'ok' }),
-    scroll: async () => ({ success: true, message: 'ok' }),
-  }
-  const runtime = new PageRuntime(controller)
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'input', accessibleName: 'Title' }]))
   const first = await runtime.observe()
   await runtime.observe()
 
-  await expect(
-    runtime.execute({ type: 'click', target: first.elements[0]!.handle }),
-  ).resolves.toMatchObject({ status: 'stale', observation: { page: { pageRevision: 3 } } })
+  await expect(runtime.execute({ type: 'click', target: first.elements[0]!.handle })).resolves.toMatchObject({ status: 'stale', observation: { page: { pageRevision: 3 } } })
 })
 
-it('returns uncertain when a dispatched input rejects', async () => {
-  const controller = {
-    getBrowserState: async () =>
-      browserState('<input data-index="1" aria-label="报销标题" />'),
-    clickElement: async () => ({ success: true, message: 'ok' }),
-    inputText: async () => {
-      throw new Error('write interrupted')
+it('invalidates every observed handle immediately when the user takes over', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{ index: 7, tagName: 'input', accessibleName: 'Title' }], { clickElement }))
+  const observation = await runtime.observe()
+
+  const takeover = runtime.invalidateForUserTakeover()
+
+  expect(takeover).toMatchObject({ pageRevision: observation.page.pageRevision + 1, target: { elementId: expect.any(String) } })
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle })).resolves.toMatchObject({ status: 'stale' })
+  expect(clickElement).not.toHaveBeenCalled()
+})
+
+it('retains the observed accessible name for a user-edited current host field', async () => {
+  const hostField = {} as EventTarget
+  const runtime = new PageRuntime(controller([{ index: 7, tagName: 'input', accessibleName: 'Title' }], {
+    getElementIndex: (target: EventTarget | null) => target === hostField ? 7 : undefined,
+  }))
+  const observation = await runtime.observe()
+
+  expect(runtime.invalidateForUserTakeover(hostField).target).toEqual({ elementId: observation.elements[0]!.handle.elementId, name: 'Title' })
+})
+
+it('highlights only a current opaque handle', async () => {
+  const highlightElement = vi.fn(async () => ({ success: true, message: 'Field highlighted' }))
+  const runtime = new PageRuntime(controller([{ index: 4, tagName: 'select', accessibleName: 'Region' }], { highlightElement }))
+  const first = await runtime.observe()
+
+  await expect(runtime.highlight(first.elements[0]!.handle)).resolves.toMatchObject({ status: 'succeeded' })
+  expect(highlightElement).toHaveBeenCalledWith(4)
+  await runtime.observe()
+  await expect(runtime.highlight(first.elements[0]!.handle)).resolves.toMatchObject({ status: 'stale' })
+})
+
+it('returns a rejected fresh observation when a select option is unavailable', async () => {
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'select', accessibleName: 'Region' }], {
+    selectOption: async () => ({ success: false, message: 'Option is not available', failure: { code: 'OPTION_NOT_AVAILABLE' as const } }),
+  }))
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'select', target: observation.elements[0]!.handle, value: 'Unknown' }))
+    .resolves.toMatchObject({ status: 'rejected', failure: { code: 'OPTION_NOT_AVAILABLE' }, observation: { page: { pageRevision: 2 } } })
+})
+
+it('logs generic observation and rejected-action evidence when debugging', async () => {
+  const logger: RuntimeLogger = { debugEnabled: () => true, debug: vi.fn(), error: vi.fn() }
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'select', accessibleName: 'Region' }], {
+    getElementDebugInfo: async () => ({ tagName: 'select', outerHTML: '<select><option>North</option></select>' }),
+    selectOption: async () => ({ success: false, message: 'Option is not available', failure: { code: 'OPTION_NOT_AVAILABLE' as const } }),
+  }), (fn) => fn(), logger)
+
+  const observation = await runtime.observe()
+  const result = await runtime.execute({ type: 'select', target: observation.elements[0]!.handle, value: 'Unknown' })
+
+  expect(logger.debug).toHaveBeenCalledWith('page.observe', expect.objectContaining({ observation }))
+  expect(logger.error).toHaveBeenCalledWith('page.execute.rejected', expect.objectContaining({
+    action: expect.objectContaining({ type: 'select' }),
+    evidence: { tagName: 'select', outerHTML: '<select><option>North</option></select>' },
+    result: expect.objectContaining({ status: 'rejected', failure: { code: 'OPTION_NOT_AVAILABLE' } }),
+  }))
+})
+
+it('adds phase timing to a completed action only when Runtime debug is enabled', async () => {
+  const logger: RuntimeLogger = { debugEnabled: () => true, debug: vi.fn(), error: vi.fn() }
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Open picker', availableActions: ['click'],
+  }]), (fn) => fn(), logger)
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle }))
+    .resolves.toMatchObject({ status: 'succeeded' })
+
+  expect(logger.debug).toHaveBeenCalledWith('page.execute.succeeded', expect.objectContaining({
+    timing: {
+      dispatchMs: expect.any(Number),
+      observeMs: expect.any(Number),
+      effectCheckMs: expect.any(Number),
+      totalMs: expect.any(Number),
     },
-    selectOption: async () => ({ success: true, message: 'ok' }),
-    scroll: async () => ({ success: true, message: 'ok' }),
-  }
-  const runtime = new PageRuntime(controller)
-  const observation = await runtime.observe()
-
-  await expect(
-    runtime.execute({
-      type: 'input',
-      target: observation.elements[0]!.handle,
-      value: '上海客户交流差旅报销',
-    }),
-  ).resolves.toEqual({
-    status: 'uncertain',
-    message: 'write interrupted',
-    observation: null,
-  })
+  }))
 })
 
-it('returns uncertain without an observation when a dispatched mutation reports failure', async () => {
-  const controller = {
-    getBrowserState: async () =>
-      browserState('<input data-index="1" aria-label="报销标题" />'),
-    clickElement: async () => ({ success: true, message: 'ok' }),
-    inputText: async () => ({ success: false, message: 'write interrupted' }),
-    selectOption: async () => ({ success: true, message: 'ok' }),
-    scroll: async () => ({ success: true, message: 'ok' }),
-  }
-  const runtime = new PageRuntime(controller)
+it('returns a rejected result for an action type mismatch', async () => {
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Open' }], {
+    inputText: async () => ({ success: false, message: 'Element does not accept text', failure: { code: 'ELEMENT_TYPE_MISMATCH' as const } }),
+  }))
   const observation = await runtime.observe()
 
-  await expect(
-    runtime.execute({
-      type: 'input',
-      target: observation.elements[0]!.handle,
-      value: '上海客户交流差旅报销',
-    }),
-  ).resolves.toEqual({
-    status: 'uncertain',
-    message: 'write interrupted',
-    observation: null,
+  await expect(runtime.execute({ type: 'input', target: observation.elements[0]!.handle, value: 'x' }))
+    .resolves.toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_TYPE_MISMATCH' } })
+})
+
+it('rejects an action not declared by the current DOM evidence', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'div', role: 'listbox', accessibleName: 'Choices', availableActions: ['scroll'],
+  }], { clickElement }))
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle }))
+    .resolves.toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
+  expect(clickElement).not.toHaveBeenCalled()
+})
+
+it('keeps a completed action successful when its generic expected effect is not observed', async () => {
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'input', accessibleName: 'Title', value: 'before', availableActions: ['input', 'focus'],
+  }]))
+  const observation = await runtime.observe()
+  const target = observation.elements[0]!.handle
+
+  await expect(runtime.execute({
+    type: 'input', target, value: 'after',
+    expectedEffect: { kind: 'value', target, equals: 'after' },
+  })).resolves.toMatchObject({ status: 'succeeded', effect: 'not-observed' })
+})
+
+it('routes declared pressKey affordances and returns explicit dispatch facts', async () => {
+  const pressKeyElement = vi.fn(async () => ({ success: true, message: 'key sent' }))
+  const runtime = new PageRuntime(controller([{
+    index: 1,
+    tagName: 'div',
+    role: 'treeitem',
+    accessibleName: 'Expandable node',
+    affordances: [{ action: 'pressKey', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+  }], { pressKeyElement }))
+  const target = (await runtime.observe()).elements[0]!.handle
+
+  await expect(runtime.execute({ type: 'pressKey', target, key: 'ArrowRight' })).resolves.toMatchObject({
+    status: 'succeeded',
+    dispatch: 'sent',
+    effect: 'not-applicable',
+    evidence: expect.arrayContaining([{ kind: 'event-dispatched' }]),
   })
+  expect(pressKeyElement).toHaveBeenCalledWith(1, 'ArrowRight')
+})
+
+it('marks preflight rejection as not sent with a fresh observation', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{
+    index: 1,
+    tagName: 'div',
+    role: 'listbox',
+    accessibleName: 'Choices',
+    affordances: [{ action: 'pressKey', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+  }], { clickElement }))
+  const target = (await runtime.observe()).elements[0]!.handle
+
+  await expect(runtime.execute({ type: 'click', target })).resolves.toMatchObject({
+    status: 'rejected',
+    dispatch: 'not-sent',
+    effect: 'not-applicable',
+    evidence: expect.arrayContaining([{ kind: 'preflight-rejected' }]),
+    observation: { page: { pageRevision: 2 } },
+  })
+  expect(clickElement).not.toHaveBeenCalled()
+})
+
+it('marks an observed generic expected effect as satisfied', async () => {
+  let reads = 0
+  const runtime = new PageRuntime(controller([], {
+    getInteractiveElements: async () => [{
+      index: 1, tagName: 'input', accessibleName: 'Title', value: reads++ === 0 ? 'before' : 'after', availableActions: ['input', 'focus'],
+    }],
+  }))
+  const observation = await runtime.observe()
+  const target = observation.elements[0]!.handle
+
+  await expect(runtime.execute({
+    type: 'input', target, value: 'after',
+    expectedEffect: { kind: 'value', target, equals: 'after' },
+  })).resolves.toMatchObject({ status: 'succeeded', effect: 'satisfied' })
+})
+
+it('reports an unobserved scroll effect without rejecting the completed scroll', async () => {
+  let reads = 0
+  const runtime = new PageRuntime(controller([], {
+    getInteractiveElements: async () => {
+      const moved = reads++ > 0
+      return [
+        { index: 1, tagName: 'div', accessibleName: 'Moved panel', availableActions: ['scroll'], scroll: { x: false, y: true, atStart: !moved, atEnd: false } },
+        { index: 2, tagName: 'div', accessibleName: 'Unchanged panel', availableActions: ['scroll'], scroll: { x: false, y: true, atStart: true, atEnd: false } },
+      ]
+    },
+  }))
+  const observation = await runtime.observe()
+  const moved = observation.elements[0]!.handle
+  const unchanged = observation.elements[1]!.handle
+
+  await expect(runtime.execute({
+    type: 'scroll', target: moved, direction: 'down', amount: 40,
+    expectedEffect: { kind: 'scroll', target: unchanged, moved: 'y' },
+  })).resolves.toMatchObject({ status: 'succeeded', effect: 'not-observed' })
+})
+
+it('returns a rejected result when input readback does not match', async () => {
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'input', accessibleName: 'Title' }], {
+    inputText: async () => ({ success: false, message: 'Value was not applied', failure: { code: 'VALUE_NOT_APPLIED' as const } }),
+  }))
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'input', target: observation.elements[0]!.handle, value: 'x' }))
+    .resolves.toMatchObject({ status: 'rejected', failure: { code: 'VALUE_NOT_APPLIED' } })
+})
+
+it('returns unsupported with a fresh observation when a legacy controller throws before reporting dispatch', async () => {
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'input', accessibleName: 'Title' }], {
+    inputText: async () => { throw new Error('write interrupted') },
+  }))
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'input', target: observation.elements[0]!.handle, value: 'x' }))
+    .resolves.toMatchObject({
+      status: 'unsupported',
+      dispatch: 'not-sent',
+      effect: 'not-applicable',
+      failure: { code: 'DOCUMENT_UNAVAILABLE' },
+      observation: { page: { pageRevision: 2 } },
+    })
 })

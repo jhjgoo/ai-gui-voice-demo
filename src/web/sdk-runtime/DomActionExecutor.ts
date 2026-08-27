@@ -1,0 +1,222 @@
+import type { ExecutionEvidence, PageActionFailureCode } from '../../shared/page-protocol.js'
+import { DomObservation } from './DomObservation.js'
+
+export type DomExecutorResult = {
+  success: boolean
+  status?: 'rejected' | 'blocked' | 'unsupported'
+  message: string
+  failure?: { code: PageActionFailureCode }
+  evidence: ExecutionEvidence[]
+}
+
+type Direction = 'up' | 'down' | 'left' | 'right'
+type Key = 'Enter' | 'Space' | 'Escape' | 'Tab' | 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'
+
+export class DomActionExecutor {
+  constructor(private readonly document: Document, private readonly observation: DomObservation) {}
+
+  async click(index: number): Promise<DomExecutorResult> {
+    const prepared = await this.prepare(index, 'click')
+    if ('result' in prepared) return prepared.result
+    const hit = this.hitTarget(prepared.element)
+    if (!hit) return this.rejected('Element is covered by another page element', 'ELEMENT_NOT_INTERACTABLE')
+    const view = prepared.element.ownerDocument.defaultView
+    const mouseEvent = (type: string) => new (view?.MouseEvent ?? MouseEvent)(type, { bubbles: true, cancelable: true, view })
+    const pointerEvent = (type: string) => view?.PointerEvent
+      ? new view.PointerEvent(type, { bubbles: true, cancelable: true, view })
+      : mouseEvent(type)
+    const events = [pointerEvent('pointerdown'), mouseEvent('mousedown'), pointerEvent('pointerup'), mouseEvent('mouseup')]
+    if (!events.every((event) => hit.dispatchEvent(event))) {
+      return this.rejected('Element rejected pointer input', 'ELEMENT_NOT_INTERACTABLE')
+    }
+    hit.click()
+    return this.succeeded([...prepared.evidence, { kind: 'hit-test-contained' }, { kind: 'event-dispatched' }])
+  }
+
+  async input(index: number, value: string): Promise<DomExecutorResult> {
+    const prepared = await this.prepare(index, 'input')
+    if ('result' in prepared) return prepared.result
+    const element = prepared.element
+    if (this.observation.isReadOnly(element)) return this.rejected('Element is read only', 'ELEMENT_READ_ONLY')
+    if (!this.acceptsText(element) && !this.isContentEditable(element)) {
+      return this.rejected('Element does not accept text', 'ELEMENT_TYPE_MISMATCH')
+    }
+    element.focus({ preventScroll: true })
+    const view = element.ownerDocument.defaultView
+    const InputEventType = view?.InputEvent
+    const beforeInput = InputEventType
+      ? new InputEventType('beforeinput', { bubbles: true, cancelable: true, data: value, inputType: 'insertText' })
+      : new Event('beforeinput', { bubbles: true, cancelable: true })
+    if (!element.dispatchEvent(beforeInput)) return this.rejected('Value was not applied', 'VALUE_NOT_APPLIED')
+    if (this.isContentEditable(element)) element.textContent = value
+    else this.setNativeValue(element as HTMLInputElement | HTMLTextAreaElement, value)
+    element.dispatchEvent(new Event('input', { bubbles: true }))
+    element.dispatchEvent(new Event('change', { bubbles: true }))
+    element.blur()
+    const applied = this.isContentEditable(element) ? element.textContent === value
+      : (element as HTMLInputElement | HTMLTextAreaElement).value === value
+    return applied
+      ? this.succeeded([...prepared.evidence, { kind: 'element-editable' }, { kind: 'event-dispatched' }, { kind: 'value-applied' }])
+      : this.rejected('Value was not applied', 'VALUE_NOT_APPLIED')
+  }
+
+  async select(index: number, text: string): Promise<DomExecutorResult> {
+    const prepared = await this.prepare(index, 'select')
+    if ('result' in prepared) return prepared.result
+    if (prepared.element.tagName !== 'SELECT') return this.rejected('Element is not a native select', 'ELEMENT_TYPE_MISMATCH')
+    const select = prepared.element as HTMLSelectElement
+    const option = [...select.options].find((candidate) => candidate.text === text)
+    if (!option || option.disabled) return this.rejected('Option is not available', 'OPTION_NOT_AVAILABLE')
+    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), 'selectedIndex')?.set
+    if (setter) setter.call(select, [...select.options].indexOf(option))
+    else select.selectedIndex = [...select.options].indexOf(option)
+    select.dispatchEvent(new Event('input', { bubbles: true }))
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    return select.selectedOptions[0]?.text === text
+      ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'selection-applied' }])
+      : this.rejected('Value was not applied', 'VALUE_NOT_APPLIED')
+  }
+
+  async scroll(index: number | undefined, direction: Direction, amount: number): Promise<DomExecutorResult> {
+    if (index === undefined) {
+      const view = this.document.defaultView
+      if (!view) return this.unsupported('Page is not available', 'DOCUMENT_UNAVAILABLE')
+      const before = { x: view.scrollX, y: view.scrollY }
+      const delta = ['down', 'right'].includes(direction) ? amount : -amount
+      if (direction === 'up' || direction === 'down') view.scrollBy({ top: delta })
+      else view.scrollBy({ left: delta })
+      await this.nextFrame(view)
+      return before.x !== view.scrollX || before.y !== view.scrollY
+        ? this.succeeded([{ kind: 'event-dispatched' }, { kind: 'scroll-moved' }])
+        : this.rejected('Scroll position did not change', 'SCROLL_NOT_MOVED')
+    }
+    const prepared = await this.prepare(index, 'scroll')
+    if ('result' in prepared) return prepared.result
+    const element = prepared.element
+    if (!this.observation.scrollStateFor(element)) return this.rejected('Element is not scrollable', 'SCROLL_NOT_MOVED')
+    const before = { top: element.scrollTop, left: element.scrollLeft }
+    const delta = ['down', 'right'].includes(direction) ? amount : -amount
+    if (direction === 'up' || direction === 'down') element.scrollBy({ top: delta })
+    else element.scrollBy({ left: delta })
+    await this.nextFrame(element.ownerDocument.defaultView)
+    return element.scrollTop !== before.top || element.scrollLeft !== before.left
+      ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'scroll-moved' }])
+      : this.rejected('Scroll position did not change', 'SCROLL_NOT_MOVED')
+  }
+
+  async focus(index: number): Promise<DomExecutorResult> {
+    const prepared = await this.prepare(index, 'focus')
+    if ('result' in prepared) return prepared.result
+    prepared.element.focus({ preventScroll: true })
+    return this.deepActiveElement(prepared.element.ownerDocument) === prepared.element
+      ? this.succeeded([...prepared.evidence, { kind: 'focus-applied' }])
+      : this.rejected('Focus was not applied', 'FOCUS_NOT_APPLIED')
+  }
+
+  async pressKey(index: number | undefined, key: Key): Promise<DomExecutorResult> {
+    const prepared = index === undefined ? undefined : await this.prepare(index, 'pressKey')
+    if (prepared && 'result' in prepared) return prepared.result
+    const target = prepared?.element ?? this.deepActiveElement(this.document) ?? this.document.body
+    if (!target) return this.unsupported('No key target is available', 'DOCUMENT_UNAVAILABLE')
+    target.focus?.({ preventScroll: true })
+    const view = target.ownerDocument.defaultView
+    const eventKey = key === 'Space' ? ' ' : key
+    const KeyboardEventType = view?.KeyboardEvent ?? KeyboardEvent
+    const init: KeyboardEventInit = { key: eventKey, code: key === 'Space' ? 'Space' : key, bubbles: true, cancelable: true }
+    const down = target.dispatchEvent(new KeyboardEventType('keydown', init))
+    const up = target.dispatchEvent(new KeyboardEventType('keyup', init))
+    if (!down || !up) return this.rejected('Element rejected keyboard input', 'ELEMENT_NOT_INTERACTABLE')
+    return this.succeeded([...(prepared?.evidence ?? []), { kind: 'event-dispatched' }])
+  }
+
+  private async prepare(index: number, action: 'click' | 'input' | 'select' | 'scroll' | 'focus' | 'pressKey'):
+    Promise<{ element: HTMLElement, evidence: ExecutionEvidence[] } | { result: DomExecutorResult }> {
+    const element = this.observation.elementAt(index)
+    if (!element || !element.isConnected) return { result: this.rejected('Element is not attached', 'ELEMENT_NOT_ATTACHED') }
+    if (!this.observation.isVisible(element)) return { result: this.rejected('Element is not visible', 'ELEMENT_NOT_VISIBLE') }
+    if (!await this.waitForStable(element)) {
+      return { result: { ...this.rejected('Element did not become stable', 'ELEMENT_NOT_STABLE'), status: 'blocked' } }
+    }
+    if (this.observation.isDisabled(element)) return { result: this.rejected('Element is disabled', 'ELEMENT_DISABLED') }
+    if (action === 'input' && this.observation.isReadOnly(element)) return { result: this.rejected('Element is read only', 'ELEMENT_READ_ONLY') }
+    element.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+    return {
+      element,
+      evidence: [
+        { kind: 'handle-current' }, { kind: 'element-attached' }, { kind: 'element-visible' },
+        { kind: 'element-stable' }, { kind: 'element-enabled' }, { kind: 'scrolled-into-view' },
+      ],
+    }
+  }
+
+  private async waitForStable(element: HTMLElement): Promise<boolean> {
+    const view = element.ownerDocument.defaultView
+    if (!view?.requestAnimationFrame) return true
+    const deadline = view.performance.now() + 300
+    let previous = element.getBoundingClientRect()
+    while (view.performance.now() < deadline) {
+      await this.nextFrame(view)
+      const current = element.getBoundingClientRect()
+      if (this.rectDifference(previous, current) <= 1) return true
+      previous = current
+    }
+    return false
+  }
+
+  private rectDifference(left: DOMRect, right: DOMRect): number {
+    return Math.max(
+      Math.abs(left.x - right.x), Math.abs(left.y - right.y),
+      Math.abs(left.width - right.width), Math.abs(left.height - right.height),
+    )
+  }
+
+  private hitTarget(element: HTMLElement): HTMLElement | undefined {
+    const { left, top, width, height } = element.getBoundingClientRect()
+    const points = [
+      [0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75],
+    ] as const
+    for (const [x, y] of points) {
+      const hit = element.ownerDocument.elementFromPoint?.(left + width * x, top + height * y)
+      if (hit && this.observation.composedContains(element, hit as HTMLElement)) return hit as HTMLElement
+    }
+    return undefined
+  }
+
+  private deepActiveElement(document: Document): HTMLElement | undefined {
+    let active = document.activeElement as HTMLElement | null
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement as HTMLElement
+    return active ?? undefined
+  }
+
+  private acceptsText(element: HTMLElement): boolean {
+    if (element.tagName === 'TEXTAREA') return true
+    if (element.tagName !== 'INPUT') return false
+    return !['button', 'checkbox', 'radio', 'file', 'hidden', 'image', 'reset', 'submit'].includes((element as HTMLInputElement).type)
+  }
+
+  private isContentEditable(element: HTMLElement): boolean {
+    return element.isContentEditable || element.getAttribute('contenteditable') === 'true'
+  }
+
+  private setNativeValue(element: HTMLInputElement | HTMLTextAreaElement, value: string): void {
+    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value')?.set
+    if (setter) setter.call(element, value)
+    else element.value = value
+  }
+
+  private nextFrame(view: Window | null): Promise<void> {
+    return new Promise((resolve) => view?.requestAnimationFrame ? view.requestAnimationFrame(() => resolve()) : queueMicrotask(resolve))
+  }
+
+  private succeeded(evidence: ExecutionEvidence[]): DomExecutorResult {
+    return { success: true, message: 'Action completed', evidence }
+  }
+
+  private rejected(message: string, code: PageActionFailureCode): DomExecutorResult {
+    return { success: false, status: 'rejected', message, failure: { code }, evidence: [{ kind: 'preflight-rejected' }] }
+  }
+
+  private unsupported(message: string, code: PageActionFailureCode): DomExecutorResult {
+    return { success: false, status: 'unsupported', message, failure: { code }, evidence: [{ kind: 'unsupported-boundary' }] }
+  }
+}

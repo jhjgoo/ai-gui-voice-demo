@@ -1,11 +1,12 @@
-import type { Affordance, AvailableAction, ElementHandle, PageAction, PageActionResult, PageElement, PageObservation } from '../../shared/page-protocol.js'
+import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageAction, PageActionFailureCode, PageActionResult, PageElement, PageObservation } from '../../shared/page-protocol.js'
 import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
+import { DomActionExecutor } from './DomActionExecutor.js'
 
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
 type HighlightRect = { top: number, left: number, width: number, height: number }
-type ControllerFailureCode = 'OPTION_NOT_AVAILABLE' | 'ELEMENT_NOT_INTERACTABLE' | 'ELEMENT_TYPE_MISMATCH' | 'VALUE_NOT_APPLIED' | 'SCROLL_NOT_MOVED' | 'FOCUS_NOT_APPLIED'
-type ControllerResult = { success: boolean, message: string, rect?: HighlightRect, failure?: { code: ControllerFailureCode } }
+type ControllerFailureCode = PageActionFailureCode
+type ControllerResult = { success: boolean, status?: 'rejected' | 'blocked' | 'unsupported', message: string, rect?: HighlightRect, failure?: { code: ControllerFailureCode }, evidence?: ExecutionEvidence[] }
 
 export type InteractiveElementSnapshot = {
   index: number
@@ -37,6 +38,7 @@ export type PageControllerPort = {
   selectOption(index: number, value: string): Promise<ControllerResult>
   scroll(options: { target?: number, direction: 'up' | 'down' | 'left' | 'right', amount: number }): Promise<ControllerResult>
   focusElement?(index: number): Promise<ControllerResult>
+  pressKeyElement?(index: number | undefined, key: Extract<PageAction, { type: 'pressKey' }>['key']): Promise<ControllerResult>
   highlightElement?(index: number): Promise<ControllerResult>
   getElementIndex?(target: EventTarget | null): number | undefined
   getElementDebugInfo?(index: number): Promise<unknown>
@@ -55,11 +57,13 @@ const isUnsafeControl = ({ tag, role, accessibleName, value, type }: SafetyDescr
 class SameDocumentController implements PageControllerPort {
   private indexedElements: IndexedElement[] = []
   private readonly domObservation: DomObservation
+  private readonly actionExecutor: DomActionExecutor
   private readonly elementIds = new WeakMap<HTMLElement, number>()
   private nextElementId = 0
 
   constructor(private readonly document: Document) {
     this.domObservation = new DomObservation(document)
+    this.actionExecutor = new DomActionExecutor(document, this.domObservation)
   }
 
   async getBrowserState(): Promise<BrowserState> {
@@ -87,90 +91,27 @@ class SameDocumentController implements PageControllerPort {
   }
 
   async clickElement(index: number): Promise<ControllerResult> {
-    const element = this.elementAt(index)
-    if (!element || !this.isActionable(element)) return this.failure('Element is not interactable', 'ELEMENT_NOT_INTERACTABLE')
-    element.scrollIntoView({ block: 'center', inline: 'nearest' })
-    const hit = this.hitTarget(element)
-    if (!hit) return this.failure('Element is covered by another page element', 'ELEMENT_NOT_INTERACTABLE')
-    if (!this.dispatchClickSequence(hit)) return this.failure('Element is not interactable', 'ELEMENT_NOT_INTERACTABLE')
-    element.focus?.({ preventScroll: true })
-    hit.click()
-    await this.settle()
-    return { success: true, message: 'Action completed' }
+    return this.actionExecutor.click(index)
   }
 
   async inputText(index: number, value: string): Promise<ControllerResult> {
-    const element = this.elementAt(index)
-    if (!element || !this.isActionable(element) || this.isReadOnly(element)) return this.failure('Element is not interactable', 'ELEMENT_NOT_INTERACTABLE')
-    element.focus?.({ preventScroll: true })
-    if (!this.dispatchBeforeInput(element, value)) return this.failure('Value was not applied', 'VALUE_NOT_APPLIED')
-    if (this.isContentEditable(element)) {
-      element.textContent = value
-      this.dispatchInputEvents(element)
-      element.blur?.()
-      await this.settle()
-      return element.textContent === value ? { success: true, message: 'Action completed' } : this.failure('Value was not applied', 'VALUE_NOT_APPLIED')
-    }
-    if (!this.acceptsText(element)) return this.failure('Element does not accept text', 'ELEMENT_TYPE_MISMATCH')
-    this.setNativeValue(element as HTMLInputElement | HTMLTextAreaElement, value)
-    this.dispatchInputEvents(element)
-    element.blur?.()
-    await this.settle()
-    return (element as HTMLInputElement | HTMLTextAreaElement).value === value
-      ? { success: true, message: 'Action completed' }
-      : this.failure('Value was not applied', 'VALUE_NOT_APPLIED')
+    return this.actionExecutor.input(index, value)
   }
 
   async selectOption(index: number, text: string): Promise<ControllerResult> {
-    const element = this.elementAt(index)
-    if (!element || !this.isActionable(element)) return this.failure('Element is not interactable', 'ELEMENT_NOT_INTERACTABLE')
-    if (element.tagName !== 'SELECT') return this.failure('Element is not a select', 'ELEMENT_TYPE_MISMATCH')
-    const select = element as HTMLSelectElement
-    const option = [...select.options].find((candidate) => candidate.text === text)
-    if (!option || option.disabled) return this.failure('Option is not available', 'OPTION_NOT_AVAILABLE')
-    this.setNativeSelectedIndex(select, [...select.options].indexOf(option))
-    this.dispatchInputEvents(select)
-    await this.settle()
-    return select.selectedOptions[0]?.text === text
-      ? { success: true, message: 'Action completed' }
-      : this.failure('Value was not applied', 'VALUE_NOT_APPLIED')
+    return this.actionExecutor.select(index, text)
   }
 
   async scroll({ target, direction, amount }: { target?: number, direction: 'up' | 'down' | 'left' | 'right', amount: number }): Promise<ControllerResult> {
-    const view = this.document.defaultView
-    const requested = target === undefined ? undefined : this.elementAt(target)
-    const container = requested ? this.scrollContainerFor(requested) : undefined
-    if (requested && !container) return this.failure('Element is not scrollable', 'SCROLL_NOT_MOVED')
-    if (container) {
-      const before = { top: container.scrollTop, left: container.scrollLeft }
-      const delta = ['down', 'right'].includes(direction) ? amount : -amount
-      if (direction === 'up' || direction === 'down') container.scrollBy({ top: delta })
-      else container.scrollBy({ left: delta })
-      await this.settle()
-      return container.scrollTop !== before.top || container.scrollLeft !== before.left
-        ? { success: true, message: 'Action completed' }
-        : this.failure('Scroll position did not change', 'SCROLL_NOT_MOVED')
-    }
-    if (!view) return this.failure('Page is not available', 'ELEMENT_NOT_INTERACTABLE')
-    const before = { top: view.scrollY, left: view.scrollX }
-    const delta = ['down', 'right'].includes(direction) ? amount : -amount
-    if (direction === 'up' || direction === 'down') view.scrollBy({ top: delta })
-    else view.scrollBy({ left: delta })
-    await this.settle()
-    return view.scrollY !== before.top || view.scrollX !== before.left
-      ? { success: true, message: 'Action completed' }
-      : this.failure('Scroll position did not change', 'SCROLL_NOT_MOVED')
+    return this.actionExecutor.scroll(target, direction, amount)
   }
 
   async focusElement(index: number): Promise<ControllerResult> {
-    const element = this.elementAt(index)
-    if (!element || !this.isActionable(element)) return this.failure('Element is not interactable', 'ELEMENT_NOT_INTERACTABLE')
-    element.scrollIntoView({ block: 'center', inline: 'nearest' })
-    element.focus()
-    await this.settle()
-    return this.focusedElement() === element
-      ? { success: true, message: 'Action completed' }
-      : this.failure('Focus was not applied', 'FOCUS_NOT_APPLIED')
+    return this.actionExecutor.focus(index)
+  }
+
+  async pressKeyElement(index: number | undefined, key: Extract<PageAction, { type: 'pressKey' }>['key']): Promise<ControllerResult> {
+    return this.actionExecutor.pressKey(index, key)
   }
 
   async highlightElement(index: number): Promise<ControllerResult> {
@@ -661,19 +602,25 @@ export class PageRuntime {
     const previousScrollOffsets = new Map(this.scrollOffsetsByControllerIndex)
     const evidence = target && this.logger.debugEnabled?.()
       ? await this.controller.getElementDebugInfo?.(this.indexByElementId.get(target.elementId) ?? -1) : undefined
-    if (!await this.isCurrent(target) || !await this.isCurrent(effectTarget)) return this.logExecution(action, await this.observedResult('stale', 'Element handle is no longer current'), evidence)
+    if (!await this.isCurrent(target) || !await this.isCurrent(effectTarget)) return this.logExecution(action, await this.observedResult('stale', 'Element handle is no longer current', [{ kind: 'preflight-rejected' }]), evidence)
     if (target && !this.actionsByElementId.get(target.elementId)?.includes(action.type)) {
-      return this.logExecution(action, await this.rejectedResult('Element does not support this action', this.unsupportedActionCode(action.type, target.elementId)), evidence)
+      return this.logExecution(action, await this.rejectedResult('Element does not support this action', this.unsupportedActionCode(action.type, target.elementId), [{ kind: 'preflight-rejected' }]), evidence)
     }
     if (action.type === 'click' && isUnsafeControl(this.safetyByElementId.get(action.target.elementId) ?? { tag: '' })) {
-      return this.logExecution(action, await this.observedResult('blocked', 'This action requires a user to complete it'), evidence)
+      return this.logExecution(action, await this.observedResult('blocked', 'This action requires a user to complete it', [{ kind: 'user-takeover' }], { code: 'TRUSTED_ACTIVATION_REQUIRED' }), evidence)
     }
     try {
       const timingStart = this.logger.debugEnabled?.() ? performance.now() : undefined
       const result = await this.withAiAction(() => this.dispatch(action))
       const dispatchEndedAt = timingStart === undefined ? undefined : performance.now()
       if (!result.success) {
-        const pageResult = result.failure ? await this.rejectedResult(result.message, result.failure.code) : await this.uncertainResult(result.message)
+        const pageResult = result.status === 'blocked'
+          ? await this.observedResult('blocked', result.message, result.evidence ?? [{ kind: 'preflight-rejected' }], result.failure)
+          : result.status === 'unsupported'
+          ? await this.observedResult('unsupported', result.message, result.evidence ?? [{ kind: 'unsupported-boundary' }], result.failure)
+          : result.failure
+          ? await this.rejectedResult(result.message, result.failure.code, result.evidence)
+          : await this.observedResult('unsupported', result.message, [{ kind: 'unsupported-boundary' }], { code: 'DOCUMENT_UNAVAILABLE' })
         return this.logExecution(action, pageResult, evidence)
       }
       const observation = await this.observe()
@@ -694,10 +641,17 @@ export class PageRuntime {
           }
       return this.logExecution(action, {
         status: 'succeeded', message: result.message || 'Action completed', observation,
-        ...(effect ? { effect } : {}),
+        dispatch: 'sent',
+        effect: effect ?? 'not-applicable',
+        evidence: result.evidence ?? [{ kind: 'event-dispatched' }],
       }, evidence, timing)
     } catch (error) {
-      return this.logExecution(action, await this.uncertainResult(error instanceof Error ? error.message : 'Page action did not complete'), evidence)
+      return this.logExecution(action, await this.observedResult(
+        'unsupported',
+        error instanceof Error ? error.message : 'Page action did not complete',
+        [{ kind: 'unsupported-boundary' }],
+        { code: 'DOCUMENT_UNAVAILABLE' },
+      ), evidence)
     }
   }
 
@@ -748,8 +702,25 @@ export class PageRuntime {
       return { action, source: 'declared' as const, evidence: [{ kind: 'aria-widget-role' as const }] }
     })
   }
-  private async observedResult(status: 'succeeded' | 'stale' | 'blocked', message: string): Promise<PageActionResult> { return { status, message, observation: await this.observe() } }
-  private async rejectedResult(message: string, code: ControllerFailureCode): Promise<PageActionResult> { return { status: 'rejected', message, failure: { code }, observation: await this.observe() } }
+  private async observedResult(
+    status: 'stale' | 'blocked' | 'unsupported',
+    message: string,
+    evidence: ExecutionEvidence[],
+    failure?: { code: ControllerFailureCode },
+  ): Promise<PageActionResult> {
+    return {
+      status,
+      message,
+      dispatch: 'not-sent',
+      effect: 'not-applicable',
+      evidence,
+      observation: await this.observe(),
+      ...(status !== 'stale' && failure ? { failure } : {}),
+    }
+  }
+  private async rejectedResult(message: string, code: ControllerFailureCode, evidence: ExecutionEvidence[] = [{ kind: 'preflight-rejected' }]): Promise<PageActionResult> {
+    return { status: 'rejected', message, failure: { code }, dispatch: 'not-sent', effect: 'not-applicable', evidence, observation: await this.observe() }
+  }
   private async uncertainResult(message: string): Promise<PageActionResult> {
     try { await this.observe() } catch { /* Keep uncertain responses free of a possibly stale observation. */ }
     return { status: 'uncertain', message, observation: null }
@@ -760,6 +731,7 @@ export class PageRuntime {
     if (action === 'input') return ['input', 'textarea'].includes(tag ?? '') ? 'ELEMENT_NOT_INTERACTABLE' : 'ELEMENT_TYPE_MISMATCH'
     if (action === 'select') return tag === 'select' ? 'ELEMENT_NOT_INTERACTABLE' : 'ELEMENT_TYPE_MISMATCH'
     if (action === 'scroll') return 'SCROLL_NOT_MOVED'
+    if (action === 'pressKey') return 'ACTION_NOT_AVAILABLE'
     if (action === 'focus') return 'FOCUS_NOT_APPLIED'
     return 'ELEMENT_NOT_INTERACTABLE'
   }
@@ -802,6 +774,10 @@ export class PageRuntime {
         direction: action.direction,
         amount: action.amount,
       })
+      case 'pressKey': return this.controller.pressKeyElement?.(
+        action.target ? this.indexByElementId.get(action.target.elementId)! : undefined,
+        action.key,
+      ) ?? Promise.resolve(this.failureForRuntime('Keyboard input is not supported', 'ACTION_NOT_AVAILABLE'))
       case 'focus': return this.controller.focusElement?.(this.indexByElementId.get(action.target.elementId)!)
         ?? Promise.resolve(this.failureForRuntime('Focus is not supported', 'FOCUS_NOT_APPLIED'))
     }

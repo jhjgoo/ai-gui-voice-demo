@@ -202,6 +202,7 @@ export const pageActionFailureCodeSchema = z.enum([
   'TRUSTED_ACTIVATION_REQUIRED',
   'DOCUMENT_UNAVAILABLE',
 ])
+export type PageActionFailureCode = z.infer<typeof pageActionFailureCodeSchema>
 
 const knownActionResultFields = {
   message: z.string().min(1),

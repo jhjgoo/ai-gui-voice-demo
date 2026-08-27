@@ -230,7 +230,7 @@ export class DomObservation {
       ...(select ? { value: select.value, choices: [...select.options].map((option) => ({ text: option.text, value: option.value, disabled: option.disabled })) } : {}),
       ...(!select && this.hasValue(element) ? { value: input?.type === 'password' ? '[redacted]' : this.valueFor(element) } : {}),
       ...(state ? { state } : {}),
-      ...(input ? { type: input.type } : tagName === 'button' ? { type: (element as HTMLButtonElement).type } : {}),
+      ...(input ? { type: input.type } : tagName === 'button' && this.buttonIsSubmit(element as HTMLButtonElement) ? { type: 'submit' } : {}),
       affordances,
       availableActions: [...new Set(affordances.map(({ action }) => action))],
       ...(scroll ? { scroll, scrollOffset: { x: element.scrollLeft, y: element.scrollTop } } : {}),
@@ -378,6 +378,10 @@ export class DomObservation {
     const tag = element.tagName.toLowerCase()
     if (tag === 'input') return (element as HTMLInputElement).type !== 'hidden'
     return ['a', 'area', 'button', 'textarea', 'select'].includes(tag) || this.isContentEditable(element)
+  }
+
+  private buttonIsSubmit(element: HTMLButtonElement): boolean {
+    return element.type === 'submit' && Boolean(element.form || element.closest('form'))
   }
 
   private acceptsText(element: HTMLElement): boolean {
