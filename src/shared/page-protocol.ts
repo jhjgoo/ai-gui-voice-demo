@@ -31,6 +31,7 @@ export const actionEvidenceKindSchema = z.enum([
   'hit-test-contained',
   'repeated-sibling-group',
   'named-local-boundary',
+  'legacy-available-action',
 ])
 
 export const actionEvidenceSchema = z.object({ kind: actionEvidenceKindSchema }).strict()
@@ -38,7 +39,7 @@ export type ActionEvidence = z.infer<typeof actionEvidenceSchema>
 
 export const affordanceSchema = z.object({
   action: availableActionSchema,
-  source: z.enum(['native', 'declared', 'inferred']),
+  source: z.enum(['native', 'declared', 'inferred', 'legacy']),
   evidence: z.array(actionEvidenceSchema).min(1),
 }).strict()
 
@@ -83,11 +84,16 @@ export const pageElementSchema = z.object({
   if (!element.affordances && !element.availableActions) {
     context.addIssue({ code: 'custom', message: 'Element must declare affordances or compatible availableActions' })
   }
-}).transform((element) => {
-  if (!element.affordances) return { ...element, availableActions: element.availableActions ?? [] }
+}).transform((element): typeof element => {
+  const affordances = element.affordances ?? (element.availableActions ?? []).map((action) => ({
+    action,
+    source: 'legacy' as const,
+    evidence: [{ kind: 'legacy-available-action' as const }],
+  }))
   return {
     ...element,
-    availableActions: [...new Set(element.affordances.map(({ action }) => action))],
+    affordances,
+    availableActions: [...new Set(affordances.map(({ action }) => action))],
   }
 })
 

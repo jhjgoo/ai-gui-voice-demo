@@ -57,6 +57,17 @@ it('preserves standard state from the controller snapshot', async () => {
   ]))
 })
 
+it('labels legacy controller actions as low-confidence compatibility evidence', async () => {
+  const observation = await new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Legacy action', availableActions: ['click', 'focus'],
+  }])).observe()
+
+  expect(observation.elements[0]!.affordances).toEqual([
+    { action: 'click', source: 'legacy', evidence: [{ kind: 'legacy-available-action' }] },
+    { action: 'focus', source: 'legacy', evidence: [{ kind: 'legacy-available-action' }] },
+  ])
+})
+
 it('blocks a submit-like click without invoking the PageController', async () => {
   const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
   const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit' }], { clickElement }))

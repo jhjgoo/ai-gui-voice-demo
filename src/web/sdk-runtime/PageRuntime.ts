@@ -742,15 +742,11 @@ export class PageRuntime {
   }
   private affordancesForSnapshot(snapshot: InteractiveElementSnapshot): Affordance[] {
     if (snapshot.affordances) return snapshot.affordances
-    const tag = snapshot.tagName.toLowerCase()
-    return this.actionsForSnapshot(snapshot).map((action) => {
-      if (action === 'input') return { action, source: 'native' as const, evidence: [{ kind: 'native-editable' as const }] }
-      if (action === 'scroll') return { action, source: 'native' as const, evidence: [{ kind: 'native-scroll-range' as const }] }
-      if (['input', 'textarea', 'select', 'button', 'a'].includes(tag)) {
-        return { action, source: 'native' as const, evidence: [{ kind: 'native-element' as const }] }
-      }
-      return { action, source: 'declared' as const, evidence: [{ kind: 'aria-widget-role' as const }] }
-    })
+    return this.actionsForSnapshot(snapshot).map((action) => ({
+      action,
+      source: 'legacy' as const,
+      evidence: [{ kind: 'legacy-available-action' as const }],
+    }))
   }
   private async observedResult(
     status: 'stale' | 'blocked' | 'unsupported',

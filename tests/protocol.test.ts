@@ -341,6 +341,10 @@ it('parses generic selectable elements and their accessibility state', () => {
 
   expect(value.elements[0]).toMatchObject({
     accessibleName: 'Expense type',
+    affordances: [
+      { action: 'click', source: 'legacy', evidence: [{ kind: 'legacy-available-action' }] },
+      { action: 'focus', source: 'legacy', evidence: [{ kind: 'legacy-available-action' }] },
+    ],
     state: { required: true, expanded: false },
     choices: [
       { text: 'Travel', value: 'travel', disabled: false },
