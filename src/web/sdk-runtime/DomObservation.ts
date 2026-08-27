@@ -102,6 +102,11 @@ export class DomObservation {
     })}`
   }
 
+  elementIdentity(index: number): string | undefined {
+    const element = this.elementAt(index)
+    return element ? `dom-${this.stableId(element)}` : undefined
+  }
+
   accessibleName(element: HTMLElement): string | undefined {
     const direct = element.getAttribute('aria-label')
     if (direct) return this.compact(direct)

@@ -256,6 +256,28 @@ it('marks an observed generic expected effect as satisfied', async () => {
   })).resolves.toMatchObject({ status: 'succeeded', effect: 'satisfied' })
 })
 
+it('matches expected effects by stable logical identity after controller indices reorder', async () => {
+  let reads = 0
+  const runtime = new PageRuntime(controller([], {
+    getInteractiveElements: async () => reads++ === 0
+      ? [
+        { index: 1, tagName: 'input', accessibleName: 'Title', value: 'before', availableActions: ['input', 'focus'] },
+        { index: 2, tagName: 'input', accessibleName: 'Other', value: 'before', availableActions: ['input', 'focus'] },
+      ]
+      : [
+        { index: 1, tagName: 'input', accessibleName: 'Other', value: 'before', availableActions: ['input', 'focus'] },
+        { index: 2, tagName: 'input', accessibleName: 'Title', value: 'after', availableActions: ['input', 'focus'] },
+      ],
+  }))
+  const first = await runtime.observe()
+  const target = first.elements.find((element) => element.accessibleName === 'Title')!.handle
+
+  await expect(runtime.execute({
+    type: 'input', target, value: 'after',
+    expectedEffect: { kind: 'value', target, equals: 'after' },
+  })).resolves.toMatchObject({ status: 'succeeded', effect: 'satisfied' })
+})
+
 it('reports an unobserved scroll effect without rejecting the completed scroll', async () => {
   let reads = 0
   const runtime = new PageRuntime(controller([], {

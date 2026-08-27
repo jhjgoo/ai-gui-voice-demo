@@ -44,6 +44,7 @@ export type PageControllerPort = {
   getInteractiveElements(): Promise<InteractiveElementSnapshot[]>
   getPageMarker?(): Promise<string>
   getElementMarker?(index: number): Promise<string | undefined>
+  getElementIdentity?(index: number): Promise<string | undefined>
   clickElement(index: number): Promise<ControllerResult>
   inputText(index: number, value: string): Promise<ControllerResult>
   selectOption(index: number, value: string): Promise<ControllerResult>
@@ -99,6 +100,10 @@ class SameDocumentController implements PageControllerPort {
 
   async getElementMarker(index: number): Promise<string | undefined> {
     return this.domObservation.elementMarker(index)
+  }
+
+  async getElementIdentity(index: number): Promise<string | undefined> {
+    return this.domObservation.elementIdentity(index)
   }
 
   async clickElement(index: number): Promise<ControllerResult> {
@@ -553,6 +558,9 @@ export class PageRuntime {
   private readonly elementByControllerIndex = new Map<number, PageElement>()
   private readonly safetyByElementId = new Map<string, SafetyDescriptor>()
   private readonly markerByElementId = new Map<string, string | undefined>()
+  private readonly identityByElementId = new Map<string, string>()
+  private readonly elementByIdentity = new Map<string, PageElement>()
+  private readonly scrollOffsetsByIdentity = new Map<string, { x: number, y: number }>()
   private readonly boundaryByElementId = new Map<string, NonNullable<PageElement['unsupportedBoundary']>>()
   private readonly scrollOffsetsByControllerIndex = new Map<number, { x: number, y: number }>()
   private pageMarker: string | undefined
@@ -569,14 +577,20 @@ export class PageRuntime {
     const [state, snapshots] = await Promise.all([this.controller.getBrowserState(), this.controller.getInteractiveElements()])
     this.pageRevision += 1
     this.observationId = `observation-${this.pageRevision}`
-    this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.scrollOffsetsByControllerIndex.clear()
+    this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.elementByIdentity.clear(); this.identityByElementId.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.scrollOffsetsByControllerIndex.clear(); this.scrollOffsetsByIdentity.clear()
     this.pageMarker = await this.controller.getPageMarker?.()
+    const identityOccurrences = new Map<string, number>()
     const records = await Promise.all(snapshots.map(async (snapshot) => {
       const elementId = `handle-${++this.nextElementId}`
       const documentId = snapshot.documentKey && snapshot.documentKey !== 'root'
         ? `${this.documentId}:${snapshot.documentKey}` : this.documentId
       const handle: ElementHandle = { documentId, observationId: this.observationId, pageRevision: this.pageRevision, elementId }
+      const identityBase = JSON.stringify([documentId, snapshot.tagName.toLowerCase(), snapshot.role ?? '', snapshot.accessibleName ?? '', snapshot.type ?? ''])
+      const occurrence = identityOccurrences.get(identityBase) ?? 0
+      identityOccurrences.set(identityBase, occurrence + 1)
+      const identity = await this.controller.getElementIdentity?.(snapshot.index) ?? `${identityBase}:${occurrence}`
       this.indexByElementId.set(elementId, snapshot.index)
+      this.identityByElementId.set(elementId, identity)
       this.documentIdByElementId.set(elementId, documentId)
       this.nameByElementId.set(elementId, snapshot.accessibleName)
       this.actionsByElementId.set(elementId, this.actionsForSnapshot(snapshot))
@@ -584,7 +598,7 @@ export class PageRuntime {
       this.markerByElementId.set(elementId, await this.controller.getElementMarker?.(snapshot.index))
       if (snapshot.unsupportedBoundary) this.boundaryByElementId.set(elementId, snapshot.unsupportedBoundary)
       if (snapshot.scrollOffset) this.scrollOffsetsByControllerIndex.set(snapshot.index, snapshot.scrollOffset)
-      return { handle, snapshot }
+      return { handle, snapshot, identity }
     }))
     const handlesByIndex = new Map(records.map(({ handle, snapshot }) => [snapshot.index, handle]))
     const elements = records.map(({ handle, snapshot }) => ({
@@ -605,6 +619,9 @@ export class PageRuntime {
     }))
     for (let index = 0; index < records.length; index += 1) {
       this.elementByControllerIndex.set(records[index]!.snapshot.index, elements[index]!)
+      this.elementByIdentity.set(records[index]!.identity, elements[index]!)
+      const offset = records[index]!.snapshot.scrollOffset
+      if (offset) this.scrollOffsetsByIdentity.set(records[index]!.identity, offset)
     }
     const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title }, state: 'ready' as const, content: [state.header, state.content, state.footer].filter(Boolean).join('\n'), elements, validationErrors: [] }
     this.latestObservation = observation
@@ -627,8 +644,8 @@ export class PageRuntime {
   private async executeCore(action: RuntimePageAction): Promise<PageActionResult> {
     const target = action.target
     const effectTarget = action.expectedEffect && 'target' in action.expectedEffect ? action.expectedEffect.target : undefined
-    const previousIndices = new Map(this.indexByElementId)
-    const previousScrollOffsets = new Map(this.scrollOffsetsByControllerIndex)
+    const effectIdentity = effectTarget ? this.identityByElementId.get(effectTarget.elementId) : undefined
+    const previousScrollOffsets = new Map(this.scrollOffsetsByIdentity)
     const evidence = target && this.logger.debugEnabled?.()
       ? await this.controller.getElementDebugInfo?.(this.indexByElementId.get(target.elementId) ?? -1) : undefined
     if (!await this.isCurrent(target) || !await this.isCurrent(effectTarget)) return this.logExecution(action, await this.observedResult('stale', 'Element handle is no longer current', [{ kind: 'preflight-rejected' }]), evidence)
@@ -659,7 +676,7 @@ export class PageRuntime {
       const observation = await this.observe()
       const observeEndedAt = timingStart === undefined ? undefined : performance.now()
       const effect = action.expectedEffect
-        ? this.expectedEffectSatisfied(action, observation, previousIndices, previousScrollOffsets)
+        ? this.expectedEffectSatisfied(action, effectIdentity, previousScrollOffsets)
         ? 'satisfied' as const
         : 'not-observed' as const
         : result.effect
@@ -692,7 +709,7 @@ export class PageRuntime {
     const index = this.controller.getElementIndex?.(target)
     const elementId = index === undefined ? undefined : [...this.indexByElementId.entries()].find(([, value]) => value === index)?.[0]
     const name = elementId ? this.nameByElementId.get(elementId) : undefined
-    this.pageRevision += 1; this.observationId = ''; this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.pageMarker = undefined; this.latestObservation = undefined
+    this.pageRevision += 1; this.observationId = ''; this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.elementByIdentity.clear(); this.identityByElementId.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.pageMarker = undefined; this.latestObservation = undefined
     return { pageRevision: this.pageRevision, target: { elementId: elementId ?? `takeover-${crypto.randomUUID()}`, ...(name ? { name } : {}) } }
   }
 
@@ -771,9 +788,8 @@ export class PageRuntime {
 
   private expectedEffectSatisfied(
     action: RuntimePageAction,
-    _observation: PageObservation,
-    previousIndices: Map<string, number>,
-    previousScrollOffsets: Map<number, { x: number, y: number }>,
+    effectIdentity: string | undefined,
+    previousScrollOffsets: Map<string, { x: number, y: number }>,
   ): boolean {
     const effect = action.expectedEffect
     if (!effect) return true
@@ -781,9 +797,8 @@ export class PageRuntime {
       if (action.type !== 'scroll') return false
       const axis = action.direction === 'left' || action.direction === 'right' ? 'x' : 'y'
       if (effect.target) {
-        const index = previousIndices.get(effect.target.elementId)
-        const before = index === undefined ? undefined : previousScrollOffsets.get(index)
-        const after = index === undefined ? undefined : this.scrollOffsetsByControllerIndex.get(index)
+        const before = effectIdentity === undefined ? undefined : previousScrollOffsets.get(effectIdentity)
+        const after = effectIdentity === undefined ? undefined : this.scrollOffsetsByIdentity.get(effectIdentity)
         if (!before || !after) return false
         return effect.moved === 'either'
           ? before.x !== after.x || before.y !== after.y
@@ -791,8 +806,7 @@ export class PageRuntime {
       }
       return effect.moved === 'either' || effect.moved === axis
     }
-    const index = previousIndices.get(effect.target.elementId)
-    const element = index === undefined ? undefined : this.elementByControllerIndex.get(index)
+    const element = effectIdentity === undefined ? undefined : this.elementByIdentity.get(effectIdentity)
     if (!element) return false
     if (effect.kind === 'value') return element.value === effect.equals
     return element.state?.[effect.key] === effect.equals
