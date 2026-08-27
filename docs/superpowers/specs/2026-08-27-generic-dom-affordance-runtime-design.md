@@ -477,6 +477,8 @@ Scripted 六条中的三条路径进入默认 CI。Agent 三条路径由确定�
 
 书面规格确认后，实施计划按 TDD 拆为以下纵向切片：
 
+实施采用三方隔离：SDK/AgentCore、Demo/Adapter 仿真、P0 Benchmark 分别由不同子代理负责。SDK 子代理不得读取 adversarial React 与 Demo Adapter 源码；Demo 子代理只能消费公开 Page Protocol/Page Adapter 契约，不得修改 SDK 启发式；Benchmark 子代理不参与前两条实现，只允许通过浏览器、公开协议和验收 state 做黑盒标注与回测。三条 Track 顺序集成，文件所有权不重叠；主代理只负责公共契约、集成和最终需求审计。
+
 1. 固化当前 baseline 行为，补齐无语义卡片、surface、Shadow DOM、iframe 和结果语义的失败测试；
 2. 扩展协议：`affordances/evidence`、`pressKey`、`dispatch/effect`，保留 `availableActions` 兼容；
 3. 在同一 `ExpenseForm` 上实现 baseline/adversarial 两种 DOM 表现和统一 Completion Contract；
