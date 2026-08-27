@@ -1,0 +1,426 @@
+import type { Affordance, AvailableAction, PageElement } from '../../shared/page-protocol.js'
+
+export type DomElementSnapshot = {
+  index: number
+  documentKey: string
+  tagName: string
+  role?: string
+  accessibleName?: string
+  value?: unknown
+  state?: PageElement['state']
+  choices?: PageElement['choices']
+  type?: string
+  parentIndex?: number
+  relation?: PageElement['relation']
+  affordances: Affordance[]
+  availableActions: AvailableAction[]
+  scroll?: PageElement['scroll']
+  scrollOffset?: { x: number, y: number }
+}
+
+export type ObservedDomElement = { element: HTMLElement, snapshot: DomElementSnapshot }
+
+const clickRoles = new Set([
+  'button', 'link', 'checkbox', 'radio', 'switch', 'option', 'menuitem',
+  'menuitemcheckbox', 'menuitemradio', 'tab', 'treeitem', 'gridcell',
+])
+const keyRoles = new Set([
+  ...clickRoles, 'combobox', 'textbox', 'searchbox', 'listbox', 'menu', 'tree', 'grid',
+])
+const widgetRoles = new Set([
+  ...keyRoles, 'menubar', 'tablist', 'slider', 'spinbutton', 'row', 'dialog', 'alertdialog',
+])
+
+export class DomObservation {
+  private readonly stableIds = new WeakMap<HTMLElement, number>()
+  private nextStableId = 0
+  private observed: ObservedDomElement[] = []
+
+  constructor(private readonly document: Document) {}
+
+  observe(): ObservedDomElement[] {
+    const documents = this.collectDocuments()
+    const allElements = documents.flatMap(({ document, key }) =>
+      this.collectComposedElements(document).map((element) => ({ document, documentKey: key, element })))
+    const reachable = allElements.filter(({ document, element }) => this.isReachable(element, this.modalSurface(document)))
+    const candidates = reachable.filter(({ document, element }) => this.affordancesFor(element, document).length > 0)
+    const indexByElement = new Map(candidates.map(({ element }, index) => [element, index]))
+    this.observed = candidates.map(({ document, documentKey, element }, index) => ({
+      element,
+      snapshot: this.snapshot(index, documentKey, element, document, indexByElement),
+    }))
+    return this.observed
+  }
+
+  elementAt(index: number): HTMLElement | undefined { return this.observed[index]?.element }
+
+  elementIndex(target: EventTarget | null): number | undefined {
+    if (!target || typeof (target as Node).nodeType !== 'number') return undefined
+    let current: Node | null = target as Node
+    while (current) {
+      const index = this.observed.findIndex(({ element }) => element === current)
+      if (index >= 0) return index
+      current = current.parentNode ?? ((current as ShadowRoot).host ?? null)
+    }
+    return undefined
+  }
+
+  pageMarker(): string {
+    const modal = this.modalSurface(this.document)
+    return `${this.document.defaultView?.location.href ?? this.document.location.href}|${modal ? this.stableId(modal) : ''}`
+  }
+
+  elementMarker(index: number): string | undefined {
+    const element = this.elementAt(index)
+    if (!element) return undefined
+    const document = element.ownerDocument
+    const snapshot = this.snapshot(-1, '', element, document, new Map())
+    const connected = element.isConnected && document.documentElement?.contains(element)
+    return `${this.stableId(element)}:${connected ? 'connected' : 'disconnected'}:${JSON.stringify({
+      tagName: snapshot.tagName,
+      role: snapshot.role,
+      accessibleName: snapshot.accessibleName,
+      type: snapshot.type,
+      state: snapshot.state,
+      value: this.markerValue(element),
+    })}`
+  }
+
+  accessibleName(element: HTMLElement): string | undefined {
+    const direct = element.getAttribute('aria-label')
+    if (direct) return this.compact(direct)
+    const labelledBy = this.idRefs(element, 'aria-labelledby')
+    if (labelledBy.length) {
+      const root = this.relationRoot(element)
+      const text = labelledBy.map((id) => root.getElementById?.(id)?.textContent ?? '').join(' ')
+      if (this.compact(text)) return this.compact(text)
+    }
+    if ('labels' in element && (element as HTMLInputElement).labels?.length) {
+      const label = [...(element as HTMLInputElement).labels!].map((item) => item.textContent).join(' ')
+      if (this.compact(label)) return this.compact(label)
+    }
+    const id = element.id
+    if (id) {
+      const root = this.relationRoot(element)
+      const label = root.querySelector?.(`label[for="${CSS.escape(id)}"]`)?.textContent
+      if (label && this.compact(label)) return this.compact(label)
+    }
+    return this.compact(element.getAttribute('name') ?? element.getAttribute('title')
+      ?? element.getAttribute('placeholder') ?? element.textContent ?? '') || undefined
+  }
+
+  composedContains(ancestor: HTMLElement, descendant: HTMLElement): boolean {
+    let current: HTMLElement | undefined = descendant
+    while (current) {
+      if (current === ancestor) return true
+      current = this.composedParent(current)
+    }
+    return false
+  }
+
+  composedParent(element: HTMLElement): HTMLElement | undefined {
+    if (element.assignedSlot) return element.assignedSlot
+    if (element.parentElement) return element.parentElement
+    const root = element.getRootNode?.() as ShadowRoot | Document | undefined
+    return root && 'host' in root ? root.host as HTMLElement : undefined
+  }
+
+  isVisible(element: HTMLElement): boolean {
+    if (!element.isConnected || element.closest?.('[hidden], [inert], [aria-hidden="true"]')) return false
+    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
+    if (style && (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0)) return false
+    const rect = element.getBoundingClientRect?.()
+    return !rect || rect.width > 0 && rect.height > 0
+  }
+
+  isDisabled(element: HTMLElement): boolean {
+    return element.getAttribute('aria-disabled') === 'true' || Boolean((element as HTMLButtonElement).disabled)
+  }
+
+  isReadOnly(element: HTMLElement): boolean {
+    return element.getAttribute('aria-readonly') === 'true'
+      || ['INPUT', 'TEXTAREA'].includes(element.tagName) && Boolean((element as HTMLInputElement).readOnly)
+  }
+
+  scrollStateFor(element: HTMLElement): PageElement['scroll'] | undefined {
+    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
+    const canScrollY = Boolean(style && /auto|scroll|overlay/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 4)
+    const canScrollX = Boolean(style && /auto|scroll|overlay/.test(style.overflowX) && element.scrollWidth > element.clientWidth + 4)
+    if (!canScrollX && !canScrollY) return undefined
+    return {
+      x: canScrollX,
+      y: canScrollY,
+      atStart: (!canScrollY || element.scrollTop <= 0) && (!canScrollX || element.scrollLeft <= 0),
+      atEnd: (!canScrollY || element.scrollTop >= element.scrollHeight - element.clientHeight - 1)
+        && (!canScrollX || element.scrollLeft >= element.scrollWidth - element.clientWidth - 1),
+    }
+  }
+
+  private collectDocuments(): Array<{ document: Document, key: string }> {
+    const documents: Array<{ document: Document, key: string }> = [{ document: this.document, key: 'root' }]
+    for (let cursor = 0; cursor < documents.length; cursor += 1) {
+      const current = documents[cursor]!
+      for (const element of this.collectComposedElements(current.document)) {
+        if (element.tagName !== 'IFRAME') continue
+        try {
+          const child = (element as HTMLIFrameElement).contentDocument
+          if (child?.documentElement) documents.push({ document: child, key: `${current.key}/frame-${this.stableId(element)}` })
+        } catch { /* Cross-origin frames remain an explicit browser boundary. */ }
+      }
+    }
+    return documents
+  }
+
+  private collectComposedElements(document: Document): HTMLElement[] {
+    const elements: HTMLElement[] = []
+    const visited = new Set<HTMLElement>()
+    const visit = (element: HTMLElement) => {
+      if (visited.has(element)) return
+      visited.add(element)
+      elements.push(element)
+      const shadow = element.shadowRoot?.mode === 'open' ? element.shadowRoot : undefined
+      if (shadow) {
+        for (const child of [...shadow.children] as HTMLElement[]) visit(child)
+        return
+      }
+      if (element.tagName === 'SLOT') {
+        const assigned = (element as HTMLSlotElement).assignedElements?.({ flatten: true }) as HTMLElement[]
+        if (assigned?.length) {
+          for (const child of assigned) visit(child)
+          return
+        }
+      }
+      for (const child of [...element.children] as HTMLElement[]) visit(child)
+    }
+    if (document.documentElement) visit(document.documentElement)
+    return elements
+  }
+
+  private modalSurface(document: Document): HTMLElement | undefined {
+    return this.collectComposedElements(document)
+      .filter((element) => element.tagName === 'DIALOG' && element.matches?.(':modal'))
+      .filter((element) => this.isVisible(element)).at(-1)
+  }
+
+  private isReachable(element: HTMLElement, modal: HTMLElement | undefined): boolean {
+    if (this.inRuntimeRoot(element) || !this.isVisible(element)) return false
+    return !modal || this.composedContains(modal, element)
+  }
+
+  private snapshot(
+    index: number,
+    documentKey: string,
+    element: HTMLElement,
+    document: Document,
+    indexByElement: Map<HTMLElement, number>,
+  ): DomElementSnapshot {
+    const tagName = element.tagName.toLowerCase()
+    const input = tagName === 'input' ? element as HTMLInputElement : undefined
+    const select = tagName === 'select' ? element as HTMLSelectElement : undefined
+    const state = this.stateFor(element)
+    const scroll = this.scrollStateFor(element)
+    const relation = this.relationFor(element, indexByElement)
+    const affordances = this.affordancesFor(element, document)
+    return {
+      index,
+      documentKey,
+      tagName,
+      role: element.getAttribute('role') ?? tagName,
+      ...(this.accessibleName(element) ? { accessibleName: this.accessibleName(element) } : {}),
+      ...(select ? { value: select.value, choices: [...select.options].map((option) => ({ text: option.text, value: option.value, disabled: option.disabled })) } : {}),
+      ...(!select && this.hasValue(element) ? { value: input?.type === 'password' ? '[redacted]' : this.valueFor(element) } : {}),
+      ...(state ? { state } : {}),
+      ...(input ? { type: input.type } : tagName === 'button' ? { type: (element as HTMLButtonElement).type } : {}),
+      affordances,
+      availableActions: [...new Set(affordances.map(({ action }) => action))],
+      ...(scroll ? { scroll, scrollOffset: { x: element.scrollLeft, y: element.scrollTop } } : {}),
+      ...(relation ? { parentIndex: relation.parentIndex, relation: relation.relation } : {}),
+    }
+  }
+
+  private affordancesFor(element: HTMLElement, document: Document): Affordance[] {
+    if (!this.isReachable(element, this.modalSurface(document)) || this.isDisabled(element)) return []
+    const affordances: Affordance[] = []
+    const tag = element.tagName.toLowerCase()
+    const role = element.getAttribute('role')
+    const nativeClickable = tag === 'button' || tag === 'summary' || tag === 'label'
+      || tag === 'a' && element.hasAttribute('href')
+      || tag === 'input' && (element as HTMLInputElement).type !== 'hidden'
+    if (nativeClickable) affordances.push({ action: 'click', source: 'native', evidence: [{ kind: 'native-element' }] })
+    if (!this.isReadOnly(element) && (this.acceptsText(element) || this.isContentEditable(element))) {
+      affordances.push({ action: 'input', source: 'native', evidence: [{ kind: 'native-editable' }] })
+    }
+    if (tag === 'select') affordances.push({ action: 'select', source: 'native', evidence: [{ kind: 'native-element' }] })
+    if (this.isNativeInteractive(element)) affordances.push({ action: 'focus', source: 'native', evidence: [{ kind: 'native-element' }] })
+    if (this.scrollStateFor(element)) affordances.push({ action: 'scroll', source: 'native', evidence: [{ kind: 'native-scroll-range' }] })
+
+    const ariaEvidence = [{ kind: 'aria-widget-role' as const }, ...this.hasAriaInteractionState(element) ? [{ kind: 'aria-interaction-state' as const }] : []]
+    if (role && clickRoles.has(role)) affordances.push({ action: 'click', source: 'declared', evidence: ariaEvidence })
+    if (role && keyRoles.has(role)) affordances.push({ action: 'pressKey', source: 'declared', evidence: ariaEvidence })
+    if (role && ['textbox', 'searchbox', 'combobox'].includes(role) && !this.isReadOnly(element)) {
+      affordances.push({ action: 'input', source: 'declared', evidence: ariaEvidence })
+    }
+    if (role && widgetRoles.has(role) && element.tabIndex >= 0) {
+      affordances.push({ action: 'focus', source: 'declared', evidence: [{ kind: 'aria-widget-role' }, { kind: 'tab-focusable' }] })
+    } else if (element.tabIndex >= 0 && !this.isNativeInteractive(element)) {
+      affordances.push({ action: 'focus', source: 'declared', evidence: [{ kind: 'tab-focusable' }] })
+    }
+    if (typeof element.onclick === 'function' || element.hasAttribute('onclick')) {
+      affordances.push({ action: 'click', source: 'declared', evidence: [{ kind: 'onclick-property' }] })
+    }
+
+    if (!affordances.some(({ action }) => action === 'click') && this.inferredClickEvidence(element)) {
+      affordances.push({ action: 'click', source: 'inferred', evidence: this.inferredClickEvidence(element)! })
+    }
+    return affordances
+  }
+
+  private inferredClickEvidence(element: HTMLElement): Affordance['evidence'] | undefined {
+    const name = this.accessibleName(element)
+    if (!name || name.length > 160 || !this.hasLocalBoundary(element) || !this.hitTestContained(element)) return undefined
+    const parent = this.composedParent(element)
+    if (parent && this.hasDirectClickContract(parent)) return undefined
+    const independentDescendants = [...element.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[role],[tabindex],[onclick]')]
+      .filter((candidate) => candidate !== element && this.isVisible(candidate) && this.hasDirectClickContract(candidate))
+    if (independentDescendants.length > 1) return undefined
+    const evidence: Affordance['evidence'] = [
+      { kind: 'active-surface' }, { kind: 'hit-test-contained' }, { kind: 'named-local-boundary' },
+    ]
+    if (this.hasRepeatedSibling(element)) evidence.push({ kind: 'repeated-sibling-group' })
+    const cursor = element.ownerDocument.defaultView?.getComputedStyle?.(element).cursor
+    if (cursor === 'pointer') evidence.push({ kind: 'pointer-cursor' })
+    return evidence
+  }
+
+  private hasLocalBoundary(element: HTMLElement): boolean {
+    const rect = element.getBoundingClientRect()
+    const view = element.ownerDocument.defaultView
+    if (rect.width < 2 || rect.height < 2) return false
+    if (view && rect.width * rect.height >= view.innerWidth * view.innerHeight * 0.8) return false
+    const style = view?.getComputedStyle?.(element)
+    if (!style) return false
+    return ['Top', 'Right', 'Bottom', 'Left'].some((side) => Number.parseFloat(style[`border${side}Width` as keyof CSSStyleDeclaration] as string) > 0)
+      || style.backgroundImage !== 'none'
+      || !['rgba(0, 0, 0, 0)', 'transparent'].includes(style.backgroundColor)
+      || Number.parseFloat(style.borderRadius) > 0
+  }
+
+  private hitTestContained(element: HTMLElement): boolean {
+    const { left, top, width, height } = element.getBoundingClientRect()
+    const hit = element.ownerDocument.elementFromPoint?.(left + width / 2, top + height / 2)
+    return Boolean(hit && this.composedContains(element, hit as HTMLElement))
+  }
+
+  private hasRepeatedSibling(element: HTMLElement): boolean {
+    const parent = this.composedParent(element)
+    if (!parent) return false
+    return [...parent.children].filter((candidate) => candidate.tagName === element.tagName
+      && candidate !== element && this.isVisible(candidate as HTMLElement)
+      && Boolean(this.compact(candidate.textContent ?? ''))).length > 0
+  }
+
+  private hasDirectClickContract(element: HTMLElement): boolean {
+    const tag = element.tagName.toLowerCase()
+    const role = element.getAttribute('role')
+    return tag === 'button' || tag === 'summary' || tag === 'a' && element.hasAttribute('href')
+      || tag === 'input' && (element as HTMLInputElement).type !== 'hidden'
+      || Boolean(role && clickRoles.has(role)) || typeof element.onclick === 'function' || element.hasAttribute('onclick')
+  }
+
+  private relationFor(element: HTMLElement, indexByElement: Map<HTMLElement, number>): { parentIndex: number, relation: NonNullable<PageElement['relation']> } | undefined {
+    if (element.id) {
+      for (const [owner, parentIndex] of indexByElement) {
+        if (this.relationRoot(owner) !== this.relationRoot(element)) continue
+        for (const [attribute, relation] of [
+          ['aria-owns', 'owns'], ['aria-controls', 'controls'], ['aria-labelledby', 'labelled-by'],
+        ] as const) {
+          if (this.idRefs(owner, attribute).includes(element.id)) return { parentIndex, relation }
+        }
+      }
+    }
+    let parent = this.composedParent(element)
+    while (parent) {
+      const parentIndex = indexByElement.get(parent)
+      if (parentIndex !== undefined) return { parentIndex, relation: 'contains' }
+      parent = this.composedParent(parent)
+    }
+    return undefined
+  }
+
+  private relationRoot(element: HTMLElement): Document | ShadowRoot {
+    return element.getRootNode?.() as Document | ShadowRoot ?? element.ownerDocument
+  }
+
+  private idRefs(element: HTMLElement, attribute: string): string[] {
+    return (element.getAttribute(attribute) ?? '').trim().split(/\s+/).filter(Boolean)
+  }
+
+  private stateFor(element: HTMLElement): PageElement['state'] | undefined {
+    const tag = element.tagName.toLowerCase()
+    const input = tag === 'input' ? element as HTMLInputElement : undefined
+    const state: NonNullable<PageElement['state']> = {}
+    if (['button', 'input', 'textarea', 'select', 'option'].includes(tag) || element.hasAttribute('aria-disabled')) state.disabled = this.isDisabled(element)
+    if (['input', 'textarea'].includes(tag) || element.hasAttribute('aria-readonly')) state.readOnly = this.isReadOnly(element)
+    if (input?.type === 'checkbox' || input?.type === 'radio' || element.hasAttribute('aria-checked')) state.checked = input?.checked ?? element.getAttribute('aria-checked') === 'true'
+    if (tag === 'option' || element.hasAttribute('aria-selected')) state.selected = (element as HTMLOptionElement).selected ?? element.getAttribute('aria-selected') === 'true'
+    if (element.hasAttribute('aria-expanded')) state.expanded = element.getAttribute('aria-expanded') === 'true'
+    if (element.hasAttribute('aria-activedescendant')) state.activeDescendant = element.getAttribute('aria-activedescendant') ?? undefined
+    if (['input', 'textarea', 'select'].includes(tag) || element.hasAttribute('aria-required')) state.required = Boolean((element as HTMLInputElement | HTMLSelectElement).required) || element.getAttribute('aria-required') === 'true'
+    return Object.keys(state).length ? state : undefined
+  }
+
+  private hasAriaInteractionState(element: HTMLElement): boolean {
+    return ['aria-selected', 'aria-checked', 'aria-expanded', 'aria-disabled', 'aria-controls', 'aria-activedescendant']
+      .some((attribute) => element.hasAttribute(attribute))
+  }
+
+  private isNativeInteractive(element: HTMLElement): boolean {
+    const tag = element.tagName.toLowerCase()
+    if (tag === 'input') return (element as HTMLInputElement).type !== 'hidden'
+    return ['a', 'area', 'button', 'textarea', 'select'].includes(tag) || this.isContentEditable(element)
+  }
+
+  private acceptsText(element: HTMLElement): boolean {
+    if (element.tagName === 'TEXTAREA') return true
+    if (element.tagName !== 'INPUT') return false
+    return !['button', 'checkbox', 'radio', 'file', 'hidden', 'image', 'reset', 'submit'].includes((element as HTMLInputElement).type)
+  }
+
+  private isContentEditable(element: HTMLElement): boolean {
+    return element.isContentEditable || element.getAttribute('contenteditable') === 'true'
+  }
+
+  private hasValue(element: HTMLElement): boolean { return this.acceptsText(element) || this.isContentEditable(element) }
+  private valueFor(element: HTMLElement): string { return this.isContentEditable(element) ? element.textContent ?? '' : (element as HTMLInputElement | HTMLTextAreaElement).value }
+  private markerValue(element: HTMLElement): string | undefined {
+    if (element.tagName === 'SELECT') return (element as HTMLSelectElement).value
+    if (element.tagName === 'INPUT' && (element as HTMLInputElement).type === 'password') return `password:${this.redactedFingerprint((element as HTMLInputElement).value)}`
+    if (this.hasValue(element)) return this.valueFor(element)
+    return element.getAttribute('aria-valuenow') ?? element.getAttribute('value') ?? undefined
+  }
+
+  private redactedFingerprint(value: string): string {
+    let hash = 5381
+    for (let index = 0; index < value.length; index += 1) hash = (hash * 33) ^ value.charCodeAt(index)
+    return (hash >>> 0).toString(36)
+  }
+
+  private inRuntimeRoot(element: HTMLElement): boolean {
+    let current: HTMLElement | undefined = element
+    while (current) {
+      if (current.hasAttribute?.('data-maycur-ai-runtime')) return true
+      current = this.composedParent(current)
+    }
+    return false
+  }
+
+  private stableId(element: HTMLElement): number {
+    const existing = this.stableIds.get(element)
+    if (existing !== undefined) return existing
+    const id = ++this.nextStableId
+    this.stableIds.set(element, id)
+    return id
+  }
+
+  private compact(value: string): string { return value.trim().replace(/\s+/g, ' ') }
+}

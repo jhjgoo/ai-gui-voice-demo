@@ -7,16 +7,20 @@ test('observes the real expense form with opaque PageController handles', async 
 
   const observation = await page.evaluate<PageObservation>(async () => {
     const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
-    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath)
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
 
   expect(observation.elements.length).toBeGreaterThan(0)
-  expect(observation.elements.map((element) => element.name)).toEqual(
+  expect(observation.elements.map((element) => element.accessibleName)).toEqual(
     expect.arrayContaining(['报销标题', '添加费用明细']),
   )
-  expect(observation.elements.find((element) => element.name === '报销标题')).toMatchObject({ role: 'input' })
-  expect(observation.elements.find((element) => element.name === '法人实体')).toMatchObject({ role: 'select' })
+  // A wrapping label describes its control; it is not itself an SDK action
+  // target. Keeping only the input avoids ambiguous name-based script lookup.
+  expect(observation.elements.filter((element) => element.accessibleName === '报销标题')).toEqual([
+    expect.objectContaining({ role: 'input', availableActions: expect.arrayContaining(['input']) }),
+  ])
+  expect(observation.elements.find((element) => element.accessibleName === '法人实体')).toMatchObject({ role: 'select' })
   for (const { handle } of observation.elements) {
     expect(handle.elementId).toMatch(/^handle-\d+$/)
     expect(handle.elementId).not.toMatch(/^element-\d+$/)
@@ -40,10 +44,10 @@ test('observes and clicks a generic ARIA link with an opaque handle', async ({ p
 
   const result = await page.evaluate(async () => {
     const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
-    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath)
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observation = await runtime.observe() as PageObservation
-    const action = observation.elements.find((element) => element.name === '打开通用操作')
+    const action = observation.elements.find((element) => element.accessibleName === '打开通用操作')
     if (!action) throw new Error('Generic ARIA link was not observed')
     return { handle: action.handle, result: await runtime.execute({ type: 'click', target: action.handle }) }
   })
@@ -52,4 +56,529 @@ test('observes and clicks a generic ARIA link with an opaque handle', async ({ p
   expect(result.handle.elementId).not.toMatch(/^element-\d+$/)
   expect(result.result.status).toBe('succeeded')
   await expect.poll(() => page.evaluate(() => document.body.dataset.genericActionClicked)).toBe('true')
+})
+
+test('reads native controls from DOM snapshots without leaking password values', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const fixture = document.createElement('section')
+    fixture.innerHTML = [
+      '<label for="runtime-region">Region</label>',
+      '<select id="runtime-region" required><option value="north">North</option><option value="south" disabled>South</option></select>',
+      '<label><input type="checkbox" checked required> Receive updates</label>',
+      '<button aria-expanded="false">More</button>',
+      '<input type="password" aria-label="Access key" value="do-not-leak">',
+    ].join('')
+    document.body.append(fixture)
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  expect(observation.elements.find((element) => element.role === 'select' && element.accessibleName === 'Region')).toMatchObject({
+    role: 'select', value: 'north', state: { required: true },
+    choices: [{ text: 'North', value: 'north', disabled: false }, { text: 'South', value: 'south', disabled: true }],
+  })
+  expect(observation.elements.find((element) => element.role === 'input' && element.accessibleName === 'Receive updates')).toMatchObject({ state: { checked: true, required: true } })
+  expect(observation.elements.find((element) => element.role === 'button' && element.accessibleName === 'More')).toMatchObject({ state: { expanded: false } })
+  expect(observation.elements.find((element) => element.accessibleName === 'Access key')).toMatchObject({ value: '[redacted]' })
+  expect(JSON.stringify(observation)).not.toContain('do-not-leak')
+})
+
+test('observes composite controls and containers from DOM evidence instead of fixed roles', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const fixture = document.createElement('section')
+    fixture.innerHTML = [
+      '<div role="listbox" aria-label="Travel choices" tabindex="0" onclick="void 0" style="height: 20px; overflow-y: auto">',
+      '  <div role="option" aria-label="Train">Train</div><div role="option" aria-label="Flight">Flight</div><div style="height: 80px"></div>',
+      '</div>',
+      '<div aria-label="Scrollable evidence" style="height: 20px; overflow-y: auto"><div style="height: 80px"></div></div>',
+      '<div aria-label="Clickable card" tabindex="0" onclick="void 0">Card</div>',
+      '<button role="combobox" aria-label="Station" aria-controls="station-list" aria-activedescendant="station-a">Station</button>',
+      '<div id="station-list" role="listbox" aria-label="Station choices"><div id="station-a" role="option">Shanghai</div></div>',
+    ].join('')
+    document.body.append(fixture)
+    const host = document.createElement('div')
+    host.attachShadow({ mode: 'open' }).innerHTML = '<button aria-label="Shadow action">Open</button><span id="shadow-label">Shadow input</span><input aria-labelledby="shadow-label">'
+    document.body.append(host)
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  const listbox = observation.elements.find((element) => element.accessibleName === 'Travel choices')
+  const train = observation.elements.find((element) => element.accessibleName === 'Train')
+  expect(listbox).toMatchObject({ tagName: 'div', role: 'listbox', availableActions: expect.arrayContaining(['click', 'scroll', 'focus']) })
+  expect(train).toMatchObject({ role: 'option', parentHandle: listbox?.handle, relation: 'contains', availableActions: expect.arrayContaining(['click']) })
+  expect(observation.elements.find((element) => element.accessibleName === 'Scrollable evidence')).toMatchObject({ availableActions: ['scroll'] })
+  expect(observation.elements.find((element) => element.accessibleName === 'Clickable card')).toMatchObject({ availableActions: expect.arrayContaining(['click', 'focus']) })
+  expect(observation.elements.find((element) => element.accessibleName === 'Shadow action')).toMatchObject({ tagName: 'button', availableActions: expect.arrayContaining(['click']) })
+  const station = observation.elements.find((element) => element.accessibleName === 'Station')
+  expect(station).toMatchObject({ state: { activeDescendant: 'station-a' } })
+  expect(observation.elements.find((element) => element.accessibleName === 'Station choices')).toMatchObject({
+    parentHandle: station?.handle, relation: 'controls',
+  })
+  expect(observation.elements.find((element) => element.accessibleName === 'Shadow input')).toMatchObject({ tagName: 'input' })
+})
+
+test('observes composed documents with per-action technical evidence and guarded inference', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const fixture = document.createElement('section')
+    fixture.style.cssText = 'position:fixed;left:8px;top:8px;z-index:2147480000;background:white;padding:8px;width:320px'
+    fixture.innerHTML = [
+      '<button aria-label="Native action">Run</button>',
+      '<div role="option" aria-label="Declared choice" tabindex="0">Choice</div>',
+      '<div aria-label="Bounded singleton" style="display:inline-block;border:1px solid currentColor;padding:8px">Open</div>',
+      '<div class="button city item" data-action="click" style="width:100%;height:120px">Token-only content</div>',
+      '<button aria-label="Background action">Background</button>',
+      '<div role="dialog" aria-modal="true"><button aria-label="Dialog action">Inside</button></div>',
+    ].join('')
+    document.body.append(fixture)
+
+    const host = document.createElement('div')
+    host.attachShadow({ mode: 'open' }).innerHTML = '<slot></slot>'
+    const slotted = document.createElement('button')
+    slotted.setAttribute('aria-label', 'Slotted action')
+    host.append(slotted)
+    document.body.append(host)
+
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    frame.contentDocument!.body.innerHTML = '<button aria-label="Frame action">Frame</button>'
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  const named = (name: string) => observation.elements.find((element) => element.accessibleName === name)
+  expect(named('Native action')?.affordances).toContainEqual({
+    action: 'click', source: 'native', evidence: expect.arrayContaining([{ kind: 'native-element' }]),
+  })
+  expect(named('Declared choice')?.affordances).toEqual(expect.arrayContaining([
+    { action: 'click', source: 'declared', evidence: expect.arrayContaining([{ kind: 'aria-widget-role' }]) },
+    { action: 'pressKey', source: 'declared', evidence: expect.arrayContaining([{ kind: 'aria-widget-role' }]) },
+  ]))
+  expect(named('Bounded singleton')?.affordances).toContainEqual({
+    action: 'click', source: 'inferred', evidence: expect.arrayContaining([
+      { kind: 'active-surface' }, { kind: 'hit-test-contained' }, { kind: 'named-local-boundary' },
+    ]),
+  })
+  expect(named('Token-only content')).toBeUndefined()
+  expect(named('Background action')).toBeDefined()
+  expect(named('Slotted action')).toBeDefined()
+  expect(named('Frame action')?.handle.documentId).not.toBe(observation.page.documentId)
+})
+
+test('discovers and clicks plain repeated rows inside a scrollable result container', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const results = document.createElement('div')
+    results.setAttribute('aria-label', 'Search results')
+    results.style.cssText = 'height: 24px; overflow-y: auto'
+    results.innerHTML = '<div>杭州市</div><div>杭州市区</div><div>杭州湾新区</div><div style="height: 80px"></div>'
+    results.children[0]!.addEventListener('click', () => { document.body.dataset.selectedSearchResult = 'hangzhou' })
+    document.body.append(results)
+  })
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const observation = await runtime.observe()
+    const option = observation.elements.find((element) => element.accessibleName === '杭州市')
+    return {
+      option,
+      click: option ? await runtime.execute({ type: 'click', target: option.handle }) : undefined,
+    }
+  })
+
+  expect(result.option).toMatchObject({ availableActions: expect.arrayContaining(['click']) })
+  expect(result.click).toMatchObject({ status: 'succeeded' })
+  await expect.poll(() => page.evaluate(() => document.body.dataset.selectedSearchResult)).toBe('hangzhou')
+})
+
+test('keeps ARIA IDREF relations inside their originating open ShadowRoot', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const firstHost = document.createElement('div')
+    firstHost.attachShadow({ mode: 'open' }).innerHTML = '<button role="combobox" aria-label="First owner" aria-controls="popup">Open</button><div id="popup" role="listbox" aria-label="First popup"></div>'
+    const secondHost = document.createElement('div')
+    secondHost.attachShadow({ mode: 'open' }).innerHTML = '<div id="popup" role="listbox" aria-label="Second popup"></div>'
+    document.body.append(firstHost, secondHost)
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  const owner = observation.elements.find((element) => element.accessibleName === 'First owner')
+  expect(observation.elements.find((element) => element.accessibleName === 'First popup')).toMatchObject({ parentHandle: owner?.handle, relation: 'controls' })
+  expect(observation.elements.find((element) => element.accessibleName === 'Second popup')).not.toHaveProperty('parentHandle')
+})
+
+test('uses browser-compatible input events and focuses the requested click target', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const input = document.createElement('input')
+    input.setAttribute('aria-label', 'Eventful input')
+    const events: string[] = []
+    for (const type of ['beforeinput', 'input', 'change', 'blur']) input.addEventListener(type, () => events.push(type))
+    document.body.append(input)
+    const option = document.createElement('div')
+    option.setAttribute('role', 'option')
+    option.setAttribute('aria-label', 'Focusable option')
+    option.tabIndex = 0
+    option.innerHTML = '<span>Choose</span>'
+    document.body.append(option)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const observation = await runtime.observe()
+    const inputHandle = observation.elements.find((element) => element.accessibleName === 'Eventful input')!.handle
+    const optionHandle = observation.elements.find((element) => element.accessibleName === 'Focusable option')!.handle
+    const inputResult = await runtime.execute({
+      type: 'input', target: inputHandle, value: 'after',
+      expectedEffect: { kind: 'value', target: inputHandle, equals: 'after' },
+    })
+    const clickResult = await runtime.execute({ type: 'click', target: (await runtime.observe()).elements.find((element) => element.accessibleName === 'Focusable option')!.handle })
+    return { inputResult, clickResult, events, focused: document.activeElement === option }
+  })
+
+  expect(result.inputResult).toMatchObject({ status: 'succeeded', effect: 'satisfied' })
+  expect(result.events).toEqual(['beforeinput', 'input', 'change', 'blur'])
+  expect(result.clickResult).toMatchObject({ status: 'succeeded' })
+  expect(result.focused).toBe(true)
+})
+
+test('allows clicking a readonly input that opens a picker but never advertises text input', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const picker = document.createElement('input')
+    picker.readOnly = true
+    picker.setAttribute('aria-label', 'Date picker trigger')
+    picker.addEventListener('click', () => { document.body.dataset.pickerOpened = 'true' })
+    document.body.append(picker)
+  })
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const trigger = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Date picker trigger')!
+    return { trigger, click: await runtime.execute({ type: 'click', target: trigger.handle }) }
+  })
+
+  expect(result.trigger.availableActions).toEqual(expect.arrayContaining(['click', 'focus']))
+  expect(result.trigger.availableActions).not.toContain('input')
+  expect(result.click).toMatchObject({ status: 'succeeded' })
+  await expect.poll(() => page.evaluate(() => document.body.dataset.pickerOpened)).toBe('true')
+})
+
+test('opens a non-modal role dialog without guessing a surface effect', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const open = document.createElement('button')
+    open.type = 'button'
+    open.setAttribute('aria-label', 'Open generic dialog')
+    open.addEventListener('click', () => {
+      const dialog = document.createElement('div')
+      dialog.setAttribute('role', 'dialog')
+      dialog.textContent = 'Generic dialog content'
+      document.body.append(dialog)
+    })
+    document.body.append(open)
+  })
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const open = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Open generic dialog')!
+    return runtime.execute({ type: 'click', target: open.handle })
+  })
+
+  expect(result.status).toBe('succeeded')
+  if (result.status !== 'succeeded') throw new Error(result.message)
+  expect(result.observation.content).toContain('Generic dialog content')
+})
+
+test('keeps a portal picker available beside a non-modal role dialog', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    dialog.textContent = 'Travel dialog'
+    const picker = document.createElement('input')
+    picker.setAttribute('aria-label', 'Departure city')
+    dialog.append(picker)
+
+    const popup = document.createElement('div')
+    popup.setAttribute('role', 'listbox')
+    popup.setAttribute('aria-label', 'City results')
+    popup.innerHTML = '<div role="option">杭州市</div>'
+    document.body.append(dialog, popup)
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  expect(observation.elements.find((element) => element.accessibleName === '杭州市')).toMatchObject({
+    role: 'option',
+    availableActions: expect.arrayContaining(['click']),
+  })
+})
+
+test('focuses elements and verifies target-container scrolling from DOM facts', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const focusable = document.createElement('input')
+    focusable.setAttribute('aria-label', 'Focus target')
+    const panel = document.createElement('div')
+    panel.setAttribute('aria-label', 'Scrollable target')
+    panel.style.cssText = 'height: 20px; overflow-y: auto'
+    panel.innerHTML = '<div style="height: 100px"></div>'
+    document.body.append(focusable, panel)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const observation = await runtime.observe()
+    const focus = observation.elements.find((element) => element.accessibleName === 'Focus target')!
+    const focusResult = await runtime.execute({ type: 'focus', target: focus.handle })
+    const scroll = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Scrollable target')!
+    const scrollResult = await runtime.execute({
+      type: 'scroll', target: scroll.handle, direction: 'down', amount: 30,
+      expectedEffect: { kind: 'scroll', target: scroll.handle, moved: 'y' },
+    })
+    return { focusResult, scrollResult, focused: document.activeElement === focusable, scrollTop: panel.scrollTop }
+  })
+
+  expect(result.focusResult).toMatchObject({ status: 'succeeded' })
+  expect(result.focused).toBe(true)
+  expect(result.scrollResult).toMatchObject({ status: 'succeeded', effect: 'satisfied' })
+  expect(result.scrollTop).toBeGreaterThan(0)
+})
+
+test('rejects unavailable and mismatched DOM actions with a refreshed observation', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const fixture = document.createElement('section')
+    fixture.innerHTML = '<select aria-label="Region"><option value="north">North</option></select><select aria-label="Duplicate"><option value="same">First label</option><option value="same">Second label</option></select><button aria-label="Open">Open</button><input aria-label="Locked value" value="before"><input aria-label="Read only" readonly value="before">'
+    fixture.querySelector('input')!.addEventListener('input', (event) => { (event.currentTarget as HTMLInputElement).value = 'before' })
+    document.body.append(fixture)
+  })
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const select = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Region')!
+    const unavailable = await runtime.execute({ type: 'select', target: select.handle, value: 'Missing' })
+    const button = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Open')!
+    const mismatch = await runtime.execute({ type: 'input', target: button.handle, value: 'x' })
+    const input = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Locked value')!
+    const readback = await runtime.execute({ type: 'input', target: input.handle, value: 'after' })
+    const readOnly = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Read only')!
+    const readonly = await runtime.execute({ type: 'input', target: readOnly.handle, value: 'after' })
+    const duplicate = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Duplicate')!
+    const duplicateResult = await runtime.execute({ type: 'select', target: duplicate.handle, value: 'Second label' })
+    return {
+      unavailable,
+      mismatch,
+      readback,
+      readonly,
+      duplicate: { result: duplicateResult, selectedText: (document.querySelector('[aria-label="Duplicate"]') as HTMLSelectElement).selectedOptions[0]!.text },
+    }
+  })
+
+  expect(result.unavailable).toMatchObject({ status: 'rejected', failure: { code: 'OPTION_NOT_AVAILABLE' }, observation: { page: { pageRevision: 2 } } })
+  expect(result.mismatch).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_TYPE_MISMATCH' } })
+  expect(result.readback).toMatchObject({ status: 'rejected', failure: { code: 'VALUE_NOT_APPLIED' } })
+  expect(result.readonly).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
+  expect(result.duplicate).toMatchObject({ result: { status: 'succeeded' }, selectedText: 'Second label' })
+})
+
+test('leaves the background available for a modeless dialog but hides it for a modal surface', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const background = document.createElement('button')
+    background.setAttribute('aria-label', 'Background action')
+    document.body.append(background)
+    const dialog = document.createElement('dialog')
+    dialog.innerHTML = '<button aria-label="Foreground action">Continue</button>'
+    document.body.append(dialog)
+    dialog.open = true
+  })
+
+  const modeless = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  expect(modeless.elements.map((element) => element.accessibleName)).toContain('Background action')
+
+  await page.evaluate(() => {
+    const dialog = document.querySelector('dialog')!
+    dialog.close()
+    dialog.showModal()
+  })
+  const modal = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  expect(modal.elements.map((element) => element.accessibleName)).toContain('Foreground action')
+  expect(modal.elements.map((element) => element.accessibleName)).not.toContain('Background action')
+})
+
+test('blocks image-submit inputs before they can submit a form', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const form = document.createElement('form')
+    form.innerHTML = '<input type="image" aria-label="Submit image">'
+    form.addEventListener('submit', (event) => { event.preventDefault(); document.body.dataset.submitted = 'true' })
+    document.body.append(form)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const image = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Submit image')!
+    return { action: await runtime.execute({ type: 'click', target: image.handle }), submitted: document.body.dataset.submitted }
+  })
+
+  expect(result.action).toMatchObject({ status: 'blocked' })
+  expect(result.submitted).toBeUndefined()
+})
+
+test('allows explicit non-submit buttons inside a form', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const form = document.createElement('form')
+    form.innerHTML = '<button type="button" aria-label="Keep editing">Keep editing</button><button type="reset" aria-label="Clear form">Clear form</button>'
+    document.body.append(form)
+  })
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const button = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Keep editing')!
+    return runtime.execute({ type: 'click', target: button.handle })
+  })
+
+  expect(result).toMatchObject({ status: 'succeeded' })
+})
+
+test('stales an observed handle when its action semantics change before dispatch', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.setAttribute('aria-label', 'Neutral action')
+    button.addEventListener('click', () => { document.body.dataset.semanticClick = 'true' })
+    document.body.append(button)
+  })
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const button = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Neutral action')!
+    document.querySelector('[aria-label="Neutral action"]')!.setAttribute('aria-label', 'Delete item')
+    return runtime.execute({ type: 'click', target: button.handle })
+  })
+
+  expect(result).toMatchObject({ status: 'stale' })
+  await expect.poll(() => page.evaluate(() => document.body.dataset.semanticClick)).toBeUndefined()
+})
+
+test('rejects a cancelled pointer sequence before calling click and preserves normal event order', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const cancelled = document.createElement('button')
+    cancelled.type = 'button'
+    cancelled.setAttribute('aria-label', 'Cancelled action')
+    cancelled.addEventListener('pointerdown', (event) => event.preventDefault())
+    cancelled.addEventListener('click', () => { document.body.dataset.cancelledClick = 'true' })
+    document.body.append(cancelled)
+    const normal = document.createElement('button')
+    normal.type = 'button'
+    normal.setAttribute('aria-label', 'Normal action')
+    const order: string[] = []
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) normal.addEventListener(type, () => order.push(type))
+    document.body.append(normal)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const cancelledHandle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Cancelled action')!
+    const cancelledResult = await runtime.execute({ type: 'click', target: cancelledHandle.handle })
+    const normalHandle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Normal action')!
+    const normalResult = await runtime.execute({ type: 'click', target: normalHandle.handle })
+    return { cancelledResult, normalResult, order, cancelledClick: document.body.dataset.cancelledClick }
+  })
+
+  expect(result.cancelledResult).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
+  expect(result.cancelledClick).toBeUndefined()
+  expect(result.normalResult).toMatchObject({ status: 'succeeded' })
+  expect(result.order).toEqual(['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+})
+
+test('rejects a click when an external overlay covers the observed target', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.setAttribute('aria-label', 'Covered action')
+    button.addEventListener('click', () => { document.body.dataset.coveredClick = 'true' })
+    const overlay = document.createElement('div')
+    document.body.append(button, overlay)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Covered action')!
+    document.elementFromPoint = () => overlay
+    return { action: await runtime.execute({ type: 'click', target: target.handle }), clicked: document.body.dataset.coveredClick }
+  })
+
+  expect(result.action).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
+  expect(result.clicked).toBeUndefined()
+})
+
+test('observes without modifying the host root or iframe boundary', async ({ page }) => {
+  await page.goto('/')
+  const boundary = () => page.evaluate(() => ({
+    rootAttributes: [...document.getElementById('root')!.attributes].map(({ name, value }) => [name, value]),
+    iframes: [...document.querySelectorAll('iframe')].map((iframe) => ({
+      attributes: [...iframe.attributes].map(({ name, value }) => [name, value]),
+      childCount: iframe.contentDocument?.documentElement.childElementCount,
+    })),
+  }))
+  const before = await boundary()
+
+  await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const entryModulePath: string = '/src/web/sdk-runtime/iife-entry.ts'
+    const { init } = await import(/* @vite-ignore */ entryModulePath)
+    init({ gatewayUrl: 'ws://gateway.test/runtime', bootstrapToken: 'token-1' }).destroy()
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath)
+    await (await createPageRuntime()).observe()
+  })
+
+  await expect(boundary()).resolves.toEqual(before)
 })
