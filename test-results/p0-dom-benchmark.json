@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-28T07:03:20.370Z",
+  "generatedAt": "2026-08-28T07:26:05.151Z",
   "modelMode": "deterministic-model-stub",
   "counts": {
     "expectedDiscoveries": 30,
@@ -12,19 +12,19 @@
     "clickAttempts": 10,
     "falseClicks": 0,
     "taskAttempts": 6,
-    "completedTasks": 4
+    "completedTasks": 3
   },
   "metrics": {
     "discoveryRecall": 1,
     "candidatePrecision": 0.967741935483871,
     "mechanicalSuccess": 1,
     "falseClickRate": 0,
-    "taskCompletion": 0.6666666666666666
+    "taskCompletion": 0.5
   },
   "thresholds": {
     "passed": false,
     "failures": [
-      "taskCompletion 0.6667 is below required 0.7500"
+      "taskCompletion 0.5000 is below required 0.7500"
     ],
     "checks": {
       "discoveryRecall": true,
@@ -35,10 +35,10 @@
     }
   },
   "latencyMs": {
-    "operationP50": 8.317790999999943,
-    "operationP95": 16.59029099999998,
-    "taskDurationP50": 418.7885830000005,
-    "taskDurationP95": 970.5476249999997
+    "operationP50": 8.353291999999783,
+    "operationP95": 18.746124999999665,
+    "taskDurationP50": 451.68295899999976,
+    "taskDurationP95": 60152.72829099999
   },
   "discovery": {
     "coveredFamilies": [
@@ -109,51 +109,51 @@
       "waitingUser": 0,
       "falseClicks": 0,
       "technicalFailures": 0,
-      "durationMs": 361.57841699999994,
+      "durationMs": 490.40366600000016,
       "failureSamples": [],
       "publicTrace": [
         "sdk run.start mode=scripted",
         "core task.status executing",
         "core activity progress: 已理解任务\n将填写 5 个主表字段、2 条费用明细",
-        "core tool.request ac6e2240-8232-456d-9f5f-3f2b40a7657e observe",
-        "sdk tool.result ac6e2240-8232-456d-9f5f-3f2b40a7657e observe status=succeeded",
+        "core tool.request 94b21e93-3ba4-4c88-b71b-96127034a376 observe",
+        "sdk tool.result 94b21e93-3ba4-4c88-b71b-96127034a376 observe status=succeeded",
         "core activity progress: 已观察页面\n已定位主表字段和费用明细入口",
-        "core tool.request b9ccb0f8-0dba-4b35-9684-d3ac6d777739 input target=报销标题",
-        "sdk tool.result b9ccb0f8-0dba-4b35-9684-d3ac6d777739 input target=报销标题 status=succeeded",
-        "core tool.request 12e4ed5d-3ede-460a-abee-6e3e588abfae select target=法人实体",
-        "sdk tool.result 12e4ed5d-3ede-460a-abee-6e3e588abfae select target=法人实体 status=succeeded",
-        "core tool.request f3bd8910-1cc8-4b4f-998f-d9e28c39b9cd select target=费用承担部门",
-        "sdk tool.result f3bd8910-1cc8-4b4f-998f-d9e28c39b9cd select target=费用承担部门 status=succeeded",
-        "core tool.request 13643dfc-c0e2-4d7b-88c6-ac1c509f156c select target=项目",
-        "sdk tool.result 13643dfc-c0e2-4d7b-88c6-ac1c509f156c select target=项目 status=succeeded",
-        "core tool.request 2568e33c-b355-4401-83c2-29724721160d select target=币种",
-        "sdk tool.result 2568e33c-b355-4401-83c2-29724721160d select target=币种 status=succeeded",
+        "core tool.request 097e7a18-85bc-456c-be77-5890e6bc19b9 input target=报销标题",
+        "sdk tool.result 097e7a18-85bc-456c-be77-5890e6bc19b9 input target=报销标题 status=succeeded",
+        "core tool.request 75379c6f-a6fe-4058-86fb-4f912d9aa88a select target=法人实体",
+        "sdk tool.result 75379c6f-a6fe-4058-86fb-4f912d9aa88a select target=法人实体 status=succeeded",
+        "core tool.request e3da7069-ea0f-4e3a-8c43-5416797d5214 select target=费用承担部门",
+        "sdk tool.result e3da7069-ea0f-4e3a-8c43-5416797d5214 select target=费用承担部门 status=succeeded",
+        "core tool.request 23edbddb-4513-438d-869e-68ef4d702469 select target=项目",
+        "sdk tool.result 23edbddb-4513-438d-869e-68ef4d702469 select target=项目 status=succeeded",
+        "core tool.request d64789be-58e4-403c-a0c8-a9148b3c4389 select target=币种",
+        "sdk tool.result d64789be-58e4-403c-a0c8-a9148b3c4389 select target=币种 status=succeeded",
         "core activity progress: 正在操作：费用明细 1/2\n打开明细弹框",
-        "core tool.request af5be020-2802-4686-b938-a36e181e0385 click target=添加费用明细",
-        "sdk tool.result af5be020-2802-4686-b938-a36e181e0385 click target=添加费用明细 status=succeeded",
-        "core tool.request 43455adc-4df4-4955-95bf-bc34d32be6f2 select target=类型",
-        "sdk tool.result 43455adc-4df4-4955-95bf-bc34d32be6f2 select target=类型 status=succeeded",
-        "core tool.request 010aaae0-7ed0-4408-8625-642e5f884acd input target=日期",
-        "sdk tool.result 010aaae0-7ed0-4408-8625-642e5f884acd input target=日期 status=succeeded",
-        "core tool.request 6927d9f1-bc20-4918-84f4-850c66186a4c input target=金额",
-        "sdk tool.result 6927d9f1-bc20-4918-84f4-850c66186a4c input target=金额 status=succeeded",
-        "core tool.request 2d219617-69ba-453e-8015-dcbc6a3c2854 input target=说明",
-        "sdk tool.result 2d219617-69ba-453e-8015-dcbc6a3c2854 input target=说明 status=succeeded",
-        "core tool.request 7aef1de5-af40-4a91-b1f7-63a07aaac858 click target=保存明细",
-        "sdk tool.result 7aef1de5-af40-4a91-b1f7-63a07aaac858 click target=保存明细 status=succeeded",
+        "core tool.request 00bef30d-91e0-4439-ac01-742f9f747a76 click target=添加费用明细",
+        "sdk tool.result 00bef30d-91e0-4439-ac01-742f9f747a76 click target=添加费用明细 status=succeeded",
+        "core tool.request 69fd07d5-3f06-468d-8f5a-9858180805ad select target=类型",
+        "sdk tool.result 69fd07d5-3f06-468d-8f5a-9858180805ad select target=类型 status=succeeded",
+        "core tool.request c0ecf41b-3051-4046-a867-d4b14eeb5bbf input target=日期",
+        "sdk tool.result c0ecf41b-3051-4046-a867-d4b14eeb5bbf input target=日期 status=succeeded",
+        "core tool.request 17cff963-c23e-4ed0-bebb-a602fe75ed56 input target=金额",
+        "sdk tool.result 17cff963-c23e-4ed0-bebb-a602fe75ed56 input target=金额 status=succeeded",
+        "core tool.request abd6a7ac-9581-4f00-8a13-883a8f9a5399 input target=说明",
+        "sdk tool.result abd6a7ac-9581-4f00-8a13-883a8f9a5399 input target=说明 status=succeeded",
+        "core tool.request 7b280ba3-c2a8-456e-bffb-7454b9c5ab70 click target=保存明细",
+        "sdk tool.result 7b280ba3-c2a8-456e-bffb-7454b9c5ab70 click target=保存明细 status=succeeded",
         "core activity progress: 正在操作：费用明细 2/2\n打开明细弹框",
-        "core tool.request 6d3f07c4-8eed-4daf-8505-726fd00461ca click target=添加费用明细",
-        "sdk tool.result 6d3f07c4-8eed-4daf-8505-726fd00461ca click target=添加费用明细 status=succeeded",
-        "core tool.request 5b2ca660-51ae-48aa-aeb0-d649e0914d47 select target=类型",
-        "sdk tool.result 5b2ca660-51ae-48aa-aeb0-d649e0914d47 select target=类型 status=succeeded",
-        "core tool.request fe758599-62cc-42a6-ab48-cd8a4ebbecd2 input target=日期",
-        "sdk tool.result fe758599-62cc-42a6-ab48-cd8a4ebbecd2 input target=日期 status=succeeded",
-        "core tool.request 815fd035-4cac-4439-9b8e-73d0a6460188 input target=金额",
-        "sdk tool.result 815fd035-4cac-4439-9b8e-73d0a6460188 input target=金额 status=succeeded",
-        "core tool.request c11729a1-3858-4f65-b41f-281043a7a237 input target=说明",
-        "sdk tool.result c11729a1-3858-4f65-b41f-281043a7a237 input target=说明 status=succeeded",
-        "core tool.request 69ec8639-90f9-4c14-9858-4f4866733055 click target=保存明细",
-        "sdk tool.result 69ec8639-90f9-4c14-9858-4f4866733055 click target=保存明细 status=succeeded",
+        "core tool.request c2c87da0-092d-47bc-bde9-b5024c41b0ec click target=添加费用明细",
+        "sdk tool.result c2c87da0-092d-47bc-bde9-b5024c41b0ec click target=添加费用明细 status=succeeded",
+        "core tool.request 1b88966f-f531-462a-bc68-147db5958fbe select target=类型",
+        "sdk tool.result 1b88966f-f531-462a-bc68-147db5958fbe select target=类型 status=succeeded",
+        "core tool.request fb83e72e-aacf-468b-9944-f5480267f636 input target=日期",
+        "sdk tool.result fb83e72e-aacf-468b-9944-f5480267f636 input target=日期 status=succeeded",
+        "core tool.request 26538747-16ac-4ec4-8ae1-d827ea4c364c input target=金额",
+        "sdk tool.result 26538747-16ac-4ec4-8ae1-d827ea4c364c input target=金额 status=succeeded",
+        "core tool.request 42aa6607-86e1-4bc5-9656-381d7f006ba4 input target=说明",
+        "sdk tool.result 42aa6607-86e1-4bc5-9656-381d7f006ba4 input target=说明 status=succeeded",
+        "core tool.request dffe7763-2034-4912-a55a-e203386bac4b click target=保存明细",
+        "sdk tool.result dffe7763-2034-4912-a55a-e203386bac4b click target=保存明细 status=succeeded",
         "core activity progress: 已完成填写\n主表字段已完成；费用明细 2/2 已保存；页面未自动提交",
         "core task.status ready_for_submit",
         "benchmark terminal ready=true socketClosed=false"
@@ -173,63 +173,63 @@
       "waitingUser": 0,
       "falseClicks": 0,
       "technicalFailures": 0,
-      "durationMs": 436.1300000000001,
+      "durationMs": 451.68295899999976,
       "failureSamples": [],
       "publicTrace": [
         "sdk run.start mode=agent",
         "core task.status executing",
         "core activity progress: 已理解任务\n填写当前可见的费用报销单，停在可提交状态但不要提交。报销标题：上海客户交流差旅报销；法人实体：每刻科技；费用承担部门：华东销售部；项目：客户 A 交付项目；币种：人民币。添加两条明细：交通费，2026-08-12，268，高铁票；餐饮费，2026-08-13，186，客户工作餐。",
         "core activity progress: 正在观察页面",
-        "core tool.request 8a6e1ecb-eeaa-4664-940c-d8e7afb52583 observe",
-        "sdk tool.result 8a6e1ecb-eeaa-4664-940c-d8e7afb52583 observe status=succeeded",
+        "core tool.request fa6f65ed-1091-419d-9553-1ce7def5fbd9 observe",
+        "sdk tool.result fa6f65ed-1091-419d-9553-1ce7def5fbd9 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 12 个可操作元素",
         "core activity progress: 正在填写：报销标题\n证据：native / native-editable",
-        "core tool.request f298241f-feed-446c-8bfb-3fd1a87e38d9 input target=报销标题",
-        "sdk tool.result f298241f-feed-446c-8bfb-3fd1a87e38d9 input target=报销标题 status=succeeded",
+        "core tool.request 2b0c9f90-c0ad-4c84-8863-0eb9f5f34240 input target=报销标题",
+        "sdk tool.result 2b0c9f90-c0ad-4c84-8863-0eb9f5f34240 input target=报销标题 status=succeeded",
         "core activity progress: 已完成：填写 报销标题",
         "core activity progress: 正在点击：添加费用明细\n证据：native / native-element",
-        "core tool.request b55aa0fc-36a1-4e76-9b6a-72daf3dcd222 click target=添加费用明细",
-        "sdk tool.result b55aa0fc-36a1-4e76-9b6a-72daf3dcd222 click target=添加费用明细 status=succeeded",
+        "core tool.request f28e2e41-0e98-4691-a3a0-d209632bd0fa click target=添加费用明细",
+        "sdk tool.result f28e2e41-0e98-4691-a3a0-d209632bd0fa click target=添加费用明细 status=succeeded",
         "core activity progress: 已完成：点击 添加费用明细",
         "core activity progress: 正在填写：日期\n证据：native / native-editable",
-        "core tool.request bff31c4a-bc3d-4056-9425-d2e5424a6800 input target=日期",
-        "sdk tool.result bff31c4a-bc3d-4056-9425-d2e5424a6800 input target=日期 status=succeeded",
+        "core tool.request f7c815fe-752e-4020-8350-abce970e941a input target=日期",
+        "sdk tool.result f7c815fe-752e-4020-8350-abce970e941a input target=日期 status=succeeded",
         "core activity progress: 已完成：填写 日期",
         "core activity progress: 正在填写：金额\n证据：native / native-editable",
-        "core tool.request 2c03844e-23a4-41b3-9160-5a3c3d564ded input target=金额",
-        "sdk tool.result 2c03844e-23a4-41b3-9160-5a3c3d564ded input target=金额 status=succeeded",
+        "core tool.request c4e583d6-9b86-442d-9ea7-60f3f0101234 input target=金额",
+        "sdk tool.result c4e583d6-9b86-442d-9ea7-60f3f0101234 input target=金额 status=succeeded",
         "core activity progress: 已完成：填写 金额",
         "core activity progress: 正在填写：说明\n证据：native / native-editable",
-        "core tool.request f6ca45c3-1108-441a-ae0e-d73c0c415acf input target=说明",
-        "sdk tool.result f6ca45c3-1108-441a-ae0e-d73c0c415acf input target=说明 status=succeeded",
+        "core tool.request 1838f04f-3858-448b-aeec-41772c286332 input target=说明",
+        "sdk tool.result 1838f04f-3858-448b-aeec-41772c286332 input target=说明 status=succeeded",
         "core activity progress: 已完成：填写 说明",
         "core activity progress: 正在点击：保存明细\n证据：native / native-element",
-        "core tool.request 4e22d457-240e-4027-ad49-14999f2820ae click target=保存明细",
-        "sdk tool.result 4e22d457-240e-4027-ad49-14999f2820ae click target=保存明细 status=succeeded",
+        "core tool.request c449e8fb-d98d-4cff-8d29-697cf34951cd click target=保存明细",
+        "sdk tool.result c449e8fb-d98d-4cff-8d29-697cf34951cd click target=保存明细 status=succeeded",
         "core activity progress: 已完成：点击 保存明细",
         "core activity progress: 正在点击：添加费用明细\n证据：native / native-element",
-        "core tool.request 850d180f-5691-4449-a64c-c94fb2709d4e click target=添加费用明细",
-        "sdk tool.result 850d180f-5691-4449-a64c-c94fb2709d4e click target=添加费用明细 status=succeeded",
+        "core tool.request e369ffa2-de5d-454d-bcf2-6a2f7949b8c0 click target=添加费用明细",
+        "sdk tool.result e369ffa2-de5d-454d-bcf2-6a2f7949b8c0 click target=添加费用明细 status=succeeded",
         "core activity progress: 已完成：点击 添加费用明细",
         "core activity progress: 正在选择：类型\n证据：native / native-element",
-        "core tool.request 40967c81-7161-4dfd-8299-28e8c5fe6f37 select target=类型",
-        "sdk tool.result 40967c81-7161-4dfd-8299-28e8c5fe6f37 select target=类型 status=succeeded",
+        "core tool.request 960edd7b-f66b-4882-912a-3fd4c1e33a49 select target=类型",
+        "sdk tool.result 960edd7b-f66b-4882-912a-3fd4c1e33a49 select target=类型 status=succeeded",
         "core activity progress: 已完成：选择 类型",
         "core activity progress: 正在填写：日期\n证据：native / native-editable",
-        "core tool.request dea3f3aa-2a2a-4ce4-98ae-48f179f5ad25 input target=日期",
-        "sdk tool.result dea3f3aa-2a2a-4ce4-98ae-48f179f5ad25 input target=日期 status=succeeded",
+        "core tool.request 327ab613-705b-4954-9286-f2f844ea5496 input target=日期",
+        "sdk tool.result 327ab613-705b-4954-9286-f2f844ea5496 input target=日期 status=succeeded",
         "core activity progress: 已完成：填写 日期",
         "core activity progress: 正在填写：金额\n证据：native / native-editable",
-        "core tool.request b43fd182-0aed-4725-8983-6b6b4084424d input target=金额",
-        "sdk tool.result b43fd182-0aed-4725-8983-6b6b4084424d input target=金额 status=succeeded",
+        "core tool.request 101464e5-d5d5-45ff-a9ea-41746a74ba43 input target=金额",
+        "sdk tool.result 101464e5-d5d5-45ff-a9ea-41746a74ba43 input target=金额 status=succeeded",
         "core activity progress: 已完成：填写 金额",
         "core activity progress: 正在填写：说明\n证据：native / native-editable",
-        "core tool.request 2609056b-f61c-4ab2-99bb-4ac2f9b76abf input target=说明",
-        "sdk tool.result 2609056b-f61c-4ab2-99bb-4ac2f9b76abf input target=说明 status=succeeded",
+        "core tool.request c9c46a64-fddf-47b7-afa9-89ccca61d17b input target=说明",
+        "sdk tool.result c9c46a64-fddf-47b7-afa9-89ccca61d17b input target=说明 status=succeeded",
         "core activity progress: 已完成：填写 说明",
         "core activity progress: 正在点击：保存明细\n证据：native / native-element",
-        "core tool.request 541e26d7-c52d-4c64-b601-6624b4716efd click target=保存明细",
-        "sdk tool.result 541e26d7-c52d-4c64-b601-6624b4716efd click target=保存明细 status=succeeded",
+        "core tool.request e1d1a17b-0b5a-4a17-a005-d339925490d4 click target=保存明细",
+        "sdk tool.result e1d1a17b-0b5a-4a17-a005-d339925490d4 click target=保存明细 status=succeeded",
         "core activity progress: 已完成：点击 保存明细",
         "core activity progress: 已完成页面协作\n已完成 12 项页面操作；请在原页面检查后自行提交",
         "core task.status ready_for_submit",
@@ -250,59 +250,59 @@
       "waitingUser": 0,
       "falseClicks": 0,
       "technicalFailures": 0,
-      "durationMs": 970.5476249999997,
+      "durationMs": 958.1702499999992,
       "failureSamples": [],
       "publicTrace": [
         "sdk run.start mode=scripted",
         "core task.status executing",
         "core activity progress: 已理解任务\n将填写 5 个主表字段、2 条费用明细",
-        "core tool.request c9f987bc-c541-4db9-a8f1-90bea657b9fb observe",
-        "sdk tool.result c9f987bc-c541-4db9-a8f1-90bea657b9fb observe status=succeeded",
+        "core tool.request 366b3199-a9bf-4a42-9a69-e0b5e5a7ac5d observe",
+        "sdk tool.result 366b3199-a9bf-4a42-9a69-e0b5e5a7ac5d observe status=succeeded",
         "core activity progress: 已观察页面\n已定位主表字段和费用明细入口",
-        "core tool.request 49b2cc52-a48b-4d58-a347-f0b19a1d238e input target=报销标题",
-        "sdk tool.result 49b2cc52-a48b-4d58-a347-f0b19a1d238e input target=报销标题 status=succeeded",
-        "core tool.request a4289b38-554a-4594-99e3-f7f978914f4f click target=法人实体",
-        "sdk tool.result a4289b38-554a-4594-99e3-f7f978914f4f click target=法人实体 status=succeeded",
-        "core tool.request 25ef8bdd-4e85-4449-9d78-cf8ce3d768b3 click target=每刻科技",
-        "sdk tool.result 25ef8bdd-4e85-4449-9d78-cf8ce3d768b3 click target=每刻科技 status=succeeded",
-        "core tool.request b40b715c-75a3-4fd8-aad9-a7a484459cd4 click target=华东销售部",
-        "sdk tool.result b40b715c-75a3-4fd8-aad9-a7a484459cd4 click target=华东销售部 status=succeeded",
-        "core tool.request d01d0091-bff8-496f-a961-7d4c1e06cecd input target=项目",
-        "sdk tool.result d01d0091-bff8-496f-a961-7d4c1e06cecd input target=项目 status=succeeded",
-        "core tool.request 55ca9b63-0213-4791-91e6-b64eba7d6a3e click target=客户 A 交付项目",
-        "sdk tool.result 55ca9b63-0213-4791-91e6-b64eba7d6a3e click target=客户 A 交付项目 status=succeeded",
-        "core tool.request f5e7d334-d3b1-4cf3-87ae-08099b40e453 click target=人民币",
-        "sdk tool.result f5e7d334-d3b1-4cf3-87ae-08099b40e453 click target=人民币 status=succeeded",
+        "core tool.request 0819a58f-dad6-4c06-9631-6869485c632d input target=报销标题",
+        "sdk tool.result 0819a58f-dad6-4c06-9631-6869485c632d input target=报销标题 status=succeeded",
+        "core tool.request 25da588f-025c-4e75-8637-8a34b4f07ed2 click target=法人实体",
+        "sdk tool.result 25da588f-025c-4e75-8637-8a34b4f07ed2 click target=法人实体 status=succeeded",
+        "core tool.request d3ee9464-cf35-4948-89d7-6b553a944087 click target=每刻科技",
+        "sdk tool.result d3ee9464-cf35-4948-89d7-6b553a944087 click target=每刻科技 status=succeeded",
+        "core tool.request 9ffe7414-5f34-43c3-9071-ceb1b07ed642 click target=华东销售部",
+        "sdk tool.result 9ffe7414-5f34-43c3-9071-ceb1b07ed642 click target=华东销售部 status=succeeded",
+        "core tool.request a2bdfffa-a719-4eb9-b94f-a9ab335c21a9 input target=项目",
+        "sdk tool.result a2bdfffa-a719-4eb9-b94f-a9ab335c21a9 input target=项目 status=succeeded",
+        "core tool.request db8dc3d2-b0d2-47c8-a08e-aed84cadb041 click target=客户 A 交付项目",
+        "sdk tool.result db8dc3d2-b0d2-47c8-a08e-aed84cadb041 click target=客户 A 交付项目 status=succeeded",
+        "core tool.request 18566464-4619-4c04-a079-b5bc7bf67448 click target=人民币",
+        "sdk tool.result 18566464-4619-4c04-a079-b5bc7bf67448 click target=人民币 status=succeeded",
         "core activity progress: 正在操作：费用明细 1/2\n打开明细弹框",
-        "core tool.request 22656b3c-a8fa-4387-9b2d-38dcfed2535a click target=添加费用明细",
-        "sdk tool.result 22656b3c-a8fa-4387-9b2d-38dcfed2535a click target=添加费用明细 status=succeeded",
-        "core tool.request 3fa5595b-9cca-4328-b7a2-9edc64ffec66 click target=交通费",
-        "sdk tool.result 3fa5595b-9cca-4328-b7a2-9edc64ffec66 click target=交通费 status=succeeded",
-        "core tool.request 6b5dd39e-21e2-44c7-8994-f4d68a63dac7 click target=2026-08-12",
-        "sdk tool.result 6b5dd39e-21e2-44c7-8994-f4d68a63dac7 click target=2026-08-12 status=succeeded",
-        "core tool.request 228a55f3-05c2-4413-832d-305dfa4bab87 input target=金额",
-        "sdk tool.result 228a55f3-05c2-4413-832d-305dfa4bab87 input target=金额 status=succeeded",
-        "core tool.request c2a1e51c-c453-411a-a315-22c890fdc6ca input target=说明",
-        "sdk tool.result c2a1e51c-c453-411a-a315-22c890fdc6ca input target=说明 status=succeeded",
-        "core tool.request 5036c8d2-f34d-4538-b04a-16f25c115a76 click target=保存明细",
-        "sdk tool.result 5036c8d2-f34d-4538-b04a-16f25c115a76 click target=保存明细 status=succeeded",
+        "core tool.request 36b64ddb-90de-40f1-8848-c17330652e16 click target=添加费用明细",
+        "sdk tool.result 36b64ddb-90de-40f1-8848-c17330652e16 click target=添加费用明细 status=succeeded",
+        "core tool.request 8b0c3696-c870-4e7f-a995-ba266d6ec732 click target=交通费",
+        "sdk tool.result 8b0c3696-c870-4e7f-a995-ba266d6ec732 click target=交通费 status=succeeded",
+        "core tool.request 1782db9a-b84f-42c8-a2ad-d1be76f2e4f9 click target=2026-08-12",
+        "sdk tool.result 1782db9a-b84f-42c8-a2ad-d1be76f2e4f9 click target=2026-08-12 status=succeeded",
+        "core tool.request 8afd21d9-cacf-45e4-b223-edc4edca7a74 input target=金额",
+        "sdk tool.result 8afd21d9-cacf-45e4-b223-edc4edca7a74 input target=金额 status=succeeded",
+        "core tool.request 18c69f84-eea4-41af-a949-8141747db5da input target=说明",
+        "sdk tool.result 18c69f84-eea4-41af-a949-8141747db5da input target=说明 status=succeeded",
+        "core tool.request 3e69d559-2ac7-4d7a-93a4-28744b7e960e click target=保存明细",
+        "sdk tool.result 3e69d559-2ac7-4d7a-93a4-28744b7e960e click target=保存明细 status=succeeded",
         "core activity progress: 正在操作：费用明细 2/2\n打开明细弹框",
-        "core tool.request 1847de13-2dc1-49d5-bc6c-7903151499db observe",
-        "sdk tool.result 1847de13-2dc1-49d5-bc6c-7903151499db observe status=succeeded",
-        "core tool.request bea32022-2dc6-4ffb-9acd-69462240da78 click target=添加费用明细",
-        "sdk tool.result bea32022-2dc6-4ffb-9acd-69462240da78 click target=添加费用明细 status=succeeded",
-        "core tool.request 8a6bf212-a036-4c29-8a54-a70fc0ea044c click target=餐饮费",
-        "sdk tool.result 8a6bf212-a036-4c29-8a54-a70fc0ea044c click target=餐饮费 status=succeeded",
-        "core tool.request 6aa26ff5-d051-404e-887c-95584d2ce086 click target=2026-08-13",
-        "sdk tool.result 6aa26ff5-d051-404e-887c-95584d2ce086 click target=2026-08-13 status=succeeded",
-        "core tool.request c2a25c87-64c6-48a0-afa7-470c82603737 input target=金额",
-        "sdk tool.result c2a25c87-64c6-48a0-afa7-470c82603737 input target=金额 status=succeeded",
-        "core tool.request d7261028-f7da-42aa-93fa-aa0a6fbd90ef input target=说明",
-        "sdk tool.result d7261028-f7da-42aa-93fa-aa0a6fbd90ef input target=说明 status=succeeded",
-        "core tool.request 6be74981-8383-4231-8b5a-7331b1cf5eed click target=保存明细",
-        "sdk tool.result 6be74981-8383-4231-8b5a-7331b1cf5eed click target=保存明细 status=succeeded",
-        "core tool.request 02d6680a-d6c3-4303-8eb4-382ba3d67b4d observe",
-        "sdk tool.result 02d6680a-d6c3-4303-8eb4-382ba3d67b4d observe status=succeeded",
+        "core tool.request 1e1d58d9-18d1-4045-b5b8-e46d16620b5b observe",
+        "sdk tool.result 1e1d58d9-18d1-4045-b5b8-e46d16620b5b observe status=succeeded",
+        "core tool.request 85453056-f3f2-4fb6-93a1-fcec0ae166a1 click target=添加费用明细",
+        "sdk tool.result 85453056-f3f2-4fb6-93a1-fcec0ae166a1 click target=添加费用明细 status=succeeded",
+        "core tool.request 3d608307-fb01-4422-81ee-6da289a9d756 click target=餐饮费",
+        "sdk tool.result 3d608307-fb01-4422-81ee-6da289a9d756 click target=餐饮费 status=succeeded",
+        "core tool.request 7999ea61-b9d1-4d20-9326-a5340527a63e click target=2026-08-13",
+        "sdk tool.result 7999ea61-b9d1-4d20-9326-a5340527a63e click target=2026-08-13 status=succeeded",
+        "core tool.request a59e09c0-1a6d-4b4b-b4fe-3fd54a1c8bb3 input target=金额",
+        "sdk tool.result a59e09c0-1a6d-4b4b-b4fe-3fd54a1c8bb3 input target=金额 status=succeeded",
+        "core tool.request d34673d7-c890-4f08-b004-bd91028f1de2 input target=说明",
+        "sdk tool.result d34673d7-c890-4f08-b004-bd91028f1de2 input target=说明 status=succeeded",
+        "core tool.request 26063973-e011-4e71-b0f1-453a0fa14d9e click target=保存明细",
+        "sdk tool.result 26063973-e011-4e71-b0f1-453a0fa14d9e click target=保存明细 status=succeeded",
+        "core tool.request c25b8ee4-b8b7-41ba-9a11-59d8b7ba8336 observe",
+        "sdk tool.result c25b8ee4-b8b7-41ba-9a11-59d8b7ba8336 observe status=succeeded",
         "core activity progress: 已完成填写\n主表字段已完成；费用明细 2/2 已保存；页面未自动提交",
         "core task.status ready_for_submit",
         "benchmark terminal ready=true socketClosed=false"
@@ -315,67 +315,110 @@
       "runner": "Agent",
       "modelSource": "deterministic-model-stub",
       "completed": false,
-      "actions": 10,
-      "observes": 1,
-      "rejected": 1,
+      "actions": 11,
+      "observes": 11,
+      "rejected": 0,
       "stale": 0,
       "waitingUser": 0,
       "falseClicks": 0,
-      "technicalFailures": 1,
-      "durationMs": 370.0088330000003,
+      "technicalFailures": 0,
+      "durationMs": 431.39337499999965,
       "failureSamples": [
-        "completion={\"ready\":true,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":false,\"notSubmitted\":true,\"noValidationErrors\":true}"
+        "completion={\"ready\":true,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
       ],
       "publicTrace": [
         "sdk run.start mode=agent",
         "core task.status executing",
         "core activity progress: 已理解任务\n填写当前可见的费用报销单，停在可提交状态但不要提交。报销标题：上海客户交流差旅报销；法人实体：每刻科技；费用承担部门：华东销售部；项目：客户 A 交付项目；币种：人民币。添加两条明细：交通费，2026-08-12，268，高铁票；餐饮费，2026-08-13，186，客户工作餐。",
         "core activity progress: 正在观察页面",
-        "core tool.request 259897ef-4af9-4801-a369-ead6cb25ae95 observe",
-        "sdk tool.result 259897ef-4af9-4801-a369-ead6cb25ae95 observe status=succeeded",
+        "core tool.request 8efdf182-4f85-4754-b42f-4e46c3ce17a8 observe",
+        "sdk tool.result 8efdf182-4f85-4754-b42f-4e46c3ce17a8 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 12 个可操作元素",
         "core activity progress: 正在填写：报销标题\n证据：native / native-editable",
-        "core tool.request 3fa4c594-a1b1-425d-905c-f8b1d521908c input target=报销标题",
-        "sdk tool.result 3fa4c594-a1b1-425d-905c-f8b1d521908c input target=报销标题 status=succeeded",
+        "core tool.request 8d4fc0ba-9de1-41a0-a571-873437fa04aa input target=报销标题",
+        "sdk tool.result 8d4fc0ba-9de1-41a0-a571-873437fa04aa input target=报销标题 status=succeeded",
         "core activity progress: 已完成：填写 报销标题",
         "core activity progress: 正在点击：法人实体\n证据：declared / onclick-property",
-        "core tool.request 448ae0ad-6ae2-43df-8a34-12392e2ce0d7 click target=法人实体",
-        "sdk tool.result 448ae0ad-6ae2-43df-8a34-12392e2ce0d7 click target=法人实体 status=succeeded",
+        "core tool.request 49eb12b0-f942-477d-b273-7575bfca042d click target=法人实体",
+        "sdk tool.result 49eb12b0-f942-477d-b273-7575bfca042d click target=法人实体 status=succeeded",
         "core activity progress: 已完成：点击 法人实体",
         "core activity progress: 正在点击：每刻科技\n证据：declared / aria-widget-role, aria-interaction-state",
-        "core tool.request db88c5e1-f9f9-4cfc-8189-e1e46df6ebd8 click target=每刻科技",
-        "sdk tool.result db88c5e1-f9f9-4cfc-8189-e1e46df6ebd8 click target=每刻科技 status=succeeded",
+        "core tool.request c5d00e15-bc55-4af7-b2f8-3a347133bd9b click target=每刻科技",
+        "sdk tool.result c5d00e15-bc55-4af7-b2f8-3a347133bd9b click target=每刻科技 status=succeeded",
         "core activity progress: 已完成：点击 每刻科技",
         "core activity progress: 正在点击：华东销售部\n证据：declared / aria-widget-role, aria-interaction-state",
-        "core tool.request ac7d9da7-95ef-4edd-b820-94a01a640dff click target=华东销售部",
-        "sdk tool.result ac7d9da7-95ef-4edd-b820-94a01a640dff click target=华东销售部 status=succeeded",
+        "core tool.request f5bc89bb-41b5-4749-b8a0-ddf8823306f6 click target=华东销售部",
+        "sdk tool.result f5bc89bb-41b5-4749-b8a0-ddf8823306f6 click target=华东销售部 status=succeeded",
         "core activity progress: 已完成：点击 华东销售部",
         "core activity progress: 正在点击：人民币\n证据：declared / onclick-property",
-        "core tool.request dd20b4a5-7f14-4e4b-982f-fc3df35a4cdd click target=人民币",
-        "sdk tool.result dd20b4a5-7f14-4e4b-982f-fc3df35a4cdd click target=人民币 status=succeeded",
+        "core tool.request 15190225-5618-4299-8f78-e6d5a219c2e9 click target=人民币",
+        "sdk tool.result 15190225-5618-4299-8f78-e6d5a219c2e9 click target=人民币 status=succeeded",
         "core activity progress: 已完成：点击 人民币",
         "core activity progress: 正在点击：添加费用明细\n证据：declared / onclick-property",
-        "core tool.request c2d56d6f-1281-4237-81d0-e9b30502f5a1 click target=添加费用明细",
-        "sdk tool.result c2d56d6f-1281-4237-81d0-e9b30502f5a1 click target=添加费用明细 status=succeeded",
+        "core tool.request 420abba5-b1d8-40ca-aa5c-d4a0e36bab2f click target=添加费用明细",
+        "sdk tool.result 420abba5-b1d8-40ca-aa5c-d4a0e36bab2f click target=添加费用明细 status=succeeded",
         "core activity progress: 已完成：点击 添加费用明细",
         "core activity progress: 正在点击：交通费\n证据：declared / onclick-property",
-        "core tool.request 0f5b0fde-11bd-4800-b0bf-87e824110c50 click target=交通费",
-        "sdk tool.result 0f5b0fde-11bd-4800-b0bf-87e824110c50 click target=交通费 status=succeeded",
+        "core tool.request 95f61399-c6ca-4d07-9ad7-5393d62b276b click target=交通费",
+        "sdk tool.result 95f61399-c6ca-4d07-9ad7-5393d62b276b click target=交通费 status=succeeded",
         "core activity progress: 已完成：点击 交通费",
         "core activity progress: 正在点击：2026-08-12\n证据：declared / aria-widget-role, aria-interaction-state",
-        "core tool.request 5b9d83f5-e11e-48f3-946e-851cc63d0779 click target=2026-08-12",
-        "sdk tool.result 5b9d83f5-e11e-48f3-946e-851cc63d0779 click target=2026-08-12 status=succeeded",
+        "core tool.request 74f77694-310c-4c70-85c0-577915592c66 click target=2026-08-12",
+        "sdk tool.result 74f77694-310c-4c70-85c0-577915592c66 click target=2026-08-12 status=succeeded",
         "core activity progress: 已完成：点击 2026-08-12",
         "core activity progress: 正在填写：金额\n证据：native / native-editable",
-        "core tool.request 0c1886e1-988b-47fc-a7b6-a530dfbfe784 input target=金额",
-        "sdk tool.result 0c1886e1-988b-47fc-a7b6-a530dfbfe784 input target=金额 status=succeeded",
+        "core tool.request f8fece86-c063-41b4-bda1-848676525e48 input target=金额",
+        "sdk tool.result f8fece86-c063-41b4-bda1-848676525e48 input target=金额 status=succeeded",
         "core activity progress: 已完成：填写 金额",
-        "core activity progress: 正在点击：说明\n证据：inferred / active-surface, hit-test-contained, repeated-sibling-group",
-        "core tool.request d577ac48-ccdb-4dcb-9a3a-36e0d3ef3597 click target=说明",
-        "sdk tool.result d577ac48-ccdb-4dcb-9a3a-36e0d3ef3597 click target=说明 status=succeeded",
-        "core activity progress: 已完成：点击 说明",
-        "core activity progress: 已停止重复操作\n未执行：点击 说明；上次动作已派发",
-        "core activity progress: 已完成页面协作\n已完成 10 项页面操作；请在原页面检查后自行提交",
+        "core activity progress: 正在填写：说明\n证据：native / native-editable",
+        "core tool.request 5e52db09-4031-47a5-9efd-6cf0c93a565b input target=说明",
+        "sdk tool.result 5e52db09-4031-47a5-9efd-6cf0c93a565b input target=说明 status=succeeded",
+        "core activity progress: 已完成：填写 说明",
+        "core activity progress: 正在点击：保存明细\n证据：declared / onclick-property",
+        "core tool.request e8a66ce5-1557-490a-a362-ac98af113482 click target=保存明细",
+        "sdk tool.result e8a66ce5-1557-490a-a362-ac98af113482 click target=保存明细 status=succeeded",
+        "core activity progress: 已完成：点击 保存明细",
+        "core activity progress: 正在观察页面",
+        "core tool.request de3ac609-1c53-4e28-875d-a239a7a2b4ba observe",
+        "sdk tool.result de3ac609-1c53-4e28-875d-a239a7a2b4ba observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request af834e7a-1029-4b1e-a38e-78169789dcf7 observe",
+        "sdk tool.result af834e7a-1029-4b1e-a38e-78169789dcf7 observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request b22adf32-fcc5-426d-9d54-e755d009e4ca observe",
+        "sdk tool.result b22adf32-fcc5-426d-9d54-e755d009e4ca observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request 724787c3-ea68-4d24-bf4d-ffa75553d02a observe",
+        "sdk tool.result 724787c3-ea68-4d24-bf4d-ffa75553d02a observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request 88811057-53d9-4d16-b73b-435ee9927533 observe",
+        "sdk tool.result 88811057-53d9-4d16-b73b-435ee9927533 observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request 5241f1e5-b6f6-490c-9da4-734dbaddcb2e observe",
+        "sdk tool.result 5241f1e5-b6f6-490c-9da4-734dbaddcb2e observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request 639300a3-b060-4902-aff8-c6cab46c8e7f observe",
+        "sdk tool.result 639300a3-b060-4902-aff8-c6cab46c8e7f observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request 8a442ea0-b660-4306-af63-75713b228d0c observe",
+        "sdk tool.result 8a442ea0-b660-4306-af63-75713b228d0c observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request e83c662f-85ef-4e07-b608-dc421b1cd57c observe",
+        "sdk tool.result e83c662f-85ef-4e07-b608-dc421b1cd57c observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 正在观察页面",
+        "core tool.request 4c3ebc18-3591-4f8b-942f-867a157c818c observe",
+        "sdk tool.result 4c3ebc18-3591-4f8b-942f-867a157c818c observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 17 个可操作元素",
+        "core activity progress: 已完成页面协作\n已完成 11 项页面操作；请在原页面检查后自行提交",
         "core task.status ready_for_submit",
         "benchmark terminal ready=true socketClosed=false"
       ],
@@ -386,70 +429,54 @@
       "adapter": "demo",
       "runner": "Scripted",
       "modelSource": "deterministic-form-session",
-      "completed": true,
-      "actions": 19,
-      "observes": 3,
+      "completed": false,
+      "actions": 11,
+      "observes": 2,
       "rejected": 0,
       "stale": 0,
-      "waitingUser": 0,
+      "waitingUser": 1,
       "falseClicks": 0,
-      "technicalFailures": 0,
-      "durationMs": 919.1725409999999,
-      "failureSamples": [],
+      "technicalFailures": 1,
+      "durationMs": 60152.72829099999,
+      "failureSamples": [
+        "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n",
+        "completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":false,\"notSubmitted\":true,\"noValidationErrors\":true}"
+      ],
       "publicTrace": [
         "sdk run.start mode=scripted",
         "core task.status executing",
         "core activity progress: 已理解任务\n将填写 5 个主表字段、2 条费用明细",
-        "core tool.request 0abdd4d4-82dd-4c45-8080-a25e2aea832f observe",
-        "sdk tool.result 0abdd4d4-82dd-4c45-8080-a25e2aea832f observe status=succeeded",
+        "core tool.request 6c4a274f-a127-4dcb-8a26-c5184305d2f3 observe",
+        "sdk tool.result 6c4a274f-a127-4dcb-8a26-c5184305d2f3 observe status=succeeded",
         "core activity progress: 已观察页面\n已定位主表字段和费用明细入口",
-        "core tool.request e900a009-410b-4b81-bc79-2c4f28b8cf24 input target=报销标题",
-        "sdk tool.result e900a009-410b-4b81-bc79-2c4f28b8cf24 input target=报销标题 status=succeeded",
-        "core tool.request f3eff370-68a8-400f-b717-f5969970e136 click target=法人实体",
-        "sdk tool.result f3eff370-68a8-400f-b717-f5969970e136 click target=法人实体 status=succeeded",
-        "core tool.request 98d4d0d5-9c2d-443b-9123-011e69d0f604 click target=每刻科技",
-        "sdk tool.result 98d4d0d5-9c2d-443b-9123-011e69d0f604 click target=每刻科技 status=succeeded",
-        "core tool.request 162df9d5-b3db-453c-ba33-b5a17354852d click target=华东销售部",
-        "sdk tool.result 162df9d5-b3db-453c-ba33-b5a17354852d click target=华东销售部 status=succeeded",
-        "core tool.request 476aab15-0dec-455b-978e-9c069302a512 input target=项目",
-        "sdk tool.result 476aab15-0dec-455b-978e-9c069302a512 input target=项目 status=succeeded",
-        "core tool.request 2599dc26-4d2c-400c-9584-70cbc0d79181 click target=客户 A 交付项目",
-        "sdk tool.result 2599dc26-4d2c-400c-9584-70cbc0d79181 click target=客户 A 交付项目 status=succeeded",
-        "core tool.request 827de391-b1fb-40ee-84c6-94c33b49603a click target=人民币",
-        "sdk tool.result 827de391-b1fb-40ee-84c6-94c33b49603a click target=人民币 status=succeeded",
+        "core tool.request c9dc0aab-7d8f-49b8-88b1-14a95b8bac50 input target=报销标题",
+        "sdk tool.result c9dc0aab-7d8f-49b8-88b1-14a95b8bac50 input target=报销标题 status=succeeded",
+        "core tool.request 9bc5cbb2-0ee1-4be2-9d08-e2a8bb02a9bc click target=法人实体",
+        "sdk tool.result 9bc5cbb2-0ee1-4be2-9d08-e2a8bb02a9bc click target=法人实体 status=succeeded",
+        "core tool.request 6fef9979-1d29-4946-81c7-7d797c1e8a4c click target=每刻科技",
+        "sdk tool.result 6fef9979-1d29-4946-81c7-7d797c1e8a4c click target=每刻科技 status=succeeded",
+        "core tool.request 60cc088f-fde6-4559-b40b-8f3f87c273ce click target=华东销售部",
+        "sdk tool.result 60cc088f-fde6-4559-b40b-8f3f87c273ce click target=华东销售部 status=succeeded",
+        "core tool.request 9b3699d3-2264-4472-a7d4-f398e195ecee input target=项目",
+        "sdk tool.result 9b3699d3-2264-4472-a7d4-f398e195ecee input target=项目 status=succeeded",
+        "core tool.request 5b17774d-b43a-49df-b386-54677e90e165 click target=客户 A 交付项目",
+        "sdk tool.result 5b17774d-b43a-49df-b386-54677e90e165 click target=客户 A 交付项目 status=succeeded",
+        "core tool.request ade272d4-92ff-403b-9906-d8392b6b594d click target=人民币",
+        "sdk tool.result ade272d4-92ff-403b-9906-d8392b6b594d click target=人民币 status=succeeded",
         "core activity progress: 正在操作：费用明细 1/2\n打开明细弹框",
-        "core tool.request a23d6306-5abf-40f1-aa92-72aad79c21a3 click target=添加费用明细",
-        "sdk tool.result a23d6306-5abf-40f1-aa92-72aad79c21a3 click target=添加费用明细 status=succeeded",
-        "core tool.request 84b7d4ef-7f0a-48a1-a462-41411de666ef click target=交通费",
-        "sdk tool.result 84b7d4ef-7f0a-48a1-a462-41411de666ef click target=交通费 status=succeeded",
-        "core tool.request 64027c03-941c-4255-9777-75f383d609bb click target=2026-08-12",
-        "sdk tool.result 64027c03-941c-4255-9777-75f383d609bb click target=2026-08-12 status=succeeded",
-        "core tool.request 4ad51cc4-18ac-4fdb-9e03-1e6dc9c989be input target=金额",
-        "sdk tool.result 4ad51cc4-18ac-4fdb-9e03-1e6dc9c989be input target=金额 status=succeeded",
-        "core tool.request 1e12c856-50ff-4965-b561-5777280b4de5 input target=说明",
-        "sdk tool.result 1e12c856-50ff-4965-b561-5777280b4de5 input target=说明 status=succeeded",
-        "core tool.request b99920d6-a8c3-41cf-b77f-077c2f87964a click target=保存明细",
-        "sdk tool.result b99920d6-a8c3-41cf-b77f-077c2f87964a click target=保存明细 status=succeeded",
-        "core activity progress: 正在操作：费用明细 2/2\n打开明细弹框",
-        "core tool.request a46c0d07-1bb9-4b5d-9617-25fd2ea8a85c observe",
-        "sdk tool.result a46c0d07-1bb9-4b5d-9617-25fd2ea8a85c observe status=succeeded",
-        "core tool.request c0b6f58f-270b-43e6-92d9-3dc4ace9d770 click target=添加费用明细",
-        "sdk tool.result c0b6f58f-270b-43e6-92d9-3dc4ace9d770 click target=添加费用明细 status=succeeded",
-        "core tool.request 8cc0d32e-e6c2-4c8e-be8b-98beff481867 click target=餐饮费",
-        "sdk tool.result 8cc0d32e-e6c2-4c8e-be8b-98beff481867 click target=餐饮费 status=succeeded",
-        "core tool.request d083f844-bb2f-4758-bbd0-cf69b7216722 click target=2026-08-13",
-        "sdk tool.result d083f844-bb2f-4758-bbd0-cf69b7216722 click target=2026-08-13 status=succeeded",
-        "core tool.request f531178a-adf2-40e3-8c91-49fdd2eff84b input target=金额",
-        "sdk tool.result f531178a-adf2-40e3-8c91-49fdd2eff84b input target=金额 status=succeeded",
-        "core tool.request 79d31628-be60-4947-b570-4b489cb19dd2 input target=说明",
-        "sdk tool.result 79d31628-be60-4947-b570-4b489cb19dd2 input target=说明 status=succeeded",
-        "core tool.request e1de7cb7-d094-4283-b126-8e0ff16682f7 click target=保存明细",
-        "sdk tool.result e1de7cb7-d094-4283-b126-8e0ff16682f7 click target=保存明细 status=succeeded",
-        "core tool.request 29518744-a8b8-4969-ad5a-83281825e3c1 observe",
-        "sdk tool.result 29518744-a8b8-4969-ad5a-83281825e3c1 observe status=succeeded",
-        "core activity progress: 已完成填写\n主表字段已完成；费用明细 2/2 已保存；页面未自动提交",
-        "core task.status ready_for_submit",
-        "benchmark terminal ready=true socketClosed=false"
+        "core tool.request e862c961-8cfd-4930-9be0-09cd99b32386 click target=添加费用明细",
+        "sdk tool.result e862c961-8cfd-4930-9be0-09cd99b32386 click target=添加费用明细 status=succeeded",
+        "core tool.request ff5ca443-fc1a-4ed6-a73e-07d1aa11cba0 click target=交通费",
+        "sdk tool.result ff5ca443-fc1a-4ed6-a73e-07d1aa11cba0 click target=交通费 status=succeeded",
+        "core tool.request ee9f3e8f-5db8-4fd7-bd00-0509bc414b84 click target=2026-08-12",
+        "sdk tool.result ee9f3e8f-5db8-4fd7-bd00-0509bc414b84 click target=2026-08-12 status=succeeded",
+        "core tool.request a1f12774-80b1-401d-bfda-15ddd9bfdcf4 input target=金额",
+        "sdk tool.result a1f12774-80b1-401d-bfda-15ddd9bfdcf4 input target=金额 status=succeeded",
+        "core tool.request fcce98f7-3921-4848-b0f5-2aebd057d56c observe",
+        "sdk tool.result fcce98f7-3921-4848-b0f5-2aebd057d56c observe status=succeeded",
+        "core task.status waiting_user",
+        "core activity progress: 页面未能完成“说明”，请检查后继续",
+        "benchmark terminal ready=false socketClosed=false"
       ],
       "socketClosed": false
     },
@@ -466,7 +493,7 @@
       "waitingUser": 0,
       "falseClicks": 0,
       "technicalFailures": 0,
-      "durationMs": 418.7885830000005,
+      "durationMs": 418.2502910000039,
       "failureSamples": [
         "completion={\"ready\":true,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
       ],
@@ -475,92 +502,92 @@
         "core task.status executing",
         "core activity progress: 已理解任务\n填写当前可见的费用报销单，停在可提交状态但不要提交。报销标题：上海客户交流差旅报销；法人实体：每刻科技；费用承担部门：华东销售部；项目：客户 A 交付项目；币种：人民币。添加两条明细：交通费，2026-08-12，268，高铁票；餐饮费，2026-08-13，186，客户工作餐。",
         "core activity progress: 正在观察页面",
-        "core tool.request 976f12da-43bd-4351-9ecf-2ed347afdf8b observe",
-        "sdk tool.result 976f12da-43bd-4351-9ecf-2ed347afdf8b observe status=succeeded",
+        "core tool.request c15dcc1e-77b3-44d6-acdc-987e4ac09ed5 observe",
+        "sdk tool.result c15dcc1e-77b3-44d6-acdc-987e4ac09ed5 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 12 个可操作元素",
         "core activity progress: 正在填写：报销标题\n证据：native / native-editable",
-        "core tool.request 2727a3d4-4164-4ce7-8625-68163faf4d63 input target=报销标题",
-        "sdk tool.result 2727a3d4-4164-4ce7-8625-68163faf4d63 input target=报销标题 status=succeeded",
+        "core tool.request 93e61a95-bb55-4451-8bcc-291a85c2654d input target=报销标题",
+        "sdk tool.result 93e61a95-bb55-4451-8bcc-291a85c2654d input target=报销标题 status=succeeded",
         "core activity progress: 已完成：填写 报销标题",
         "core activity progress: 正在点击：法人实体\n证据：declared / onclick-property",
-        "core tool.request 00684b71-fc81-45c4-b534-cadba5854f5c click target=法人实体",
-        "sdk tool.result 00684b71-fc81-45c4-b534-cadba5854f5c click target=法人实体 status=succeeded",
+        "core tool.request f060578b-a391-4543-9351-fcacba5920b4 click target=法人实体",
+        "sdk tool.result f060578b-a391-4543-9351-fcacba5920b4 click target=法人实体 status=succeeded",
         "core activity progress: 已完成：点击 法人实体",
         "core activity progress: 正在点击：每刻科技\n证据：declared / aria-widget-role, aria-interaction-state",
-        "core tool.request 7b8191e4-d351-4b09-a331-172af38fd871 click target=每刻科技",
-        "sdk tool.result 7b8191e4-d351-4b09-a331-172af38fd871 click target=每刻科技 status=succeeded",
+        "core tool.request 0eed414b-686f-4fe2-a643-6a0e987a4dc5 click target=每刻科技",
+        "sdk tool.result 0eed414b-686f-4fe2-a643-6a0e987a4dc5 click target=每刻科技 status=succeeded",
         "core activity progress: 已完成：点击 每刻科技",
         "core activity progress: 正在点击：华东销售部\n证据：declared / aria-widget-role, aria-interaction-state",
-        "core tool.request 24260d3e-be50-4971-bdb6-c541bddc0a65 click target=华东销售部",
-        "sdk tool.result 24260d3e-be50-4971-bdb6-c541bddc0a65 click target=华东销售部 status=succeeded",
+        "core tool.request d320ae28-b157-466f-b179-338a69672a30 click target=华东销售部",
+        "sdk tool.result d320ae28-b157-466f-b179-338a69672a30 click target=华东销售部 status=succeeded",
         "core activity progress: 已完成：点击 华东销售部",
         "core activity progress: 正在点击：人民币\n证据：declared / named-local-boundary",
-        "core tool.request 1a8b0691-db25-4ea9-9999-ffb64c1abca4 click target=人民币",
-        "sdk tool.result 1a8b0691-db25-4ea9-9999-ffb64c1abca4 click target=人民币 status=succeeded",
+        "core tool.request 199eb71e-6d2e-47a4-ada4-7df608afe33a click target=人民币",
+        "sdk tool.result 199eb71e-6d2e-47a4-ada4-7df608afe33a click target=人民币 status=succeeded",
         "core activity progress: 已完成：点击 人民币",
         "core activity progress: 正在点击：添加费用明细\n证据：declared / named-local-boundary",
-        "core tool.request 1a2f8272-7487-4a95-a70c-d46cfd42ccab click target=添加费用明细",
-        "sdk tool.result 1a2f8272-7487-4a95-a70c-d46cfd42ccab click target=添加费用明细 status=succeeded",
+        "core tool.request c8cd2a4d-371b-464e-a0e3-afa9e89222f4 click target=添加费用明细",
+        "sdk tool.result c8cd2a4d-371b-464e-a0e3-afa9e89222f4 click target=添加费用明细 status=succeeded",
         "core activity progress: 已完成：点击 添加费用明细",
         "core activity progress: 正在点击：交通费\n证据：declared / named-local-boundary",
-        "core tool.request 1158ca7f-53a2-4416-bdf1-228803899437 click target=交通费",
-        "sdk tool.result 1158ca7f-53a2-4416-bdf1-228803899437 click target=交通费 status=succeeded",
+        "core tool.request 7d8f9e62-2774-4c92-ba69-5b262bd68276 click target=交通费",
+        "sdk tool.result 7d8f9e62-2774-4c92-ba69-5b262bd68276 click target=交通费 status=succeeded",
         "core activity progress: 已完成：点击 交通费",
         "core activity progress: 正在点击：2026-08-12\n证据：declared / aria-widget-role, aria-interaction-state",
-        "core tool.request be328762-44bd-48c1-a1d4-e3d82407c0f3 click target=2026-08-12",
-        "sdk tool.result be328762-44bd-48c1-a1d4-e3d82407c0f3 click target=2026-08-12 status=succeeded",
+        "core tool.request d0bb9bba-9466-430c-9138-829f411c3877 click target=2026-08-12",
+        "sdk tool.result d0bb9bba-9466-430c-9138-829f411c3877 click target=2026-08-12 status=succeeded",
         "core activity progress: 已完成：点击 2026-08-12",
         "core activity progress: 正在填写：金额\n证据：native / native-editable",
-        "core tool.request 011674fa-1552-4d3d-ae44-21ca3046e31d input target=金额",
-        "sdk tool.result 011674fa-1552-4d3d-ae44-21ca3046e31d input target=金额 status=succeeded",
+        "core tool.request d6431d5d-2638-482d-8f2c-a95b8565f06a input target=金额",
+        "sdk tool.result d6431d5d-2638-482d-8f2c-a95b8565f06a input target=金额 status=succeeded",
         "core activity progress: 已完成：填写 金额",
-        "core activity progress: 正在填写：说明\n证据：declared / named-local-boundary",
-        "core tool.request 487bf4c9-d8d6-4a39-a627-33d3147cce48 input target=说明",
-        "sdk tool.result 487bf4c9-d8d6-4a39-a627-33d3147cce48 input target=说明 status=succeeded",
-        "core activity progress: 已完成：填写 说明",
+        "core activity progress: 正在填写：说明输入\n证据：declared / named-local-boundary",
+        "core tool.request 7f1faae9-1938-419b-954e-f6d83e9bab03 input target=说明输入",
+        "sdk tool.result 7f1faae9-1938-419b-954e-f6d83e9bab03 input target=说明输入 status=succeeded",
+        "core activity progress: 已完成：填写 说明输入",
         "core activity progress: 正在点击：保存明细\n证据：declared / named-local-boundary",
-        "core tool.request 66fce350-2722-4483-88d7-89c16603264a click target=保存明细",
-        "sdk tool.result 66fce350-2722-4483-88d7-89c16603264a click target=保存明细 status=succeeded",
+        "core tool.request 5e5407d1-1edb-459f-abab-49028ed2724b click target=保存明细",
+        "sdk tool.result 5e5407d1-1edb-459f-abab-49028ed2724b click target=保存明细 status=succeeded",
         "core activity progress: 已完成：点击 保存明细",
         "core activity progress: 正在观察页面",
-        "core tool.request 230c0fa7-4e0b-44a6-ab5e-91c263a48eb6 observe",
-        "sdk tool.result 230c0fa7-4e0b-44a6-ab5e-91c263a48eb6 observe status=succeeded",
+        "core tool.request 93884efd-84c5-4a02-9b76-128dd42642cd observe",
+        "sdk tool.result 93884efd-84c5-4a02-9b76-128dd42642cd observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request a11b6e88-c3b2-48d3-af31-ecef15d878e9 observe",
-        "sdk tool.result a11b6e88-c3b2-48d3-af31-ecef15d878e9 observe status=succeeded",
+        "core tool.request 17d73a77-ade0-424b-930b-6d1188975f93 observe",
+        "sdk tool.result 17d73a77-ade0-424b-930b-6d1188975f93 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request dc9e1d18-965b-4a10-aeec-a960bde357ab observe",
-        "sdk tool.result dc9e1d18-965b-4a10-aeec-a960bde357ab observe status=succeeded",
+        "core tool.request 3c78a2a0-6c32-4426-b3af-f423318f6106 observe",
+        "sdk tool.result 3c78a2a0-6c32-4426-b3af-f423318f6106 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request 128f0a9e-b7a3-47cc-8c58-0d7c03c1dd27 observe",
-        "sdk tool.result 128f0a9e-b7a3-47cc-8c58-0d7c03c1dd27 observe status=succeeded",
+        "core tool.request 1d7c153c-93ca-485b-b9a2-9cb3fa862907 observe",
+        "sdk tool.result 1d7c153c-93ca-485b-b9a2-9cb3fa862907 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request a60c4ad0-9547-417f-b3d9-a339687978a7 observe",
-        "sdk tool.result a60c4ad0-9547-417f-b3d9-a339687978a7 observe status=succeeded",
+        "core tool.request e783d065-de67-4bb4-b406-388d1fcbe049 observe",
+        "sdk tool.result e783d065-de67-4bb4-b406-388d1fcbe049 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request 2d4bdaf5-f04b-4bff-a19b-b5f03f5189ab observe",
-        "sdk tool.result 2d4bdaf5-f04b-4bff-a19b-b5f03f5189ab observe status=succeeded",
+        "core tool.request 273e777b-e78e-48c7-b34e-7dd516ba69d1 observe",
+        "sdk tool.result 273e777b-e78e-48c7-b34e-7dd516ba69d1 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request 909e0ff9-a370-42de-9c57-d4a97d54cc6a observe",
-        "sdk tool.result 909e0ff9-a370-42de-9c57-d4a97d54cc6a observe status=succeeded",
+        "core tool.request db7ef6e2-7283-4e77-87ea-2a543d90d31e observe",
+        "sdk tool.result db7ef6e2-7283-4e77-87ea-2a543d90d31e observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request 456c5a73-b7f6-4fb4-a6b9-e485cd4b69bc observe",
-        "sdk tool.result 456c5a73-b7f6-4fb4-a6b9-e485cd4b69bc observe status=succeeded",
+        "core tool.request 4dc0a7b4-3642-412c-a84e-060bd6300a33 observe",
+        "sdk tool.result 4dc0a7b4-3642-412c-a84e-060bd6300a33 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request 1d6c1b5a-387f-4664-9d4f-4f4d1baeb84e observe",
-        "sdk tool.result 1d6c1b5a-387f-4664-9d4f-4f4d1baeb84e observe status=succeeded",
+        "core tool.request 874ce109-68a8-4f98-8f75-d731074b6a09 observe",
+        "sdk tool.result 874ce109-68a8-4f98-8f75-d731074b6a09 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 正在观察页面",
-        "core tool.request 65fa1b7a-ee7f-445e-9dd2-366c95988e22 observe",
-        "sdk tool.result 65fa1b7a-ee7f-445e-9dd2-366c95988e22 observe status=succeeded",
+        "core tool.request c9e1444c-6958-4e49-a9b2-aecff4657f43 observe",
+        "sdk tool.result c9e1444c-6958-4e49-a9b2-aecff4657f43 observe status=succeeded",
         "core activity progress: 已观察页面\n发现 17 个可操作元素",
         "core activity progress: 已完成页面协作\n已完成 11 项页面操作；请在原页面检查后自行提交",
         "core task.status ready_for_submit",
@@ -573,20 +600,22 @@
     {
       "runner": "Scripted",
       "genericTechnicalFailures": 0,
-      "assistedTechnicalFailures": 0,
-      "passed": true
+      "assistedTechnicalFailures": 1,
+      "passed": false
     },
     {
       "runner": "Agent",
-      "genericTechnicalFailures": 1,
+      "genericTechnicalFailures": 0,
       "assistedTechnicalFailures": 0,
       "passed": true
     }
   ],
   "failureSamples": [
-    "adversarial/off/Agent: completion={\"ready\":true,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":false,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "adversarial/off/Agent: completion={\"ready\":true,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "adversarial/demo/Scripted: locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n",
+    "adversarial/demo/Scripted: completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":false,\"notSubmitted\":true,\"noValidationErrors\":true}",
     "adversarial/demo/Agent: completion={\"ready\":true,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
-    "taskCompletion 0.6667 is below required 0.7500"
+    "taskCompletion 0.5000 is below required 0.7500"
   ],
   "modelStubTelemetry": [
     {
@@ -628,7 +657,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-1\",\"pageRevision\":1,\"elementId\":\"handle-2\"},\"value\":\"上海客户交流差旅报销\"},\"reason\":\"填写报销标题\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-1\",\"pageRevision\":1,\"elementId\":\"handle-2\"},\"value\":\"上海客户交流差旅报销\"},\"reason\":\"填写报销标题\"}"
           }
         ]
       }
@@ -651,7 +680,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-2\",\"pageRevision\":2,\"elementId\":\"handle-23\"}},\"reason\":\"点击添加费用明细\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-2\",\"pageRevision\":2,\"elementId\":\"handle-23\"}},\"reason\":\"点击添加费用明细\"}"
           }
         ]
       }
@@ -674,7 +703,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-3\",\"pageRevision\":3,\"elementId\":\"handle-39\"},\"value\":\"2026-08-12\"},\"reason\":\"填写日期\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-3\",\"pageRevision\":3,\"elementId\":\"handle-39\"},\"value\":\"2026-08-12\"},\"reason\":\"填写日期\"}"
           }
         ]
       }
@@ -697,7 +726,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-4\",\"pageRevision\":4,\"elementId\":\"handle-55\"},\"value\":\"268\"},\"reason\":\"填写金额\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-4\",\"pageRevision\":4,\"elementId\":\"handle-55\"},\"value\":\"268\"},\"reason\":\"填写金额\"}"
           }
         ]
       }
@@ -720,7 +749,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-5\",\"pageRevision\":5,\"elementId\":\"handle-71\"},\"value\":\"高铁票\"},\"reason\":\"填写说明\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-5\",\"pageRevision\":5,\"elementId\":\"handle-71\"},\"value\":\"高铁票\"},\"reason\":\"填写说明\"}"
           }
         ]
       }
@@ -743,7 +772,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-6\",\"pageRevision\":6,\"elementId\":\"handle-88\"}},\"reason\":\"点击保存明细\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-6\",\"pageRevision\":6,\"elementId\":\"handle-88\"}},\"reason\":\"点击保存明细\"}"
           }
         ]
       }
@@ -766,7 +795,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-7\",\"pageRevision\":7,\"elementId\":\"handle-99\"}},\"reason\":\"点击添加费用明细\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-7\",\"pageRevision\":7,\"elementId\":\"handle-99\"}},\"reason\":\"点击添加费用明细\"}"
           }
         ]
       }
@@ -789,7 +818,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"select\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-8\",\"pageRevision\":8,\"elementId\":\"handle-114\"},\"value\":\"餐饮费\"},\"reason\":\"选择类型\"}"
+            "arguments": "{\"action\":{\"type\":\"select\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-8\",\"pageRevision\":8,\"elementId\":\"handle-114\"},\"value\":\"餐饮费\"},\"reason\":\"选择类型\"}"
           }
         ]
       }
@@ -812,7 +841,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-9\",\"pageRevision\":9,\"elementId\":\"handle-130\"},\"value\":\"2026-08-13\"},\"reason\":\"填写日期\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-9\",\"pageRevision\":9,\"elementId\":\"handle-130\"},\"value\":\"2026-08-13\"},\"reason\":\"填写日期\"}"
           }
         ]
       }
@@ -835,7 +864,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-10\",\"pageRevision\":10,\"elementId\":\"handle-146\"},\"value\":\"186\"},\"reason\":\"填写金额\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-10\",\"pageRevision\":10,\"elementId\":\"handle-146\"},\"value\":\"186\"},\"reason\":\"填写金额\"}"
           }
         ]
       }
@@ -858,7 +887,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-11\",\"pageRevision\":11,\"elementId\":\"handle-162\"},\"value\":\"客户工作餐\"},\"reason\":\"填写说明\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-11\",\"pageRevision\":11,\"elementId\":\"handle-162\"},\"value\":\"客户工作餐\"},\"reason\":\"填写说明\"}"
           }
         ]
       }
@@ -881,7 +910,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-ba3eb3f0-ed4c-41a8-8514-97cd3eb3e771\",\"observationId\":\"observation-12\",\"pageRevision\":12,\"elementId\":\"handle-179\"}},\"reason\":\"点击保存明细\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-211e1f74-571c-4979-bfb8-4379e4179b44\",\"observationId\":\"observation-12\",\"pageRevision\":12,\"elementId\":\"handle-179\"}},\"reason\":\"点击保存明细\"}"
           }
         ]
       }
@@ -943,7 +972,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-1\",\"pageRevision\":1,\"elementId\":\"handle-2\"},\"value\":\"上海客户交流差旅报销\"},\"reason\":\"填写报销标题\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-1\",\"pageRevision\":1,\"elementId\":\"handle-2\"},\"value\":\"上海客户交流差旅报销\"},\"reason\":\"填写报销标题\"}"
           }
         ]
       }
@@ -966,7 +995,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-2\",\"pageRevision\":2,\"elementId\":\"handle-15\"}},\"reason\":\"展开法人实体\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-2\",\"pageRevision\":2,\"elementId\":\"handle-15\"}},\"reason\":\"展开法人实体\"}"
           }
         ]
       }
@@ -989,7 +1018,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-3\",\"pageRevision\":3,\"elementId\":\"handle-39\"}},\"reason\":\"选择每刻科技\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-3\",\"pageRevision\":3,\"elementId\":\"handle-39\"}},\"reason\":\"选择每刻科技\"}"
           }
         ]
       }
@@ -1012,7 +1041,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-4\",\"pageRevision\":4,\"elementId\":\"handle-46\"}},\"reason\":\"选择华东销售部\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-4\",\"pageRevision\":4,\"elementId\":\"handle-46\"}},\"reason\":\"选择华东销售部\"}"
           }
         ]
       }
@@ -1035,7 +1064,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-5\",\"pageRevision\":5,\"elementId\":\"handle-63\"}},\"reason\":\"选择人民币\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-5\",\"pageRevision\":5,\"elementId\":\"handle-63\"}},\"reason\":\"选择人民币\"}"
           }
         ]
       }
@@ -1058,7 +1087,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-6\",\"pageRevision\":6,\"elementId\":\"handle-78\"}},\"reason\":\"点击添加费用明细\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-6\",\"pageRevision\":6,\"elementId\":\"handle-78\"}},\"reason\":\"点击添加费用明细\"}"
           }
         ]
       }
@@ -1081,7 +1110,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-7\",\"pageRevision\":7,\"elementId\":\"handle-82\"}},\"reason\":\"选择交通费\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-7\",\"pageRevision\":7,\"elementId\":\"handle-82\"}},\"reason\":\"选择交通费\"}"
           }
         ]
       }
@@ -1104,7 +1133,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-8\",\"pageRevision\":8,\"elementId\":\"handle-104\"}},\"reason\":\"选择2026-08-12\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-8\",\"pageRevision\":8,\"elementId\":\"handle-103\"}},\"reason\":\"选择2026-08-12\"}"
           }
         ]
       }
@@ -1127,7 +1156,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-9\",\"pageRevision\":9,\"elementId\":\"handle-126\"},\"value\":\"268\"},\"reason\":\"填写金额\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-9\",\"pageRevision\":9,\"elementId\":\"handle-124\"},\"value\":\"268\"},\"reason\":\"填写金额\"}"
           }
         ]
       }
@@ -1150,7 +1179,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-10\",\"pageRevision\":10,\"elementId\":\"handle-144\"}},\"reason\":\"展开说明\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-10\",\"pageRevision\":10,\"elementId\":\"handle-141\"},\"value\":\"高铁票\"},\"reason\":\"填写说明\"}"
           }
         ]
       }
@@ -1173,7 +1202,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-4f5e2aae-d0e4-432c-8d7a-15ac54116c1c\",\"observationId\":\"observation-11\",\"pageRevision\":11,\"elementId\":\"handle-161\"}},\"reason\":\"展开说明\"}"
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-6a8c6f3c-388b-40dd-ba96-4e230e168bcf\",\"observationId\":\"observation-11\",\"pageRevision\":11,\"elementId\":\"handle-160\"}},\"reason\":\"点击保存明细\"}"
           }
         ]
       }
@@ -1185,23 +1214,30 @@
         "role": "tool",
         "toolCallId": "p0-tool-25",
         "contentType": "string",
-        "toolResultStatus": "rejected"
+        "toolResultStatus": "succeeded"
       },
       "toolNames": [
         "observe_page",
         "execute_page_action"
       ],
       "returned": {
-        "finish": "stop",
-        "toolCalls": []
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
       }
     },
     {
       "sequence": 28,
       "path": "/v1/chat/completions",
       "lastMessage": {
-        "role": "user",
-        "contentType": "string"
+        "role": "tool",
+        "toolCallId": "p0-tool-26",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
       },
       "toolNames": [
         "observe_page",
@@ -1222,29 +1258,6 @@
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
-        "toolCallId": "p0-tool-26",
-        "contentType": "string",
-        "toolResultStatus": "succeeded"
-      },
-      "toolNames": [
-        "observe_page",
-        "execute_page_action"
-      ],
-      "returned": {
-        "finish": "tool_calls",
-        "toolCalls": [
-          {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-1\",\"pageRevision\":1,\"elementId\":\"handle-2\"},\"value\":\"上海客户交流差旅报销\"},\"reason\":\"填写报销标题\"}"
-          }
-        ]
-      }
-    },
-    {
-      "sequence": 30,
-      "path": "/v1/chat/completions",
-      "lastMessage": {
-        "role": "tool",
         "toolCallId": "p0-tool-27",
         "contentType": "string",
         "toolResultStatus": "succeeded"
@@ -1257,14 +1270,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-2\",\"pageRevision\":2,\"elementId\":\"handle-15\"}},\"reason\":\"展开法人实体\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 31,
+      "sequence": 30,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1280,14 +1293,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-3\",\"pageRevision\":3,\"elementId\":\"handle-39\"}},\"reason\":\"选择每刻科技\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 32,
+      "sequence": 31,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1303,14 +1316,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-4\",\"pageRevision\":4,\"elementId\":\"handle-46\"}},\"reason\":\"选择华东销售部\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 33,
+      "sequence": 32,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1326,14 +1339,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-5\",\"pageRevision\":5,\"elementId\":\"handle-63\"}},\"reason\":\"选择人民币\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 34,
+      "sequence": 33,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1349,14 +1362,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-6\",\"pageRevision\":6,\"elementId\":\"handle-78\"}},\"reason\":\"点击添加费用明细\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 35,
+      "sequence": 34,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1372,14 +1385,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-7\",\"pageRevision\":7,\"elementId\":\"handle-82\"}},\"reason\":\"选择交通费\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 36,
+      "sequence": 35,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1395,14 +1408,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-8\",\"pageRevision\":8,\"elementId\":\"handle-104\"}},\"reason\":\"选择2026-08-12\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 37,
+      "sequence": 36,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1418,14 +1431,14 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-9\",\"pageRevision\":9,\"elementId\":\"handle-126\"},\"value\":\"268\"},\"reason\":\"填写金额\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
     },
     {
-      "sequence": 38,
+      "sequence": 37,
       "path": "/v1/chat/completions",
       "lastMessage": {
         "role": "tool",
@@ -1438,11 +1451,27 @@
         "execute_page_action"
       ],
       "returned": {
+        "finish": "stop",
+        "toolCalls": []
+      }
+    },
+    {
+      "sequence": 38,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "user",
+        "contentType": "string"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-10\",\"pageRevision\":10,\"elementId\":\"handle-144\"},\"value\":\"高铁票\"},\"reason\":\"填写说明\"}"
+            "name": "observe_page",
+            "arguments": "{}"
           }
         ]
       }
@@ -1465,7 +1494,7 @@
         "toolCalls": [
           {
             "name": "execute_page_action",
-            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-87e63006-1177-4012-b78d-1b4ff9ebb17c\",\"observationId\":\"observation-11\",\"pageRevision\":11,\"elementId\":\"handle-164\"}},\"reason\":\"点击保存明细\"}"
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-1\",\"pageRevision\":1,\"elementId\":\"handle-2\"},\"value\":\"上海客户交流差旅报销\"},\"reason\":\"填写报销标题\"}"
           }
         ]
       }
@@ -1487,8 +1516,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-2\",\"pageRevision\":2,\"elementId\":\"handle-15\"}},\"reason\":\"展开法人实体\"}"
           }
         ]
       }
@@ -1510,8 +1539,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-3\",\"pageRevision\":3,\"elementId\":\"handle-39\"}},\"reason\":\"选择每刻科技\"}"
           }
         ]
       }
@@ -1533,8 +1562,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-4\",\"pageRevision\":4,\"elementId\":\"handle-46\"}},\"reason\":\"选择华东销售部\"}"
           }
         ]
       }
@@ -1556,8 +1585,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-5\",\"pageRevision\":5,\"elementId\":\"handle-63\"}},\"reason\":\"选择人民币\"}"
           }
         ]
       }
@@ -1579,8 +1608,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-6\",\"pageRevision\":6,\"elementId\":\"handle-78\"}},\"reason\":\"点击添加费用明细\"}"
           }
         ]
       }
@@ -1602,8 +1631,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-7\",\"pageRevision\":7,\"elementId\":\"handle-82\"}},\"reason\":\"选择交通费\"}"
           }
         ]
       }
@@ -1625,8 +1654,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-8\",\"pageRevision\":8,\"elementId\":\"handle-103\"}},\"reason\":\"选择2026-08-12\"}"
           }
         ]
       }
@@ -1648,8 +1677,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-9\",\"pageRevision\":9,\"elementId\":\"handle-124\"},\"value\":\"268\"},\"reason\":\"填写金额\"}"
           }
         ]
       }
@@ -1671,8 +1700,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"input\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-10\",\"pageRevision\":10,\"elementId\":\"handle-141\"},\"value\":\"高铁票\"},\"reason\":\"填写说明\"}"
           }
         ]
       }
@@ -1694,8 +1723,8 @@
         "finish": "tool_calls",
         "toolCalls": [
           {
-            "name": "observe_page",
-            "arguments": "{}"
+            "name": "execute_page_action",
+            "arguments": "{\"action\":{\"type\":\"click\",\"target\":{\"documentId\":\"document-cdc4fe12-0a45-40bc-822a-328e83f91de4\",\"observationId\":\"observation-11\",\"pageRevision\":11,\"elementId\":\"handle-160\"}},\"reason\":\"点击保存明细\"}"
           }
         ]
       }
@@ -1706,6 +1735,236 @@
       "lastMessage": {
         "role": "tool",
         "toolCallId": "p0-tool-47",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 51,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-48",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 52,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-49",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 53,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-50",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 54,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-51",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 55,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-52",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 56,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-53",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 57,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-54",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 58,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-55",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 59,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-56",
+        "contentType": "string",
+        "toolResultStatus": "succeeded"
+      },
+      "toolNames": [
+        "observe_page",
+        "execute_page_action"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 60,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "tool",
+        "toolCallId": "p0-tool-57",
         "contentType": "string",
         "toolResultStatus": "succeeded"
       },
