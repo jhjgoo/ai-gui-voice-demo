@@ -240,13 +240,38 @@ export class DomActionExecutor {
   }
 
   private deepElementFromPoint(document: Document, x: number, y: number): Element | null | undefined {
-    let hit = document.elementFromPoint?.(x, y)
+    const primary = document.elementFromPoint?.(x, y)
+    if (!primary) return primary
+    const primaryHit = this.deepShadowHit(primary, x, y)
+    if (!this.isRuntimeOwned(primaryHit)) return primaryHit
+    for (const candidate of document.elementsFromPoint?.(x, y) ?? []) {
+      const hit = this.deepShadowHit(candidate, x, y)
+      if (!this.isRuntimeOwned(hit)) return hit
+    }
+    return undefined
+  }
+
+  private deepShadowHit(candidate: Element, x: number, y: number): Element {
+    let hit = candidate
     while (hit && 'shadowRoot' in hit && (hit as HTMLElement).shadowRoot?.mode === 'open') {
       const nested = (hit as HTMLElement).shadowRoot!.elementFromPoint?.(x, y)
       if (!nested || nested === hit) break
       hit = nested
     }
     return hit
+  }
+
+  private isRuntimeOwned(element: Element): boolean {
+    let current: Element | null = element
+    while (current) {
+      const root = current.getRootNode?.()
+      if (!root || !('host' in root)) return false
+      const shadow = root as ShadowRoot
+      const host = shadow.host as HTMLElement
+      if (shadow.mode === 'open' && host.shadowRoot === shadow && host.hasAttribute('data-maycur-ai-runtime')) return true
+      current = host
+    }
+    return false
   }
 
   private deepActiveElement(document: Document): HTMLElement | undefined {

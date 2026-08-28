@@ -650,6 +650,72 @@ test('does not wait for future mutations when dispatch produces no DOM mutation'
   expect(changedBeforeReturn).toBe(false)
 })
 
+test('acts on host controls beneath its own open-shadow runtime overlay', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const fixture = document.createElement('section')
+    fixture.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;width:180px;height:100px;background:white'
+    fixture.innerHTML = [
+      '<select aria-label="Covered host select" style="display:block;width:180px;height:40px">',
+      '  <option value="alpha">Alpha</option><option value="beta">Beta</option>',
+      '</select>',
+      '<input aria-label="Covered host input" style="display:block;width:180px;height:40px;margin-top:20px">',
+    ].join('')
+    document.body.append(fixture)
+
+    const runtimeRoot = document.createElement('div')
+    runtimeRoot.setAttribute('data-maycur-ai-runtime', '')
+    runtimeRoot.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147481000;width:180px;height:100px'
+    runtimeRoot.attachShadow({ mode: 'open' }).innerHTML = '<div style="width:180px;height:100px;background:rgba(0,0,0,.1)">SDK panel</div>'
+    document.body.append(runtimeRoot)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const first = await runtime.observe()
+    const select = first.elements.find((element) => element.accessibleName === 'Covered host select')!
+    const selectResult = await runtime.execute({ type: 'select', target: select.handle, value: 'beta' })
+    const fresh = selectResult.observation ?? await runtime.observe()
+    const input = fresh.elements.find((element) => element.accessibleName === 'Covered host input')!
+    const inputResult = await runtime.execute({ type: 'input', target: input.handle, value: 'underlay' })
+    return {
+      selectResult,
+      inputResult,
+      selectValue: (fixture.querySelector('select') as HTMLSelectElement).value,
+      inputValue: (fixture.querySelector('input') as HTMLInputElement).value,
+    }
+  })
+
+  expect(result.selectResult).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.inputResult).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.selectValue).toBe('beta')
+  expect(result.inputValue).toBe('underlay')
+})
+
+test('does not pierce a marked light-DOM external overlay', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const select = document.createElement('select')
+    select.setAttribute('aria-label', 'Externally covered select')
+    select.style.cssText = 'position:fixed;left:20px;top:20px;width:180px;height:40px'
+    select.innerHTML = '<option value="before">Before</option><option value="after">After</option>'
+    const overlay = document.createElement('div')
+    overlay.setAttribute('data-maycur-ai-runtime', '')
+    overlay.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147481000;width:180px;height:40px;background:rgba(0,0,0,.1)'
+    document.body.append(select, overlay)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Externally covered select')!
+    return { action: await runtime.execute({ type: 'select', target: target.handle, value: 'after' }), value: select.value }
+  })
+
+  expect(result.action).toMatchObject({
+    status: 'rejected', dispatch: 'not-sent', failure: { code: 'ELEMENT_NOT_INTERACTABLE' },
+  })
+  expect(result.value).toBe('before')
+})
+
 test('does not infer clicks for repeated siblings with identical static text', async ({ page }) => {
   await page.goto('/')
   const observation = await page.evaluate<PageObservation>(async () => {
