@@ -2,9 +2,11 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { calculateMetrics, evaluateThresholds, percentile } from '../benchmark/metrics.js'
 import { applyDiscoveryRegressionInMemory, runDiscoveryMechanicalBenchmark } from '../benchmark/p0-browser-benchmark.js'
+import { p0BenchmarkEnabled } from '../benchmark/p0-run-policy.js'
 import { runRuntimeMatrix } from '../benchmark/p0-runtime-matrix.js'
 
 test.use({ channel: process.env.PLAYWRIGHT_CHANNEL })
+test.skip(!p0BenchmarkEnabled(process.env), 'P0 benchmark requires P0_MODEL_STUB=1 or RUN_REAL_LLM=1')
 
 test('P0 full black-box DOM benchmark', async ({ page }) => {
   test.setTimeout(360_000)
