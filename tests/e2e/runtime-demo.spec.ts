@@ -90,6 +90,22 @@ test('adversarial detail modal saves normalized complex-field values without sub
   }))
 })
 
+test('adversarial save rebuilds the add-detail entry before the next detail', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=demo')
+
+  const addTile = page.getByText('添加费用明细', { exact: true })
+  await addTile.evaluate((element) => { element.setAttribute('data-observed-entry', 'first-detail') })
+  await addTile.click()
+  await page.getByLabel('说明').fill('首条明细')
+  await page.getByText('保存明细', { exact: true }).click()
+
+  await expect(page.locator('[data-detail-overlay]')).toHaveCount(0)
+  await expect(page.getByText('交通费 ·  ·  · 首条明细')).toBeVisible()
+  await expect(addTile).not.toHaveAttribute('data-observed-entry', 'first-detail')
+  await addTile.click()
+  await expect(page.locator('[data-detail-overlay]')).toBeVisible()
+})
+
 test('adversarial pending save is cancelled without appending a detail', async ({ page }) => {
   await page.goto('/runtime?fixture=adversarial&adapter=off')
   await page.getByText('添加费用明细', { exact: true }).click()

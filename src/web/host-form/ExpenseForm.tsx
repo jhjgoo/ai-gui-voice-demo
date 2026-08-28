@@ -69,7 +69,7 @@ export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture
         <section className="expense-form__details" aria-label="费用明细列表">
           <h2>费用明细</h2>
           {fixture === 'adversarial'
-            ? <div className="add-detail-tile" onClick={openAdversarialDetail}>添加费用明细</div>
+            ? <div key={`add-detail-${state.details.length}`} className="add-detail-tile" onClick={openAdversarialDetail}>添加费用明细</div>
             : <button type="button" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</button>}
           <ul>{state.details.map((item, index) => <li key={`${item.description}-${index}`}>{item.type} · {item.date} · {item.amount} · {item.description}</li>)}</ul>
         </section>
