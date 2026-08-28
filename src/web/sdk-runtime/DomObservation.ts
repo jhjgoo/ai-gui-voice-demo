@@ -337,26 +337,33 @@ export class DomObservation {
   private inferredClickEvidence(element: HTMLElement): Affordance['evidence'] | undefined {
     const name = this.accessibleName(element)
     const parent = this.composedParent(element)
-    const repeated = Boolean(parent && this.scrollStateFor(parent) && this.hasRepeatedSibling(element))
-    if (!name || name.length > 160 || !(this.hasLocalBoundary(element) || repeated) || !this.hitTestContained(element)) return undefined
+    const repeated = Boolean(parent && this.hasRepeatedSibling(element))
+    const pointer = element.ownerDocument.defaultView?.getComputedStyle?.(element).cursor === 'pointer'
+    const localBoundary = this.hasLocalBoundary(element)
+    if (!name || name.length > 160 || !this.hasLocalRect(element)
+      || !(localBoundary || repeated || pointer) || !this.hitTestContained(element)) return undefined
     if (parent && this.hasDirectClickContract(parent)) return undefined
     const independentDescendants = [...element.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[role],[tabindex],[onclick]')]
       .filter((candidate) => candidate !== element && this.isVisible(candidate) && this.hasDirectClickContract(candidate))
     if (independentDescendants.length > 0) return undefined
-    const evidence: Affordance['evidence'] = [
-      { kind: 'active-surface' }, { kind: 'hit-test-contained' }, { kind: 'named-local-boundary' },
-    ]
+    const evidence: Affordance['evidence'] = [{ kind: 'active-surface' }, { kind: 'hit-test-contained' }]
+    if (localBoundary) evidence.push({ kind: 'named-local-boundary' })
     if (repeated) evidence.push({ kind: 'repeated-sibling-group' })
-    const cursor = element.ownerDocument.defaultView?.getComputedStyle?.(element).cursor
-    if (cursor === 'pointer') evidence.push({ kind: 'pointer-cursor' })
+    if (pointer) evidence.push({ kind: 'pointer-cursor' })
     return evidence
   }
 
-  private hasLocalBoundary(element: HTMLElement): boolean {
+  private hasLocalRect(element: HTMLElement): boolean {
     const rect = element.getBoundingClientRect()
     const view = element.ownerDocument.defaultView
     if (rect.width < 2 || rect.height < 2) return false
     if (view && rect.width * rect.height >= view.innerWidth * view.innerHeight * 0.8) return false
+    return true
+  }
+
+  private hasLocalBoundary(element: HTMLElement): boolean {
+    if (!this.hasLocalRect(element)) return false
+    const view = element.ownerDocument.defaultView
     const style = view?.getComputedStyle?.(element)
     if (!style) return false
     return ['Top', 'Right', 'Bottom', 'Left'].some((side) => Number.parseFloat(style[`border${side}Width` as keyof CSSStyleDeclaration] as string) > 0)
@@ -421,9 +428,25 @@ export class DomObservation {
   private hasRepeatedSibling(element: HTMLElement): boolean {
     const parent = this.composedParent(element)
     if (!parent) return false
-    return [...parent.children].filter((candidate) => candidate.tagName === element.tagName
-      && candidate !== element && this.isVisible(candidate as HTMLElement)
-      && Boolean(this.compact(candidate.textContent ?? ''))).length > 0
+    const role = element.getAttribute('role')
+    const structure = this.directChildStructure(element)
+    const rect = element.getBoundingClientRect()
+    return [...parent.children].some((candidate) => {
+      if (!(candidate instanceof HTMLElement) || candidate === element || candidate.tagName !== element.tagName
+        || candidate.getAttribute('role') !== role || !this.isVisible(candidate)
+        || !this.compact(candidate.textContent ?? '') || this.directChildStructure(candidate) !== structure) return false
+      const candidateRect = candidate.getBoundingClientRect()
+      return this.similarLength(rect.width, candidateRect.width) && this.similarLength(rect.height, candidateRect.height)
+    })
+  }
+
+  private directChildStructure(element: HTMLElement): string {
+    return [...element.children].map((child) => `${child.tagName}:${child.getAttribute('role') ?? ''}`).join('|')
+  }
+
+  private similarLength(left: number, right: number): boolean {
+    if (left < 2 || right < 2) return false
+    return Math.max(left, right) / Math.min(left, right) <= 2
   }
 
   private hasDirectClickContract(element: HTMLElement): boolean {

@@ -237,6 +237,32 @@ test('discovers and clicks plain repeated rows inside a scrollable result contai
   await expect.poll(() => page.evaluate(() => document.body.dataset.selectedSearchResult)).toBe('hangzhou')
 })
 
+test('uses pointer cursor and repeated siblings without requiring a scroll container', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const fixture = document.createElement('div')
+    fixture.style.cssText = 'position:fixed;left:20px;top:20px;z-index:1000'
+    fixture.innerHTML = [
+      '<div><div style="width:120px;height:24px">First row</div><div style="width:120px;height:24px">Second row</div></div>',
+      '<span style="display:block;width:120px;height:24px;cursor:pointer">Pointer target</span>',
+      '<p style="display:block;width:120px;height:24px">Plain singleton</p>',
+    ].join('')
+    document.body.append(fixture)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+  const named = (name: string) => observation.elements.find((element) => element.accessibleName === name)
+
+  expect(named('First row')?.affordances).toContainEqual({
+    action: 'click', source: 'inferred', evidence: expect.arrayContaining([{ kind: 'repeated-sibling-group' }]),
+  })
+  expect(named('Pointer target')?.affordances).toContainEqual({
+    action: 'click', source: 'inferred', evidence: expect.arrayContaining([{ kind: 'pointer-cursor' }]),
+  })
+  expect(named('Plain singleton')).toBeUndefined()
+})
+
 test('keeps ARIA IDREF relations inside their originating open ShadowRoot', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
