@@ -4,7 +4,7 @@ export type PageIntent =
   | { kind: 'set-field'; label: string; value: string }
   | { kind: 'choose'; label: string; value: string }
   | { kind: 'activate'; label: string }
-  | { kind: 'wait-visible'; label: string }
+  | { kind: 'wait-visible'; label: string; absentLabel?: string }
 
 export type PageIntentPort = {
   observe(): Promise<PageObservation>
@@ -30,7 +30,10 @@ export async function executePageIntent(intent: PageIntent, port: PageIntentPort
     let observation = attempt === 0 && latestObservation ? latestObservation : await port.observe()
     latestObservation = observation
     if (intent.kind === 'wait-visible') {
-      if (named(observation, intent.label) || observation.content.includes(intent.label)) return { completed: true, observation }
+      const expectedVisible = named(observation, intent.label) || observation.content.includes(intent.label)
+      const expectedAbsent = !intent.absentLabel
+        || (!named(observation, intent.absentLabel) && !observation.content.includes(intent.absentLabel))
+      if (expectedVisible && expectedAbsent) return { completed: true, observation }
       if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 180))
       continue
     }
@@ -95,7 +98,10 @@ export async function executePageIntent(intent: PageIntent, port: PageIntentPort
     }
 
     if (outcome) latestObservation = outcome.observation
-    if (outcome?.result.status === 'blocked') return { completed: true, blocked: true, observation: outcome.observation }
+    if (outcome?.result.status === 'blocked') {
+      port.waitForUser(outcome.result.message)
+      return { completed: false, blocked: true, observation: outcome.observation }
+    }
     if (intent.kind === 'choose' ? chooseCompleted : outcome?.result.status === 'succeeded') {
       return { completed: true, observation: outcome!.observation }
     }

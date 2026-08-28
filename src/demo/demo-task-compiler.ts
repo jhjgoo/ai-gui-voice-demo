@@ -17,7 +17,7 @@ export function compileDemoTask(session: FormSession): PageIntent[] {
     { kind: 'choose', label: '项目', value: valueFor(session.fields, 'project') },
     { kind: 'choose', label: '币种', value: valueFor(session.fields, 'currency') },
   ]
-  for (const detail of details) {
+  for (const [index, detail] of details.entries()) {
     const description = valueFor(detail.fields, 'description')
     const expenseType = valueFor(detail.fields, 'expense_type')
     const date = valueFor(detail.fields, 'expense_date')
@@ -30,6 +30,13 @@ export function compileDemoTask(session: FormSession): PageIntent[] {
       { kind: 'set-field', label: '说明', value: description },
       { kind: 'activate', label: '保存明细' },
     )
+    if (index === details.length - 1) {
+      intents.push({
+        kind: 'wait-visible',
+        label: `${expenseType} · ${date} · ${amount} · ${description}`,
+        absentLabel: '保存明细',
+      })
+    }
   }
   return intents
 }
