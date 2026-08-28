@@ -538,7 +538,7 @@ export class AgentCore {
       }
       if (isRecoverable(result as PageActionResult) && result.status === 'rejected') {
         context.recoverableSignatures.add(signature)
-        const failureKey = `${target}:${result.failure.code}`
+        const failureKey = `${target}:${action.type}:${result.failure.code}`
         const failures = (context.recoverableFailures.get(failureKey) ?? 0) + 1
         context.recoverableFailures.set(failureKey, failures)
         if (failures >= 2) this.waitForUser(context, '页面拒绝同一失败原因下的不同恢复策略，已停止自动操作，请用户检查后继续')

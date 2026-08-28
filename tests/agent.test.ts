@@ -1816,22 +1816,63 @@ it('keeps same-name controls distinct when tracking recovered Agent actions', as
   expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
 })
 
-it('waits for the user after two different recovery strategies fail with one cause', async () => {
-  const first = selectObservation('observation-1')
-  const second = selectObservation('observation-2')
+it('does not accumulate recoverable failures across action types for one target', async () => {
+  const first = observation('observation-1')
+  const second = observation('observation-2')
+  const baseUrl = await start({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-cross-action-recovery' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: first.elements[0]!.handle },
+        reason: '测试点击恢复失败。',
+      }, id: 'recover-click' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'input', target: second.elements[0]!.handle, value: '新的报销标题' },
+        reason: '测试输入恢复失败。',
+      }, id: 'recover-input' }],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ session, options: { mode: 'agent', model: 'deepseek-v4-pro', thinking: false } }),
+  })
+  const { events, done } = streamEvents(response)
+
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 1)
+  expect(await postToolResult(baseUrl, events[1]!.message!, { status: 'succeeded', observation: first })).toMatchObject({ status: 204 })
+  for (const [index, current] of [second, observation('observation-3')].entries()) {
+    await waitFor(() => events.filter((event) => event.type === 'tool.request').length === index + 2)
+    const request = events.filter((event) => event.type === 'tool.request')[index + 1]!.message!
+    expect(await postToolResult(baseUrl, request, {
+      status: 'rejected',
+      message: '当前策略不可用',
+      failure: { code: 'ELEMENT_NOT_INTERACTABLE' },
+      observation: current,
+    })).toMatchObject({ status: 204 })
+  }
+
+  await done
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+})
+
+it('waits for the user after two different same-action recovery strategies fail with one cause', async () => {
+  const first = observation('observation-1')
+  const second = observation('observation-2')
   const baseUrl = await start({
     model: new FakeToolCallingModel({ toolCalls: [
       [{ name: 'observe_page', args: {}, id: 'observe-recovery-limit' }],
       [{ name: 'execute_page_action', args: {
-        action: { type: 'select', target: first.elements[1]!.handle, value: 'bad-one' },
-        reason: '测试第一次恢复失败。',
+        action: { type: 'input', target: first.elements[0]!.handle, value: 'bad-one' },
+        reason: '测试第一次输入恢复失败。',
       }, id: 'recover-one' }],
       [{ name: 'execute_page_action', args: {
-        action: {
-          type: 'click', target: second.elements[1]!.handle,
-          expectedEffect: { kind: 'state', target: second.elements[1]!.handle, key: 'expanded', equals: true },
-        },
-        reason: '测试第二次恢复失败。',
+        action: { type: 'input', target: second.elements[0]!.handle, value: 'bad-two' },
+        reason: '测试第二次输入恢复失败。',
       }, id: 'recover-two' }],
       [],
     ] }),
@@ -1846,13 +1887,13 @@ it('waits for the user after two different recovery strategies fail with one cau
 
   await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 1)
   expect(await postToolResult(baseUrl, events[1]!.message!, { status: 'succeeded', observation: first })).toMatchObject({ status: 204 })
-  for (const [index, current] of [second, selectObservation('observation-3')].entries()) {
+  for (const [index, current] of [second, observation('observation-3')].entries()) {
     await waitFor(() => events.filter((event) => event.type === 'tool.request').length === index + 2)
     const request = events.filter((event) => event.type === 'tool.request')[index + 1]!.message!
     expect(await postToolResult(baseUrl, request, {
       status: 'rejected',
-      message: '仍不能选择',
-      failure: { code: 'OPTION_NOT_AVAILABLE' },
+      message: '仍不能填写',
+      failure: { code: 'ELEMENT_NOT_INTERACTABLE' },
       observation: current,
     })).toMatchObject({ status: 204 })
   }
