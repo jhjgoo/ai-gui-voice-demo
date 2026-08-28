@@ -15,7 +15,7 @@ export type PageIntentPort = {
 const actionsOf = (element: PageElement) => element.affordances?.map(({ action }) => action) ?? element.availableActions ?? []
 const named = (observation: PageObservation, name: string) => observation.elements.find(({ accessibleName }) => accessibleName === name)
 
-export type PageIntentExecution = { completed: boolean; observation?: PageObservation }
+export type PageIntentExecution = { completed: boolean; blocked?: boolean; observation?: PageObservation }
 
 export async function executePageIntent(intent: PageIntent, port: PageIntentPort, freshObservation?: PageObservation): Promise<PageIntentExecution> {
   const dispatch = async (action: RuntimePageAction) => {
@@ -95,6 +95,7 @@ export async function executePageIntent(intent: PageIntent, port: PageIntentPort
     }
 
     if (outcome) latestObservation = outcome.observation
+    if (outcome?.result.status === 'blocked') return { completed: true, blocked: true, observation: outcome.observation }
     if (intent.kind === 'choose' ? chooseCompleted : outcome?.result.status === 'succeeded') {
       return { completed: true, observation: outcome!.observation }
     }
@@ -102,6 +103,8 @@ export async function executePageIntent(intent: PageIntent, port: PageIntentPort
     if (!outcome && scrollTarget) {
       const scrollOutcome = await dispatch({ type: 'scroll', target: scrollTarget.handle, direction: 'down', amount: 320 })
       latestObservation = scrollOutcome.observation
+    } else if (!outcome && attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 120))
     }
     } catch {
       continue

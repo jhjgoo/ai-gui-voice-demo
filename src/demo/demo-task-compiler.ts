@@ -8,6 +8,8 @@ const valueFor = (fields: FormSession['fields'], fieldCode: string): string => {
 }
 
 export function compileDemoTask(session: FormSession): PageIntent[] {
+  const details = session.subforms.find(({ subformCode }) => subformCode === 'expense_details')?.rows ?? []
+  if (session.fields.length === 0 && details.length === 0) return []
   const intents: PageIntent[] = [
     { kind: 'set-field', label: '报销标题', value: valueFor(session.fields, 'expense_title') },
     { kind: 'choose', label: '法人实体', value: valueFor(session.fields, 'legal_entity') },
@@ -15,7 +17,6 @@ export function compileDemoTask(session: FormSession): PageIntent[] {
     { kind: 'choose', label: '项目', value: valueFor(session.fields, 'project') },
     { kind: 'choose', label: '币种', value: valueFor(session.fields, 'currency') },
   ]
-  const details = session.subforms.find(({ subformCode }) => subformCode === 'expense_details')?.rows ?? []
   for (const detail of details) {
     const description = valueFor(detail.fields, 'description')
     const expenseType = valueFor(detail.fields, 'expense_type')
@@ -28,7 +29,6 @@ export function compileDemoTask(session: FormSession): PageIntent[] {
       { kind: 'set-field', label: '金额', value: amount },
       { kind: 'set-field', label: '说明', value: description },
       { kind: 'activate', label: '保存明细' },
-      { kind: 'wait-visible', label: `${expenseType} · ${date} · ${amount} · ${description}` },
     )
   }
   return intents

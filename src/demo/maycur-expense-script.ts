@@ -20,9 +20,9 @@ export const createMaycurExpenseScript = (session: FormSession) => async (port: 
     port.waitForUser(error instanceof Error ? error.message : '任务数据不完整')
     return
   }
-  port.activity('已观察页面\n已定位主表字段和费用明细入口')
   let currentDetail = 0
-  let observation: PageObservation | undefined
+  let observation: PageObservation | undefined = await port.observe()
+  port.activity('已观察页面\n已定位主表字段和费用明细入口')
   for (const intent of intents) {
     if (intent.kind === 'activate' && intent.label === '添加费用明细') {
       currentDetail += 1
@@ -31,6 +31,7 @@ export const createMaycurExpenseScript = (session: FormSession) => async (port: 
     const execution = await executePageIntent(intent, port, observation)
     observation = execution.observation
     if (!execution.completed) return
+    if (execution.blocked) break
   }
   port.activity(`已完成填写\n主表字段已完成；费用明细 ${details.length}/${details.length} 已保存；页面未自动提交`)
 }

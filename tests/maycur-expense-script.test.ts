@@ -65,7 +65,7 @@ it('compiles a FormSession into UI-agnostic page intents', () => {
     { kind: 'activate', label: '添加费用明细' },
     { kind: 'set-field', label: '日期', value: '2026-08-12' },
   ]))
-  expect(intents.at(-1)).toEqual({ kind: 'wait-visible', label: '交通费 · 2026-08-12 · 268 · 高铁票' })
+  expect(intents.at(-1)).toEqual({ kind: 'activate', label: '保存明细' })
   expect(JSON.stringify(intents)).not.toMatch(/selector|handle|tagName|reactState/i)
 })
 
@@ -255,4 +255,64 @@ it('rewrites adapter actions only when the complete target handle provenance mat
   expect(demoPageAdapter.plan?.({ ...action, target: { ...action.target, observationId: 'observation-old' } }, current)).toBeUndefined()
   expect(demoPageAdapter.plan?.({ ...action, target: { ...action.target, documentId: 'document-other' } }, current)).toBeUndefined()
   expect(demoPageAdapter.plan?.(action, current)).toHaveLength(1)
+})
+
+it('completes a bare FormSession after exactly one public page synchronization', async () => {
+  const activities: string[] = []
+  const waits: string[] = []
+  let observeCount = 0
+  await createMaycurExpenseScript({ ...session, fields: [], subforms: [] })({
+    observe: async () => { observeCount += 1; return observation },
+    execute: async () => { throw new Error('bare session must not execute') },
+    activity: (message) => { activities.push(message) },
+    waitForUser: (message) => { waits.push(message) },
+  })
+
+  expect(observeCount).toBe(1)
+  expect(waits).toEqual([])
+  expect(activities.at(-1)).toContain('已完成填写')
+})
+
+it('treats a blocked page primitive as a completed safe boundary and reaches ready once', async () => {
+  const activities: string[] = []
+  const waits: string[] = []
+  const actions: RuntimePageAction[] = []
+  await createMaycurExpenseScript({ ...session, subforms: [] })({
+    observe: async () => observation,
+    execute: async (action) => {
+      actions.push(action)
+      if (targetName(action) !== '币种') return succeeded(observation)
+      return {
+        status: 'blocked', message: 'submission remains user-owned', evidence: [], observation,
+        dispatch: 'not-sent', effect: 'not-applicable',
+      }
+    },
+    activity: (message) => { activities.push(message) },
+    waitForUser: (message) => { waits.push(message) },
+  })
+
+  expect(actions.filter((action) => targetName(action) === '币种')).toHaveLength(1)
+  expect(waits).toEqual([])
+  expect(activities.at(-1)).toContain('已完成填写')
+})
+
+it('waits once for an asynchronously settling activation target before using its second attempt', async () => {
+  const missing = structuredClone(observation)
+  missing.elements = []
+  const visible = structuredClone(observation)
+  visible.elements = [observation.elements.find(({ accessibleName }) => accessibleName === '添加费用明细')!]
+  let settled = false
+  const timer = setTimeout(() => { settled = true }, 20)
+  const actions: RuntimePageAction[] = []
+  const waits: string[] = []
+  const result = await executePageIntent({ kind: 'activate', label: '添加费用明细' }, {
+    observe: async () => settled ? visible : missing,
+    execute: async (action) => { actions.push(action); return succeeded(visible) },
+    waitForUser: (message) => { waits.push(message) },
+  }, missing)
+  clearTimeout(timer)
+
+  expect(result.completed).toBe(true)
+  expect(actions).toHaveLength(1)
+  expect(waits).toEqual([])
 })
