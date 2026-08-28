@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, it, vi } from 'vitest'
 import { PageRuntime, type InteractiveElementSnapshot } from '../src/web/sdk-runtime/PageRuntime.js'
 import type { RuntimeLogger } from '../src/web/sdk-runtime/RuntimeLogger.js'
@@ -28,6 +29,25 @@ const adapterResult = (observation: PageObservation, overrides: Partial<PageActi
   observation,
   ...overrides,
 } as PageActionResult)
+
+it('keeps replaced DOM rules out of SameDocumentController', () => {
+  const source = readFileSync('src/web/sdk-runtime/PageRuntime.ts', 'utf8')
+  const controllerSource = source.split('class SameDocumentController')[1]!.split('export class PageRuntime')[0]!
+  const replacedRules = [
+    'snapshot', 'activeSurface', 'modalSurface', 'isInteractive', 'collectElements',
+    'hasInteractionEvidence', 'availableActionsFor', 'canClick', 'isPlainResultItem',
+    'hasRepeatedTextSiblings', 'canFocus', 'isNativeInteractive', 'isNativeClickable',
+    'matches', 'scrollStateFor', 'scrollContainerFor', 'parentIndexFor', 'relationFor',
+    'idRefs', 'rootFor', 'composedParent', 'composedContains', 'inRuntimeRoot',
+    'focusedElement', 'isReadOnly', 'stateFor', 'hasAttribute', 'buttonIsSubmit',
+    'semanticFingerprint', 'markerValue',
+    'redactedFingerprint', 'dispatchBeforeInput', 'dispatchInputEvents',
+    'dispatchClickSequence', 'hitTarget', 'setNativeValue', 'setNativeSelectedIndex',
+    'settle', 'elementId',
+  ]
+
+  for (const rule of replacedRules) expect(controllerSource).not.toMatch(new RegExp(`private\\s+(?:async\\s+)?${rule}\\s*\\(`))
+})
 
 it('builds generic opaque elements exclusively from controller snapshots', async () => {
   const runtime = new PageRuntime(controller([

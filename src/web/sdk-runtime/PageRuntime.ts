@@ -70,8 +70,6 @@ class SameDocumentController implements PageControllerPort {
   private indexedElements: IndexedElement[] = []
   private readonly domObservation: DomObservation
   private readonly actionExecutor: DomActionExecutor
-  private readonly elementIds = new WeakMap<HTMLElement, number>()
-  private nextElementId = 0
 
   constructor(private readonly document: Document, adapter?: PageAdapter) {
     this.domObservation = new DomObservation(document, adapter)
@@ -167,228 +165,6 @@ class SameDocumentController implements PageControllerPort {
     }
   }
 
-  private snapshot(index: number, element: HTMLElement, indexByElement = new Map<HTMLElement, number>()): InteractiveElementSnapshot {
-    const tagName = element.tagName.toLowerCase()
-    const input = tagName === 'input' ? element as HTMLInputElement : undefined
-    const select = tagName === 'select' ? element as HTMLSelectElement : undefined
-    const state = this.stateFor(element)
-    const scroll = this.scrollStateFor(element)
-    const relation = this.relationFor(element, indexByElement)
-    return {
-      index,
-      tagName,
-      role: element.getAttribute('role') ?? tagName,
-      ...(this.accessibleName(element) ? { accessibleName: this.accessibleName(element) } : {}),
-      ...(select ? { value: select.value, choices: [...select.options].map((option) => ({ text: option.text, value: option.value, disabled: option.disabled })) } : {}),
-      ...(!select && this.hasValue(element) ? { value: input?.type === 'password' ? '[redacted]' : this.valueFor(element) } : {}),
-      ...(state ? { state } : {}),
-      ...(input ? { type: input.type } : tagName === 'button' && this.buttonIsSubmit(element as HTMLButtonElement) ? { type: 'submit' } : {}),
-      availableActions: this.availableActionsFor(element),
-      ...(scroll ? { scroll, scrollOffset: { x: element.scrollLeft, y: element.scrollTop } } : {}),
-      ...(relation ? { parentIndex: relation.parentIndex, relation: relation.relation } : {}),
-    }
-  }
-
-  private activeSurface(): HTMLElement | undefined {
-    return this.collectElements().filter((element) => this.matches(element, 'dialog:modal')
-      || element.getAttribute('aria-modal') === 'true'
-      || ['dialog', 'alertdialog'].includes(element.getAttribute('role') ?? ''))
-      .filter((element) => this.isVisible(element))
-      .at(-1)
-  }
-
-  private modalSurface(): HTMLElement | undefined {
-    return this.collectElements().filter((element) => this.matches(element, 'dialog:modal')
-      || element.getAttribute('aria-modal') === 'true')
-      .filter((element) => this.isVisible(element))
-      .at(-1)
-  }
-
-  private isInteractive(element: HTMLElement, surface: HTMLElement | undefined): boolean {
-    if (this.inRuntimeRoot(element) || !this.isVisible(element)) return false
-    if (surface && !this.composedContains(surface, element)) return false
-    return this.hasInteractionEvidence(element)
-  }
-
-  private collectElements(): HTMLElement[] {
-    const collected: HTMLElement[] = []
-    const visit = (root: Document | ShadowRoot) => {
-      for (const element of root.querySelectorAll<HTMLElement>('*')) {
-        collected.push(element)
-        if (element.shadowRoot?.mode === 'open') visit(element.shadowRoot)
-      }
-    }
-    visit(this.document)
-    return collected
-  }
-
-  private hasInteractionEvidence(element: HTMLElement): boolean {
-    const role = element.getAttribute('role')
-    const namedRole = new Set([
-      'button', 'link', 'checkbox', 'radio', 'switch', 'combobox', 'listbox', 'option',
-      'menu', 'menubar', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'tab', 'tablist',
-      'textbox', 'searchbox', 'slider', 'spinbutton', 'tree', 'treeitem', 'grid', 'row', 'gridcell', 'dialog',
-    ])
-    const native = this.isNativeInteractive(element)
-    const style = this.document.defaultView?.getComputedStyle?.(element)
-    return native
-      || Boolean(role && namedRole.has(role))
-      || element.tabIndex >= 0
-      || element.hasAttribute('onclick')
-      || style?.cursor === 'pointer'
-      || this.isPlainResultItem(element)
-      || this.scrollStateFor(element) !== undefined
-  }
-
-  private availableActionsFor(element: HTMLElement): AvailableAction[] {
-    const actions: AvailableAction[] = []
-    if (!this.isActionable(element)) return actions
-    if (this.canClick(element)) actions.push('click')
-    if (!this.isReadOnly(element) && (this.acceptsText(element) || this.isContentEditable(element))) actions.push('input')
-    if (element.tagName === 'SELECT') actions.push('select')
-    if (this.scrollStateFor(element)) actions.push('scroll')
-    if (this.canFocus(element)) actions.push('focus')
-    return actions
-  }
-
-  private canClick(element: HTMLElement): boolean {
-    const role = element.getAttribute('role')
-    const clickRoles = new Set(['button', 'link', 'checkbox', 'radio', 'switch', 'option', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'tab', 'treeitem', 'gridcell'])
-    const native = this.isNativeClickable(element)
-    const style = this.document.defaultView?.getComputedStyle?.(element)
-    return native || Boolean(role && clickRoles.has(role)) || element.hasAttribute('onclick') || style?.cursor === 'pointer' || this.isPlainResultItem(element)
-  }
-
-  /**
-   * Framework event delegation (for example React) leaves no per-row DOM
-   * listener for a search result. Keep this narrow: only repeated, visible
-   * rows inside a nearby list or scroll result surface become click targets.
-   */
-  private isPlainResultItem(element: HTMLElement): boolean {
-    const parent = this.composedParent(element)
-    if (!parent || !this.hasRepeatedTextSiblings(element, parent)) return false
-    let current: HTMLElement | undefined = parent
-    for (let depth = 0; current && depth < 5; depth += 1) {
-      const role = current.getAttribute('role')
-      if (['listbox', 'menu', 'tree', 'grid'].includes(role ?? '') || this.scrollStateFor(current)) return true
-      current = this.composedParent(current)
-    }
-    return false
-  }
-
-  private hasRepeatedTextSiblings(element: HTMLElement, parent: HTMLElement): boolean {
-    const siblings = [...parent.children].filter((candidate): candidate is HTMLElement => candidate instanceof HTMLElement)
-      .filter((candidate) => candidate.tagName === element.tagName && this.isVisible(candidate) && Boolean(this.compact(candidate.textContent ?? '')))
-    return siblings.length >= 2
-  }
-
-  private canFocus(element: HTMLElement): boolean {
-    return element.tabIndex >= 0 || this.isNativeInteractive(element)
-  }
-
-  private isNativeInteractive(element: HTMLElement): boolean {
-    const tag = element.tagName.toLowerCase()
-    if (tag === 'input') return (element as HTMLInputElement).type !== 'hidden'
-    return ['a', 'area', 'button', 'textarea', 'select'].includes(tag) || this.isContentEditable(element)
-  }
-
-  private isNativeClickable(element: HTMLElement): boolean {
-    const tag = element.tagName.toLowerCase()
-    return ['a', 'area', 'button', 'input', 'select'].includes(tag)
-  }
-
-  private matches(element: HTMLElement, selector: string): boolean {
-    return typeof element.matches === 'function' && element.matches(selector)
-  }
-
-  private scrollStateFor(element: HTMLElement): PageElement['scroll'] | undefined {
-    const style = this.document.defaultView?.getComputedStyle?.(element)
-    const canScrollY = Boolean(style && /auto|scroll|overlay/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 4)
-    const canScrollX = Boolean(style && /auto|scroll|overlay/.test(style.overflowX) && element.scrollWidth > element.clientWidth + 4)
-    if (!canScrollX && !canScrollY) return undefined
-    return {
-      x: canScrollX,
-      y: canScrollY,
-      atStart: (!canScrollY || element.scrollTop <= 0) && (!canScrollX || element.scrollLeft <= 0),
-      atEnd: (!canScrollY || element.scrollTop >= element.scrollHeight - element.clientHeight - 1)
-        && (!canScrollX || element.scrollLeft >= element.scrollWidth - element.clientWidth - 1),
-    }
-  }
-
-  private scrollContainerFor(element: HTMLElement): HTMLElement | undefined {
-    let current: HTMLElement | undefined = element
-    for (let depth = 0; current && depth < 10; depth += 1) {
-      if (this.scrollStateFor(current)) return current
-      current = this.composedParent(current)
-    }
-    return undefined
-  }
-
-  private parentIndexFor(element: HTMLElement, indexByElement: Map<HTMLElement, number>): number | undefined {
-    let parent = this.composedParent(element)
-    while (parent) {
-      const index = indexByElement.get(parent)
-      if (index !== undefined) return index
-      parent = this.composedParent(parent)
-    }
-    return undefined
-  }
-
-  private relationFor(element: HTMLElement, indexByElement: Map<HTMLElement, number>): { parentIndex: number, relation: NonNullable<PageElement['relation']> } | undefined {
-    const id = element.id
-    if (id) {
-      for (const [owner, parentIndex] of indexByElement) {
-        if (this.rootFor(owner) !== this.rootFor(element)) continue
-        for (const [attribute, relation] of [
-          ['aria-owns', 'owns'], ['aria-controls', 'controls'], ['aria-labelledby', 'labelled-by'],
-        ] as const) {
-          if (this.idRefs(owner, attribute).includes(id)) return { parentIndex, relation }
-        }
-      }
-    }
-    const parentIndex = this.parentIndexFor(element, indexByElement)
-    return parentIndex === undefined ? undefined : { parentIndex, relation: 'contains' }
-  }
-
-  private idRefs(element: HTMLElement, attribute: string): string[] {
-    return (element.getAttribute(attribute) ?? '').trim().split(/\s+/).filter(Boolean)
-  }
-
-  private rootFor(element: HTMLElement): Node {
-    return typeof element.getRootNode === 'function' ? element.getRootNode() : this.document
-  }
-
-  private composedParent(element: HTMLElement): HTMLElement | undefined {
-    if (element.parentElement) return element.parentElement
-    if (typeof element.getRootNode !== 'function') return undefined
-    const root = element.getRootNode()
-    return root instanceof ShadowRoot && root.host instanceof HTMLElement ? root.host : undefined
-  }
-
-  private composedContains(ancestor: HTMLElement, descendant: HTMLElement): boolean {
-    let current: HTMLElement | undefined = descendant
-    while (current) {
-      if (current === ancestor) return true
-      current = this.composedParent(current)
-    }
-    return false
-  }
-
-  private inRuntimeRoot(element: HTMLElement): boolean {
-    let current: HTMLElement | undefined = element
-    while (current) {
-      if (this.hasAttribute(current, 'data-maycur-ai-runtime')) return true
-      current = this.composedParent(current)
-    }
-    return false
-  }
-
-  private focusedElement(): HTMLElement | undefined {
-    let active = this.document.activeElement as HTMLElement | null
-    while (active?.shadowRoot?.activeElement instanceof HTMLElement) active = active.shadowRoot.activeElement
-    return active ?? undefined
-  }
-
   private isVisible(element: HTMLElement): boolean {
     if (!element.isConnected || element.closest?.('[hidden], [inert], [aria-hidden="true"]')) return false
     // Minimal/injected Documents used by embedders do not always expose the
@@ -402,10 +178,6 @@ class SameDocumentController implements PageControllerPort {
 
   private isDisabled(element: HTMLElement): boolean {
     return element.getAttribute('aria-disabled') === 'true' || Boolean((element as HTMLButtonElement).disabled)
-  }
-
-  private isReadOnly(element: HTMLElement): boolean {
-    return element.getAttribute('aria-readonly') === 'true' || ['INPUT', 'TEXTAREA'].includes(element.tagName) && Boolean((element as HTMLInputElement).readOnly)
   }
 
   private accessibleName(element: HTMLElement): string | undefined {
@@ -430,21 +202,6 @@ class SameDocumentController implements PageControllerPort {
     return this.compact(element.getAttribute('name') ?? element.getAttribute('title') ?? element.getAttribute('placeholder') ?? element.textContent ?? '') || undefined
   }
 
-  private stateFor(element: HTMLElement): PageElement['state'] | undefined {
-    const tag = element.tagName.toLowerCase()
-    const input = tag === 'input' ? element as HTMLInputElement : undefined
-    const select = tag === 'select' ? element as HTMLSelectElement : undefined
-    const state: NonNullable<PageElement['state']> = {}
-    if (['button', 'input', 'textarea', 'select', 'option'].includes(tag) || this.hasAttribute(element, 'aria-disabled')) state.disabled = this.isDisabled(element)
-    if (['input', 'textarea'].includes(tag) || this.hasAttribute(element, 'aria-readonly')) state.readOnly = Boolean((element as HTMLInputElement).readOnly) || element.getAttribute('aria-readonly') === 'true'
-    if (input?.type === 'checkbox' || input?.type === 'radio' || this.hasAttribute(element, 'aria-checked')) state.checked = input?.checked ?? element.getAttribute('aria-checked') === 'true'
-    if (tag === 'option' || this.hasAttribute(element, 'aria-selected')) state.selected = (element as HTMLOptionElement).selected ?? element.getAttribute('aria-selected') === 'true'
-    if (this.hasAttribute(element, 'aria-expanded')) state.expanded = element.getAttribute('aria-expanded') === 'true'
-    if (this.hasAttribute(element, 'aria-activedescendant')) state.activeDescendant = element.getAttribute('aria-activedescendant') ?? undefined
-    if (['input', 'textarea', 'select'].includes(tag) || this.hasAttribute(element, 'aria-required')) state.required = Boolean((element as HTMLInputElement | HTMLSelectElement).required) || element.getAttribute('aria-required') === 'true'
-    return Object.keys(state).length ? state : undefined
-  }
-
   private hasValue(element: HTMLElement): boolean { return this.acceptsText(element) || this.isContentEditable(element) }
   private valueFor(element: HTMLElement): string { return this.isContentEditable(element) ? element.textContent ?? '' : (element as HTMLInputElement | HTMLTextAreaElement).value }
   private acceptsText(element: HTMLElement): boolean {
@@ -454,94 +211,12 @@ class SameDocumentController implements PageControllerPort {
   }
   private isContentEditable(element: HTMLElement): boolean { return element.isContentEditable || element.getAttribute('contenteditable') === 'true' }
   private compact(value: string): string { return value.trim().replace(/\s+/g, ' ') }
-  private hasAttribute(element: HTMLElement, name: string): boolean { return element.getAttribute(name) !== null }
-  private buttonIsSubmit(element: HTMLButtonElement): boolean {
-    return element.type === 'submit' || (!element.getAttribute('type') && Boolean(element.form || element.closest('form')))
-  }
-  private semanticFingerprint(element: HTMLElement): string {
-    const snapshot = this.snapshot(-1, element)
-    return JSON.stringify({
-      tagName: snapshot.tagName,
-      role: snapshot.role,
-      accessibleName: snapshot.accessibleName,
-      type: snapshot.type,
-      state: snapshot.state,
-      value: this.markerValue(element),
-    })
-  }
-  private markerValue(element: HTMLElement): string | undefined {
-    if (element.tagName === 'SELECT') return (element as HTMLSelectElement).value
-    if (element.tagName === 'INPUT' && (element as HTMLInputElement).type === 'password') return `password:${this.redactedFingerprint((element as HTMLInputElement).value)}`
-    if (this.hasValue(element)) return this.valueFor(element)
-    return element.getAttribute('aria-valuenow') ?? element.getAttribute('value') ?? undefined
-  }
-  private redactedFingerprint(value: string): string {
-    let hash = 5381
-    for (let index = 0; index < value.length; index += 1) hash = (hash * 33) ^ value.charCodeAt(index)
-    return (hash >>> 0).toString(36)
-  }
   private elementAt(index: number): HTMLElement | undefined { return this.indexedElements[index]?.element }
   private failure(message: string, code: ControllerFailureCode): ControllerResult { return { success: false, message, failure: { code } } }
-  private dispatchBeforeInput(element: HTMLElement, value: string): boolean {
-    const view = this.document.defaultView
-    const EventType = view?.InputEvent
-    const event = EventType
-      ? new EventType('beforeinput', { bubbles: true, cancelable: true, data: value, inputType: 'insertText' })
-      : new Event('beforeinput', { bubbles: true, cancelable: true })
-    return element.dispatchEvent(event)
-  }
-  private dispatchInputEvents(element: HTMLElement): void {
-    element.dispatchEvent(new Event('input', { bubbles: true }))
-    element.dispatchEvent(new Event('change', { bubbles: true }))
-  }
-  private dispatchClickSequence(element: HTMLElement): boolean {
-    const view = this.document.defaultView
-    const mouseEvent = (type: string) => new (view?.MouseEvent ?? MouseEvent)(type, { bubbles: true, cancelable: true, view })
-    const pointerEvent = (type: string) => view?.PointerEvent
-      ? new view.PointerEvent(type, { bubbles: true, cancelable: true, view })
-      : mouseEvent(type)
-    return [pointerEvent('pointerdown'), mouseEvent('mousedown'), pointerEvent('pointerup'), mouseEvent('mouseup')]
-      .every((event) => element.dispatchEvent(event))
-  }
   private labelledElement(element: HTMLElement, id: string): HTMLElement | null {
     const root = typeof element.getRootNode === 'function' ? element.getRootNode() : this.document
     const local = (root as Document | ShadowRoot).getElementById?.(id)
     return (local ?? this.document.getElementById(id)) as HTMLElement | null
-  }
-  private hitTarget(element: HTMLElement): HTMLElement | undefined {
-    if (typeof element.getBoundingClientRect !== 'function' || !this.document.elementFromPoint) return element
-    const { top, left, width, height } = element.getBoundingClientRect()
-    const hit = this.document.elementFromPoint(left + width / 2, top + height / 2)
-    if (!(hit instanceof HTMLElement)) return undefined
-    if (this.composedContains(element, hit)) return hit
-    // The SDK panel is not host-page content. It must not prevent the SDK
-    // from applying an already-authorized action to the host beneath it.
-    return this.inRuntimeRoot(hit) ? element : undefined
-  }
-  private setNativeValue(element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string): void {
-    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value')?.set
-    if (setter) setter.call(element, value)
-    else element.value = value
-  }
-  private setNativeSelectedIndex(select: HTMLSelectElement, index: number): void {
-    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), 'selectedIndex')?.set
-    if (setter) setter.call(select, index)
-    else select.selectedIndex = index
-  }
-  private async settle(): Promise<void> {
-    const view = this.document.defaultView
-    await new Promise<void>((resolve) => {
-      const afterTask = () => view?.requestAnimationFrame ? view.requestAnimationFrame(() => resolve()) : resolve()
-      if (view) view.setTimeout(afterTask, 0)
-      else queueMicrotask(afterTask)
-    })
-  }
-  private elementId(element: HTMLElement): number {
-    const existing = this.elementIds.get(element)
-    if (existing !== undefined) return existing
-    const id = ++this.nextElementId
-    this.elementIds.set(element, id)
-    return id
   }
 }
 
