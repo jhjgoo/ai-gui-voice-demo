@@ -774,6 +774,26 @@ test('rejects a cancelled pointer sequence before calling click and preserves no
   expect(result.order).toEqual(['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
 })
 
+test('dispatches a composed click through an SVG descendant without requiring SVGElement.click', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const target = document.createElement('div')
+    target.setAttribute('aria-label', 'SVG composed action')
+    target.style.cssText = 'position:fixed;left:20px;top:20px;width:120px;height:40px;border:1px solid'
+    target.innerHTML = '<svg width="120" height="40" viewBox="0 0 120 40"><rect width="120" height="40"></rect></svg>'
+    target.addEventListener('click', () => { document.body.dataset.svgClicked = 'true' })
+    document.body.append(target)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const observed = (await runtime.observe()).elements.find((element) => element.accessibleName === 'SVG composed action')!
+    return { action: await runtime.execute({ type: 'click', target: observed.handle }), clicked: document.body.dataset.svgClicked }
+  })
+
+  expect(result.action).toMatchObject({ status: 'succeeded', dispatch: 'sent', effect: 'not-observed' })
+  expect(result.clicked).toBe('true')
+})
+
 test('rejects a click when an external overlay covers the observed target', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {

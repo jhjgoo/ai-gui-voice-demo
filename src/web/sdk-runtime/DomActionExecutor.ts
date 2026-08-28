@@ -31,7 +31,13 @@ export class DomActionExecutor {
       return this.dispatchedUnconfirmed('Pointer input was dispatched but its effect was not confirmed')
     }
     prepared.element.focus({ preventScroll: true })
-    hit.click()
+    if ('click' in hit && typeof hit.click === 'function') hit.click()
+    else {
+      hit.dispatchEvent(mouseEvent('click'))
+      return this.dispatchedUnconfirmed('Click was dispatched but its effect was not confirmed', [
+        ...prepared.evidence, { kind: 'hit-test-contained' },
+      ])
+    }
     return this.succeeded([...prepared.evidence, { kind: 'hit-test-contained' }, { kind: 'event-dispatched' }])
   }
 
@@ -136,7 +142,7 @@ export class DomActionExecutor {
   }
 
   private async prepare(index: number, action: 'click' | 'input' | 'select' | 'scroll' | 'focus' | 'pressKey'):
-    Promise<{ element: HTMLElement, hit?: HTMLElement, evidence: ExecutionEvidence[] } | { result: DomExecutorResult }> {
+    Promise<{ element: HTMLElement, hit?: Element, evidence: ExecutionEvidence[] } | { result: DomExecutorResult }> {
     const element = this.observation.elementAt(index)
     if (!element || !element.isConnected) return { result: this.rejected('Element is not attached', 'ELEMENT_NOT_ATTACHED') }
     if (!this.observation.isVisible(element)) return { result: this.rejected('Element is not visible', 'ELEMENT_NOT_VISIBLE') }
@@ -185,14 +191,14 @@ export class DomActionExecutor {
     )
   }
 
-  private hitTarget(element: HTMLElement): HTMLElement | undefined {
+  private hitTarget(element: HTMLElement): Element | undefined {
     const { left, top, width, height } = element.getBoundingClientRect()
     const points = [
       [0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75],
     ] as const
     for (const [x, y] of points) {
       const hit = this.deepElementFromPoint(element.ownerDocument, left + width * x, top + height * y)
-      if (hit && this.observation.composedContains(element, hit as HTMLElement)) return hit as HTMLElement
+      if (hit && this.observation.composedContains(element, hit as HTMLElement)) return hit
     }
     return undefined
   }
