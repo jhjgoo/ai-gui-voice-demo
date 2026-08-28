@@ -764,7 +764,7 @@ test('blocks image-submit inputs before they can submit a form', async ({ page }
   await page.goto('/')
   const result = await page.evaluate(async () => {
     const form = document.createElement('form')
-    form.innerHTML = '<input type="image" aria-label="Submit image">'
+    form.innerHTML = '<input type="image" aria-label="Submit image" style="width:40px;height:20px">'
     form.addEventListener('submit', (event) => { event.preventDefault(); document.body.dataset.submitted = 'true' })
     document.body.append(form)
     const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
