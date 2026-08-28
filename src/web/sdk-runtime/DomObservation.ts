@@ -167,6 +167,16 @@ export class DomObservation {
     return false
   }
 
+  deepShadowHit(candidate: Element, x: number, y: number): Element {
+    let hit = candidate
+    while (hit && 'shadowRoot' in hit && (hit as HTMLElement).shadowRoot?.mode === 'open') {
+      const nested = (hit as HTMLElement).shadowRoot!.elementFromPoint?.(x, y)
+      if (!nested || nested === hit) break
+      hit = nested
+    }
+    return hit
+  }
+
   composedParent(element: HTMLElement): HTMLElement | undefined {
     if (element.assignedSlot) return element.assignedSlot
     if (element.parentElement) return element.parentElement
@@ -410,11 +420,11 @@ export class DomObservation {
     const name = this.accessibleName(element)
     if (!name) return false
     const elementRect = element.getBoundingClientRect()
-    const representativeHit = element.ownerDocument.elementFromPoint?.(
-      elementRect.left + elementRect.width / 2,
-      elementRect.top + elementRect.height / 2,
-    ) as HTMLElement | null
-    if (!representativeHit) return false
+    const x = elementRect.left + elementRect.width / 2
+    const y = elementRect.top + elementRect.height / 2
+    const shallowHit = element.ownerDocument.elementFromPoint?.(x, y)
+    if (!shallowHit) return false
+    const representativeHit = this.deepShadowHit(shallowHit, x, y) as HTMLElement
     const editableDescendants = (context.editableElementsByName.get(name) ?? []).filter((candidate) => candidate !== element
       && this.composedContains(element, candidate)
       && this.isReachable(candidate, context.activeSurfaceRoots)

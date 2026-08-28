@@ -410,6 +410,26 @@ test('suppresses an inferred click wrapper around its unique same-named editable
   })
 })
 
+test('suppresses an open-shadow inferred wrapper around its unique same-named editable control', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const wrapper = document.createElement('div')
+    wrapper.setAttribute('aria-label', 'Shadow neutral editable')
+    wrapper.style.cssText = 'position:fixed;left:20px;top:20px;z-index:1000;width:160px;height:32px;cursor:pointer'
+    wrapper.attachShadow({ mode: 'open' }).innerHTML = '<div aria-label="Shadow neutral editable" contenteditable="true" style="width:160px;height:32px"></div>'
+    document.body.append(wrapper)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  const editableCandidates = observation.elements.filter((element) => element.accessibleName === 'Shadow neutral editable')
+  expect(editableCandidates).toHaveLength(1)
+  expect(editableCandidates[0]).toMatchObject({
+    availableActions: expect.arrayContaining(['input', 'focus']),
+  })
+})
+
 test('preserves click wrappers outside the exact editable-descendant suppression boundary', async ({ page }) => {
   await page.goto('/')
   const observation = await page.evaluate<PageObservation>(async () => {

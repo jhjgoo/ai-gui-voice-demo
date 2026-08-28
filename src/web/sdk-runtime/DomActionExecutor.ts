@@ -242,23 +242,13 @@ export class DomActionExecutor {
   private deepElementFromPoint(document: Document, x: number, y: number): Element | null | undefined {
     const primary = document.elementFromPoint?.(x, y)
     if (!primary) return primary
-    const primaryHit = this.deepShadowHit(primary, x, y)
+    const primaryHit = this.observation.deepShadowHit(primary, x, y)
     if (!this.isRuntimeOwned(primaryHit)) return primaryHit
     for (const candidate of document.elementsFromPoint?.(x, y) ?? []) {
-      const hit = this.deepShadowHit(candidate, x, y)
+      const hit = this.observation.deepShadowHit(candidate, x, y)
       if (!this.isRuntimeOwned(hit)) return hit
     }
     return undefined
-  }
-
-  private deepShadowHit(candidate: Element, x: number, y: number): Element {
-    let hit = candidate
-    while (hit && 'shadowRoot' in hit && (hit as HTMLElement).shadowRoot?.mode === 'open') {
-      const nested = (hit as HTMLElement).shadowRoot!.elementFromPoint?.(x, y)
-      if (!nested || nested === hit) break
-      hit = nested
-    }
-    return hit
   }
 
   private isRuntimeOwned(element: Element): boolean {
