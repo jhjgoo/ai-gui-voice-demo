@@ -623,6 +623,32 @@ test('orders a blocking custom dialog and its higher portal above the background
   expect(names).not.toContain('Covered background action')
 })
 
+test('treats a full-viewport overlay sibling as evidence that an aria-modal dialog blocks the background', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const background = document.createElement('button')
+    background.setAttribute('aria-label', 'Sibling-covered background')
+    const overlay = document.createElement('div')
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.35)'
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    dialog.setAttribute('aria-modal', 'true')
+    dialog.style.cssText = 'position:fixed;left:80px;top:80px;width:260px;height:160px;z-index:1001;background:white'
+    dialog.innerHTML = '<button aria-label="Sibling dialog action">Continue</button>'
+    document.body.append(background, overlay, dialog)
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+  const names = observation.elements.map((element) => element.accessibleName)
+
+  expect(names).toContain('Sibling dialog action')
+  expect(names).not.toContain('Sibling-covered background')
+})
+
 test('does not patch host prototypes or fabricate visibility for a pre-existing closed shadow root', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {

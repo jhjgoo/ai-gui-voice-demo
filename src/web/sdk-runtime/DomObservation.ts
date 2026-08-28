@@ -376,21 +376,28 @@ export class DomObservation {
   private blockingRoot(dialog: HTMLElement): HTMLElement | undefined {
     const view = dialog.ownerDocument.defaultView
     if (!view) return undefined
+    const parent = this.composedParent(dialog)
+    const blockingSibling = parent && [...parent.children].some((candidate) => {
+      const sibling = candidate as HTMLElement
+      return sibling !== dialog && this.isVisible(sibling) && this.coversViewportWithHits(sibling, view)
+    })
+    if (blockingSibling && this.hitTestContained(dialog)) return dialog
     let root: HTMLElement | undefined = dialog
     while (root) {
-      const rect = root.getBoundingClientRect()
-      const coversViewport = rect.width * rect.height >= view.innerWidth * view.innerHeight * 0.8
-      if (coversViewport) {
-        const points = [[2, 2], [view.innerWidth - 2, 2], [2, view.innerHeight - 2], [view.innerWidth - 2, view.innerHeight - 2]] as const
-        const containedHits = points.filter(([x, y]) => {
-          const hit = root!.ownerDocument.elementFromPoint?.(x, y)
-          return Boolean(hit && this.composedContains(root!, hit as HTMLElement))
-        }).length
-        if (containedHits >= 3) return root
-      }
+      if (this.coversViewportWithHits(root, view)) return root
       root = this.composedParent(root)
     }
     return undefined
+  }
+
+  private coversViewportWithHits(element: HTMLElement, view: Window): boolean {
+    const rect = element.getBoundingClientRect()
+    if (rect.width * rect.height < view.innerWidth * view.innerHeight * 0.8) return false
+    const points = [[2, 2], [view.innerWidth - 2, 2], [2, view.innerHeight - 2], [view.innerWidth - 2, view.innerHeight - 2]] as const
+    return points.filter(([x, y]) => {
+      const hit = element.ownerDocument.elementFromPoint?.(x, y)
+      return Boolean(hit && this.composedContains(element, hit as HTMLElement))
+    }).length >= 3
   }
 
   private zIndex(element: HTMLElement): number {
