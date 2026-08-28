@@ -12,6 +12,7 @@ type AcceptanceState = {
   currency: string
   details: Array<{ type: string; date: string; amount: string; description: string }>
   detailOpen: boolean
+  saving: boolean
   submitted: boolean
   validationErrors: string[]
 }
@@ -30,7 +31,7 @@ test('runtime fixture URL selects a shared initial acceptance contract', async (
   expect(await acceptanceState(page)).toEqual(baseline)
   expect(baseline).toEqual({
     title: '', legalEntity: '每刻科技', department: '华东销售部', project: '客户 A 交付项目', currency: '人民币',
-    details: [], detailOpen: false, submitted: false, validationErrors: [],
+    details: [], detailOpen: false, saving: false, submitted: false, validationErrors: [],
   })
 })
 
@@ -79,10 +80,13 @@ test('adversarial detail modal saves normalized complex-field values without sub
 
   await page.getByText('保存明细', { exact: true }).click()
   await expect(page.getByText('保存中…', { exact: true })).toBeVisible()
+  await expect.poll(async () => (await acceptanceState(page))?.saving).toBe(true)
+  await expect(page.locator('[data-detail-overlay]')).toBeVisible()
+  await expect(page.getByText('保存中…', { exact: true })).toBeHidden()
   await expect(page.locator('[data-detail-overlay]')).toHaveCount(0)
   await expect(page.getByText('交通费 · 2026-08-12 · 268 · 高铁票')).toBeVisible()
   await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
-    details: [{ type: '交通费', date: '2026-08-12', amount: '268', description: '高铁票' }], submitted: false,
+    details: [{ type: '交通费', date: '2026-08-12', amount: '268', description: '高铁票' }], saving: false, submitted: false,
   }))
 })
 
@@ -161,7 +165,7 @@ test(`runtime demo completes the scripted fixture for ${configuration}`, async (
   await expect(runtime.locator('[data-activity-feed="true"]').getByText('已完成填写', { exact: true })).toBeVisible()
   await expect.poll(() => acceptanceState(page)).toEqual({
     title: '上海客户交流差旅报销', legalEntity: '每刻科技', department: '华东销售部',
-    project: '客户 A 交付项目', currency: '人民币', detailOpen: false, submitted: false, validationErrors: [],
+    project: '客户 A 交付项目', currency: '人民币', detailOpen: false, saving: false, submitted: false, validationErrors: [],
     details: [
       { type: '交通费', date: '2026-08-12', amount: '268', description: '高铁票' },
       { type: '餐饮费', date: '2026-08-13', amount: '186', description: '客户工作餐' },

@@ -15,18 +15,19 @@ export type PageIntentPort = {
 const actionsOf = (element: PageElement) => element.affordances?.map(({ action }) => action) ?? element.availableActions ?? []
 const named = (observation: PageObservation, name: string) => observation.elements.find(({ accessibleName }) => accessibleName === name)
 
-export type PageIntentExecution = { completed: boolean; observation: PageObservation }
+export type PageIntentExecution = { completed: boolean; observation?: PageObservation }
 
-export async function executePageIntent(intent: PageIntent, port: PageIntentPort, initialObservation?: PageObservation): Promise<PageIntentExecution> {
+export async function executePageIntent(intent: PageIntent, port: PageIntentPort, freshObservation?: PageObservation): Promise<PageIntentExecution> {
   const dispatch = async (action: RuntimePageAction) => {
     const result = await port.execute(action)
     const observation = result.observation ?? await port.observe()
     return { result, observation }
   }
 
-  let latestObservation = initialObservation ?? await port.observe()
+  let latestObservation = freshObservation
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    let observation = attempt === 0 ? latestObservation : await port.observe()
+    try {
+    let observation = attempt === 0 && latestObservation ? latestObservation : await port.observe()
     latestObservation = observation
     if (intent.kind === 'wait-visible') {
       if (named(observation, intent.label) || observation.content.includes(intent.label)) return { completed: true, observation }
@@ -82,7 +83,10 @@ export async function executePageIntent(intent: PageIntent, port: PageIntentPort
     if (outcome?.result.status === 'succeeded') return { completed: true, observation: outcome.observation }
     const scrollTarget = observation.elements.find((element) => actionsOf(element).includes('scroll') && element.scroll?.y && !element.scroll.atEnd)
     if (!outcome && scrollTarget) await dispatch({ type: 'scroll', target: scrollTarget.handle, direction: 'down', amount: 320 })
+    } catch {
+      continue
+    }
   }
   port.waitForUser(`页面未能完成“${intent.label}”，请检查后继续`)
-  return { completed: false, observation: latestObservation }
+  return { completed: false, ...(latestObservation ? { observation: latestObservation } : {}) }
 }

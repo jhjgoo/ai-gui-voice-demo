@@ -23,6 +23,10 @@ export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture
     dispatch({ type: 'save-detail', detail })
     setDetail({ type: '交通费', date: '', amount: '', description: '' })
   }
+  const saveAdversarialDetail = (savedDetail: ExpenseDetail) => {
+    dispatch({ type: 'start-save' })
+    window.setTimeout(() => dispatch({ type: 'save-detail', detail: savedDetail }), 100)
+  }
 
   return (
     <main className="expense-form" data-demo-fixture={fixture}>
@@ -43,12 +47,11 @@ export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture
             ? <div className="add-detail-tile" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</div>
             : <button type="button" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</button>}
           <ul>{state.details.map((item, index) => <li key={`${item.description}-${index}`}>{item.type} · {item.date} · {item.amount} · {item.description}</li>)}</ul>
-          {fixture === 'adversarial' && state.details.length > 0 && <span key={state.details.length} className="detail-save-status">保存中…</span>}
         </section>
         <button type="submit">提交报销单</button>
         {state.submitted && <p>已提交报销单</p>}
       </form>
-      {state.detailOpen && fixture === 'adversarial' && <AdversarialDetailModal onClose={() => dispatch({ type: 'close-detail' })} onSave={(savedDetail) => dispatch({ type: 'save-detail', detail: savedDetail })} />}
+      {state.detailOpen && fixture === 'adversarial' && <AdversarialDetailModal saving={state.saving} onClose={() => dispatch({ type: 'close-detail' })} onSave={saveAdversarialDetail} />}
       {state.detailOpen && fixture === 'baseline' && (
         <dialog className="expense-form__dialog" open aria-modal="true" aria-labelledby="expense-detail-title" role="dialog">
           <form onSubmit={(event) => { event.preventDefault(); saveDetail() }}>

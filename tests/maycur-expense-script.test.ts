@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { createMaycurExpenseScript } from '../src/demo/maycur-expense-script.js'
 import { compileDemoTask } from '../src/demo/demo-task-compiler.js'
+import { executePageIntent } from '../src/demo/page-intent.js'
 import type { FormSession } from '../src/demo/maycur-form-session.js'
 import type { PageActionResult, PageObservation, RuntimePageAction } from '../src/shared/page-protocol.js'
 
@@ -115,4 +116,64 @@ it('re-resolves a rejected script action once with the returned observation', as
 
   expect(actions.slice(0, 2).map((action) => ('target' in action ? action.target?.observationId : undefined)))
     .toEqual(['observation-1', 'observation-2'])
+})
+
+it('limits a mixed thrown and rejected intent to two technical attempts and one user wait', async () => {
+  let executeCount = 0
+  const waits: string[] = []
+  await createMaycurExpenseScript({ ...session, subforms: [] })({
+    observe: async () => observation,
+    execute: async () => {
+      executeCount += 1
+      if (executeCount === 1) throw new Error('channel interrupted')
+      return {
+        status: 'rejected', message: 'not interactable', failure: { code: 'ELEMENT_NOT_INTERACTABLE' },
+        evidence: [], observation, dispatch: 'not-sent', effect: 'not-applicable',
+      }
+    },
+    activity: () => undefined,
+    waitForUser: (message) => { waits.push(message) },
+  })
+
+  expect(executeCount).toBe(2)
+  expect(waits).toHaveLength(1)
+  expect(waits[0]).toContain('报销标题')
+})
+
+it('re-resolves the next intent from the previous action result observation without another observe', async () => {
+  const refreshed = structuredClone(observation)
+  refreshed.page.observationId = 'observation-2'
+  refreshed.page.pageRevision = 2
+  refreshed.elements.forEach((element) => {
+    element.handle.observationId = 'observation-2'
+    element.handle.pageRevision = 2
+  })
+  let observeCount = 0
+  const targets: string[] = []
+  const port = {
+    observe: async () => { observeCount += 1; return observation },
+    execute: async (action: RuntimePageAction) => {
+      if ('target' in action && action.target) targets.push(action.target.observationId)
+      return succeeded(refreshed)
+    },
+    waitForUser: (message: string) => { throw new Error(message) },
+  }
+
+  const first = await executePageIntent({ kind: 'set-field', label: '报销标题', value: '新标题' }, port)
+  await executePageIntent({ kind: 'choose', label: '法人实体', value: '每刻科技' }, port, first.observation!)
+
+  expect(observeCount).toBe(1)
+  expect(targets).toEqual(['observation-1', 'observation-2'])
+})
+
+it('actively observes when an intent has no fresh observation from a previous primitive', async () => {
+  let observeCount = 0
+  const result = await executePageIntent({ kind: 'wait-visible', label: '高铁票' }, {
+    observe: async () => { observeCount += 1; return observation },
+    execute: async () => { throw new Error('wait-visible must not execute a primitive') },
+    waitForUser: (message) => { throw new Error(message) },
+  })
+
+  expect(result.completed).toBe(true)
+  expect(observeCount).toBe(1)
 })

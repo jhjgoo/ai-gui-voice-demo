@@ -14,15 +14,9 @@ const canonicalAmount = (value: string) => {
 
 const formattedAmount = (value: string) => value === '' ? '' : Number(value).toFixed(2)
 
-export function AdversarialDetailModal({ onSave, onClose }: { onSave(detail: ExpenseDetail): void; onClose(): void }) {
+export function AdversarialDetailModal({ saving, onSave, onClose }: { saving: boolean; onSave(detail: ExpenseDetail): void; onClose(): void }) {
   const [detail, setDetail] = useState<ExpenseDetail>({ type: '交通费', date: '', amount: '', description: '' })
   const [amountDisplay, setAmountDisplay] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  const save = () => {
-    setSaving(true)
-    queueMicrotask(() => onSave(detail))
-  }
 
   return createPortal(
     <div className="adversarial-detail-overlay" data-detail-overlay data-demo-fixture="adversarial" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
@@ -55,7 +49,7 @@ export function AdversarialDetailModal({ onSave, onClose }: { onSave(detail: Exp
         </div>
         <div className="expense-form__dialog-actions">
           <div className="adversarial-action" onClick={onClose}>取消</div>
-          <div className="adversarial-action adversarial-action--primary" onClick={() => { if (!saving) save() }}>{saving ? '保存中…' : '保存明细'}</div>
+          <div className="adversarial-action adversarial-action--primary" onClick={() => { if (!saving) onSave(detail) }}>{saving ? '保存中…' : '保存明细'}</div>
         </div>
       </section>
     </div>,
