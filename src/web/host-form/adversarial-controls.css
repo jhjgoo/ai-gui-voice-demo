@@ -8,3 +8,14 @@
 [data-project-virtual-list] { height: 13rem; overflow-y: auto; }
 .currency-cards { display: flex; gap: .5rem; }
 .currency-cards > div { flex: 1; }
+.add-detail-tile, .adversarial-action, [data-detail-type-card], [role="gridcell"] { cursor: pointer; }
+.add-detail-tile { display: inline-block; border: 1px dashed #70809d; border-radius: .5rem; padding: .75rem 1rem; }
+.adversarial-detail-overlay { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / 45%); }
+.adversarial-detail-modal { width: min(560px, 100%); box-sizing: border-box; display: grid; gap: 1rem; border-radius: .75rem; padding: 1.25rem; background: white; box-shadow: 0 12px 42px rgb(0 0 0 / 24%); }
+.adversarial-detail-field { display: grid; gap: .4rem; font-weight: 600; }
+.detail-type-cards, [role="row"] { display: flex; gap: .4rem; }
+[data-detail-type-card], [role="gridcell"] { border: 1px solid #aab3c5; border-radius: .4rem; padding: .55rem; }
+[data-detail-type-card].is-selected, [role="gridcell"][aria-selected="true"] { background: #e6efff; }
+[contenteditable] { min-height: 3rem; border: 1px solid #aab3c5; border-radius: .4rem; padding: .55rem; }
+.adversarial-action { border: 1px solid #8b98ad; border-radius: .4rem; padding: .6rem .9rem; }
+.adversarial-action--primary { color: white; background: #315ea8; }

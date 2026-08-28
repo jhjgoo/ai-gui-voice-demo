@@ -60,6 +60,32 @@ test('adversarial main fields expose complex controls while updating the shared 
   await expect(page.getByText('美元', { exact: true })).not.toHaveAttribute('role')
 })
 
+test('adversarial detail modal saves normalized complex-field values without submitting', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+
+  const addTile = page.getByText('添加费用明细', { exact: true })
+  await expect(addTile).not.toHaveJSProperty('tagName', 'BUTTON')
+  await addTile.click()
+  await expect(page.locator('[data-detail-overlay]')).toBeVisible()
+
+  const typeCard = page.locator('[data-detail-type-card]').filter({ hasText: '交通费' })
+  await expect(typeCard).not.toHaveAttribute('role')
+  await typeCard.click()
+  await page.getByRole('gridcell', { name: '2026-08-12' }).click()
+  await page.getByLabel('金额').fill('268')
+  await page.getByLabel('金额').press('Tab')
+  await expect(page.getByLabel('金额')).toHaveValue('268.00')
+  await page.getByLabel('说明').fill('高铁票')
+
+  await page.getByText('保存明细', { exact: true }).click()
+  await expect(page.getByText('保存中…', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-detail-overlay]')).toHaveCount(0)
+  await expect(page.getByText('交通费 · 2026-08-12 · 268 · 高铁票')).toBeVisible()
+  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
+    details: [{ type: '交通费', date: '2026-08-12', amount: '268', description: '高铁票' }], submitted: false,
+  }))
+})
+
 const fixtureFormSession = readFileSync(resolve(process.cwd(), 'fixtures/form-session.json'), 'utf8')
 
 const scriptedFormSession = () => {

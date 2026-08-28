@@ -7,6 +7,7 @@ import {
   type FixtureKind,
 } from './expense-form-state.js'
 import { AdversarialFields, currencyOptions, departmentOptions, legalEntityOptions, projectOptions } from './AdversarialFields.js'
+import { AdversarialDetailModal } from './AdversarialDetailModal.js'
 
 declare global {
   interface Window { __DEMO_ACCEPTANCE_STATE__?: typeof initialExpenseFormState }
@@ -38,13 +39,16 @@ export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture
         </div>}
         <section className="expense-form__details" aria-label="费用明细列表">
           <h2>费用明细</h2>
-          <button type="button" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</button>
+          {fixture === 'adversarial'
+            ? <div className="add-detail-tile" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</div>
+            : <button type="button" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</button>}
           <ul>{state.details.map((item, index) => <li key={`${item.description}-${index}`}>{item.type} · {item.date} · {item.amount} · {item.description}</li>)}</ul>
         </section>
         <button type="submit">提交报销单</button>
         {state.submitted && <p>已提交报销单</p>}
       </form>
-      {state.detailOpen && (
+      {state.detailOpen && fixture === 'adversarial' && <AdversarialDetailModal onClose={() => dispatch({ type: 'close-detail' })} onSave={(savedDetail) => dispatch({ type: 'save-detail', detail: savedDetail })} />}
+      {state.detailOpen && fixture === 'baseline' && (
         <dialog className="expense-form__dialog" open aria-modal="true" aria-labelledby="expense-detail-title" role="dialog">
           <form onSubmit={(event) => { event.preventDefault(); saveDetail() }}>
             <h2 id="expense-detail-title">费用明细</h2>
