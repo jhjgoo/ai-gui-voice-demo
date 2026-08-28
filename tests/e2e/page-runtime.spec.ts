@@ -88,6 +88,32 @@ test('reads native controls from DOM snapshots without leaking password values',
   expect(JSON.stringify(observation)).not.toContain('do-not-leak')
 })
 
+test('selects a native option by its observed choice value using the fresh handle', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const select = document.createElement('select')
+    select.setAttribute('aria-label', 'Neutral choice')
+    select.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000'
+    select.innerHTML = '<option value="alpha">Alpha label</option><option value="beta">Beta label</option>'
+    let changes = 0
+    select.addEventListener('change', () => { changes += 1 })
+    document.body.append(select)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const observation = await runtime.observe()
+    const control = observation.elements.find((element) => element.accessibleName === 'Neutral choice')!
+    const execution = await runtime.execute({ type: 'select', target: control.handle, value: 'beta' })
+    return { choices: control.choices, execution, value: select.value, changes }
+  })
+
+  expect(result.choices).toContainEqual({ text: 'Beta label', value: 'beta', disabled: false })
+  expect(result.execution).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.value).toBe('beta')
+  expect(result.changes).toBe(1)
+})
+
 test('observes composite controls and containers from DOM evidence instead of fixed roles', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {

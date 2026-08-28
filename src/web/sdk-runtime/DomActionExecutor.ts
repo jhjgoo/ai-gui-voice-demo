@@ -79,12 +79,13 @@ export class DomActionExecutor {
     })
   }
 
-  async select(index: number, text: string): Promise<DomExecutorResult> {
+  async select(index: number, value: string): Promise<DomExecutorResult> {
     const prepared = await this.prepare(index, 'select')
     if ('result' in prepared) return prepared.result
     if (prepared.element.tagName !== 'SELECT') return this.rejected('Element is not a native select', 'ELEMENT_TYPE_MISMATCH')
     const select = prepared.element as HTMLSelectElement
-    const option = [...select.options].find((candidate) => candidate.text === text)
+    const option = [...select.options].find((candidate) => candidate.value === value)
+      ?? [...select.options].find((candidate) => candidate.text === value)
     if (!option || option.disabled) return this.rejected('Option is not available', 'OPTION_NOT_AVAILABLE')
     return this.withAiAction(() => {
       const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), 'selectedIndex')?.set
@@ -92,7 +93,7 @@ export class DomActionExecutor {
       else select.selectedIndex = [...select.options].indexOf(option)
       select.dispatchEvent(new Event('input', { bubbles: true }))
       select.dispatchEvent(new Event('change', { bubbles: true }))
-      return select.selectedOptions[0]?.text === text
+      return select.selectedOptions[0] === option
         ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'selection-applied' }])
         : this.dispatchedUnconfirmed('Selection was dispatched but readback did not match', prepared.evidence)
     })
