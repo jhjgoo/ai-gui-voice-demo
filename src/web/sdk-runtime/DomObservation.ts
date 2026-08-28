@@ -360,10 +360,35 @@ export class DomObservation {
       affordances.push({ action: 'click', source: 'declared', evidence: [{ kind: 'onclick-property' }] })
     }
 
-    if (!affordances.some(({ action }) => action === 'click') && this.inferredClickEvidence(element)) {
-      affordances.push({ action: 'click', source: 'inferred', evidence: this.inferredClickEvidence(element)! })
+    if (!affordances.some(({ action }) => action === 'click')) {
+      const evidence = this.inferredClickEvidence(element)
+      if (evidence) affordances.push({ action: 'click', source: 'inferred', evidence })
+    }
+    if (affordances.length === 1 && affordances[0]?.action === 'click'
+      && affordances[0].source === 'inferred' && this.hasUniqueSameNamedEditableDescendant(element, context)) {
+      return []
     }
     return affordances
+  }
+
+  private hasUniqueSameNamedEditableDescendant(element: HTMLElement, context: DocumentContext): boolean {
+    const name = this.accessibleName(element)
+    if (!name) return false
+    const editableDescendants = context.elements.filter((candidate) => candidate !== element
+      && this.composedContains(element, candidate)
+      && this.isReachable(candidate, context.activeSurfaceRoots)
+      && !this.isDisabled(candidate) && !this.isReadOnly(candidate)
+      && (this.acceptsText(candidate) || this.isContentEditable(candidate))
+      && this.accessibleName(candidate) === name
+      && this.rectsOverlap(element, candidate))
+    return editableDescendants.length === 1
+  }
+
+  private rectsOverlap(left: HTMLElement, right: HTMLElement): boolean {
+    const leftRect = left.getBoundingClientRect()
+    const rightRect = right.getBoundingClientRect()
+    return Math.min(leftRect.right, rightRect.right) > Math.max(leftRect.left, rightRect.left)
+      && Math.min(leftRect.bottom, rightRect.bottom) > Math.max(leftRect.top, rightRect.top)
   }
 
   private inferredClickEvidence(element: HTMLElement): Affordance['evidence'] | undefined {

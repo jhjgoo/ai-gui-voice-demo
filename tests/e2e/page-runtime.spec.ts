@@ -355,6 +355,63 @@ test('uses pointer cursor and repeated siblings without requiring a scroll conta
   expect(named('Plain singleton')).toBeUndefined()
 })
 
+test('suppresses an inferred click wrapper around its unique same-named editable control', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const wrapper = document.createElement('div')
+    wrapper.setAttribute('aria-label', 'Neutral editable')
+    wrapper.style.cssText = 'position:fixed;left:20px;top:20px;z-index:1000;width:160px;height:32px;cursor:pointer'
+    wrapper.innerHTML = '<div aria-label="Neutral editable" contenteditable="true" style="width:160px;height:32px"></div>'
+    document.body.append(wrapper)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  const editableCandidates = observation.elements.filter((element) => element.accessibleName === 'Neutral editable')
+  expect(editableCandidates).toHaveLength(1)
+  expect(editableCandidates[0]).toMatchObject({
+    availableActions: expect.arrayContaining(['input', 'focus']),
+  })
+})
+
+test('preserves click wrappers outside the exact editable-descendant suppression boundary', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const fixture = document.createElement('section')
+    fixture.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;background:white'
+    fixture.innerHTML = [
+      '<label aria-label="Native wrapper" style="display:block;width:160px;height:32px">',
+      '  <div aria-label="Native wrapper" contenteditable="true" style="width:160px;height:32px"></div>',
+      '</label>',
+      '<div aria-label="Declared wrapper" onclick="void 0" style="width:160px;height:32px">',
+      '  <div aria-label="Declared wrapper" contenteditable="true" style="width:160px;height:32px"></div>',
+      '</div>',
+      '<div aria-label="Ambiguous wrapper" style="display:flex;width:160px;height:32px;cursor:pointer">',
+      '  <div aria-label="Ambiguous wrapper" contenteditable="true" style="width:80px;height:32px"></div>',
+      '  <div aria-label="Ambiguous wrapper" contenteditable="true" style="width:80px;height:32px"></div>',
+      '</div>',
+      '<div aria-label="Nonoverlapping wrapper" style="position:relative;width:160px;height:32px;cursor:pointer">',
+      '  <div aria-label="Nonoverlapping wrapper" contenteditable="true" style="position:absolute;left:200px;top:0;width:160px;height:32px"></div>',
+      '</div>',
+      '<div aria-label="Noncontained wrapper" style="width:160px;height:32px;cursor:pointer"></div>',
+      '<div aria-label="Noncontained wrapper" contenteditable="true" style="width:160px;height:32px"></div>',
+    ].join('')
+    document.body.append(fixture)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+  const clickOnly = (name: string) => observation.elements.find((element) =>
+    element.accessibleName === name && element.availableActions?.length === 1 && element.availableActions[0] === 'click')
+
+  expect(clickOnly('Native wrapper')?.affordances?.[0]?.source).toBe('native')
+  expect(clickOnly('Declared wrapper')?.affordances?.[0]?.source).toBe('declared')
+  expect(clickOnly('Ambiguous wrapper')?.affordances?.[0]?.source).toBe('inferred')
+  expect(clickOnly('Nonoverlapping wrapper')?.affordances?.[0]?.source).toBe('inferred')
+  expect(clickOnly('Noncontained wrapper')?.affordances?.[0]?.source).toBe('inferred')
+})
+
 test('does not infer clicks for repeated siblings with identical static text', async ({ page }) => {
   await page.goto('/')
   const observation = await page.evaluate<PageObservation>(async () => {
