@@ -33,8 +33,6 @@ const widgetRoles = new Set([
   ...keyRoles, 'menubar', 'tablist', 'slider', 'spinbutton', 'row', 'dialog', 'alertdialog',
 ])
 const structuralRoles = new Set(['listbox', 'menu', 'tree', 'grid', 'menubar', 'tablist', 'dialog', 'alertdialog'])
-const closedShadowHosts = new WeakMap<Window, WeakSet<HTMLElement>>()
-const instrumentedShadowWindows = new WeakSet<Window>()
 
 export class DomObservation {
   private readonly stableIds = new WeakMap<HTMLElement, number>()
@@ -42,9 +40,7 @@ export class DomObservation {
   private observed: ObservedDomElement[] = []
   private readonly unsupportedBoundaries = new WeakMap<HTMLElement, NonNullable<PageElement['unsupportedBoundary']>>()
 
-  constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {
-    this.instrumentClosedShadowRoots(document)
-  }
+  constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
 
   observe(): ObservedDomElement[] {
     const documents = this.collectDocuments()
@@ -210,9 +206,8 @@ export class DomObservation {
       if (visited.has(element)) return
       visited.add(element)
       elements.push(element)
-      if (document.defaultView && closedShadowHosts.get(document.defaultView)?.has(element)) {
-        this.unsupportedBoundaries.set(element, { code: 'CLOSED_SHADOW_ROOT' })
-      }
+      // A page-injected IIFE cannot observe a pre-existing closed ShadowRoot.
+      // Never patch host prototypes or fabricate a boundary the platform did not expose.
       const shadow = element.shadowRoot?.mode === 'open' ? element.shadowRoot : undefined
       if (shadow) {
         for (const child of [...shadow.children] as HTMLElement[]) visit(child)
@@ -406,23 +401,6 @@ export class DomObservation {
 
   private matches(element: HTMLElement, selector: string): boolean {
     try { return Boolean(element.matches?.(selector)) } catch { return false }
-  }
-
-  private instrumentClosedShadowRoots(document: Document): void {
-    const view = document.defaultView
-    if (!view || instrumentedShadowWindows.has(view)) return
-    const ElementType = (view as unknown as { Element?: typeof Element }).Element
-    if (!ElementType?.prototype.attachShadow) return
-    const hosts = new WeakSet<HTMLElement>()
-    closedShadowHosts.set(view, hosts)
-    const prototype = ElementType.prototype
-    const original = prototype.attachShadow
-    prototype.attachShadow = function (init: ShadowRootInit): ShadowRoot {
-      const shadow = original.call(this, init)
-      if (init.mode === 'closed') hosts.add(this as HTMLElement)
-      return shadow
-    }
-    instrumentedShadowWindows.add(view)
   }
 
   private hasRepeatedSibling(element: HTMLElement): boolean {

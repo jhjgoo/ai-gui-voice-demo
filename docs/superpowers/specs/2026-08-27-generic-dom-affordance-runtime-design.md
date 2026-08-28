@@ -139,6 +139,8 @@ PageRuntime
 
 SDK 自己的 Shadow DOM root 始终排除。节点保留 parent/child、`owns`、`controls`、`labelled-by` 和 frame 关系，供 AgentCore 理解复合控件，不把关系文本转换成业务字段。
 
+页面内注入的 IIFE 无法事后观察已经存在的 closed ShadowRoot，也无法可靠判断普通 host 是否包含 closed root。Core 不得为此改写 `Element.prototype.attachShadow` 等宿主原型，也不得伪造 `CLOSED_SHADOW_ROOT` 可见性。观察器只为平台实际暴露的边界（例如不可读的跨域 iframe）建立 `unsupportedBoundary`；closed root 内部节点既不枚举，也不广告 affordance。若任务因此缺少可执行目标，Agent 只能依据可观察到的缺口交还用户。
+
 ### 6.3 Surface stack
 
 Surface 表示当前可能接收用户输入的视觉层，而不等于某个固定 role。观察器按可证明事实建立有序 stack：
@@ -304,7 +306,7 @@ AgentCore 的工具描述和循环按以下规则调整：
 4. `stale` 后只重新观察和重新规划，不复用旧 handle。
 5. `rejected` 后允许一次基于新事实的不同策略，例如 click 改为 pressKey、滚动真实容器或选择内部 option。
 6. 同一逻辑目标、同一动作、同一失败码连续两次后进入 `waiting_user`；handle 变化本身不能伪装成不同失败。
-7. `unsupported`、trusted activation、closed Shadow DOM 或跨域 iframe 直接请求用户接管。
+7. `unsupported`、trusted activation 或可观察到的跨域 iframe 边界直接请求用户接管；预先存在的 closed Shadow DOM 不伪造边界或内部目标，只能依据可观察到的任务缺口交还用户。
 
 过程面板只展示简短可验证摘要，例如“识别为 ARIA option”“点击已派发，页面变化未立即确认”“目标已更新，正在重新观察”。不展示或伪造模型隐藏思维链。
 
@@ -501,7 +503,7 @@ Scripted 六条中的三条路径进入默认 CI。Agent 三条路径由确定�
 3. 达到第 2.2 节验收线，或对未达项提供可复现数据和明确降级边界；
 4. SDK 构建产物不包含 Maycur selector、字段名或业务规则；
 5. `not-observed` 不再触发错误失败或自动重复点击；
-6. closed Shadow DOM、跨域 iframe、Canvas 和 trusted activation 均能明确交还用户；
+6. closed Shadow DOM 不伪造可见性或内部 affordance；跨域 iframe、Canvas 和 trusted activation 等可观察边界能明确交还用户；
 7. Maycur Adapter 可以在不修改 Core 协议语义和 Safety Gateway 的前提下接入。
 8. `/runtime` 可稳定切换 baseline/adversarial 和 off/demo adapter，并通过第 14.5 节六条固定路径。
 9. Demo Page Adapter 不进入正式 IIFE 构建产物，且 Agent/Scripted 不存在直接读取 Demo state 或调用组件内部 API 的捷径。

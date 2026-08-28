@@ -623,40 +623,37 @@ test('orders a blocking custom dialog and its higher portal above the background
   expect(names).not.toContain('Covered background action')
 })
 
-test('exposes witnessed closed shadow and unreadable iframe boundaries as unsupported', async ({ page }) => {
+test('does not patch host prototypes or fabricate visibility for a pre-existing closed shadow root', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
-    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
-    const runtime = await createPageRuntime()
+    const attachShadow = Element.prototype.attachShadow
     const closedHost = document.createElement('closed-widget')
     closedHost.setAttribute('aria-label', 'Closed widget')
     closedHost.attachShadow({ mode: 'closed' }).innerHTML = '<button>Hidden action</button>'
+    document.body.append(closedHost)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
     const frame = document.createElement('iframe')
     frame.setAttribute('aria-label', 'External frame')
     frame.src = 'https://cross-origin.invalid/'
-    document.body.append(closedHost, frame)
+    document.body.append(frame)
     await new Promise((resolve) => setTimeout(resolve, 0))
     const observation = await runtime.observe()
-    const closed = observation.elements.find((element) => element.accessibleName === 'Closed widget')!
     const external = observation.elements.find((element) => element.accessibleName === 'External frame')!
-    const closedResult = await runtime.execute({ type: 'click', target: closed.handle })
-    const freshExternal = closedResult.observation?.elements.find((element) => element.accessibleName === 'External frame')!
     return {
-      closed,
+      attachShadowUnchanged: Element.prototype.attachShadow === attachShadow,
+      closedHostObserved: observation.elements.some((element) => element.accessibleName === 'Closed widget'),
+      hiddenActionObserved: observation.elements.some((element) => element.accessibleName === 'Hidden action'),
       external,
-      closedResult,
-      externalResult: await runtime.execute({ type: 'click', target: freshExternal.handle }),
+      externalResult: await runtime.execute({ type: 'click', target: external.handle }),
     }
   })
 
-  expect(result.closed).toMatchObject({
-    unsupportedBoundary: { code: 'CLOSED_SHADOW_ROOT' }, affordances: [], availableActions: [],
-  })
+  expect(result).toMatchObject({ attachShadowUnchanged: true, closedHostObserved: false, hiddenActionObserved: false })
   expect(result.external).toMatchObject({
     unsupportedBoundary: { code: 'CROSS_ORIGIN_FRAME' }, affordances: [], availableActions: [],
   })
-  expect(result.closedResult).toMatchObject({ status: 'unsupported', failure: { code: 'CLOSED_SHADOW_ROOT' } })
   expect(result.externalResult).toMatchObject({ status: 'unsupported', failure: { code: 'CROSS_ORIGIN_FRAME' } })
 })
 
