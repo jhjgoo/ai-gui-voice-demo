@@ -20,7 +20,8 @@ export type DomElementSnapshot = {
   scrollOffset?: { x: number, y: number }
 }
 
-export type ObservedDomElement = { element: HTMLElement, snapshot: DomElementSnapshot }
+export type ObservedDomElement = { element: HTMLElement, snapshot: DomElementSnapshot, marker: string }
+export type DomObservationResult = { elements: ObservedDomElement[], pageMarker: string }
 type DocumentContext = {
   document: Document
   key: string
@@ -50,7 +51,7 @@ export class DomObservation {
 
   constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
 
-  observe(onDocumentsObserved?: (documents: Document[]) => void): ObservedDomElement[] {
+  observe(onDocumentsObserved?: (documents: Document[]) => void): DomObservationResult {
     this.unsupportedBoundaries = new WeakMap()
     this.sameOriginFrameHosts = new WeakSet()
     this.frameParents = new WeakMap()
@@ -70,11 +71,11 @@ export class DomObservation {
         && (!surfaces.length || surfaces.some((surface) => this.composedContains(surface, element)))
     })
     const indexByElement = new Map(candidates.map(({ element }, index) => [element, index]))
-    this.observed = candidates.map(({ context, documentKey, element }, index) => ({
-      element,
-      snapshot: this.snapshot(index, documentKey, element, context, indexByElement),
-    }))
-    return this.observed
+    this.observed = candidates.map(({ context, documentKey, element }, index) => {
+      const snapshot = this.snapshot(index, documentKey, element, context, indexByElement)
+      return { element, snapshot, marker: this.markerFor(element, snapshot) }
+    })
+    return { elements: this.observed, pageMarker: this.pageMarkerFor(contexts[0]!) }
   }
 
   elementAt(index: number): HTMLElement | undefined { return this.observed[index]?.element }
@@ -91,8 +92,7 @@ export class DomObservation {
   }
 
   pageMarker(): string {
-    const surfaces = this.activeSurfaceRoots(this.document)
-    return `${this.document.defaultView?.location.href ?? this.document.location.href}|${surfaces.map((surface) => this.stableId(surface)).join(',')}`
+    return this.pageMarkerFor(this.documentContext(this.document, 'root'))
   }
 
   elementMarker(index: number): string | undefined {
@@ -100,7 +100,11 @@ export class DomObservation {
     if (!element) return undefined
     const document = element.ownerDocument
     const snapshot = this.snapshot(-1, '', element, this.documentContext(document, ''), new Map())
-    const connected = element.isConnected && document.documentElement?.contains(element)
+    return this.markerFor(element, snapshot)
+  }
+
+  private markerFor(element: HTMLElement, snapshot: DomElementSnapshot): string {
+    const connected = element.isConnected && element.ownerDocument.documentElement?.contains(element)
     return `${this.stableId(element)}:${connected ? 'connected' : 'disconnected'}:${JSON.stringify({
       tagName: snapshot.tagName,
       role: snapshot.role,
@@ -109,6 +113,10 @@ export class DomObservation {
       state: snapshot.state,
       value: this.markerValue(element),
     })}`
+  }
+
+  private pageMarkerFor(context: DocumentContext): string {
+    return `${context.document.defaultView?.location.href ?? context.document.location.href}|${context.activeSurfaceRoots.map((surface) => this.stableId(surface)).join(',')}`
   }
 
   elementIdentity(index: number): string | undefined {

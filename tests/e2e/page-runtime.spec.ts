@@ -180,7 +180,7 @@ test('observes composed documents with per-action technical evidence and guarded
   expect(named('Frame action')?.handle.documentId).not.toBe(observation.page.documentId)
 })
 
-test('computes active surface roots once per document during each observation', async ({ page }) => {
+test('computes composed elements and active surfaces once per document for a full runtime observation', async ({ page }) => {
   await page.goto('/')
   const counts = await page.evaluate(async () => {
     const rootAction = document.createElement('button')
@@ -191,24 +191,59 @@ test('computes active surface roots once per document during each observation', 
     frame.contentDocument!.body.innerHTML = '<button aria-label="Frame action">Frame</button>'
 
     const observationModulePath: string = '/src/web/sdk-runtime/DomObservation.ts'
-    const { DomObservation } = await import(/* @vite-ignore */ observationModulePath) as typeof import('../../src/web/sdk-runtime/DomObservation.js')
-    type InternalObservation = { activeSurfaceRoots(document: Document): HTMLElement[] }
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const [{ DomObservation }, { createPageRuntime }] = await Promise.all([
+      import(/* @vite-ignore */ observationModulePath) as Promise<typeof import('../../src/web/sdk-runtime/DomObservation.js')>,
+      import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
+    ])
+    type InternalObservation = {
+      activeSurfaceRoots(document: Document, elements?: HTMLElement[]): HTMLElement[]
+      collectComposedElements(document: Document): HTMLElement[]
+    }
     const prototype = DomObservation.prototype as unknown as InternalObservation
-    const original = prototype.activeSurfaceRoots
-    const calls = new Map<Document, number>()
-    prototype.activeSurfaceRoots = function (this: InstanceType<typeof DomObservation>, targetDocument: Document) {
-      calls.set(targetDocument, (calls.get(targetDocument) ?? 0) + 1)
-      return original.call(this as unknown as InternalObservation, targetDocument)
+    const originalActiveSurfaces = prototype.activeSurfaceRoots
+    const originalComposedElements = prototype.collectComposedElements
+    const activeSurfaceCalls = new Map<Document, number>()
+    const composedElementCalls = new Map<Document, number>()
+    prototype.activeSurfaceRoots = function (
+      this: InstanceType<typeof DomObservation>,
+      targetDocument: Document,
+      elements?: HTMLElement[],
+    ) {
+      activeSurfaceCalls.set(targetDocument, (activeSurfaceCalls.get(targetDocument) ?? 0) + 1)
+      return originalActiveSurfaces.call(this as unknown as InternalObservation, targetDocument, elements)
+    }
+    prototype.collectComposedElements = function (
+      this: InstanceType<typeof DomObservation>,
+      targetDocument: Document,
+    ) {
+      composedElementCalls.set(targetDocument, (composedElementCalls.get(targetDocument) ?? 0) + 1)
+      return originalComposedElements.call(this as unknown as InternalObservation, targetDocument)
     }
     try {
-      new DomObservation(document).observe()
-      return { root: calls.get(document) ?? 0, frame: calls.get(frame.contentDocument!) ?? 0 }
+      const runtime = await createPageRuntime()
+      await runtime.observe()
+      await runtime.observe()
+      return {
+        activeSurfaces: {
+          root: activeSurfaceCalls.get(document) ?? 0,
+          frame: activeSurfaceCalls.get(frame.contentDocument!) ?? 0,
+        },
+        composedElements: {
+          root: composedElementCalls.get(document) ?? 0,
+          frame: composedElementCalls.get(frame.contentDocument!) ?? 0,
+        },
+      }
     } finally {
-      prototype.activeSurfaceRoots = original
+      prototype.activeSurfaceRoots = originalActiveSurfaces
+      prototype.collectComposedElements = originalComposedElements
     }
   })
 
-  expect(counts).toEqual({ root: 1, frame: 1 })
+  expect(counts).toEqual({
+    activeSurfaces: { root: 2, frame: 2 },
+    composedElements: { root: 2, frame: 2 },
+  })
 })
 
 test('lets a local adapter supplement facts on the real element without dispatch access', async ({ page }) => {

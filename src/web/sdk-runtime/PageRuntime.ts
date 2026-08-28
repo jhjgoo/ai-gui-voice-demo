@@ -42,6 +42,8 @@ export type HighlightResult = { status: 'succeeded' | 'failed' | 'stale', messag
 export type PageControllerPort = {
   getBrowserState(): Promise<BrowserState>
   getInteractiveElements(): Promise<InteractiveElementSnapshot[]>
+  getObservedPageMarker?(): Promise<string>
+  getObservedElementMarker?(index: number): Promise<string | undefined>
   getPageMarker?(): Promise<string>
   getElementMarker?(index: number): Promise<string | undefined>
   getElementIdentity?(index: number): Promise<string | undefined>
@@ -67,6 +69,8 @@ const isUnsafeControl = ({ tag, role, accessibleName, value, type }: SafetyDescr
 
 class SameDocumentController implements PageControllerPort {
   private indexedElements: IndexedElement[] = []
+  private observedPageMarker = ''
+  private readonly observedElementMarkers = new Map<number, string>()
   private readonly domObservation: DomObservation
   private readonly actionExecutor: DomActionExecutor
 
@@ -92,8 +96,18 @@ class SameDocumentController implements PageControllerPort {
   }
 
   async getInteractiveElements(): Promise<InteractiveElementSnapshot[]> {
-    this.indexedElements = this.domObservation.observe(this.onDocumentsObserved)
+    const observation = this.domObservation.observe(this.onDocumentsObserved)
+    this.indexedElements = observation.elements
+    this.observedPageMarker = observation.pageMarker
+    this.observedElementMarkers.clear()
+    for (const { snapshot, marker } of observation.elements) this.observedElementMarkers.set(snapshot.index, marker)
     return this.indexedElements.map(({ snapshot }) => snapshot)
+  }
+
+  async getObservedPageMarker(): Promise<string> { return this.observedPageMarker }
+
+  async getObservedElementMarker(index: number): Promise<string | undefined> {
+    return this.observedElementMarkers.get(index)
   }
 
   async getPageMarker(): Promise<string> {
@@ -257,7 +271,9 @@ export class PageRuntime {
     this.pageRevision += 1
     this.observationId = `observation-${this.pageRevision}`
     this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.elementByIdentity.clear(); this.identityByElementId.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.scrollOffsetsByControllerIndex.clear(); this.scrollOffsetsByIdentity.clear()
-    this.pageMarker = await this.controller.getPageMarker?.()
+    this.pageMarker = this.controller.getObservedPageMarker
+      ? await this.controller.getObservedPageMarker()
+      : await this.controller.getPageMarker?.()
     const identityOccurrences = new Map<string, number>()
     const records = await Promise.all(snapshots.map(async (snapshot) => {
       const elementId = `handle-${++this.nextElementId}`
@@ -274,7 +290,10 @@ export class PageRuntime {
       this.nameByElementId.set(elementId, snapshot.accessibleName)
       this.actionsByElementId.set(elementId, this.actionsForSnapshot(snapshot))
       this.safetyByElementId.set(elementId, { tag: snapshot.tagName.toLowerCase(), role: snapshot.role, accessibleName: snapshot.accessibleName, value: typeof snapshot.value === 'string' ? snapshot.value : undefined, type: snapshot.type })
-      this.markerByElementId.set(elementId, await this.controller.getElementMarker?.(snapshot.index))
+      const marker = this.controller.getObservedElementMarker
+        ? await this.controller.getObservedElementMarker(snapshot.index)
+        : await this.controller.getElementMarker?.(snapshot.index)
+      this.markerByElementId.set(elementId, marker)
       if (snapshot.unsupportedBoundary) this.boundaryByElementId.set(elementId, snapshot.unsupportedBoundary)
       if (snapshot.scrollOffset) this.scrollOffsetsByControllerIndex.set(snapshot.index, snapshot.scrollOffset)
       return { handle, snapshot, identity }
