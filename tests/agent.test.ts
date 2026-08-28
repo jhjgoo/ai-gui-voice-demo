@@ -86,6 +86,35 @@ const duplicateNameObservation = (observationId = 'observation-1'): PageObservat
   return result
 }
 
+const nestedDuplicateActionObservation = (observationId = 'observation-1'): PageObservation => {
+  const result = observation(observationId)
+  const parent = {
+    ...result.elements[9]!,
+    tagName: 'div', role: 'div', accessibleName: '说明',
+    affordances: [{ action: 'click', source: 'inferred', evidence: [
+      { kind: 'active-surface' }, { kind: 'hit-test-contained' }, { kind: 'repeated-sibling-group' },
+    ] }],
+    availableActions: ['click'],
+  } satisfies PageObservation['elements'][number]
+  const child = {
+    ...parent,
+    handle: { ...parent.handle, elementId: 'description-editor' },
+    parentHandle: parent.handle,
+    relation: 'contains' as const,
+    value: '',
+    affordances: [
+      { action: 'input' as const, source: 'native' as const, evidence: [{ kind: 'native-editable' as const }] },
+      { action: 'focus' as const, source: 'native' as const, evidence: [{ kind: 'native-element' as const }] },
+      { action: 'click' as const, source: 'inferred' as const, evidence: [
+        { kind: 'active-surface' as const }, { kind: 'hit-test-contained' as const }, { kind: 'named-local-boundary' as const },
+      ] },
+    ],
+    availableActions: ['input', 'focus', 'click'] as const,
+  } satisfies PageObservation['elements'][number]
+  result.elements.splice(9, 1, parent, child)
+  return result
+}
+
 const cityPickerObservation = (observationId = 'observation-2'): PageObservation => {
   const result = observation(observationId)
   result.elements.push({
@@ -1961,6 +1990,109 @@ it('keeps same-name controls distinct when tracking recovered Agent actions', as
 
   await done
   expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
+})
+
+it('routes a same-name action to its unique compatible descendant', async () => {
+  const current = nestedDuplicateActionObservation()
+  const generate = vi.spyOn(
+    FakeToolCallingModel.prototype as unknown as { _generate: (...args: unknown[]) => unknown },
+    '_generate',
+  )
+  const baseUrl = await start({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-nested-duplicate' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'input', target: current.elements[9]!.handle, value: '客户工作餐' },
+        reason: '填写当前明细说明。',
+      }, id: 'input-nested-duplicate' }],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ session, options: { mode: 'agent', model: 'deepseek-v4-pro', thinking: false } }),
+  })
+  const { events, done } = streamEvents(response)
+  const requests = () => events.filter((event) => event.type === 'tool.request')
+
+  await waitFor(() => requests().length === 1)
+  expect(await postToolResult(baseUrl, requests()[0]!.message!, { status: 'succeeded', observation: current })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 2 || generate.mock.calls.length >= 3)
+
+  expect(requests()).toHaveLength(2)
+  expect(requests()[1]!.message).toMatchObject({
+    type: 'page.execute.request',
+    payload: { action: {
+      type: 'input', target: current.elements[10]!.handle, value: '客户工作餐',
+    } },
+  })
+  expect(await postToolResult(baseUrl, requests()[1]!.message!, {
+    status: 'succeeded', message: '说明已填写', observation: current,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+  await done
+
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+})
+
+it.each([
+  ['the source exposes actions beyond click', (current: PageObservation) => {
+    current.elements[9]!.affordances!.push({
+      action: 'focus', source: 'native', evidence: [{ kind: 'native-element' }],
+    })
+    current.elements[9]!.availableActions!.push('focus')
+  }],
+  ['the compatible target is related by controls instead of contains', (current: PageObservation) => {
+    current.elements[10]!.relation = 'controls'
+  }],
+  ['the source is an unsupported DOM boundary', (current: PageObservation) => {
+    current.elements[9]!.unsupportedBoundary = { code: 'CROSS_ORIGIN_FRAME' }
+  }],
+  ['more than one compatible contained descendant exists', (current: PageObservation) => {
+    current.elements.push({
+      ...current.elements[10]!,
+      handle: { ...current.elements[10]!.handle, elementId: 'second-description-editor' },
+    })
+  }],
+] as const)('does not retarget a same-name action when %s', async (_case, arrange) => {
+  const current = nestedDuplicateActionObservation()
+  arrange(current)
+  const generate = vi.spyOn(
+    FakeToolCallingModel.prototype as unknown as { _generate: (...args: unknown[]) => unknown },
+    '_generate',
+  )
+  const callsBeforeRun = generate.mock.calls.length
+  const baseUrl = await start({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-unsafe-retarget' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'input', target: current.elements[9]!.handle, value: '客户工作餐' },
+        reason: '填写当前明细说明。',
+      }, id: 'input-unsafe-retarget' }],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ session, options: { mode: 'agent', model: 'deepseek-v4-pro', thinking: false } }),
+  })
+  const { events, done } = streamEvents(response)
+  const requests = () => events.filter((event) => event.type === 'tool.request')
+
+  await waitFor(() => requests().length === 1)
+  expect(await postToolResult(baseUrl, requests()[0]!.message!, { status: 'succeeded', observation: current })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 2 || generate.mock.calls.length >= callsBeforeRun + 3)
+  if (requests()[1]) {
+    expect(await postToolResult(baseUrl, requests()[1]!.message!, {
+      status: 'succeeded', message: '不应派发的动作', observation: current,
+      dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+    })).toMatchObject({ status: 204 })
+  }
+  await done
+
+  expect(requests()).toHaveLength(1)
 })
 
 it('does not accumulate recoverable failures across action types for one target', async () => {

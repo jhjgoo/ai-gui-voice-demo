@@ -126,6 +126,50 @@ const effectSignature = (effect: NonNullable<RuntimePageAction['expectedEffect']
 const handleKey = (handle: PageObservation['elements'][number]['handle']): string =>
   `${handle.documentId}:${handle.observationId}:${handle.pageRevision}:${handle.elementId}`
 
+const supportsAction = (
+  element: PageObservation['elements'][number],
+  action: RuntimePageAction['type'],
+): boolean => element.affordances?.some(({ action: available }) => available === action) ?? false
+
+const compatibleDescendant = (
+  observation: PageObservation,
+  target: PageObservation['elements'][number],
+  action: RuntimePageAction['type'],
+): PageObservation['elements'][number] | undefined => {
+  if (!target.accessibleName) return undefined
+  const elementsByHandle = new Map(observation.elements.map((element) => [handleKey(element.handle), element]))
+  const targetKey = handleKey(target.handle)
+  const isDescendant = (element: PageObservation['elements'][number]): boolean => {
+    const visited = new Set<string>()
+    let current: PageObservation['elements'][number] | undefined = element
+    while (current?.parentHandle && current.relation === 'contains') {
+      const parentKey = handleKey(current.parentHandle)
+      if (parentKey === targetKey) return true
+      if (visited.has(parentKey)) return false
+      visited.add(parentKey)
+      current = elementsByHandle.get(parentKey)
+    }
+    return false
+  }
+  const candidates = observation.elements.filter((element) =>
+    element.accessibleName === target.accessibleName
+    && supportsAction(element, action)
+    && isDescendant(element))
+  return candidates.length === 1 ? candidates[0] : undefined
+}
+
+const observedTargetFor = (
+  observation: PageObservation,
+  action: RuntimePageAction,
+): PageObservation['elements'][number] | undefined => {
+  if (!action.target) return undefined
+  const target = observation.elements.find((element) => handleKey(element.handle) === handleKey(action.target!))
+  if (!target || target.unsupportedBoundary || supportsAction(target, action.type)) return target
+  const sourceActions = new Set(target.affordances?.map(({ action: available }) => available))
+  if (sourceActions.size !== 1 || !sourceActions.has('click')) return target
+  return compatibleDescendant(observation, target, action.type) ?? target
+}
+
 const registerObservation = (context: RunContext, observation: PageObservation): void => {
   context.latestObservation = observation
   const occurrences = new Map<string, number>()
@@ -457,10 +501,12 @@ export class AgentCore {
       schema: z.object({}).strict(),
     })
     const executePageAction = tool(({ action, reason }) => queuePageAction(async () => {
-      const progress = actionProgress(context, action)
-      const observedTarget = action.target
-        ? context.latestObservation?.elements.find((element) => handleKey(element.handle) === handleKey(action.target!))
-        : undefined
+      const observedTarget = context.latestObservation ? observedTargetFor(context.latestObservation, action) : undefined
+      const resolvedAction = action.target && observedTarget
+        && handleKey(action.target) !== handleKey(observedTarget.handle)
+        ? { ...action, target: observedTarget.handle } as RuntimePageAction
+        : action
+      const progress = actionProgress(context, resolvedAction)
       if (!context.latestObservation || (action.target && !observedTarget)) {
         this.activity(context, `页面已更新\n未执行：${progress.completed}；将根据最新页面信息重新规划`)
         return resultText({
@@ -483,9 +529,9 @@ export class AgentCore {
           observation: context.latestObservation,
         })
       }
-      const pageScroll = action.type === 'scroll' && !action.target
-      if (!pageScroll && (!action.target || !observedTarget?.affordances?.some(({ action: available }) => available === action.type))) {
-        this.activity(context, `未执行：${progress.completed}\n证据：目标未声明 ${action.type} affordance`)
+      const pageScroll = resolvedAction.type === 'scroll' && !resolvedAction.target
+      if (!pageScroll && (!resolvedAction.target || !supportsAction(observedTarget!, resolvedAction.type))) {
+        this.activity(context, `未执行：${progress.completed}\n证据：目标未声明 ${resolvedAction.type} affordance`)
         return resultText({
           status: 'rejected',
           message: '目标未声明请求的动作能力',
@@ -494,13 +540,13 @@ export class AgentCore {
           observation: context.latestObservation,
         })
       }
-      const target = logicalTarget(context, action)
-      const expectedEffect = action.expectedEffect
+      const target = logicalTarget(context, resolvedAction)
+      const expectedEffect = resolvedAction.expectedEffect
       const effectTarget = expectedEffect && 'target' in expectedEffect && expectedEffect.target
         ? context.handleTargets.get(handleKey(expectedEffect.target)) ?? `element:${expectedEffect.target.elementId}`
         : ''
-      const signature = actionSignature(action, target, effectTarget)
-      const atomicSignature = atomicActionSignature(action, target)
+      const signature = actionSignature(resolvedAction, target, effectTarget)
+      const atomicSignature = atomicActionSignature(resolvedAction, target)
       if (context.lastDispatchedAtomicSignature === atomicSignature) {
         this.activity(context, `已停止重复操作\n未执行：${progress.completed}；上次动作已派发`)
         return resultText({
@@ -517,14 +563,14 @@ export class AgentCore {
           evidence: [{ kind: 'preflight-rejected' }], observation: context.latestObservation,
         })
       }
-      const affordance = observedTarget?.affordances?.find(({ action: available }) => available === action.type)
+      const affordance = observedTarget?.affordances?.find(({ action: available }) => available === resolvedAction.type)
       const technicalEvidence = pageScroll
         ? 'page / viewport-scroll'
         : affordance
         ? `${affordance.source} / ${affordance.evidence.map(({ kind }) => kind).join(', ')}`
         : 'affordance unavailable'
       this.activity(context, `${progress.ongoing}\n证据：${technicalEvidence}`)
-      const result = await this.request(context, { type: 'page.execute.request', payload: { action } }) as PageActionResult
+      const result = await this.request(context, { type: 'page.execute.request', payload: { action: resolvedAction } }) as PageActionResult
       if (result.status === 'succeeded') {
         executedActions += 1
         if (result.dispatch === 'sent') context.lastDispatchedAtomicSignature = atomicSignature
@@ -536,7 +582,7 @@ export class AgentCore {
       }
       if (isRecoverable(result as PageActionResult) && result.status === 'rejected') {
         context.recoverableSignatures.add(signature)
-        const failureKey = `${target}:${action.type}:${result.failure.code}`
+        const failureKey = `${target}:${resolvedAction.type}:${result.failure.code}`
         const failures = (context.recoverableFailures.get(failureKey) ?? 0) + 1
         context.recoverableFailures.set(failureKey, failures)
         if (failures >= 2) this.waitForUser(context, '页面拒绝同一失败原因下的不同恢复策略，已停止自动操作，请用户检查后继续')
