@@ -649,6 +649,36 @@ test('treats a full-viewport overlay sibling as evidence that an aria-modal dial
   expect(names).not.toContain('Sibling-covered background')
 })
 
+test('rejects targetless keyboard input when the active element is behind the current modal surface', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const background = document.createElement('button')
+    background.textContent = 'Background key target'
+    let keydowns = 0
+    background.addEventListener('keydown', () => { keydowns += 1 })
+    document.body.append(background)
+    background.focus()
+    const overlay = document.createElement('div')
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.35)'
+    const dialog = document.createElement('div')
+    dialog.setAttribute('role', 'dialog')
+    dialog.setAttribute('aria-modal', 'true')
+    dialog.style.cssText = 'position:fixed;left:80px;top:80px;width:260px;height:160px;z-index:1001;background:white'
+    dialog.innerHTML = '<button>Foreground key target</button>'
+    document.body.append(overlay, dialog)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    await runtime.observe()
+    return { action: await runtime.execute({ type: 'pressKey', key: 'Enter' }), keydowns }
+  })
+
+  expect(result.action).toMatchObject({
+    status: 'rejected', dispatch: 'not-sent', failure: { code: 'ELEMENT_NOT_INTERACTABLE' },
+  })
+  expect(result.keydowns).toBe(0)
+})
+
 test('does not patch host prototypes or fabricate visibility for a pre-existing closed shadow root', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {

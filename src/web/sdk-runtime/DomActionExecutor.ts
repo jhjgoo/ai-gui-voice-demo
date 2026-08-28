@@ -124,10 +124,9 @@ export class DomActionExecutor {
   }
 
   async pressKey(index: number | undefined, key: Key): Promise<DomExecutorResult> {
-    const prepared = index === undefined ? undefined : await this.prepare(index, 'pressKey')
-    if (prepared && 'result' in prepared) return prepared.result
-    const target = prepared?.element ?? this.deepActiveElement(this.document) ?? this.document.body
-    if (!target) return this.unsupported('No key target is available', 'DOCUMENT_UNAVAILABLE')
+    const prepared = index === undefined ? this.prepareActiveKeyTarget() : await this.prepare(index, 'pressKey')
+    if ('result' in prepared) return prepared.result
+    const target = prepared.element
     target.focus?.({ preventScroll: true })
     const view = target.ownerDocument.defaultView
     const eventKey = key === 'Space' ? ' ' : key
@@ -136,9 +135,26 @@ export class DomActionExecutor {
     const down = target.dispatchEvent(new KeyboardEventType('keydown', init))
     const up = target.dispatchEvent(new KeyboardEventType('keyup', init))
     if (!down || !up) {
-      return this.dispatchedUnconfirmed('Keyboard input was dispatched but its effect was not confirmed', prepared?.evidence)
+      return this.dispatchedUnconfirmed('Keyboard input was dispatched but its effect was not confirmed', prepared.evidence)
     }
-    return this.succeeded([...(prepared?.evidence ?? []), { kind: 'event-dispatched' }])
+    return this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }])
+  }
+
+  private prepareActiveKeyTarget(): { element: HTMLElement, evidence: ExecutionEvidence[] } | { result: DomExecutorResult } {
+    const element = this.deepActiveElement(this.document)
+    if (!element || !element.isConnected) return { result: this.rejected('No attached key target is available', 'ELEMENT_NOT_ATTACHED') }
+    if (!this.observation.isVisible(element)) return { result: this.rejected('Key target is not visible', 'ELEMENT_NOT_VISIBLE') }
+    if (this.observation.isDisabled(element)) return { result: this.rejected('Key target is disabled', 'ELEMENT_DISABLED') }
+    if (!this.observation.isOnActiveSurface(element) || !this.hitTarget(element)) {
+      return { result: this.rejected('Key target is not on the active page surface', 'ELEMENT_NOT_INTERACTABLE') }
+    }
+    return {
+      element,
+      evidence: [
+        { kind: 'element-attached' }, { kind: 'element-visible' }, { kind: 'element-enabled' },
+        { kind: 'hit-test-contained' },
+      ],
+    }
   }
 
   private async prepare(index: number, action: 'click' | 'input' | 'select' | 'scroll' | 'focus' | 'pressKey'):
