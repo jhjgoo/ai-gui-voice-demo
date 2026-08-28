@@ -50,6 +50,7 @@ export class DomObservation {
   private unsupportedBoundaries = new WeakMap<HTMLElement, NonNullable<PageElement['unsupportedBoundary']>>()
   private sameOriginFrameHosts = new WeakSet<HTMLElement>()
   private frameParents = new WeakMap<Document, HTMLIFrameElement>()
+  private observedMutationRoots: Node[] = []
 
   constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
 
@@ -58,6 +59,12 @@ export class DomObservation {
     this.sameOriginFrameHosts = new WeakSet()
     this.frameParents = new WeakMap()
     const contexts = this.collectDocumentContexts()
+    const mutationRoots = new Set<Node>()
+    for (const context of contexts) {
+      mutationRoots.add(context.document)
+      for (const element of context.elements) mutationRoots.add(element.getRootNode?.() ?? context.document)
+    }
+    this.observedMutationRoots = [...mutationRoots]
     onDocumentsObserved?.(contexts.map(({ document }) => document))
     const allElements = contexts.flatMap((context) =>
       context.elements.map((element) => ({ context, documentKey: context.key, element })))
@@ -81,6 +88,8 @@ export class DomObservation {
   }
 
   elementAt(index: number): HTMLElement | undefined { return this.observed[index]?.element }
+
+  mutationRoots(): Node[] { return [...this.observedMutationRoots] }
 
   elementIndex(target: EventTarget | null): number | undefined {
     if (!target || typeof (target as Node).nodeType !== 'number') return undefined

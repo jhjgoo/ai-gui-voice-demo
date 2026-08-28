@@ -188,6 +188,7 @@ it('adds phase timing to a completed action only when Runtime debug is enabled',
   expect(logger.debug).toHaveBeenCalledWith('page.execute.succeeded', expect.objectContaining({
     timing: {
       dispatchMs: expect.any(Number),
+      settleMs: expect.any(Number),
       observeMs: expect.any(Number),
       effectCheckMs: expect.any(Number),
       totalMs: expect.any(Number),
@@ -365,6 +366,33 @@ it('returns unsupported with a fresh observation when a legacy controller throws
       failure: { code: 'DOCUMENT_UNAVAILABLE' },
       observation: { page: { pageRevision: 2 } },
     })
+})
+
+it('completes post-action settlement cleanup when dispatch throws', async () => {
+  const settle = vi.fn(async () => {})
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Throwing action', availableActions: ['click'],
+  }], {
+    beginPostActionSettle: () => settle,
+    clickElement: async () => { throw new Error('dispatch interrupted') },
+  }))
+  const target = (await runtime.observe()).elements[0]!.handle
+
+  await expect(runtime.execute({ type: 'click', target })).resolves.toMatchObject({ status: 'unsupported' })
+  expect(settle).toHaveBeenCalledOnce()
+})
+
+it('does not let settlement failure hide a completed dispatch', async () => {
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Settled action', availableActions: ['click'],
+  }], {
+    beginPostActionSettle: () => async () => { throw new Error('settlement unavailable') },
+  }))
+  const target = (await runtime.observe()).elements[0]!.handle
+
+  await expect(runtime.execute({ type: 'click', target })).resolves.toMatchObject({
+    status: 'succeeded', dispatch: 'sent',
+  })
 })
 
 it('replans every adapter primitive from the fresh Core observation', async () => {

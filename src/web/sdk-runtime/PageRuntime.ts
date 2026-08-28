@@ -7,6 +7,7 @@ import { executePageAdapterPlan, type PageAdapter } from './PageAdapter.js'
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
 type HighlightRect = { top: number, left: number, width: number, height: number }
 type ControllerFailureCode = PageActionFailureCode
+type PostActionSettle = () => Promise<void>
 type ControllerResult = {
   success: boolean
   status?: 'rejected' | 'blocked' | 'unsupported'
@@ -56,6 +57,7 @@ export type PageControllerPort = {
   highlightElement?(index: number): Promise<ControllerResult>
   getElementIndex?(target: EventTarget | null): number | undefined
   getElementDebugInfo?(index: number): Promise<unknown>
+  beginPostActionSettle?(): PostActionSettle
 }
 
 export type UserTakeoverFact = { pageRevision: number, target: { elementId: string, name?: string } }
@@ -66,6 +68,10 @@ type IndexedElement = { element: HTMLElement, snapshot: InteractiveElementSnapsh
 const isUnsafeControl = ({ tag, role, accessibleName, value, type }: SafetyDescriptor) =>
   (tag === 'input' && ['file', 'image'].includes(type?.toLowerCase() ?? ''))
   || ((tag === 'button' || tag === 'input') && type?.toLowerCase() === 'submit')
+
+const completePostActionSettle = async (settle: PostActionSettle | undefined): Promise<void> => {
+  try { await settle?.() } catch { /* Settlement evidence must not rewrite the dispatch outcome. */ }
+}
 
 class SameDocumentController implements PageControllerPort {
   private indexedElements: IndexedElement[] = []
@@ -181,6 +187,43 @@ class SameDocumentController implements PageControllerPort {
       } : undefined,
       outerHTML: (element.outerHTML ?? `<${element.tagName.toLowerCase()}>`).slice(0, 4_000),
     }
+  }
+
+  beginPostActionSettle(): PostActionSettle {
+    const view = this.document.defaultView
+    const Observer = view?.MutationObserver
+    if (!view || !Observer) return async () => {}
+    let lastMutationAt: number | undefined
+    const observer = new Observer(() => { lastMutationAt = view.performance.now() })
+    let observing = false
+    for (const root of this.domObservation.mutationRoots()) {
+      try {
+        observer.observe(root, { attributes: true, characterData: true, childList: true, subtree: true })
+        observing = true
+      } catch { /* Keep other observable roots available. */ }
+    }
+    if (!observing) {
+      observer.disconnect()
+      return async () => {}
+    }
+    let settlement: Promise<void> | undefined
+    return () => settlement ??= (async () => {
+      const quietWindowMs = 150
+      const maxSettleMs = 750
+      const startedAt = view.performance.now()
+      try {
+        await Promise.resolve()
+        while (lastMutationAt !== undefined) {
+          const now = view.performance.now()
+          const quietRemaining = quietWindowMs - (now - lastMutationAt)
+          const totalRemaining = maxSettleMs - (now - startedAt)
+          if (quietRemaining <= 0 || totalRemaining <= 0) return
+          await new Promise<void>((resolve) => view.setTimeout(resolve, Math.min(quietRemaining, totalRemaining)))
+        }
+      } finally {
+        observer.disconnect()
+      }
+    })()
   }
 
   private isVisible(element: HTMLElement): boolean {
@@ -357,10 +400,20 @@ export class PageRuntime {
     if (action.type === 'click' && isUnsafeControl(this.safetyByElementId.get(action.target.elementId) ?? { tag: '' })) {
       return this.logExecution(action, await this.observedResult('blocked', 'This action requires a user to complete it', [{ kind: 'user-takeover' }], { code: 'TRUSTED_ACTIVATION_REQUIRED' }), evidence)
     }
+    let settle: PostActionSettle | undefined
     try {
       const timingStart = this.logger.debugEnabled?.() ? performance.now() : undefined
+      const revisionBeforeDispatch = this.pageRevision
+      settle = this.controller.beginPostActionSettle?.()
       const result = await this.dispatch(action)
       const dispatchEndedAt = timingStart === undefined ? undefined : performance.now()
+      await completePostActionSettle(settle)
+      const settleEndedAt = timingStart === undefined ? undefined : performance.now()
+      if (this.pageRevision !== revisionBeforeDispatch && (result.success || result.dispatch === 'sent')) {
+        return this.logExecution(action, await this.uncertainResult(
+          'Page changed while the dispatched action was settling',
+        ), evidence)
+      }
       if (!result.success && result.dispatch !== 'sent') {
         const pageResult = result.status === 'blocked'
           ? await this.observedResult('blocked', result.message, result.evidence ?? [{ kind: 'preflight-rejected' }], result.failure)
@@ -379,11 +432,13 @@ export class PageRuntime {
         : 'not-observed' as const
         : result.effect
       const effectCheckEndedAt = timingStart === undefined ? undefined : performance.now()
-      const timing = timingStart === undefined || dispatchEndedAt === undefined || observeEndedAt === undefined || effectCheckEndedAt === undefined
+      const timing = timingStart === undefined || dispatchEndedAt === undefined || settleEndedAt === undefined
+        || observeEndedAt === undefined || effectCheckEndedAt === undefined
         ? undefined
         : {
             dispatchMs: dispatchEndedAt - timingStart,
-            observeMs: observeEndedAt - dispatchEndedAt,
+            settleMs: settleEndedAt - dispatchEndedAt,
+            observeMs: observeEndedAt - settleEndedAt,
             effectCheckMs: effectCheckEndedAt - observeEndedAt,
             totalMs: effectCheckEndedAt - timingStart,
           }
@@ -394,6 +449,7 @@ export class PageRuntime {
         evidence: result.evidence ?? [{ kind: 'event-dispatched' }],
       }, evidence, timing)
     } catch (error) {
+      await completePostActionSettle(settle)
       return this.logExecution(action, await this.observedResult(
         'unsupported',
         error instanceof Error ? error.message : 'Page action did not complete',
@@ -530,7 +586,7 @@ export class PageRuntime {
     action: RuntimePageAction,
     result: PageActionResult,
     evidence: unknown,
-    timing?: { dispatchMs: number, observeMs: number, effectCheckMs: number, totalMs: number },
+    timing?: { dispatchMs: number, settleMs: number, observeMs: number, effectCheckMs: number, totalMs: number },
   ): PageActionResult {
     const details = { action, evidence, result, ...(timing ? { timing } : {}) }
     if (result.status === 'succeeded') this.logger.debug('page.execute.succeeded', details)

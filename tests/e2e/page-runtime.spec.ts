@@ -474,6 +474,182 @@ test('preserves a partially overlapped inferred wrapper with a delegated click s
   expect(result.delegated).toBe('true')
 })
 
+test('settles asynchronous post-action mutations before returning a fresh observation', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const NativeMutationObserver = window.MutationObserver
+    let observers = 0
+    let disconnects = 0
+    class TrackingMutationObserver extends NativeMutationObserver {
+      constructor(callback: MutationCallback) {
+        super(callback)
+        observers += 1
+      }
+
+      override disconnect() {
+        disconnects += 1
+        super.disconnect()
+      }
+    }
+    window.MutationObserver = TrackingMutationObserver
+    try {
+      const surface = document.createElement('section')
+      const save = document.createElement('button')
+      save.setAttribute('aria-label', 'Save async item')
+      surface.append(save)
+      document.body.append(surface)
+      save.addEventListener('click', () => {
+        save.setAttribute('aria-busy', 'true')
+        window.setTimeout(() => {
+          surface.remove()
+          const next = document.createElement('button')
+          next.setAttribute('aria-label', 'Add another async item')
+          document.body.append(next)
+        }, 100)
+      })
+      const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+      const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+      const runtime = await createPageRuntime()
+      const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Save async item')!
+      const action = await runtime.execute({ type: 'click', target: target.handle })
+      return {
+        action,
+        observers,
+        disconnects,
+        hasNext: action.observation?.elements.some((element) => element.accessibleName === 'Add another async item'),
+      }
+    } finally {
+      window.MutationObserver = NativeMutationObserver
+    }
+  })
+
+  expect(result.action).toMatchObject({ status: 'succeeded' })
+  expect(result.hasNext).toBe(true)
+  expect(result.observers).toBe(1)
+  expect(result.disconnects).toBe(1)
+})
+
+test('settles asynchronous mutations inside an observed open shadow root', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const host = document.createElement('div')
+    const shadow = host.attachShadow({ mode: 'open' })
+    shadow.innerHTML = '<button aria-label="Start shadow update">Start</button>'
+    document.body.append(host)
+    const target = shadow.querySelector('button')!
+    target.addEventListener('click', () => {
+      target.setAttribute('aria-busy', 'true')
+      window.setTimeout(() => { shadow.innerHTML = '<button aria-label="Shadow settled result">Done</button>' }, 100)
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Start shadow update')!.handle
+    return runtime.execute({ type: 'click', target: handle })
+  })
+
+  expect(result).toMatchObject({ status: 'succeeded' })
+  expect(result.observation?.elements.some((element) => element.accessibleName === 'Shadow settled result')).toBe(true)
+})
+
+test('settles asynchronous mutations inside an observed same-origin frame', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    const frameDocument = frame.contentDocument!
+    frameDocument.body.innerHTML = '<button aria-label="Start frame update">Start</button>'
+    const target = frameDocument.querySelector('button')!
+    target.addEventListener('click', () => {
+      target.setAttribute('aria-busy', 'true')
+      window.setTimeout(() => { frameDocument.body.innerHTML = '<button aria-label="Frame settled result">Done</button>' }, 100)
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Start frame update')!.handle
+    return runtime.execute({ type: 'click', target: handle })
+  })
+
+  expect(result).toMatchObject({ status: 'succeeded' })
+  expect(result.observation?.elements.some((element) => element.accessibleName === 'Frame settled result')).toBe(true)
+})
+
+test('caps post-action settling when DOM mutations do not become quiet', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const target = document.createElement('button')
+    target.setAttribute('aria-label', 'Start continuous updates')
+    document.body.append(target)
+    let interval: number | undefined
+    target.addEventListener('click', () => {
+      target.dataset.tick = '0'
+      interval = window.setInterval(() => {
+        target.dataset.tick = String(Number(target.dataset.tick ?? '0') + 1)
+      }, 10)
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Start continuous updates')!.handle
+    const startedAt = performance.now()
+    const action = await runtime.execute({ type: 'click', target: handle })
+    const elapsed = performance.now() - startedAt
+    if (interval !== undefined) window.clearInterval(interval)
+    return { action, elapsed, ticks: Number(target.dataset.tick ?? '0') }
+  })
+
+  expect(result.action).toMatchObject({ status: 'succeeded' })
+  expect(result.ticks).toBeGreaterThan(5)
+  expect(result.elapsed).toBeGreaterThan(600)
+  expect(result.elapsed).toBeLessThan(1_000)
+})
+
+test('returns uncertain when user takeover invalidates the page during post-action settling', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const target = document.createElement('button')
+    target.setAttribute('aria-label', 'Start takeover boundary')
+    document.body.append(target)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    target.addEventListener('click', () => {
+      target.setAttribute('aria-busy', 'true')
+      window.setTimeout(() => runtime.invalidateForUserTakeover(target), 25)
+      window.setTimeout(() => target.remove(), 100)
+    })
+    const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Start takeover boundary')!.handle
+    return runtime.execute({ type: 'click', target: handle })
+  })
+
+  expect(result).toEqual({
+    status: 'uncertain',
+    message: 'Page changed while the dispatched action was settling',
+    observation: null,
+  })
+})
+
+test('does not wait for future mutations when dispatch produces no DOM mutation', async ({ page }) => {
+  await page.goto('/')
+  const changedBeforeReturn = await page.evaluate(async () => {
+    const target = document.createElement('button')
+    target.setAttribute('aria-label', 'Schedule later change')
+    document.body.append(target)
+    target.addEventListener('click', () => {
+      window.setTimeout(() => { target.dataset.lateChange = 'true' }, 100)
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Schedule later change')!.handle
+    await runtime.execute({ type: 'click', target: handle })
+    return target.dataset.lateChange === 'true'
+  })
+
+  expect(changedBeforeReturn).toBe(false)
+})
+
 test('does not infer clicks for repeated siblings with identical static text', async ({ page }) => {
   await page.goto('/')
   const observation = await page.evaluate<PageObservation>(async () => {
