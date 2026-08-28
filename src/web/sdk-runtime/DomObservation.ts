@@ -428,12 +428,15 @@ export class DomObservation {
     if (!parent) return false
     const role = element.getAttribute('role')
     const structure = this.directChildStructure(element)
+    const text = this.compact(element.textContent ?? '')
+    if (!text) return false
     const rect = element.getBoundingClientRect()
     return [...parent.children].some((candidate) => {
       const sibling = candidate as HTMLElement
+      const siblingText = this.compact(sibling.textContent ?? '')
       if (sibling === element || sibling.tagName !== element.tagName
         || sibling.getAttribute('role') !== role || !this.isVisible(sibling)
-        || !this.compact(sibling.textContent ?? '') || this.directChildStructure(sibling) !== structure) return false
+        || !siblingText || siblingText === text || this.directChildStructure(sibling) !== structure) return false
       const candidateRect = sibling.getBoundingClientRect()
       return this.similarLength(rect.width, candidateRect.width) && this.similarLength(rect.height, candidateRect.height)
     })

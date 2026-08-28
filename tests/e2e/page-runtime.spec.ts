@@ -263,6 +263,25 @@ test('uses pointer cursor and repeated siblings without requiring a scroll conta
   expect(named('Plain singleton')).toBeUndefined()
 })
 
+test('does not infer clicks for repeated siblings with identical static text', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const fixture = document.createElement('div')
+    fixture.style.cssText = 'position:fixed;left:20px;top:20px;z-index:1000'
+    fixture.innerHTML = [
+      '<div style="width:120px;height:24px">Repeated status</div>',
+      '<div style="width:120px;height:24px">  Repeated   status  </div>',
+    ].join('')
+    document.body.append(fixture)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  expect(observation.elements.some((element) =>
+    element.accessibleName === 'Repeated status' && element.availableActions?.includes('click') === true)).toBe(false)
+})
+
 test('infers repeated siblings in a same-origin frame without top-realm coupling', async ({ page }) => {
   await page.goto('/')
   const observation = await page.evaluate<PageObservation>(async () => {
