@@ -275,16 +275,8 @@ it('does not complete a virtual choose merely because input or scroll succeeded 
   expect(waits).toHaveLength(1)
 })
 
-it('rewrites adapter actions only when the complete target handle provenance matches', () => {
-  const current = structuredClone(observation)
-  current.elements = [{
-    handle: { documentId: 'document-current', observationId: 'observation-current', pageRevision: 7, elementId: 'same-id' },
-    tagName: 'div', role: 'textbox', accessibleName: '说明', availableActions: ['input'],
-  }]
-  const action = { type: 'input' as const, target: current.elements[0]!.handle, value: '高铁票' }
-  expect(demoPageAdapter.plan?.({ ...action, target: { ...action.target, observationId: 'observation-old' } }, current)).toBeUndefined()
-  expect(demoPageAdapter.plan?.({ ...action, target: { ...action.target, documentId: 'document-other' } }, current)).toBeUndefined()
-  expect(demoPageAdapter.plan?.(action, current)).toHaveLength(1)
+it('uses the native description target without a second adapter rewrite', () => {
+  expect(demoPageAdapter.plan).toBeUndefined()
 })
 
 it('completes a bare FormSession after exactly one public page synchronization', async () => {

@@ -94,14 +94,15 @@ test('adversarial save rebuilds the add-detail entry before the next detail', as
   await page.goto('/runtime?fixture=adversarial&adapter=demo')
 
   const addTile = page.getByText('添加费用明细', { exact: true })
-  await addTile.evaluate((element) => { element.setAttribute('data-observed-entry', 'first-detail') })
+  const firstAddTile = await addTile.elementHandle()
+  expect(firstAddTile).not.toBeNull()
   await addTile.click()
   await page.getByLabel('说明').fill('首条明细')
   await page.getByText('保存明细', { exact: true }).click()
 
   await expect(page.locator('[data-detail-overlay]')).toHaveCount(0)
   await expect(page.getByText('交通费 ·  ·  · 首条明细')).toBeVisible()
-  await expect(addTile).not.toHaveAttribute('data-observed-entry', 'first-detail')
+  expect(await firstAddTile!.evaluate((element) => element.isConnected)).toBe(false)
   await addTile.click()
   await expect(page.locator('[data-detail-overlay]')).toBeVisible()
 })
