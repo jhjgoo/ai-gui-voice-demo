@@ -282,6 +282,34 @@ test('infers repeated siblings in a same-origin frame without top-realm coupling
   })
 })
 
+test('inherits same-origin access for about:blank and srcdoc frames and preserves frame relations', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const blank = document.createElement('iframe')
+    blank.setAttribute('aria-label', 'Blank frame')
+    blank.src = 'about:blank'
+    document.body.append(blank)
+    blank.contentDocument!.body.innerHTML = '<button aria-label="Blank frame action">Blank</button>'
+    const srcdoc = document.createElement('iframe')
+    srcdoc.setAttribute('aria-label', 'Srcdoc frame')
+    srcdoc.srcdoc = '<button aria-label="Srcdoc frame action">Srcdoc</button>'
+    const loaded = new Promise<void>((resolve) => srcdoc.addEventListener('load', () => resolve(), { once: true }))
+    document.body.append(srcdoc)
+    await loaded
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+  const named = (name: string) => observation.elements.find((element) => element.accessibleName === name)!
+
+  expect(named('Blank frame')).toBeDefined()
+  expect(named('Srcdoc frame')).toBeDefined()
+  expect(named('Blank frame')).not.toHaveProperty('unsupportedBoundary')
+  expect(named('Srcdoc frame')).not.toHaveProperty('unsupportedBoundary')
+  expect(named('Blank frame action')).toMatchObject({ parentHandle: named('Blank frame').handle, relation: 'frame' })
+  expect(named('Srcdoc frame action')).toMatchObject({ parentHandle: named('Srcdoc frame').handle, relation: 'frame' })
+})
+
 test('keeps ARIA IDREF relations inside their originating open ShadowRoot', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {

@@ -58,7 +58,7 @@ export const pageElementSchema = z.object({
   role: z.string().min(1).optional(),
   accessibleName: z.string().min(1).optional(),
   parentHandle: elementHandleSchema.optional(),
-  relation: z.enum(['contains', 'owns', 'controls', 'labelled-by']).optional(),
+  relation: z.enum(['contains', 'owns', 'controls', 'labelled-by', 'frame']).optional(),
   unsupportedBoundary: z.object({
     code: z.enum(['CROSS_ORIGIN_FRAME', 'CLOSED_SHADOW_ROOT']),
   }).strict().optional(),

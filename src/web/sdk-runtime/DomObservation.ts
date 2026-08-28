@@ -38,11 +38,16 @@ export class DomObservation {
   private readonly stableIds = new WeakMap<HTMLElement, number>()
   private nextStableId = 0
   private observed: ObservedDomElement[] = []
-  private readonly unsupportedBoundaries = new WeakMap<HTMLElement, NonNullable<PageElement['unsupportedBoundary']>>()
+  private unsupportedBoundaries = new WeakMap<HTMLElement, NonNullable<PageElement['unsupportedBoundary']>>()
+  private sameOriginFrameHosts = new WeakSet<HTMLElement>()
+  private frameParents = new WeakMap<Document, HTMLIFrameElement>()
 
   constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
 
   observe(): ObservedDomElement[] {
+    this.unsupportedBoundaries = new WeakMap()
+    this.sameOriginFrameHosts = new WeakSet()
+    this.frameParents = new WeakMap()
     const documents = this.collectDocuments()
     const allElements = documents.flatMap(({ document, key }) =>
       this.collectComposedElements(document).map((element) => ({ document, documentKey: key, element })))
@@ -50,6 +55,7 @@ export class DomObservation {
       const surfaces = this.activeSurfaceRoots(document)
       if (this.unsupportedBoundaries.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
       if (this.isReachable(element, surfaces) && this.affordancesFor(element, document).length > 0) return true
+      if (this.sameOriginFrameHosts.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
       return structuralRoles.has(element.getAttribute('role') ?? '')
         && element.isConnected
         && !this.inRuntimeRoot(element)
@@ -186,12 +192,19 @@ export class DomObservation {
         try {
           const frame = element as HTMLIFrameElement
           const source = frame.getAttribute('src')
-          if (source && new URL(source, current.document.baseURI).origin !== current.document.location.origin) {
+          const sourceUrl = source ? new URL(source, current.document.baseURI) : undefined
+          const inheritsOrigin = frame.hasAttribute('srcdoc')
+            || sourceUrl?.protocol === 'about:' && ['blank', 'srcdoc'].includes(sourceUrl.pathname)
+          if (sourceUrl && !inheritsOrigin && sourceUrl.origin !== current.document.location.origin) {
             this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' })
             continue
           }
           const child = frame.contentDocument
-          if (child?.documentElement) documents.push({ document: child, key: `${current.key}/frame-${this.stableId(element)}` })
+          if (child?.documentElement) {
+            this.sameOriginFrameHosts.add(frame)
+            this.frameParents.set(child, frame)
+            documents.push({ document: child, key: `${current.key}/frame-${this.stableId(element)}` })
+          }
           else this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' })
         } catch { this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' }) }
       }
@@ -460,6 +473,9 @@ export class DomObservation {
       if (parentIndex !== undefined) return { parentIndex, relation: 'contains' }
       parent = this.composedParent(parent)
     }
+    const frame = this.frameParents.get(element.ownerDocument)
+    const frameIndex = frame ? indexByElement.get(frame) : undefined
+    if (frameIndex !== undefined) return { parentIndex: frameIndex, relation: 'frame' }
     return undefined
   }
 

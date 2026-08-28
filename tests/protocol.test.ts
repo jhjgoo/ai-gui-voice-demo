@@ -384,6 +384,26 @@ it('parses DOM-derived node relations, actions, and scroll facts', () => {
   })
 })
 
+it('parses a child-document handle related to its iframe host', () => {
+  const frame = {
+    documentId: 'doc-1', observationId: 'obs-1', pageRevision: 2, elementId: 'frame-1',
+  }
+  const child = { ...frame, documentId: 'doc-1:frame-1', elementId: 'child-1' }
+
+  const value = pageObservationSchema.parse({
+    ...observation,
+    elements: [
+      { handle: frame, tagName: 'iframe', accessibleName: 'Embedded content', availableActions: [] },
+      {
+        handle: child, tagName: 'button', accessibleName: 'Frame action', availableActions: ['click'],
+        parentHandle: frame, relation: 'frame',
+      },
+    ],
+  })
+
+  expect(value.elements[1]).toMatchObject({ parentHandle: frame, relation: 'frame' })
+})
+
 it('parses focus and target-aware scroll with generic expected effects', () => {
   const handle = {
     documentId: 'doc-1', observationId: 'obs-1', pageRevision: 2, elementId: 'target-1',
