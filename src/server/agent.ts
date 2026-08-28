@@ -32,9 +32,9 @@ export interface RunContext {
   waitingForUser: boolean
   latestObservation?: PageObservation
   handleTargets: Map<string, string>
+  recoverableSignatures: Set<string>
   recoverableFailures: Map<string, number>
   dispatchedSignatures: Set<string>
-  lastRecoverableFailure?: { key: string, count: number }
 }
 
 type RuntimeToolRequest = Extract<AgentEvent, { type: 'tool.request' }>['message']
@@ -104,10 +104,23 @@ const resultText = (result: unknown) => JSON.stringify(result)
 const isRecoverable = (result: PageActionResult): boolean =>
   result.status === 'rejected'
 
+const actionSignature = (action: RuntimePageAction, target: string, effectTarget = ''): string => {
+  const effect = action.expectedEffect ? effectSignature(action.expectedEffect, effectTarget) : ''
+  if (action.type === 'scroll') return `${action.type}:${target}:${action.direction}:${action.amount}:${effect}`
+  if (action.type === 'pressKey') return `${action.type}:${target}:${action.key}:${effect}`
+  return `${action.type}:${target}:${'value' in action ? action.value : ''}:${effect}`
+}
+
 const atomicActionSignature = (action: RuntimePageAction, target: string): string => {
   if (action.type === 'scroll') return `${action.type}:${target}:${action.direction}:${action.amount}`
   if (action.type === 'pressKey') return `${action.type}:${target}:${action.key}`
   return `${action.type}:${target}:${'value' in action ? action.value : ''}`
+}
+
+const effectSignature = (effect: NonNullable<RuntimePageAction['expectedEffect']>, target: string): string => {
+  if (effect.kind === 'state') return `${effect.kind}:${target}:${effect.key}:${effect.equals}`
+  if (effect.kind === 'value') return `${effect.kind}:${target}:${effect.equals}`
+  return `${effect.kind}:${target}:${effect.moved}`
 }
 
 const handleKey = (handle: PageObservation['elements'][number]['handle']): string =>
@@ -176,6 +189,7 @@ export class AgentCore {
       terminal: false,
       waitingForUser: false,
       handleTargets: new Map(),
+      recoverableSignatures: new Set(),
       recoverableFailures: new Map(),
       dispatchedSignatures: new Set(),
     }
@@ -247,6 +261,7 @@ export class AgentCore {
       terminal: false,
       waitingForUser: false,
       handleTargets: new Map(),
+      recoverableSignatures: new Set(),
       recoverableFailures: new Map(),
       dispatchedSignatures: new Set(),
     }
@@ -482,6 +497,11 @@ export class AgentCore {
         })
       }
       const target = logicalTarget(context, action)
+      const expectedEffect = action.expectedEffect
+      const effectTarget = expectedEffect && 'target' in expectedEffect && expectedEffect.target
+        ? context.handleTargets.get(handleKey(expectedEffect.target)) ?? `element:${expectedEffect.target.elementId}`
+        : ''
+      const signature = actionSignature(action, target, effectTarget)
       const atomicSignature = atomicActionSignature(action, target)
       if (context.dispatchedSignatures.has(atomicSignature)) {
         this.activity(context, `已停止重复操作\n未执行：${progress.completed}；上次动作已派发`)
@@ -489,6 +509,14 @@ export class AgentCore {
           status: 'rejected', message: '相同原子动作已经派发，不能自动重放', duplicate: true,
           dispatch: 'not-sent', effect: 'not-applicable', evidence: [{ kind: 'preflight-rejected' }],
           observation: context.latestObservation,
+        })
+      }
+      if (context.recoverableSignatures.has(signature)) {
+        this.activity(context, `已停止重复操作\n未执行：${progress.completed}；请根据当前页面信息采用不同恢复策略`)
+        return resultText({
+          status: 'rejected', message: '相同恢复动作已拒绝；请根据当前观察采用不同策略', duplicate: true,
+          dispatch: 'not-sent', effect: 'not-applicable', failure: { code: 'ACTION_NOT_AVAILABLE' },
+          evidence: [{ kind: 'preflight-rejected' }], observation: context.latestObservation,
         })
       }
       const affordance = observedTarget?.affordances?.find(({ action: available }) => available === action.type)
@@ -509,14 +537,11 @@ export class AgentCore {
         this.activity(context, `未完成：${progress.completed}\n${result.message}`)
       }
       if (isRecoverable(result as PageActionResult) && result.status === 'rejected') {
-        const failureKey = `${target}:${action.type}:${result.failure.code}`
-        const failures = context.lastRecoverableFailure?.key === failureKey
-          ? context.lastRecoverableFailure.count + 1 : 1
-        context.lastRecoverableFailure = { key: failureKey, count: failures }
+        context.recoverableSignatures.add(signature)
+        const failureKey = `${target}:${result.failure.code}`
+        const failures = (context.recoverableFailures.get(failureKey) ?? 0) + 1
         context.recoverableFailures.set(failureKey, failures)
-        if (failures >= 2) this.waitForUser(context, '页面连续拒绝同一操作，已停止自动操作，请用户检查后继续')
-      } else {
-        context.lastRecoverableFailure = undefined
+        if (failures >= 2) this.waitForUser(context, '页面拒绝同一失败原因下的不同恢复策略，已停止自动操作，请用户检查后继续')
       }
       return resultText(result)
     }), {

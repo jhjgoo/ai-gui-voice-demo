@@ -1703,7 +1703,7 @@ it('does not replay a dispatched action when only its expected-effect target cha
   expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
 })
 
-it('sends the second same logical recovery attempt so its failure can accumulate', async () => {
+it('rejects the exact same recovery action locally without a second gateway execution', async () => {
   const first = selectObservation('observation-1')
   const refreshed = selectObservation('observation-2')
   const baseUrl = await start({
@@ -1719,7 +1719,7 @@ it('sends the second same logical recovery attempt so its failure can accumulate
       }, id: 'duplicate-action' }],
       [],
     ] }),
-    toolTimeoutMs: 1_000,
+    toolTimeoutMs: 50,
   })
   const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
     method: 'POST',
@@ -1737,17 +1737,9 @@ it('sends the second same logical recovery attempt so its failure can accumulate
     failure: { code: 'OPTION_NOT_AVAILABLE' },
     observation: refreshed,
   })).toMatchObject({ status: 204 })
-  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
-  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
-    status: 'rejected',
-    message: '页面再次拒绝选择',
-    failure: { code: 'OPTION_NOT_AVAILABLE' },
-    observation: selectObservation('observation-3'),
-  })).toMatchObject({ status: 204 })
-
   await done
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
-  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
 })
 
 it('does not send a stale old-handle recovery action to the page gateway twice', async () => {
@@ -1824,7 +1816,7 @@ it('keeps same-name controls distinct when tracking recovered Agent actions', as
   expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
 })
 
-it('waits for the user after two recoverable failures on one logical Agent target', async () => {
+it('waits for the user after two different recovery strategies fail with one cause', async () => {
   const first = selectObservation('observation-1')
   const second = selectObservation('observation-2')
   const baseUrl = await start({
@@ -1835,7 +1827,10 @@ it('waits for the user after two recoverable failures on one logical Agent targe
         reason: '测试第一次恢复失败。',
       }, id: 'recover-one' }],
       [{ name: 'execute_page_action', args: {
-        action: { type: 'select', target: second.elements[1]!.handle, value: 'bad-one' },
+        action: {
+          type: 'click', target: second.elements[1]!.handle,
+          expectedEffect: { kind: 'state', target: second.elements[1]!.handle, key: 'expanded', equals: true },
+        },
         reason: '测试第二次恢复失败。',
       }, id: 'recover-two' }],
       [],
