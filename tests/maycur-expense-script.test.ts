@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { createMaycurExpenseScript } from '../src/demo/maycur-expense-script.js'
 import { compileDemoTask } from '../src/demo/demo-task-compiler.js'
 import { executePageIntent } from '../src/demo/page-intent.js'
+import { demoPageAdapter } from '../src/web/demo-adapter/DemoPageAdapter.js'
 import type { FormSession } from '../src/demo/maycur-form-session.js'
 import type { PageActionResult, PageObservation, RuntimePageAction } from '../src/shared/page-protocol.js'
 
@@ -176,4 +177,82 @@ it('actively observes when an intent has no fresh observation from a previous pr
 
   expect(result.completed).toBe(true)
   expect(observeCount).toBe(1)
+})
+
+it('does not complete choose after opening when the option only appears in the next fresh observation', async () => {
+  const initial = structuredClone(observation)
+  initial.elements = [{
+    handle: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'entity' },
+    tagName: 'div', role: 'combobox', accessibleName: '法人实体', availableActions: ['click'],
+  }]
+  const opened = structuredClone(initial)
+  opened.page.observationId = 'observation-2'
+  opened.page.pageRevision = 2
+  opened.elements[0]!.handle.observationId = 'observation-2'
+  opened.elements[0]!.handle.pageRevision = 2
+  const optionVisible = structuredClone(opened)
+  optionVisible.page.observationId = 'observation-3'
+  optionVisible.page.pageRevision = 3
+  optionVisible.elements.push({
+    handle: { documentId: 'document-1', observationId: 'observation-3', pageRevision: 3, elementId: 'option' },
+    tagName: 'div', role: 'option', accessibleName: '每刻科技', availableActions: ['click'],
+  })
+  const actions: RuntimePageAction[] = []
+  let observeCount = 0
+  const waits: string[] = []
+  const result = await executePageIntent({ kind: 'choose', label: '法人实体', value: '每刻科技' }, {
+    observe: async () => { observeCount += 1; return optionVisible },
+    execute: async (action) => {
+      actions.push(action)
+      return succeeded(actions.length === 1 ? opened : optionVisible)
+    },
+    waitForUser: (message) => { waits.push(message) },
+  }, initial)
+
+  expect(result.completed).toBe(true)
+  expect(observeCount).toBe(1)
+  expect(actions).toHaveLength(2)
+  expect('target' in actions[1]! ? actions[1].target?.observationId : undefined).toBe('observation-3')
+  expect(waits).toEqual([])
+})
+
+it('does not complete a virtual choose merely because input or scroll succeeded without the option', async () => {
+  const initial = structuredClone(observation)
+  initial.elements = [{
+    handle: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'project-input' },
+    tagName: 'input', role: 'textbox', accessibleName: '项目', availableActions: ['input'],
+  }]
+  const virtual = structuredClone(initial)
+  virtual.page.observationId = 'observation-2'
+  virtual.page.pageRevision = 2
+  virtual.elements[0]!.handle.observationId = 'observation-2'
+  virtual.elements[0]!.handle.pageRevision = 2
+  virtual.elements.push({
+    handle: { documentId: 'document-1', observationId: 'observation-2', pageRevision: 2, elementId: 'virtual-list' },
+    tagName: 'div', accessibleName: '项目候选', availableActions: ['scroll'],
+    scroll: { x: false, y: true, atStart: true, atEnd: false },
+  })
+  const actions: RuntimePageAction[] = []
+  const waits: string[] = []
+  const result = await executePageIntent({ kind: 'choose', label: '项目', value: '窗口外项目' }, {
+    observe: async () => virtual,
+    execute: async (action) => { actions.push(action); return succeeded(virtual) },
+    waitForUser: (message) => { waits.push(message) },
+  }, initial)
+
+  expect(actions.some(({ type }) => type === 'scroll')).toBe(true)
+  expect(result.completed).toBe(false)
+  expect(waits).toHaveLength(1)
+})
+
+it('rewrites adapter actions only when the complete target handle provenance matches', () => {
+  const current = structuredClone(observation)
+  current.elements = [{
+    handle: { documentId: 'document-current', observationId: 'observation-current', pageRevision: 7, elementId: 'same-id' },
+    tagName: 'div', role: 'textbox', accessibleName: '说明', availableActions: ['input'],
+  }]
+  const action = { type: 'input' as const, target: current.elements[0]!.handle, value: '高铁票' }
+  expect(demoPageAdapter.plan?.({ ...action, target: { ...action.target, observationId: 'observation-old' } }, current)).toBeUndefined()
+  expect(demoPageAdapter.plan?.({ ...action, target: { ...action.target, documentId: 'document-other' } }, current)).toBeUndefined()
+  expect(demoPageAdapter.plan?.(action, current)).toHaveLength(1)
 })

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import './expense-form.css'
 import {
   expenseFormReducer,
@@ -16,16 +16,41 @@ declare global {
 export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture?: FixtureKind; adapter?: 'off' | 'demo' }) {
   const [state, dispatch] = useReducer(expenseFormReducer, initialExpenseFormState)
   const [detail, setDetail] = useState<ExpenseDetail>({ type: '交通费', date: '', amount: '', description: '' })
+  const saveTimeoutRef = useRef<number | undefined>(undefined)
+  const detailGenerationRef = useRef(0)
   useEffect(() => {
     window.__DEMO_ACCEPTANCE_STATE__ = structuredClone(state)
   }, [state])
+  useEffect(() => () => {
+    if (saveTimeoutRef.current !== undefined) window.clearTimeout(saveTimeoutRef.current)
+  }, [])
+  const clearPendingSave = () => {
+    if (saveTimeoutRef.current !== undefined) window.clearTimeout(saveTimeoutRef.current)
+    saveTimeoutRef.current = undefined
+  }
+  const openAdversarialDetail = () => {
+    detailGenerationRef.current += 1
+    clearPendingSave()
+    dispatch({ type: 'open-detail' })
+  }
+  const cancelAdversarialDetail = () => {
+    detailGenerationRef.current += 1
+    clearPendingSave()
+    dispatch({ type: 'close-detail' })
+  }
   const saveDetail = () => {
     dispatch({ type: 'save-detail', detail })
     setDetail({ type: '交通费', date: '', amount: '', description: '' })
   }
   const saveAdversarialDetail = (savedDetail: ExpenseDetail) => {
+    clearPendingSave()
+    const generation = detailGenerationRef.current
     dispatch({ type: 'start-save' })
-    window.setTimeout(() => dispatch({ type: 'save-detail', detail: savedDetail }), 100)
+    saveTimeoutRef.current = window.setTimeout(() => {
+      if (generation !== detailGenerationRef.current) return
+      saveTimeoutRef.current = undefined
+      dispatch({ type: 'save-detail', detail: savedDetail })
+    }, 100)
   }
 
   return (
@@ -44,14 +69,14 @@ export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture
         <section className="expense-form__details" aria-label="费用明细列表">
           <h2>费用明细</h2>
           {fixture === 'adversarial'
-            ? <div className="add-detail-tile" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</div>
+            ? <div className="add-detail-tile" onClick={openAdversarialDetail}>添加费用明细</div>
             : <button type="button" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</button>}
           <ul>{state.details.map((item, index) => <li key={`${item.description}-${index}`}>{item.type} · {item.date} · {item.amount} · {item.description}</li>)}</ul>
         </section>
         <button type="submit">提交报销单</button>
         {state.submitted && <p>已提交报销单</p>}
       </form>
-      {state.detailOpen && fixture === 'adversarial' && <AdversarialDetailModal saving={state.saving} onClose={() => dispatch({ type: 'close-detail' })} onSave={saveAdversarialDetail} />}
+      {state.detailOpen && fixture === 'adversarial' && <AdversarialDetailModal saving={state.saving} onClose={cancelAdversarialDetail} onSave={saveAdversarialDetail} />}
       {state.detailOpen && fixture === 'baseline' && (
         <dialog className="expense-form__dialog" open aria-modal="true" aria-labelledby="expense-detail-title" role="dialog">
           <form onSubmit={(event) => { event.preventDefault(); saveDetail() }}>

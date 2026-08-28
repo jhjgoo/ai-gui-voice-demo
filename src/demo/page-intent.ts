@@ -48,6 +48,7 @@ export async function executePageIntent(intent: PageIntent, port: PageIntentPort
       ? undefined
       : observation.elements.find((element) => element.accessibleName === intent.value && actionsOf(element).includes('click'))
     let outcome: Awaited<ReturnType<typeof dispatch>> | undefined
+    let chooseCompleted = false
 
     if (intent.kind === 'activate' && target) {
       const actions = actionsOf(target)
@@ -59,30 +60,49 @@ export async function executePageIntent(intent: PageIntent, port: PageIntentPort
     } else if (intent.kind === 'choose') {
       if (target && actionsOf(target).includes('select')) {
         outcome = await dispatch({ type: 'select', target: target.handle, value: intent.value })
+        chooseCompleted = outcome.result.status === 'succeeded'
       } else if (valueTarget && actionsOf(valueTarget).includes('click')) {
         outcome = await dispatch({ type: 'click', target: valueTarget.handle })
-      } else if (target?.role === 'combobox' && actionsOf(target).includes('click')) {
-        outcome = await dispatch({ type: 'click', target: target.handle })
-        observation = outcome.observation
-        const option = named(observation, intent.value)
-        if (outcome.result.status === 'succeeded' && option && actionsOf(option).includes('click')) outcome = await dispatch({ type: 'click', target: option.handle })
-      } else if (target && actionsOf(target).includes('input')) {
-        outcome = await dispatch({ type: 'input', target: target.handle, value: intent.value })
-        observation = outcome.observation
-        const option = named(observation, intent.value)
-        if (outcome.result.status === 'succeeded' && option && actionsOf(option).includes('click')) outcome = await dispatch({ type: 'click', target: option.handle })
-      } else if (target && actionsOf(target).includes('click')) {
-        outcome = await dispatch({ type: 'click', target: target.handle })
-        observation = outcome.observation
-        const option = named(observation, intent.value)
-        if (outcome.result.status === 'succeeded' && option && actionsOf(option).includes('click')) outcome = await dispatch({ type: 'click', target: option.handle })
+        chooseCompleted = outcome.result.status === 'succeeded'
+      } else {
+        const revealAction: RuntimePageAction | undefined = target?.role === 'combobox' && actionsOf(target).includes('click')
+          ? { type: 'click', target: target.handle }
+          : target && actionsOf(target).includes('input')
+            ? { type: 'input', target: target.handle, value: intent.value }
+            : target && actionsOf(target).includes('click')
+              ? { type: 'click', target: target.handle }
+              : undefined
+        if (revealAction) {
+          outcome = await dispatch(revealAction)
+          observation = outcome.observation
+          if (outcome.result.status === 'succeeded') {
+            let option = observation.elements.find((element) => element.accessibleName === intent.value && actionsOf(element).includes('click'))
+            if (!option) {
+              const scrollTarget = observation.elements.find((element) => actionsOf(element).includes('scroll') && element.scroll?.y && !element.scroll.atEnd)
+              if (scrollTarget) {
+                outcome = await dispatch({ type: 'scroll', target: scrollTarget.handle, direction: 'down', amount: 320 })
+                observation = outcome.observation
+                if (outcome.result.status === 'succeeded') option = observation.elements.find((element) => element.accessibleName === intent.value && actionsOf(element).includes('click'))
+              }
+            }
+            if (option) {
+              outcome = await dispatch({ type: 'click', target: option.handle })
+              chooseCompleted = outcome.result.status === 'succeeded'
+            }
+          }
+        }
       }
     }
 
     if (outcome) latestObservation = outcome.observation
-    if (outcome?.result.status === 'succeeded') return { completed: true, observation: outcome.observation }
+    if (intent.kind === 'choose' ? chooseCompleted : outcome?.result.status === 'succeeded') {
+      return { completed: true, observation: outcome!.observation }
+    }
     const scrollTarget = observation.elements.find((element) => actionsOf(element).includes('scroll') && element.scroll?.y && !element.scroll.atEnd)
-    if (!outcome && scrollTarget) await dispatch({ type: 'scroll', target: scrollTarget.handle, direction: 'down', amount: 320 })
+    if (!outcome && scrollTarget) {
+      const scrollOutcome = await dispatch({ type: 'scroll', target: scrollTarget.handle, direction: 'down', amount: 320 })
+      latestObservation = scrollOutcome.observation
+    }
     } catch {
       continue
     }

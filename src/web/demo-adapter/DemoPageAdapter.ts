@@ -1,9 +1,14 @@
-import type { Affordance, PageElement } from '../../shared/page-protocol.js'
+import type { Affordance, ElementHandle, PageElement } from '../../shared/page-protocol.js'
 import type { PageAdapter, PageAdapterSupplement } from '../sdk-runtime/PageAdapter.js'
 import { descriptionDriver } from './component-drivers.js'
 
 const clickAffordance: Affordance = { action: 'click', source: 'declared', evidence: [{ kind: 'named-local-boundary' }] }
 const inputAffordance: Affordance = { action: 'input', source: 'declared', evidence: [{ kind: 'named-local-boundary' }] }
+
+const sameHandle = (left: ElementHandle, right: ElementHandle) => left.documentId === right.documentId
+  && left.observationId === right.observationId
+  && left.pageRevision === right.pageRevision
+  && left.elementId === right.elementId
 
 const isAdversarialElement = (element: Element) => Boolean(
   element.closest('[data-demo-fixture="adversarial"]')
@@ -28,7 +33,7 @@ export const demoPageAdapter: PageAdapter = {
   plan(action, observation) {
     const actionTarget = 'target' in action ? action.target : undefined
     const logicalTarget = actionTarget
-      ? observation.elements.find(({ handle }) => handle.elementId === actionTarget.elementId)
+      ? observation.elements.find(({ handle }) => sameHandle(handle, actionTarget))
       : undefined
     return logicalTarget ? descriptionDriver(action, logicalTarget as PageElement) : undefined
   },

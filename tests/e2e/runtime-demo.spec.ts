@@ -90,6 +90,37 @@ test('adversarial detail modal saves normalized complex-field values without sub
   }))
 })
 
+test('adversarial pending save is cancelled without appending a detail', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await page.getByText('添加费用明细', { exact: true }).click()
+  await page.getByLabel('说明').fill('应取消的旧明细')
+  await page.getByText('保存明细', { exact: true }).click()
+  await expect(page.getByText('保存中…', { exact: true })).toBeVisible()
+  await page.getByText('取消', { exact: true }).click()
+  await page.waitForTimeout(180)
+
+  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
+    details: [], detailOpen: false, saving: false,
+  }))
+})
+
+test('cancelled save cannot cross a newly opened modal generation', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await page.getByText('添加费用明细', { exact: true }).click()
+  await page.getByLabel('说明').fill('旧 generation')
+  await page.getByText('保存明细', { exact: true }).click()
+  await page.getByText('取消', { exact: true }).click()
+  await page.getByText('添加费用明细', { exact: true }).click()
+  await page.getByLabel('说明').fill('新 generation')
+  await page.waitForTimeout(180)
+
+  await expect(page.locator('[data-detail-overlay]')).toBeVisible()
+  await expect(page.getByLabel('说明')).toHaveText('新 generation')
+  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
+    details: [], detailOpen: true, saving: false,
+  }))
+})
+
 test('demo adapter is loaded only for the trusted adversarial adapter route', async ({ page }) => {
   await page.goto('/runtime?fixture=adversarial&adapter=off')
   await expect(page.locator('html[data-demo-adapter-loaded]')).toHaveCount(0)
