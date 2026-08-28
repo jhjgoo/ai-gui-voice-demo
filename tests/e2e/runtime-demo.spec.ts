@@ -1,0 +1,121 @@
+import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+test.use({ channel: process.env.PLAYWRIGHT_CHANNEL })
+
+type AcceptanceState = {
+  title: string
+  legalEntity: string
+  department: string
+  project: string
+  currency: string
+  details: Array<{ type: string; date: string; amount: string; description: string }>
+  detailOpen: boolean
+  submitted: boolean
+  validationErrors: string[]
+}
+
+const acceptanceState = (page: import('@playwright/test').Page) => page.evaluate(() => (
+  (window as typeof window & { __DEMO_ACCEPTANCE_STATE__?: AcceptanceState }).__DEMO_ACCEPTANCE_STATE__
+))
+
+test('runtime fixture URL selects a shared initial acceptance contract', async ({ page }) => {
+  await page.goto('/runtime?fixture=baseline&adapter=off')
+  await expect(page.getByText('baseline · adapter off')).toBeVisible()
+  const baseline = await acceptanceState(page)
+
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await expect(page.getByText('adversarial · adapter off')).toBeVisible()
+  expect(await acceptanceState(page)).toEqual(baseline)
+  expect(baseline).toEqual({
+    title: '', legalEntity: '每刻科技', department: '华东销售部', project: '客户 A 交付项目', currency: '人民币',
+    details: [], detailOpen: false, submitted: false, validationErrors: [],
+  })
+})
+
+test('runtime defaults to the adversarial fixture with its adapter off', async ({ page }) => {
+  await page.goto('/runtime')
+  await expect(page.getByText('adversarial · adapter off')).toBeVisible()
+})
+
+const fixtureFormSession = readFileSync(resolve(process.cwd(), 'fixtures/form-session.json'), 'utf8')
+
+const scriptedFormSession = () => {
+  const session = JSON.parse(fixtureFormSession)
+  session.sessionId = 'runtime-demo-scripted-session'
+  return JSON.stringify(session)
+}
+
+test('runtime demo keeps the bookmarklet collapsed, pre-fills both modes, and sends selected agent execution options', async ({ page }) => {
+  const sentFrames: unknown[] = []
+  let runtimeSockets = 0
+  page.on('websocket', (socket) => {
+    if (!socket.url().endsWith('/runtime')) return
+    runtimeSockets += 1
+    socket.on('framesent', (event) => {
+      if (typeof event.payload !== 'string') return
+      sentFrames.push(JSON.parse(event.payload))
+    })
+  })
+
+  await page.goto('/runtime')
+  await expect(page).toHaveTitle('书签 Runtime 验收')
+
+  const runtime = page.locator('[data-maycur-ai-runtime="true"]')
+  await expect(runtime).toHaveCount(1)
+  await expect(runtime.getByRole('button', { name: '打开 AI 协作' })).toBeVisible()
+  await expect(runtime.locator('[data-maycur-ai-panel="true"]')).toHaveCount(0)
+  expect(runtimeSockets).toBe(0)
+
+  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+  await expect(runtime.getByLabel('脚本 JSON')).not.toHaveValue('')
+  await runtime.getByLabel('执行模式').selectOption('agent')
+  await runtime.getByLabel('模型').selectOption('deepseek-v4-flash')
+  await runtime.getByLabel('启用思考').check()
+  await expect(runtime.getByLabel('任务描述')).not.toHaveValue('')
+  await runtime.getByLabel('任务描述').fill('填写客户拜访费用报销单')
+  await runtime.getByRole('button', { name: '开始执行' }).click()
+
+  await expect.poll(() => sentFrames.find((frame) => (
+    typeof frame === 'object' && frame !== null && (frame as { type?: unknown }).type === 'run.start'
+  ))).toEqual(expect.objectContaining({
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: true, taskInput: '填写客户拜访费用报销单',
+  }))
+  await expect(runtime.getByText('协作任务：填写客户拜访费用报销单')).toBeVisible()
+})
+
+test('runtime demo completes the scripted fixture and preserves ready state after closing the panel', async ({ page }) => {
+  test.setTimeout(30_000)
+  await page.goto('/runtime')
+
+  const runtime = page.locator('[data-maycur-ai-runtime="true"]')
+  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+  await runtime.getByLabel('脚本 JSON').fill(scriptedFormSession())
+  await runtime.getByRole('button', { name: '开始执行' }).click()
+
+  await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible({ timeout: 30_000 })
+  await expect(runtime.getByRole('button', { name: '接收并执行' })).toHaveCount(0)
+  await expect(runtime.getByText('已理解任务')).toBeVisible()
+  await expect(runtime.getByText('正在操作：费用明细 1/2')).toBeVisible()
+  await expect(runtime.locator('[data-activity-feed="true"]').getByText('已完成填写', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('报销标题')).toHaveValue('上海客户交流差旅报销')
+  await expect(page.getByLabel('法人实体')).toHaveValue('每刻科技')
+  await expect(page.getByLabel('费用承担部门')).toHaveValue('华东销售部')
+  await expect(page.getByLabel('项目')).toHaveValue('客户 A 交付项目')
+  await expect(page.getByLabel('币种')).toHaveValue('人民币')
+  await expect(page.getByText('交通费 · 2026-08-12 · 268 · 高铁票')).toBeVisible()
+  await expect(page.getByText('餐饮费 · 2026-08-13 · 186 · 客户工作餐')).toBeVisible()
+  await expect(page.getByText('已提交报销单')).toHaveCount(0)
+
+  await runtime.getByRole('button', { name: '关闭 AI 协作' }).click()
+  await expect(runtime.getByRole('button', { name: '打开 AI 协作' })).toBeVisible()
+  await expect(runtime.locator('[data-maycur-ai-panel="true"]')).toHaveCount(0)
+  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+  await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible()
+})
+
+test('default host page does not inject the runtime', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('[data-maycur-ai-runtime="true"]')).toHaveCount(0)
+})
