@@ -746,6 +746,82 @@ const resultFor = (request: ToolMessage): ToolMessage => {
   throw new Error('Only tool requests are expected from AgentCore')
 }
 
+type ToolResultResponder = (request: ToolMessage) => ToolMessage
+
+const createScriptedResultResponder = (formSession: FormSession = session): ToolResultResponder => {
+  let observationSequence = 0
+  let modalOpen = false
+  let savedRows = 0
+  let latestObservation: PageObservation | undefined
+  const modalElementNames = new Set(['类型', '日期', '金额', '说明', '保存明细'])
+  const rowLabels = formSession.subforms[0]!.rows.map((row) => {
+    const value = (fieldCode: string) => String(row.fields.find((field) => field.fieldCode === fieldCode)?.value ?? '')
+    return `${value('expense_type')} · ${value('expense_date')} · ${value('amount')} · ${value('description')}`
+  })
+  const freshObservation = (): PageObservation => {
+    observationSequence += 1
+    const next = observation(`observation-${observationSequence}`)
+    next.page.pageRevision = observationSequence
+    next.elements = next.elements
+      .filter((element) => modalOpen || !modalElementNames.has(element.accessibleName ?? ''))
+      .map((element) => ({
+        ...element,
+        handle: { ...element.handle, pageRevision: observationSequence },
+      }))
+    const visibleRows = rowLabels.slice(0, savedRows)
+    next.elements.push(...visibleRows.map((label, index) => ({
+      handle: {
+        documentId: next.page.documentId,
+        observationId: next.page.observationId,
+        pageRevision: next.page.pageRevision,
+        elementId: `saved-row-${index}`,
+      },
+      tagName: 'div', role: 'row', accessibleName: label,
+      affordances: [], availableActions: [],
+    })))
+    next.content = ['费用报销单', ...visibleRows].join('\n')
+    latestObservation = next
+    return next
+  }
+  return (request) => {
+    if (request.type === 'page.observe.request') {
+      return {
+        protocolVersion: 1, sessionId: request.sessionId, requestId: request.requestId,
+        type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: freshObservation() } },
+      }
+    }
+    if (request.type === 'page.execute.request') {
+      const { action } = request.payload
+      const targetName = action.target
+        ? latestObservation?.elements.find((element) => (
+          element.handle.elementId === action.target!.elementId
+          && element.handle.observationId === action.target!.observationId
+        ))?.accessibleName
+        : undefined
+      const submit = action.type === 'click' && targetName === '提交报销单'
+      if (!submit && action.type === 'click' && targetName === '添加费用明细') modalOpen = true
+      if (!submit && action.type === 'click' && targetName === '保存明细') {
+        savedRows = Math.min(savedRows + 1, rowLabels.length)
+        modalOpen = false
+      }
+      return {
+        protocolVersion: 1, sessionId: request.sessionId, requestId: request.requestId,
+        type: 'page.execute.result',
+        payload: { result: submit
+          ? {
+            status: 'blocked', message: '提交必须由用户完成', dispatch: 'not-sent', effect: 'not-applicable',
+            evidence: [{ kind: 'preflight-rejected' }], observation: freshObservation(),
+          }
+          : {
+            status: 'succeeded', message: '已完成', dispatch: 'sent', effect: 'not-applicable',
+            evidence: [{ kind: 'event-dispatched' }], observation: freshObservation(),
+          } },
+      }
+    }
+    throw new Error('Only tool requests are expected from AgentCore')
+  }
+}
+
 const waitFor = async (predicate: () => boolean, timeoutMs = 1_000) => {
   const deadline = Date.now() + timeoutMs
   while (!predicate()) {
@@ -773,12 +849,12 @@ const streamEvents = (response: Response) => {
   return { events, done }
 }
 
-const postResult = (baseUrl: string, message: ToolMessage) => fetch(
+const postResult = (baseUrl: string, message: ToolMessage, respond: ToolResultResponder = resultFor) => fetch(
   `${baseUrl}/api/sessions/${session.sessionId}/tool-results`,
   {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(resultFor(message)),
+    body: JSON.stringify(respond(message)),
   },
 )
 
@@ -808,9 +884,9 @@ const postToolResult = (baseUrl: string, request: ToolMessage, result: unknown) 
   })
 }
 
-const runtimeResultFor = (request: Record<string, unknown>) => {
+const runtimeResultFor = (request: Record<string, unknown>, respond: ToolResultResponder = resultFor) => {
   const command = (request.payload as { command: { type: string, payload: unknown } }).command
-  const result = resultFor({
+  const result = respond({
     protocolVersion: 1,
     sessionId: request.sessionId as string,
     requestId: request.requestId as string,
@@ -840,10 +916,11 @@ it('keeps the M1 SSE harness compatible with a bare FormSession', async () => {
   expect(response.headers.get('content-type')).toContain('text/event-stream')
 
   const { events, done } = streamEvents(response)
+  const respond = createScriptedResultResponder()
   for (let completed = 0; completed < 18; completed += 1) {
     await waitFor(() => events.filter((event) => event.type === 'tool.request').length > completed)
     const request = events.filter((event) => event.type === 'tool.request')[completed]!.message!
-    expect((await postResult(baseUrl, request)).status).toBe(204)
+    expect((await postResult(baseUrl, request, respond)).status).toBe(204)
   }
   await done
 
@@ -900,6 +977,7 @@ it('releases the Runtime channel binding after a normal task completion', async 
   })
   const { socket, messages } = await runtimeClient(baseUrl)
   try {
+    const respond = createScriptedResultResponder()
     const offered = await startRuntimeRun(baseUrl, socket, messages, 'page-complete')
     socket.send(JSON.stringify({
       protocolVersion: 3, messageId: 'complete-accept', type: 'task.accepted', taskId: offered.taskId, pageId: 'page-complete',
@@ -908,7 +986,7 @@ it('releases the Runtime channel binding after a normal task completion', async 
       await waitForRuntime(messages, (message) => message.type === 'tool.request'
         && messages.filter((item) => item.type === 'tool.request').indexOf(message) === completed)
       const request = messages.filter((message) => message.type === 'tool.request')[completed]!
-      socket.send(JSON.stringify(runtimeResultFor(request)))
+      socket.send(JSON.stringify(runtimeResultFor(request, respond)))
     }
     await waitFor(() => complete.mock.calls.some(([sessionId]) => sessionId === session.sessionId))
   } finally {
@@ -928,6 +1006,7 @@ it('keeps the Runtime in its result state after normal completion until the user
   })
   const { socket, messages } = await runtimeClient(baseUrl)
   try {
+    const respond = createScriptedResultResponder()
     const firstOffer = await startRuntimeRun(baseUrl, socket, messages, 'page-second')
     socket.send(JSON.stringify({
       protocolVersion: 3, messageId: 'second-first-accept', type: 'task.accepted', taskId: firstOffer.taskId, pageId: 'page-second',
@@ -935,7 +1014,10 @@ it('keeps the Runtime in its result state after normal completion until the user
     for (let completed = 0; completed < 18; completed += 1) {
       await waitForRuntime(messages, (message) => message.type === 'tool.request'
         && messages.filter((item) => item.type === 'tool.request').indexOf(message) === completed)
-      socket.send(JSON.stringify(runtimeResultFor(messages.filter((message) => message.type === 'tool.request')[completed]!)))
+      socket.send(JSON.stringify(runtimeResultFor(
+        messages.filter((message) => message.type === 'tool.request')[completed]!,
+        respond,
+      )))
     }
     await waitFor(() => complete.mock.calls.some(([sessionId]) => sessionId === session.sessionId))
     await new Promise((resolve) => setTimeout(resolve, 25))
@@ -1186,6 +1268,7 @@ it('streams exactly one pending page request at a time and stops after blocked s
   let buffer = ''
   let inFlight = false
   let submitRequests = 0
+  const respond = createScriptedResultResponder()
 
   for (;;) {
     const { done, value } = await reader.read()
@@ -1205,7 +1288,7 @@ it('streams exactly one pending page request at a time and stops after blocked s
         && event.message!.payload.action.target.elementId === 'element-11') submitRequests += 1
 
       const posted = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/tool-results`, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(resultFor(event.message!)),
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(respond(event.message!)),
       })
       expect(posted.status).toBe(204)
       inFlight = false
