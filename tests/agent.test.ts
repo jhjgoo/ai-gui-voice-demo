@@ -1664,6 +1664,70 @@ it('does not replay the same atomic action after an unconfirmed dispatched resul
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
 })
 
+it('allows the same logical atomic action after a different successful action advances the page task', async () => {
+  const first = observation('observation-1')
+  const afterFirstClick = observation('observation-2')
+  const afterDifferentInput = observation('observation-3')
+  const afterRepeatedClick = observation('observation-4')
+  const generate = vi.spyOn(
+    FakeToolCallingModel.prototype as unknown as { _generate: (...args: unknown[]) => unknown },
+    '_generate',
+  )
+  const baseUrl = await start({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-reusable-atomic' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: first.elements[5]!.handle },
+        reason: '首次添加费用明细。',
+      }, id: 'first-add-detail' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'input', target: afterFirstClick.elements[7]!.handle, value: '2026-08-12' },
+        reason: '填写当前明细日期。',
+      }, id: 'fill-detail-date' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: afterDifferentInput.elements[5]!.handle },
+        reason: '继续添加下一条费用明细。',
+      }, id: 'second-add-detail' }],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ session, options: { mode: 'agent', model: 'deepseek-v4-pro', thinking: false } }),
+  })
+  const { events, done } = streamEvents(response)
+  const requests = () => events.filter((event) => event.type === 'tool.request')
+
+  await waitFor(() => requests().length === 1)
+  expect(await postToolResult(baseUrl, requests()[0]!.message!, { status: 'succeeded', observation: first })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 2)
+  expect(await postToolResult(baseUrl, requests()[1]!.message!, {
+    status: 'succeeded', message: '已打开第一条明细', observation: afterFirstClick,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 3)
+  expect(await postToolResult(baseUrl, requests()[2]!.message!, {
+    status: 'succeeded', message: '已填写日期', observation: afterDifferentInput,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+
+  await waitFor(() => requests().length === 4 || generate.mock.calls.length >= 5)
+  expect(requests()).toHaveLength(4)
+  expect(requests()[3]!.message).toMatchObject({
+    type: 'page.execute.request',
+    payload: { action: { type: 'click', target: afterDifferentInput.elements[5]!.handle } },
+  })
+  expect(await postToolResult(baseUrl, requests()[3]!.message!, {
+    status: 'succeeded', message: '已打开第二条明细', observation: afterRepeatedClick,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+  await done
+
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+  generate.mockRestore()
+})
+
 it('does not replay a dispatched action when only its expected-effect target changes', async () => {
   const first = duplicateNameObservation('observation-1')
   const refreshed = duplicateNameObservation('observation-2')

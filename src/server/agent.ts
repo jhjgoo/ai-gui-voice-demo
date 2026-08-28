@@ -34,7 +34,7 @@ export interface RunContext {
   handleTargets: Map<string, string>
   recoverableSignatures: Set<string>
   recoverableFailures: Map<string, number>
-  dispatchedSignatures: Set<string>
+  lastDispatchedAtomicSignature?: string
 }
 
 type RuntimeToolRequest = Extract<AgentEvent, { type: 'tool.request' }>['message']
@@ -191,7 +191,6 @@ export class AgentCore {
       handleTargets: new Map(),
       recoverableSignatures: new Set(),
       recoverableFailures: new Map(),
-      dispatchedSignatures: new Set(),
     }
   }
 
@@ -263,7 +262,6 @@ export class AgentCore {
       handleTargets: new Map(),
       recoverableSignatures: new Set(),
       recoverableFailures: new Map(),
-      dispatchedSignatures: new Set(),
     }
     task.recovery = recovery
     try {
@@ -503,7 +501,7 @@ export class AgentCore {
         : ''
       const signature = actionSignature(action, target, effectTarget)
       const atomicSignature = atomicActionSignature(action, target)
-      if (context.dispatchedSignatures.has(atomicSignature)) {
+      if (context.lastDispatchedAtomicSignature === atomicSignature) {
         this.activity(context, `已停止重复操作\n未执行：${progress.completed}；上次动作已派发`)
         return resultText({
           status: 'rejected', message: '相同原子动作已经派发，不能自动重放', duplicate: true,
@@ -529,7 +527,7 @@ export class AgentCore {
       const result = await this.request(context, { type: 'page.execute.request', payload: { action } }) as PageActionResult
       if (result.status === 'succeeded') {
         executedActions += 1
-        if (result.dispatch === 'sent') context.dispatchedSignatures.add(atomicSignature)
+        if (result.dispatch === 'sent') context.lastDispatchedAtomicSignature = atomicSignature
         this.activity(context, result.effect === 'not-observed'
           ? `已执行：${progress.completed}\n预期变化尚未从 DOM 确认，正基于最新页面继续判断`
           : `已完成：${progress.completed}${result.effect === 'satisfied' ? '\n已验证：页面预期变化已出现' : ''}`)
