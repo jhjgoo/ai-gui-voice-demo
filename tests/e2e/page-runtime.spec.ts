@@ -263,6 +263,25 @@ test('uses pointer cursor and repeated siblings without requiring a scroll conta
   expect(named('Plain singleton')).toBeUndefined()
 })
 
+test('infers repeated siblings in a same-origin frame without top-realm coupling', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    frame.contentDocument!.body.innerHTML = [
+      '<div style="width:120px;height:24px">Frame first row</div>',
+      '<div style="width:120px;height:24px">Frame second row</div>',
+    ].join('')
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  expect(observation.elements.find((element) => element.accessibleName === 'Frame first row')?.affordances).toContainEqual({
+    action: 'click', source: 'inferred', evidence: expect.arrayContaining([{ kind: 'repeated-sibling-group' }]),
+  })
+})
+
 test('keeps ARIA IDREF relations inside their originating open ShadowRoot', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
