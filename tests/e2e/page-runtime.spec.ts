@@ -384,6 +384,68 @@ test('uses browser-compatible input events and focuses the requested click targe
   expect(result.focused).toBe(true)
 })
 
+test('reports trusted user input while an AI action waits for DOM stability', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    const target = document.createElement('input')
+    target.setAttribute('aria-label', 'AI input')
+    target.style.cssText = 'position:fixed;left:20px;top:20px;width:120px;height:24px'
+    const manual = document.createElement('input')
+    manual.setAttribute('aria-label', 'Manual edit')
+    manual.style.cssText = 'position:fixed;left:20px;top:80px;width:120px;height:24px'
+    document.body.append(target, manual)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const detectorModulePath: string = '/src/web/sdk-runtime/UserTakeoverDetector.ts'
+    const [{ createPageRuntime }, { UserTakeoverDetector }] = await Promise.all([
+      import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
+      import(/* @vite-ignore */ detectorModulePath) as Promise<typeof import('../../src/web/sdk-runtime/UserTakeoverDetector.js')>,
+    ])
+    const takeovers: Array<{ eventType: string, isTrusted: boolean }> = []
+    const detector = new UserTakeoverDetector(document, ({ eventType, isTrusted }) => {
+      takeovers.push({ eventType, isTrusted })
+    })
+    detector.start()
+    const runtime = await createPageRuntime(document, (fn) => detector.withAiAction(fn))
+    const observed = await runtime.observe()
+    const handle = observed.elements.find((element) => element.accessibleName === 'AI input')!.handle
+
+    const nativeRect = target.getBoundingClientRect.bind(target)
+    let rectReads = 0
+    target.getBoundingClientRect = () => {
+      rectReads += 1
+      if (rectReads >= 2) document.body.dataset.aiActionPreflight = 'waiting'
+      const rect = nativeRect()
+      return DOMRect.fromRect({ x: rect.x + rectReads * 3, y: rect.y, width: rect.width, height: rect.height })
+    }
+    const pending = runtime.execute({ type: 'input', target: handle, value: 'sdk' })
+    ;(window as unknown as { aiActionGuardTest: unknown }).aiActionGuardTest = {
+      detector, runtime, pending, takeovers, restoreRect: () => { target.getBoundingClientRect = nativeRect },
+    }
+  })
+
+  await expect.poll(() => page.evaluate(() => document.body.dataset.aiActionPreflight)).toBe('waiting')
+  await page.getByLabel('Manual edit').fill('human')
+  const result = await page.evaluate(async () => {
+    const state = (window as unknown as { aiActionGuardTest: {
+      detector: { stop(): void }
+      runtime: { observe(): Promise<PageObservation>, execute(action: RuntimePageAction): Promise<unknown> }
+      pending: Promise<unknown>
+      takeovers: Array<{ eventType: string, isTrusted: boolean }>
+      restoreRect(): void
+    } }).aiActionGuardTest
+    await state.pending
+    state.restoreRect()
+    const target = (await state.runtime.observe()).elements.find((element) => element.accessibleName === 'AI input')!.handle
+    const sdkResult = await state.runtime.execute({ type: 'input', target, value: 'sdk' })
+    state.detector.stop()
+    return { sdkResult, takeovers: state.takeovers }
+  })
+
+  expect(result.sdkResult).toMatchObject({ status: 'succeeded' })
+  expect(result.takeovers).toEqual([{ eventType: 'input', isTrusted: true }])
+})
+
 test('executes stable DOM primitives once through hit testing and keyboard dispatch', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {

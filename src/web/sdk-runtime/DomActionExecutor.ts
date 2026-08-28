@@ -13,32 +13,39 @@ export type DomExecutorResult = {
 
 type Direction = 'up' | 'down' | 'left' | 'right'
 type Key = 'Enter' | 'Space' | 'Escape' | 'Tab' | 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight'
+export type AiActionWindow = <T>(fn: () => T) => T
 
 export class DomActionExecutor {
-  constructor(private readonly document: Document, private readonly observation: DomObservation) {}
+  constructor(
+    private readonly document: Document,
+    private readonly observation: DomObservation,
+    private readonly withAiAction: AiActionWindow = (fn) => fn(),
+  ) {}
 
   async click(index: number): Promise<DomExecutorResult> {
     const prepared = await this.prepare(index, 'click')
     if ('result' in prepared) return prepared.result
-    const hit = prepared.hit!
-    const view = prepared.element.ownerDocument.defaultView
-    const mouseEvent = (type: string) => new (view?.MouseEvent ?? MouseEvent)(type, { bubbles: true, cancelable: true, view })
-    const pointerEvent = (type: string) => view?.PointerEvent
-      ? new view.PointerEvent(type, { bubbles: true, cancelable: true, view })
-      : mouseEvent(type)
-    const events = [pointerEvent('pointerdown'), mouseEvent('mousedown'), pointerEvent('pointerup'), mouseEvent('mouseup')]
-    if (!events.every((event) => hit.dispatchEvent(event))) {
-      return this.dispatchedUnconfirmed('Pointer input was dispatched but its effect was not confirmed')
-    }
-    prepared.element.focus({ preventScroll: true })
-    if ('click' in hit && typeof hit.click === 'function') hit.click()
-    else {
-      hit.dispatchEvent(mouseEvent('click'))
-      return this.dispatchedUnconfirmed('Click was dispatched but its effect was not confirmed', [
-        ...prepared.evidence, { kind: 'hit-test-contained' },
-      ])
-    }
-    return this.succeeded([...prepared.evidence, { kind: 'hit-test-contained' }, { kind: 'event-dispatched' }])
+    return this.withAiAction(() => {
+      const hit = prepared.hit!
+      const view = prepared.element.ownerDocument.defaultView
+      const mouseEvent = (type: string) => new (view?.MouseEvent ?? MouseEvent)(type, { bubbles: true, cancelable: true, view })
+      const pointerEvent = (type: string) => view?.PointerEvent
+        ? new view.PointerEvent(type, { bubbles: true, cancelable: true, view })
+        : mouseEvent(type)
+      const events = [pointerEvent('pointerdown'), mouseEvent('mousedown'), pointerEvent('pointerup'), mouseEvent('mouseup')]
+      if (!events.every((event) => hit.dispatchEvent(event))) {
+        return this.dispatchedUnconfirmed('Pointer input was dispatched but its effect was not confirmed')
+      }
+      prepared.element.focus({ preventScroll: true })
+      if ('click' in hit && typeof hit.click === 'function') hit.click()
+      else {
+        hit.dispatchEvent(mouseEvent('click'))
+        return this.dispatchedUnconfirmed('Click was dispatched but its effect was not confirmed', [
+          ...prepared.evidence, { kind: 'hit-test-contained' },
+        ])
+      }
+      return this.succeeded([...prepared.evidence, { kind: 'hit-test-contained' }, { kind: 'event-dispatched' }])
+    })
   }
 
   async input(index: number, value: string): Promise<DomExecutorResult> {
@@ -49,25 +56,27 @@ export class DomActionExecutor {
     if (!this.acceptsText(element) && !this.isContentEditable(element)) {
       return this.rejected('Element does not accept text', 'ELEMENT_TYPE_MISMATCH')
     }
-    element.focus({ preventScroll: true })
-    const view = element.ownerDocument.defaultView
-    const InputEventType = view?.InputEvent
-    const beforeInput = InputEventType
-      ? new InputEventType('beforeinput', { bubbles: true, cancelable: true, data: value, inputType: 'insertText' })
-      : new Event('beforeinput', { bubbles: true, cancelable: true })
-    if (!element.dispatchEvent(beforeInput)) {
-      return this.dispatchedUnconfirmed('Input was dispatched but its effect was not confirmed')
-    }
-    if (this.isContentEditable(element)) element.textContent = value
-    else this.setNativeValue(element as HTMLInputElement | HTMLTextAreaElement, value)
-    element.dispatchEvent(new Event('input', { bubbles: true }))
-    element.dispatchEvent(new Event('change', { bubbles: true }))
-    element.blur()
-    const applied = this.isContentEditable(element) ? element.textContent === value
-      : (element as HTMLInputElement | HTMLTextAreaElement).value === value
-    return applied
-      ? this.succeeded([...prepared.evidence, { kind: 'element-editable' }, { kind: 'event-dispatched' }, { kind: 'value-applied' }])
-      : this.dispatchedUnconfirmed('Input was dispatched but readback did not match', prepared.evidence)
+    return this.withAiAction(() => {
+      element.focus({ preventScroll: true })
+      const view = element.ownerDocument.defaultView
+      const InputEventType = view?.InputEvent
+      const beforeInput = InputEventType
+        ? new InputEventType('beforeinput', { bubbles: true, cancelable: true, data: value, inputType: 'insertText' })
+        : new Event('beforeinput', { bubbles: true, cancelable: true })
+      if (!element.dispatchEvent(beforeInput)) {
+        return this.dispatchedUnconfirmed('Input was dispatched but its effect was not confirmed')
+      }
+      if (this.isContentEditable(element)) element.textContent = value
+      else this.setNativeValue(element as HTMLInputElement | HTMLTextAreaElement, value)
+      element.dispatchEvent(new Event('input', { bubbles: true }))
+      element.dispatchEvent(new Event('change', { bubbles: true }))
+      element.blur()
+      const applied = this.isContentEditable(element) ? element.textContent === value
+        : (element as HTMLInputElement | HTMLTextAreaElement).value === value
+      return applied
+        ? this.succeeded([...prepared.evidence, { kind: 'element-editable' }, { kind: 'event-dispatched' }, { kind: 'value-applied' }])
+        : this.dispatchedUnconfirmed('Input was dispatched but readback did not match', prepared.evidence)
+    })
   }
 
   async select(index: number, text: string): Promise<DomExecutorResult> {
@@ -77,14 +86,16 @@ export class DomActionExecutor {
     const select = prepared.element as HTMLSelectElement
     const option = [...select.options].find((candidate) => candidate.text === text)
     if (!option || option.disabled) return this.rejected('Option is not available', 'OPTION_NOT_AVAILABLE')
-    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), 'selectedIndex')?.set
-    if (setter) setter.call(select, [...select.options].indexOf(option))
-    else select.selectedIndex = [...select.options].indexOf(option)
-    select.dispatchEvent(new Event('input', { bubbles: true }))
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-    return select.selectedOptions[0]?.text === text
-      ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'selection-applied' }])
-      : this.dispatchedUnconfirmed('Selection was dispatched but readback did not match', prepared.evidence)
+    return this.withAiAction(() => {
+      const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(select), 'selectedIndex')?.set
+      if (setter) setter.call(select, [...select.options].indexOf(option))
+      else select.selectedIndex = [...select.options].indexOf(option)
+      select.dispatchEvent(new Event('input', { bubbles: true }))
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+      return select.selectedOptions[0]?.text === text
+        ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'selection-applied' }])
+        : this.dispatchedUnconfirmed('Selection was dispatched but readback did not match', prepared.evidence)
+    })
   }
 
   async scroll(index: number | undefined, direction: Direction, amount: number): Promise<DomExecutorResult> {
@@ -93,8 +104,10 @@ export class DomActionExecutor {
       if (!view) return this.unsupported('Page is not available', 'DOCUMENT_UNAVAILABLE')
       const before = { x: view.scrollX, y: view.scrollY }
       const delta = ['down', 'right'].includes(direction) ? amount : -amount
-      if (direction === 'up' || direction === 'down') view.scrollBy({ top: delta })
-      else view.scrollBy({ left: delta })
+      this.withAiAction(() => {
+        if (direction === 'up' || direction === 'down') view.scrollBy({ top: delta })
+        else view.scrollBy({ left: delta })
+      })
       await this.nextFrame(view)
       return before.x !== view.scrollX || before.y !== view.scrollY
         ? this.succeeded([{ kind: 'event-dispatched' }, { kind: 'scroll-moved' }])
@@ -106,8 +119,10 @@ export class DomActionExecutor {
     if (!this.observation.scrollStateFor(element)) return this.rejected('Element is not scrollable', 'SCROLL_NOT_MOVED')
     const before = { top: element.scrollTop, left: element.scrollLeft }
     const delta = ['down', 'right'].includes(direction) ? amount : -amount
-    if (direction === 'up' || direction === 'down') element.scrollBy({ top: delta })
-    else element.scrollBy({ left: delta })
+    this.withAiAction(() => {
+      if (direction === 'up' || direction === 'down') element.scrollBy({ top: delta })
+      else element.scrollBy({ left: delta })
+    })
     await this.nextFrame(element.ownerDocument.defaultView)
     return element.scrollTop !== before.top || element.scrollLeft !== before.left
       ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'scroll-moved' }])
@@ -117,27 +132,31 @@ export class DomActionExecutor {
   async focus(index: number): Promise<DomExecutorResult> {
     const prepared = await this.prepare(index, 'focus')
     if ('result' in prepared) return prepared.result
-    prepared.element.focus({ preventScroll: true })
-    return this.deepActiveElement(prepared.element.ownerDocument) === prepared.element
-      ? this.succeeded([...prepared.evidence, { kind: 'focus-applied' }])
-      : this.dispatchedUnconfirmed('Focus was dispatched but its effect was not confirmed', prepared.evidence)
+    return this.withAiAction(() => {
+      prepared.element.focus({ preventScroll: true })
+      return this.deepActiveElement(prepared.element.ownerDocument) === prepared.element
+        ? this.succeeded([...prepared.evidence, { kind: 'focus-applied' }])
+        : this.dispatchedUnconfirmed('Focus was dispatched but its effect was not confirmed', prepared.evidence)
+    })
   }
 
   async pressKey(index: number | undefined, key: Key): Promise<DomExecutorResult> {
     const prepared = index === undefined ? this.prepareActiveKeyTarget() : await this.prepare(index, 'pressKey')
     if ('result' in prepared) return prepared.result
     const target = prepared.element
-    target.focus?.({ preventScroll: true })
-    const view = target.ownerDocument.defaultView
-    const eventKey = key === 'Space' ? ' ' : key
-    const KeyboardEventType = view?.KeyboardEvent ?? KeyboardEvent
-    const init: KeyboardEventInit = { key: eventKey, code: key === 'Space' ? 'Space' : key, bubbles: true, cancelable: true }
-    const down = target.dispatchEvent(new KeyboardEventType('keydown', init))
-    const up = target.dispatchEvent(new KeyboardEventType('keyup', init))
-    if (!down || !up) {
-      return this.dispatchedUnconfirmed('Keyboard input was dispatched but its effect was not confirmed', prepared.evidence)
-    }
-    return this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }])
+    return this.withAiAction(() => {
+      target.focus?.({ preventScroll: true })
+      const view = target.ownerDocument.defaultView
+      const eventKey = key === 'Space' ? ' ' : key
+      const KeyboardEventType = view?.KeyboardEvent ?? KeyboardEvent
+      const init: KeyboardEventInit = { key: eventKey, code: key === 'Space' ? 'Space' : key, bubbles: true, cancelable: true }
+      const down = target.dispatchEvent(new KeyboardEventType('keydown', init))
+      const up = target.dispatchEvent(new KeyboardEventType('keyup', init))
+      if (!down || !up) {
+        return this.dispatchedUnconfirmed('Keyboard input was dispatched but its effect was not confirmed', prepared.evidence)
+      }
+      return this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }])
+    })
   }
 
   private prepareActiveKeyTarget(): { element: HTMLElement, evidence: ExecutionEvidence[] } | { result: DomExecutorResult } {

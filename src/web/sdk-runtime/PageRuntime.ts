@@ -1,7 +1,7 @@
 import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageActionFailureCode, PageActionResult, PageElement, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
 import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
-import { DomActionExecutor } from './DomActionExecutor.js'
+import { DomActionExecutor, type AiActionWindow } from './DomActionExecutor.js'
 import { executePageAdapterPlan, type PageAdapter } from './PageAdapter.js'
 
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
@@ -58,7 +58,6 @@ export type PageControllerPort = {
 
 export type UserTakeoverFact = { pageRevision: number, target: { elementId: string, name?: string } }
 
-type AiActionWindow = <T>(fn: () => T) => T
 type SafetyDescriptor = { tag: string, role?: string, accessibleName?: string, value?: string, type?: string }
 type IndexedElement = { element: HTMLElement, snapshot: InteractiveElementSnapshot }
 
@@ -71,9 +70,9 @@ class SameDocumentController implements PageControllerPort {
   private readonly domObservation: DomObservation
   private readonly actionExecutor: DomActionExecutor
 
-  constructor(private readonly document: Document, adapter?: PageAdapter) {
+  constructor(private readonly document: Document, withAiAction?: AiActionWindow, adapter?: PageAdapter) {
     this.domObservation = new DomObservation(document, adapter)
-    this.actionExecutor = new DomActionExecutor(document, this.domObservation)
+    this.actionExecutor = new DomActionExecutor(document, this.domObservation, withAiAction)
   }
 
   async getBrowserState(): Promise<BrowserState> {
@@ -243,7 +242,7 @@ export class PageRuntime {
 
   constructor(
     private readonly controller: PageControllerPort,
-    private readonly withAiAction: AiActionWindow = (fn) => fn(),
+    _withAiAction: AiActionWindow = (fn) => fn(),
     private readonly logger: RuntimeLogger = createRuntimeLogger(),
     private readonly adapter?: PageAdapter,
   ) {}
@@ -336,7 +335,7 @@ export class PageRuntime {
     }
     try {
       const timingStart = this.logger.debugEnabled?.() ? performance.now() : undefined
-      const result = await this.withAiAction(() => this.dispatch(action))
+      const result = await this.dispatch(action)
       const dispatchEndedAt = timingStart === undefined ? undefined : performance.now()
       if (!result.success && result.dispatch !== 'sent') {
         const pageResult = result.status === 'blocked'
@@ -521,4 +520,4 @@ export const createPageRuntime = async (
   withAiAction?: AiActionWindow,
   logger?: RuntimeLogger,
   adapter?: PageAdapter,
-): Promise<PageRuntime> => new PageRuntime(new SameDocumentController(document, adapter), withAiAction, logger, adapter)
+): Promise<PageRuntime> => new PageRuntime(new SameDocumentController(document, withAiAction, adapter), withAiAction, logger, adapter)
