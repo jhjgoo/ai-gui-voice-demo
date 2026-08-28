@@ -180,6 +180,37 @@ test('observes composed documents with per-action technical evidence and guarded
   expect(named('Frame action')?.handle.documentId).not.toBe(observation.page.documentId)
 })
 
+test('computes active surface roots once per document during each observation', async ({ page }) => {
+  await page.goto('/')
+  const counts = await page.evaluate(async () => {
+    const rootAction = document.createElement('button')
+    rootAction.setAttribute('aria-label', 'Root action')
+    document.body.append(rootAction)
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    frame.contentDocument!.body.innerHTML = '<button aria-label="Frame action">Frame</button>'
+
+    const observationModulePath: string = '/src/web/sdk-runtime/DomObservation.ts'
+    const { DomObservation } = await import(/* @vite-ignore */ observationModulePath) as typeof import('../../src/web/sdk-runtime/DomObservation.js')
+    type InternalObservation = { activeSurfaceRoots(document: Document): HTMLElement[] }
+    const prototype = DomObservation.prototype as unknown as InternalObservation
+    const original = prototype.activeSurfaceRoots
+    const calls = new Map<Document, number>()
+    prototype.activeSurfaceRoots = function (this: InstanceType<typeof DomObservation>, targetDocument: Document) {
+      calls.set(targetDocument, (calls.get(targetDocument) ?? 0) + 1)
+      return original.call(this as unknown as InternalObservation, targetDocument)
+    }
+    try {
+      new DomObservation(document).observe()
+      return { root: calls.get(document) ?? 0, frame: calls.get(frame.contentDocument!) ?? 0 }
+    } finally {
+      prototype.activeSurfaceRoots = original
+    }
+  })
+
+  expect(counts).toEqual({ root: 1, frame: 1 })
+})
+
 test('lets a local adapter supplement facts on the real element without dispatch access', async ({ page }) => {
   await page.goto('/')
   const adapted = await page.evaluate(async () => {

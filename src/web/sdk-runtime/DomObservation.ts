@@ -21,6 +21,12 @@ export type DomElementSnapshot = {
 }
 
 export type ObservedDomElement = { element: HTMLElement, snapshot: DomElementSnapshot }
+type DocumentContext = {
+  document: Document
+  key: string
+  elements: HTMLElement[]
+  activeSurfaceRoots: HTMLElement[]
+}
 
 const clickRoles = new Set([
   'button', 'link', 'checkbox', 'radio', 'switch', 'option', 'menuitem',
@@ -48,14 +54,14 @@ export class DomObservation {
     this.unsupportedBoundaries = new WeakMap()
     this.sameOriginFrameHosts = new WeakSet()
     this.frameParents = new WeakMap()
-    const documents = this.collectDocuments()
-    onDocumentsObserved?.(documents.map(({ document }) => document))
-    const allElements = documents.flatMap(({ document, key }) =>
-      this.collectComposedElements(document).map((element) => ({ document, documentKey: key, element })))
-    const candidates = allElements.filter(({ document, element }) => {
-      const surfaces = this.activeSurfaceRoots(document)
+    const contexts = this.collectDocumentContexts()
+    onDocumentsObserved?.(contexts.map(({ document }) => document))
+    const allElements = contexts.flatMap((context) =>
+      context.elements.map((element) => ({ context, documentKey: context.key, element })))
+    const candidates = allElements.filter(({ context, element }) => {
+      const surfaces = context.activeSurfaceRoots
       if (this.unsupportedBoundaries.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
-      if (this.isReachable(element, surfaces) && this.affordancesFor(element, document).length > 0) return true
+      if (this.isReachable(element, surfaces) && this.affordancesFor(element, context).length > 0) return true
       if (this.sameOriginFrameHosts.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
       return structuralRoles.has(element.getAttribute('role') ?? '')
         && element.isConnected
@@ -64,9 +70,9 @@ export class DomObservation {
         && (!surfaces.length || surfaces.some((surface) => this.composedContains(surface, element)))
     })
     const indexByElement = new Map(candidates.map(({ element }, index) => [element, index]))
-    this.observed = candidates.map(({ document, documentKey, element }, index) => ({
+    this.observed = candidates.map(({ context, documentKey, element }, index) => ({
       element,
-      snapshot: this.snapshot(index, documentKey, element, document, indexByElement),
+      snapshot: this.snapshot(index, documentKey, element, context, indexByElement),
     }))
     return this.observed
   }
@@ -93,7 +99,7 @@ export class DomObservation {
     const element = this.elementAt(index)
     if (!element) return undefined
     const document = element.ownerDocument
-    const snapshot = this.snapshot(-1, '', element, document, new Map())
+    const snapshot = this.snapshot(-1, '', element, this.documentContext(document, ''), new Map())
     const connected = element.isConnected && document.documentElement?.contains(element)
     return `${this.stableId(element)}:${connected ? 'connected' : 'disconnected'}:${JSON.stringify({
       tagName: snapshot.tagName,
@@ -184,11 +190,16 @@ export class DomObservation {
     }
   }
 
-  private collectDocuments(): Array<{ document: Document, key: string }> {
-    const documents: Array<{ document: Document, key: string }> = [{ document: this.document, key: 'root' }]
-    for (let cursor = 0; cursor < documents.length; cursor += 1) {
-      const current = documents[cursor]!
-      for (const element of this.collectComposedElements(current.document)) {
+  private collectDocumentContexts(): DocumentContext[] {
+    const pending: Array<{ document: Document, key: string }> = [{ document: this.document, key: 'root' }]
+    const contexts: DocumentContext[] = []
+    const seen = new Set<Document>()
+    for (let cursor = 0; cursor < pending.length; cursor += 1) {
+      const current = pending[cursor]!
+      if (seen.has(current.document)) continue
+      seen.add(current.document)
+      const elements = this.collectComposedElements(current.document)
+      for (const element of elements) {
         if (element.tagName !== 'IFRAME') continue
         try {
           const frame = element as HTMLIFrameElement
@@ -204,13 +215,18 @@ export class DomObservation {
           if (child?.documentElement) {
             this.sameOriginFrameHosts.add(frame)
             this.frameParents.set(child, frame)
-            documents.push({ document: child, key: `${current.key}/frame-${this.stableId(element)}` })
+            pending.push({ document: child, key: `${current.key}/frame-${this.stableId(element)}` })
           }
           else this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' })
         } catch { this.unsupportedBoundaries.set(element, { code: 'CROSS_ORIGIN_FRAME' }) }
       }
+      contexts.push(this.documentContext(current.document, current.key, elements))
     }
-    return documents
+    return contexts
+  }
+
+  private documentContext(document: Document, key: string, elements = this.collectComposedElements(document)): DocumentContext {
+    return { document, key, elements, activeSurfaceRoots: this.activeSurfaceRoots(document, elements) }
   }
 
   private collectComposedElements(document: Document): HTMLElement[] {
@@ -240,8 +256,7 @@ export class DomObservation {
     return elements
   }
 
-  private activeSurfaceRoots(document: Document): HTMLElement[] {
-    const elements = this.collectComposedElements(document)
+  private activeSurfaceRoots(document: Document, elements = this.collectComposedElements(document)): HTMLElement[] {
     const popovers = elements.filter((element) => this.isVisible(element) && this.matches(element, ':popover-open'))
     const nativeModal = elements.filter((element) => element.tagName === 'DIALOG'
       && this.matches(element, ':modal') && this.isVisible(element)).at(-1)
@@ -267,7 +282,7 @@ export class DomObservation {
     index: number,
     documentKey: string,
     element: HTMLElement,
-    document: Document,
+    context: DocumentContext,
     indexByElement: Map<HTMLElement, number>,
   ): DomElementSnapshot {
     const tagName = element.tagName.toLowerCase()
@@ -276,7 +291,7 @@ export class DomObservation {
     const state = this.stateFor(element)
     const scroll = this.scrollStateFor(element)
     const relation = this.relationFor(element, indexByElement)
-    const baseAffordances = this.affordancesFor(element, document)
+    const baseAffordances = this.affordancesFor(element, context)
     const baseName = this.accessibleName(element)
     const baseRole = element.getAttribute('role') ?? tagName
     const supplement = this.adapter?.supplement?.(element, {
@@ -304,9 +319,9 @@ export class DomObservation {
     }
   }
 
-  private affordancesFor(element: HTMLElement, document: Document): Affordance[] {
+  private affordancesFor(element: HTMLElement, context: DocumentContext): Affordance[] {
     if (this.unsupportedBoundaries.has(element)
-      || !this.isReachable(element, this.activeSurfaceRoots(document)) || this.isDisabled(element)) return []
+      || !this.isReachable(element, context.activeSurfaceRoots) || this.isDisabled(element)) return []
     const affordances: Affordance[] = []
     const tag = element.tagName.toLowerCase()
     const role = element.getAttribute('role')
