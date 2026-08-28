@@ -20,7 +20,16 @@ export type RuntimeHandle = {
   destroy(): void
 }
 
-const activeRuntimes = new WeakMap<Document, RuntimeHandle>()
+const runtimeRegistryKey = Symbol.for('com.maycur.ai-page-runtime.active-runtimes')
+const activeRuntimes = (() => {
+  if (typeof window === 'undefined') return new WeakMap<Document, RuntimeHandle>()
+  const globalRegistry = window as unknown as Record<symbol, unknown>
+  const existing = globalRegistry[runtimeRegistryKey] as WeakMap<Document, RuntimeHandle> | undefined
+  if (existing) return existing
+  const created = new WeakMap<Document, RuntimeHandle>()
+  globalRegistry[runtimeRegistryKey] = created
+  return created
+})()
 
 export function init(config: RuntimeInit, document: Document = window.document): RuntimeHandle {
   const active = activeRuntimes.get(document)
