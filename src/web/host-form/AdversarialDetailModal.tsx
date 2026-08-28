@@ -21,11 +21,11 @@ export function AdversarialDetailModal({ onSave, onClose }: { onSave(detail: Exp
 
   const save = () => {
     setSaving(true)
-    window.setTimeout(() => onSave(detail), 140)
+    queueMicrotask(() => onSave(detail))
   }
 
   return createPortal(
-    <div className="adversarial-detail-overlay" data-detail-overlay onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
+    <div className="adversarial-detail-overlay" data-detail-overlay data-demo-fixture="adversarial" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <section className="adversarial-detail-modal" role="dialog" aria-modal="true" aria-label="费用明细">
         <h2>费用明细</h2>
         <div className="adversarial-detail-field">
@@ -49,9 +49,9 @@ export function AdversarialDetailModal({ onSave, onClose }: { onSave(detail: Exp
             setAmountDisplay(formattedAmount(amount))
           }} />
         </label>
-        <div className="adversarial-detail-field">
+        <div className="adversarial-detail-field" data-demo-description-control>
           <span>说明</span>
-          <div aria-label="说明" contentEditable suppressContentEditableWarning onInput={(event) => setDetail({ ...detail, description: event.currentTarget.textContent ?? '' })} />
+          <div aria-label="说明" data-demo-description-input contentEditable suppressContentEditableWarning onInput={(event) => setDetail({ ...detail, description: event.currentTarget.textContent ?? '' })} />
         </div>
         <div className="expense-form__dialog-actions">
           <div className="adversarial-action" onClick={onClose}>取消</div>

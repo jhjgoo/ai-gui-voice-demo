@@ -22,12 +22,27 @@ export const createMaycurExpenseScript = (session: FormSession) => async (port: 
   }
   port.activity('已观察页面\n已定位主表字段和费用明细入口')
   let currentDetail = 0
+  let observation: PageObservation | undefined
   for (const intent of intents) {
     if (intent.kind === 'activate' && intent.label === '添加费用明细') {
       currentDetail += 1
       port.activity(`正在操作：费用明细 ${currentDetail}/${details.length}\n打开明细弹框`)
     }
-    if (!await executePageIntent(intent, port)) return
+    try {
+      const execution = await executePageIntent(intent, port, observation)
+      observation = execution.observation
+      if (!execution.completed) return
+    } catch (firstError) {
+      try {
+        const execution = await executePageIntent(intent, port)
+        observation = execution.observation
+        if (!execution.completed) return
+      } catch (secondError) {
+        const message = secondError instanceof Error ? secondError.message : firstError instanceof Error ? firstError.message : '页面操作失败'
+        port.waitForUser(`页面未能完成“${intent.label}”：${message}`)
+        return
+      }
+    }
   }
   port.activity(`已完成填写\n主表字段已完成；费用明细 ${details.length}/${details.length} 已保存；页面未自动提交`)
 }

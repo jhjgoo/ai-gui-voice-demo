@@ -18,14 +18,17 @@ export function compileDemoTask(session: FormSession): PageIntent[] {
   const details = session.subforms.find(({ subformCode }) => subformCode === 'expense_details')?.rows ?? []
   for (const detail of details) {
     const description = valueFor(detail.fields, 'description')
+    const expenseType = valueFor(detail.fields, 'expense_type')
+    const date = valueFor(detail.fields, 'expense_date')
+    const amount = valueFor(detail.fields, 'amount')
     intents.push(
       { kind: 'activate', label: '添加费用明细' },
-      { kind: 'choose', label: '类型', value: valueFor(detail.fields, 'expense_type') },
-      { kind: 'set-field', label: '日期', value: valueFor(detail.fields, 'expense_date') },
-      { kind: 'set-field', label: '金额', value: valueFor(detail.fields, 'amount') },
+      { kind: 'choose', label: '类型', value: expenseType },
+      { kind: 'set-field', label: '日期', value: date },
+      { kind: 'set-field', label: '金额', value: amount },
       { kind: 'set-field', label: '说明', value: description },
       { kind: 'activate', label: '保存明细' },
-      { kind: 'wait-visible', label: description },
+      { kind: 'wait-visible', label: `${expenseType} · ${date} · ${amount} · ${description}` },
     )
   }
   return intents

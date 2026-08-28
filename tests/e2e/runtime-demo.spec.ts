@@ -86,6 +86,18 @@ test('adversarial detail modal saves normalized complex-field values without sub
   }))
 })
 
+test('demo adapter is loaded only for the trusted adversarial adapter route', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await expect(page.locator('html[data-demo-adapter-loaded]')).toHaveCount(0)
+
+  await page.goto('/runtime?fixture=adversarial&adapter=demo')
+  const runtime = page.locator('[data-maycur-ai-runtime="true"]')
+  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+  await runtime.getByRole('button', { name: '开始执行' }).click()
+  await expect(page.locator('html[data-demo-adapter-loaded="true"]')).toHaveCount(1)
+  await expect(page.getByText('adversarial · adapter demo')).toBeVisible()
+})
+
 const fixtureFormSession = readFileSync(resolve(process.cwd(), 'fixtures/form-session.json'), 'utf8')
 
 const scriptedFormSession = () => {
@@ -132,25 +144,29 @@ test('runtime demo keeps the bookmarklet collapsed, pre-fills both modes, and se
   await expect(runtime.getByText('协作任务：填写客户拜访费用报销单')).toBeVisible()
 })
 
-test('runtime demo completes the scripted fixture and preserves ready state after closing the panel', async ({ page }) => {
+for (const configuration of ['baseline&adapter=off', 'adversarial&adapter=off', 'adversarial&adapter=demo'] as const) {
+test(`runtime demo completes the scripted fixture for ${configuration}`, async ({ page }) => {
   test.setTimeout(30_000)
-  await page.goto('/runtime')
+  await page.goto(`/runtime?fixture=${configuration}`)
 
   const runtime = page.locator('[data-maycur-ai-runtime="true"]')
   await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
   await runtime.getByLabel('脚本 JSON').fill(scriptedFormSession())
   await runtime.getByRole('button', { name: '开始执行' }).click()
 
-  await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible({ timeout: 30_000 })
+  await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible({ timeout: 20_000 })
   await expect(runtime.getByRole('button', { name: '接收并执行' })).toHaveCount(0)
   await expect(runtime.getByText('已理解任务')).toBeVisible()
   await expect(runtime.getByText('正在操作：费用明细 1/2')).toBeVisible()
   await expect(runtime.locator('[data-activity-feed="true"]').getByText('已完成填写', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('报销标题')).toHaveValue('上海客户交流差旅报销')
-  await expect(page.getByLabel('法人实体')).toHaveValue('每刻科技')
-  await expect(page.getByLabel('费用承担部门')).toHaveValue('华东销售部')
-  await expect(page.getByLabel('项目')).toHaveValue('客户 A 交付项目')
-  await expect(page.getByLabel('币种')).toHaveValue('人民币')
+  await expect.poll(() => acceptanceState(page)).toEqual({
+    title: '上海客户交流差旅报销', legalEntity: '每刻科技', department: '华东销售部',
+    project: '客户 A 交付项目', currency: '人民币', detailOpen: false, submitted: false, validationErrors: [],
+    details: [
+      { type: '交通费', date: '2026-08-12', amount: '268', description: '高铁票' },
+      { type: '餐饮费', date: '2026-08-13', amount: '186', description: '客户工作餐' },
+    ],
+  })
   await expect(page.getByText('交通费 · 2026-08-12 · 268 · 高铁票')).toBeVisible()
   await expect(page.getByText('餐饮费 · 2026-08-13 · 186 · 客户工作餐')).toBeVisible()
   await expect(page.getByText('已提交报销单')).toHaveCount(0)
@@ -161,6 +177,7 @@ test('runtime demo completes the scripted fixture and preserves ready state afte
   await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
   await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible()
 })
+}
 
 test('default host page does not inject the runtime', async ({ page }) => {
   await page.goto('/')

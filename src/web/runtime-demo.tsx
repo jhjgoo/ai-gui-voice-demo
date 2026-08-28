@@ -32,6 +32,11 @@ void loadRuntime()
     runtimeHandle = runtime.init({
       gatewayUrl: gatewayUrl(),
       defaults: { formSession: JSON.stringify(demoFormSession, null, 2), taskInput: demoTaskInput },
+      ...(adapter === 'demo' ? {
+        platformAdapter: {
+          load: () => import('./demo-adapter/DemoPageAdapter.js').then(({ loadDemoPageAdapter }) => loadDemoPageAdapter(document)),
+        },
+      } : {}),
     })
   })
   .catch((error: unknown) => {
