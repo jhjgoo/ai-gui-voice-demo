@@ -6,6 +6,7 @@ import {
   type ExpenseDetail,
   type FixtureKind,
 } from './expense-form-state.js'
+import { AdversarialFields, currencyOptions, departmentOptions, legalEntityOptions, projectOptions } from './AdversarialFields.js'
 
 declare global {
   interface Window { __DEMO_ACCEPTANCE_STATE__?: typeof initialExpenseFormState }
@@ -28,13 +29,13 @@ export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture
       <small className="expense-form__fixture-badge">{fixture} · adapter {adapter}</small>
       <p>确认后的单据内容将在此填写。</p>
       <form onSubmit={(event) => { event.preventDefault(); dispatch({ type: 'submit' }) }}>
-        <div className="expense-form__grid">
+        {fixture === 'adversarial' ? <AdversarialFields state={state} dispatch={dispatch} /> : <div className="expense-form__grid">
           <label>报销标题<input name="title" aria-label="报销标题" value={state.title} onChange={(event) => dispatch({ type: 'set-field', field: 'title', value: event.target.value })} /></label>
-          <label>法人实体<select name="legalEntity" aria-label="法人实体" value={state.legalEntity} onChange={(event) => dispatch({ type: 'set-field', field: 'legalEntity', value: event.target.value })}><option>每刻科技</option><option>每刻中国</option></select></label>
-          <label>费用承担部门<select name="department" aria-label="费用承担部门" value={state.department} onChange={(event) => dispatch({ type: 'set-field', field: 'department', value: event.target.value })}><option>华东销售部</option><option>交付部</option><option>售前部</option></select></label>
-          <label>项目<select name="project" aria-label="项目" value={state.project} onChange={(event) => dispatch({ type: 'set-field', field: 'project', value: event.target.value })}><option>客户 A 交付项目</option><option>日常经营</option></select></label>
-          <label>币种<select name="currency" aria-label="币种" value={state.currency} onChange={(event) => dispatch({ type: 'set-field', field: 'currency', value: event.target.value })}><option>人民币</option><option>美元</option></select></label>
-        </div>
+          <label>法人实体<select name="legalEntity" aria-label="法人实体" value={state.legalEntity} onChange={(event) => dispatch({ type: 'set-field', field: 'legalEntity', value: event.target.value })}>{legalEntityOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label>费用承担部门<select name="department" aria-label="费用承担部门" value={state.department} onChange={(event) => dispatch({ type: 'set-field', field: 'department', value: event.target.value })}>{departmentOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label>项目<select name="project" aria-label="项目" value={state.project} onChange={(event) => dispatch({ type: 'set-field', field: 'project', value: event.target.value })}>{projectOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
+          <label>币种<select name="currency" aria-label="币种" value={state.currency} onChange={(event) => dispatch({ type: 'set-field', field: 'currency', value: event.target.value })}>{currencyOptions.map((value) => <option key={value}>{value}</option>)}</select></label>
+        </div>}
         <section className="expense-form__details" aria-label="费用明细列表">
           <h2>费用明细</h2>
           <button type="button" onClick={() => dispatch({ type: 'open-detail' })}>添加费用明细</button>

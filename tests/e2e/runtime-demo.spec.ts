@@ -39,6 +39,27 @@ test('runtime defaults to the adversarial fixture with its adapter off', async (
   await expect(page.getByText('adversarial · adapter off')).toBeVisible()
 })
 
+test('adversarial main fields expose complex controls while updating the shared state', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+
+  await page.getByLabel('报销标题').fill('受控标题')
+  await page.getByRole('combobox', { name: '法人实体' }).click()
+  await expect(page.getByRole('listbox', { name: '法人实体候选' })).toBeVisible()
+  await page.getByRole('option', { name: '每刻中国' }).click()
+
+  await page.getByRole('treeitem', { name: '交付部' }).click()
+  await page.getByLabel('项目').fill('日常')
+  await expect(page.getByText('正在搜索项目…')).toBeVisible()
+  await expect(page.locator('[data-project-virtual-list] > *')).toHaveCount(8)
+  await page.getByText('日常经营', { exact: true }).click()
+  await page.getByText('美元', { exact: true }).click()
+
+  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
+    title: '受控标题', legalEntity: '每刻中国', department: '交付部', project: '日常经营', currency: '美元',
+  }))
+  await expect(page.getByText('美元', { exact: true })).not.toHaveAttribute('role')
+})
+
 const fixtureFormSession = readFileSync(resolve(process.cwd(), 'fixtures/form-session.json'), 'utf8')
 
 const scriptedFormSession = () => {
