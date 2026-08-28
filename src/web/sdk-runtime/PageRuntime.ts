@@ -70,7 +70,12 @@ class SameDocumentController implements PageControllerPort {
   private readonly domObservation: DomObservation
   private readonly actionExecutor: DomActionExecutor
 
-  constructor(private readonly document: Document, withAiAction?: AiActionWindow, adapter?: PageAdapter) {
+  constructor(
+    private readonly document: Document,
+    withAiAction?: AiActionWindow,
+    adapter?: PageAdapter,
+    private readonly onDocumentsObserved?: (documents: Document[]) => void,
+  ) {
     this.domObservation = new DomObservation(document, adapter)
     this.actionExecutor = new DomActionExecutor(document, this.domObservation, withAiAction)
   }
@@ -87,7 +92,7 @@ class SameDocumentController implements PageControllerPort {
   }
 
   async getInteractiveElements(): Promise<InteractiveElementSnapshot[]> {
-    this.indexedElements = this.domObservation.observe()
+    this.indexedElements = this.domObservation.observe(this.onDocumentsObserved)
     return this.indexedElements.map(({ snapshot }) => snapshot)
   }
 
@@ -520,4 +525,10 @@ export const createPageRuntime = async (
   withAiAction?: AiActionWindow,
   logger?: RuntimeLogger,
   adapter?: PageAdapter,
-): Promise<PageRuntime> => new PageRuntime(new SameDocumentController(document, withAiAction, adapter), withAiAction, logger, adapter)
+  onDocumentsObserved?: (documents: Document[]) => void,
+): Promise<PageRuntime> => new PageRuntime(
+  new SameDocumentController(document, withAiAction, adapter, onDocumentsObserved),
+  withAiAction,
+  logger,
+  adapter,
+)

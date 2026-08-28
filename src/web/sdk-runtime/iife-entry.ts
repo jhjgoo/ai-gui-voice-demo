@@ -47,7 +47,13 @@ export function init(config: RuntimeInit, document: Document = window.document):
     takeoverDetector = new UserTakeoverDetector(document, (event) => { client?.reportUserTakeover(event) })
     takeoverDetector.start()
     void loadPageAdapter(document, config.platformAdapter?.load)
-      .then((adapter) => createPageRuntime(document, (fn) => takeoverDetector!.withAiAction(fn), logger, adapter))
+      .then((adapter) => createPageRuntime(
+        document,
+        (fn) => takeoverDetector!.withAiAction(fn),
+        logger,
+        adapter,
+        (documents) => takeoverDetector!.reconcileDocuments(documents),
+      ))
       .then((runtime) => {
       starting = false
       if (destroyed || client) return

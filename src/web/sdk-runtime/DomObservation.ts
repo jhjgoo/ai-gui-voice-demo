@@ -44,11 +44,12 @@ export class DomObservation {
 
   constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
 
-  observe(): ObservedDomElement[] {
+  observe(onDocumentsObserved?: (documents: Document[]) => void): ObservedDomElement[] {
     this.unsupportedBoundaries = new WeakMap()
     this.sameOriginFrameHosts = new WeakSet()
     this.frameParents = new WeakMap()
     const documents = this.collectDocuments()
+    onDocumentsObserved?.(documents.map(({ document }) => document))
     const allElements = documents.flatMap(({ document, key }) =>
       this.collectComposedElements(document).map((element) => ({ document, documentKey: key, element })))
     const candidates = allElements.filter(({ document, element }) => {

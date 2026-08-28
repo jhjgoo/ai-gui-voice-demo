@@ -329,6 +329,57 @@ test('inherits same-origin access for about:blank and srcdoc frames and preserve
   expect(named('Srcdoc frame action')).toMatchObject({ parentHandle: named('Srcdoc frame').handle, relation: 'frame' })
 })
 
+test('reports trusted input from observed same-origin frames and detaches removed frame documents', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(async () => {
+    const frame = document.createElement('iframe')
+    frame.setAttribute('title', 'Editable frame')
+    document.body.append(frame)
+    frame.contentDocument!.body.innerHTML = '<input aria-label="Frame edit">'
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const detectorModulePath: string = '/src/web/sdk-runtime/UserTakeoverDetector.ts'
+    const [{ createPageRuntime }, { UserTakeoverDetector }] = await Promise.all([
+      import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
+      import(/* @vite-ignore */ detectorModulePath) as Promise<typeof import('../../src/web/sdk-runtime/UserTakeoverDetector.js')>,
+    ])
+    const takeovers: Array<{ eventType: string, isTrusted: boolean }> = []
+    const detector = new UserTakeoverDetector(document, ({ eventType, isTrusted }) => {
+      takeovers.push({ eventType, isTrusted })
+    })
+    detector.start()
+    const runtime = await createPageRuntime(
+      document,
+      (fn) => detector.withAiAction(fn),
+      undefined,
+      undefined,
+      (documents) => detector.reconcileDocuments(documents),
+    )
+    await runtime.observe()
+    ;(window as unknown as { iframeTakeoverTest: unknown }).iframeTakeoverTest = {
+      detector, frame, oldDocument: frame.contentDocument!, runtime, takeovers,
+    }
+  })
+
+  await page.frameLocator('iframe[title="Editable frame"]').getByLabel('Frame edit').fill('human')
+  const takeovers = await page.evaluate(async () => {
+    const state = (window as unknown as { iframeTakeoverTest: {
+      detector: { stop(): void }
+      frame: HTMLIFrameElement
+      oldDocument: Document
+      runtime: { observe(): Promise<PageObservation> }
+      takeovers: Array<{ eventType: string, isTrusted: boolean }>
+    } }).iframeTakeoverTest
+    state.frame.remove()
+    await state.runtime.observe()
+    state.oldDocument.querySelector('input')!.dispatchEvent(new Event('input', { bubbles: true }))
+    state.detector.stop()
+    return state.takeovers
+  })
+
+  expect(takeovers).toEqual([{ eventType: 'input', isTrusted: true }])
+})
+
 test('keeps ARIA IDREF relations inside their originating open ShadowRoot', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
