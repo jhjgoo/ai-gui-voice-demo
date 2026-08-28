@@ -27,6 +27,8 @@ type DocumentContext = {
   key: string
   elements: HTMLElement[]
   activeSurfaceRoots: HTMLElement[]
+  editableElementsByName: Map<string, HTMLElement[]>
+  affordancesByElement: WeakMap<HTMLElement, Affordance[]>
 }
 
 const clickRoles = new Set([
@@ -234,7 +236,23 @@ export class DomObservation {
   }
 
   private documentContext(document: Document, key: string, elements = this.collectComposedElements(document)): DocumentContext {
-    return { document, key, elements, activeSurfaceRoots: this.activeSurfaceRoots(document, elements) }
+    const editableElementsByName = new Map<string, HTMLElement[]>()
+    for (const element of elements) {
+      if (!(this.acceptsText(element) || this.isContentEditable(element))) continue
+      const name = this.accessibleName(element)
+      if (!name) continue
+      const named = editableElementsByName.get(name) ?? []
+      named.push(element)
+      editableElementsByName.set(name, named)
+    }
+    return {
+      document,
+      key,
+      elements,
+      activeSurfaceRoots: this.activeSurfaceRoots(document, elements),
+      editableElementsByName,
+      affordancesByElement: new WeakMap(),
+    }
   }
 
   private collectComposedElements(document: Document): HTMLElement[] {
@@ -328,6 +346,14 @@ export class DomObservation {
   }
 
   private affordancesFor(element: HTMLElement, context: DocumentContext): Affordance[] {
+    const cached = context.affordancesByElement.get(element)
+    if (cached !== undefined) return cached
+    const affordances = this.computeAffordancesFor(element, context)
+    context.affordancesByElement.set(element, affordances)
+    return affordances
+  }
+
+  private computeAffordancesFor(element: HTMLElement, context: DocumentContext): Affordance[] {
     if (this.unsupportedBoundaries.has(element)
       || !this.isReachable(element, context.activeSurfaceRoots) || this.isDisabled(element)) return []
     const affordances: Affordance[] = []
@@ -374,21 +400,23 @@ export class DomObservation {
   private hasUniqueSameNamedEditableDescendant(element: HTMLElement, context: DocumentContext): boolean {
     const name = this.accessibleName(element)
     if (!name) return false
-    const editableDescendants = context.elements.filter((candidate) => candidate !== element
+    const elementRect = element.getBoundingClientRect()
+    const representativeHit = element.ownerDocument.elementFromPoint?.(
+      elementRect.left + elementRect.width / 2,
+      elementRect.top + elementRect.height / 2,
+    ) as HTMLElement | null
+    if (!representativeHit) return false
+    const editableDescendants = (context.editableElementsByName.get(name) ?? []).filter((candidate) => candidate !== element
       && this.composedContains(element, candidate)
       && this.isReachable(candidate, context.activeSurfaceRoots)
       && !this.isDisabled(candidate) && !this.isReadOnly(candidate)
-      && (this.acceptsText(candidate) || this.isContentEditable(candidate))
-      && this.accessibleName(candidate) === name
-      && this.rectsOverlap(element, candidate))
-    return editableDescendants.length === 1
+      && this.rectsOverlap(elementRect, candidate.getBoundingClientRect()))
+    return editableDescendants.length === 1 && this.composedContains(editableDescendants[0]!, representativeHit)
   }
 
-  private rectsOverlap(left: HTMLElement, right: HTMLElement): boolean {
-    const leftRect = left.getBoundingClientRect()
-    const rightRect = right.getBoundingClientRect()
-    return Math.min(leftRect.right, rightRect.right) > Math.max(leftRect.left, rightRect.left)
-      && Math.min(leftRect.bottom, rightRect.bottom) > Math.max(leftRect.top, rightRect.top)
+  private rectsOverlap(left: DOMRect, right: DOMRect): boolean {
+    return Math.min(left.right, right.right) > Math.max(left.left, right.left)
+      && Math.min(left.bottom, right.bottom) > Math.max(left.top, right.top)
   }
 
   private inferredClickEvidence(element: HTMLElement): Affordance['evidence'] | undefined {

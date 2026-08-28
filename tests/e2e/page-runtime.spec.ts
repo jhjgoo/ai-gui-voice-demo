@@ -272,6 +272,41 @@ test('computes composed elements and active surfaces once per document for a ful
   })
 })
 
+test('computes an element inferred-click evidence once per runtime observation', async ({ page }) => {
+  await page.goto('/')
+  const inferenceCalls = await page.evaluate(async () => {
+    const target = document.createElement('div')
+    target.setAttribute('aria-label', 'Single inference target')
+    target.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;width:160px;height:32px;cursor:pointer'
+    document.body.append(target)
+    const observationModulePath: string = '/src/web/sdk-runtime/DomObservation.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const [{ DomObservation }, { createPageRuntime }] = await Promise.all([
+      import(/* @vite-ignore */ observationModulePath) as Promise<typeof import('../../src/web/sdk-runtime/DomObservation.js')>,
+      import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
+    ])
+    type InternalObservation = { inferredClickEvidence(element: HTMLElement): unknown }
+    const prototype = DomObservation.prototype as unknown as InternalObservation
+    const original = prototype.inferredClickEvidence
+    let calls = 0
+    prototype.inferredClickEvidence = function (
+      this: InstanceType<typeof DomObservation>,
+      element: HTMLElement,
+    ) {
+      if (element === target) calls += 1
+      return original.call(this as unknown as InternalObservation, element)
+    }
+    try {
+      await (await createPageRuntime()).observe()
+      return calls
+    } finally {
+      prototype.inferredClickEvidence = original
+    }
+  })
+
+  expect(inferenceCalls).toBe(1)
+})
+
 test('lets a local adapter supplement facts on the real element without dispatch access', async ({ page }) => {
   await page.goto('/')
   const adapted = await page.evaluate(async () => {
@@ -410,6 +445,33 @@ test('preserves click wrappers outside the exact editable-descendant suppression
   expect(clickOnly('Ambiguous wrapper')?.affordances?.[0]?.source).toBe('inferred')
   expect(clickOnly('Nonoverlapping wrapper')?.affordances?.[0]?.source).toBe('inferred')
   expect(clickOnly('Noncontained wrapper')?.affordances?.[0]?.source).toBe('inferred')
+})
+
+test('preserves a partially overlapped inferred wrapper with a delegated click surface', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const wrapper = document.createElement('div')
+    wrapper.setAttribute('aria-label', 'Partial delegated wrapper')
+    wrapper.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;width:160px;height:32px;cursor:pointer;background:white'
+    wrapper.innerHTML = '<div aria-label="Partial delegated wrapper" contenteditable="true" style="position:absolute;left:140px;top:0;width:40px;height:32px"></div>'
+    wrapper.addEventListener('click', () => { document.body.dataset.partialDelegatedClick = 'true' })
+    document.body.append(wrapper)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const observation = await runtime.observe()
+    const clickSurface = observation.elements.find((element) => element.accessibleName === 'Partial delegated wrapper'
+      && element.availableActions?.length === 1 && element.availableActions[0] === 'click')
+    return {
+      clickSurface,
+      execution: clickSurface ? await runtime.execute({ type: 'click', target: clickSurface.handle }) : undefined,
+      delegated: document.body.dataset.partialDelegatedClick,
+    }
+  })
+
+  expect(result.clickSurface?.affordances?.[0]?.source).toBe('inferred')
+  expect(result.execution).toMatchObject({ status: 'succeeded' })
+  expect(result.delegated).toBe('true')
 })
 
 test('does not infer clicks for repeated siblings with identical static text', async ({ page }) => {
