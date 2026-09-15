@@ -62,6 +62,7 @@ export const pageElementSchema = z.object({
   unsupportedBoundary: z.object({
     code: z.enum(['CROSS_ORIGIN_FRAME', 'CLOSED_SHADOW_ROOT']),
   }).strict().optional(),
+  requiresUserAuthorization: z.boolean().optional(),
   value: z.unknown().optional(),
   state: z.object({
     disabled: z.boolean().optional(),
@@ -80,6 +81,8 @@ export const pageElementSchema = z.object({
     value: z.string(),
     disabled: z.boolean(),
   }).strict()).optional(),
+  control: z.object({ id: z.string().min(1), label: z.string().min(1), value: z.string().optional(), groupId: z.string().min(1).optional() }).strict().optional(),
+  optionFor: z.string().min(1).optional(),
 }).strict().superRefine((element, context) => {
   if (!element.affordances && !element.availableActions) {
     context.addIssue({ code: 'custom', message: 'Element must declare affordances or compatible availableActions' })
@@ -107,6 +110,10 @@ export const pageObservationSchema = z.object({
     pageRevision: z.number().int().nonnegative(),
     url: z.string().url(),
     title: z.string(),
+    temporalContext: z.object({
+      localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      timeZone: z.string().min(1),
+    }).strict().optional(),
   }),
   state: z.enum(['ready', 'loading', 'blocked']),
   content: z.string(),
@@ -189,6 +196,7 @@ export const executionEvidenceKindSchema = z.enum([
   'focus-applied',
   'scroll-moved',
   'effect-not-observed',
+  'already-satisfied',
   'preflight-rejected',
   'user-takeover',
   'unsupported-boundary',
@@ -196,6 +204,12 @@ export const executionEvidenceKindSchema = z.enum([
 
 export const executionEvidenceSchema = z.object({ kind: executionEvidenceKindSchema }).strict()
 export type ExecutionEvidence = z.infer<typeof executionEvidenceSchema>
+
+export const pageActionExecutionSchema = z.object({
+  strategy: z.enum(['primary', 'fallback']),
+  attempts: z.number().int().min(1).max(2),
+}).strict()
+export type PageActionExecution = z.infer<typeof pageActionExecutionSchema>
 
 export const pageActionFailureCodeSchema = z.enum([
   'OPTION_NOT_AVAILABLE',
@@ -218,17 +232,31 @@ export const pageActionFailureCodeSchema = z.enum([
 ])
 export type PageActionFailureCode = z.infer<typeof pageActionFailureCodeSchema>
 
+export const actionAuthorizationSchema = z.object({
+  authorizationId: z.string().min(1),
+  target: z.object({
+    elementId: z.string().min(1),
+    accessibleName: z.string().min(1).optional(),
+    role: z.string().min(1).optional(),
+  }).strict(),
+  actionType: availableActionSchema,
+  pageRevision: z.number().int().nonnegative(),
+}).strict()
+
+export type ActionAuthorization = z.infer<typeof actionAuthorizationSchema>
+
 const knownActionResultFields = {
   message: z.string().min(1),
   evidence: z.array(executionEvidenceSchema),
   observation: pageObservationSchema,
+  execution: pageActionExecutionSchema.optional(),
 }
 
 export const pageActionResultSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('succeeded'),
     ...knownActionResultFields,
-    dispatch: z.literal('sent'),
+    dispatch: z.enum(['sent', 'not-sent']),
     effect: z.enum(['satisfied', 'not-observed', 'not-applicable']),
   }).strict(),
   z.object({
@@ -252,6 +280,14 @@ export const pageActionResultSchema = z.discriminatedUnion('status', [
     failure: z.object({ code: pageActionFailureCodeSchema }).strict().optional(),
   }).strict(),
   z.object({
+    status: z.literal('authorization_required'),
+    ...knownActionResultFields,
+    dispatch: z.literal('not-sent'),
+    effect: z.literal('not-applicable'),
+    failure: z.object({ code: pageActionFailureCodeSchema }).strict(),
+    authorization: actionAuthorizationSchema,
+  }).strict(),
+  z.object({
     status: z.literal('unsupported'),
     ...knownActionResultFields,
     dispatch: z.literal('not-sent'),
@@ -262,6 +298,15 @@ export const pageActionResultSchema = z.discriminatedUnion('status', [
 ])
 
 export type PageActionResult = z.infer<typeof pageActionResultSchema>
+
+export const pageActionBatchResultSchema = z.object({
+  status: z.enum(['succeeded', 'partial', 'failed']),
+  results: z.array(pageActionResultSchema).min(1),
+  observation: pageObservationSchema,
+  stoppedAt: z.number().int().nonnegative().optional(),
+}).strict()
+
+export type PageActionBatchResult = z.infer<typeof pageActionBatchResultSchema>
 
 const envelopeSchema = z.object({
   protocolVersion: z.literal(1),
@@ -284,14 +329,31 @@ const pageExecuteRequestMessageSchema = envelopeSchema.extend({
   payload: z.object({ action: pageActionSchema }).strict(),
 })
 
+const pageExecuteAuthorizedRequestMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.execute.authorized.request'),
+  payload: z.object({ action: pageActionSchema, authorizationId: z.string().min(1) }).strict(),
+})
+
+const pageExecuteBatchRequestMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.execute.batch.request'),
+  payload: z.object({ actions: z.array(pageActionSchema).min(2).max(12) }).strict(),
+})
+
 const pageExecuteResultMessageSchema = envelopeSchema.extend({
   type: z.literal('page.execute.result'),
   payload: z.object({ result: pageActionResultSchema }).strict(),
 })
 
+const pageExecuteBatchResultMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.execute.batch.result'),
+  payload: z.object({ result: pageActionBatchResultSchema }).strict(),
+})
+
 export const toolRequestMessageSchema = z.discriminatedUnion('type', [
   pageObserveRequestMessageSchema,
   pageExecuteRequestMessageSchema,
+  pageExecuteAuthorizedRequestMessageSchema,
+  pageExecuteBatchRequestMessageSchema,
 ])
 
 export type ToolRequestMessage = z.infer<typeof toolRequestMessageSchema>
@@ -299,6 +361,7 @@ export type ToolRequestMessage = z.infer<typeof toolRequestMessageSchema>
 export const toolResultMessageSchema = z.discriminatedUnion('type', [
   pageObserveResultMessageSchema,
   pageExecuteResultMessageSchema,
+  pageExecuteBatchResultMessageSchema,
 ])
 
 export type ToolResultMessage = z.infer<typeof toolResultMessageSchema>
@@ -307,7 +370,10 @@ export const toolMessageSchema = z.discriminatedUnion('type', [
   pageObserveRequestMessageSchema,
   pageObserveResultMessageSchema,
   pageExecuteRequestMessageSchema,
+  pageExecuteAuthorizedRequestMessageSchema,
+  pageExecuteBatchRequestMessageSchema,
   pageExecuteResultMessageSchema,
+  pageExecuteBatchResultMessageSchema,
 ])
 
 export type ToolMessage = z.infer<typeof toolMessageSchema>

@@ -1,7 +1,10 @@
+import { createUuid } from './Uuid.js'
 import { createPageRuntime } from './PageRuntime.js'
 import { RuntimeClient } from './RuntimeClient.js'
 import type { RuntimeMessage } from '../../shared/runtime-protocol.js'
+import type { ElementHandle } from '../../shared/page-protocol.js'
 import { CollaborationOverlay } from './CollaborationOverlay.js'
+import { AnchoredUserQuestionPrompt } from './AnchoredUserQuestionPrompt.js'
 import { UserTakeoverDetector } from './UserTakeoverDetector.js'
 import type { ExecutionSettingsDefaults } from './ExecutionSettings.js'
 import { createRuntimeLogger, type RuntimeLogLevel } from './RuntimeLogger.js'
@@ -46,14 +49,19 @@ export function init(config: RuntimeInit, document: Document = window.document):
   let client: RuntimeClient | undefined
   let pageRuntime: Awaited<ReturnType<typeof createPageRuntime>> | undefined
   let takeoverDetector: UserTakeoverDetector | undefined
+  let userQuestionPrompt: AnchoredUserQuestionPrompt | undefined
   const overlay = new CollaborationOverlay(shadowRoot, (execution) => {
     if (destroyed || starting) return
     if (client) {
-      client.start()
+      void client.startRun(execution)
       return
     }
     starting = true
-    takeoverDetector = new UserTakeoverDetector(document, (event) => { client?.reportUserTakeover(event) })
+    takeoverDetector = new UserTakeoverDetector(
+      document,
+      (event) => { client?.reportUserTakeover(event) },
+      (target) => target instanceof Node && root.contains(target),
+    )
     takeoverDetector.start()
     void loadPageAdapter(document, config.platformAdapter?.load)
       .then((adapter) => createPageRuntime(
@@ -73,7 +81,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
         gatewayUrl,
         httpBase,
         bootstrapToken,
-        pageId: crypto.randomUUID(),
+        pageId: createUuid(),
         execution,
         runtime,
         page: {
@@ -84,6 +92,11 @@ export function init(config: RuntimeInit, document: Document = window.document):
         onMessage: showMessage,
         onDisconnected: releaseClient,
         logger,
+      })
+      overlay.setRunControls({
+        pause: () => { client?.pause() },
+        resume: () => { client?.resume() },
+        cancel: () => { client?.cancel() },
       })
       client.start()
       }).catch((error) => {
@@ -101,9 +114,11 @@ export function init(config: RuntimeInit, document: Document = window.document):
     takeoverDetector?.stop()
     takeoverDetector = undefined
     activeClient?.destroy()
+    userQuestionPrompt?.destroy()
+    userQuestionPrompt = undefined
     overlay.setTaskState('idle')
   }
-  overlay.setResetHandler(releaseClient)
+  overlay.setResetHandler(() => undefined)
   const showMessage = (message: RuntimeMessage) => {
     if (message.type === 'task.offered') {
       overlay.renderOffer(message.summary)
@@ -126,11 +141,37 @@ export function init(config: RuntimeInit, document: Document = window.document):
       )
       return
     }
+    if (message.type === 'user.question') {
+      userQuestionPrompt?.destroy()
+      userQuestionPrompt = new AnchoredUserQuestionPrompt({
+        document,
+        shadowRoot,
+        resolveTarget: async (target: ElementHandle | undefined, options: { scrollIntoView?: boolean }) => {
+          if (!target || !pageRuntime) return { status: 'stale' as const, message: 'Page runtime is unavailable' }
+          return pageRuntime.getTargetRect(target, options)
+        },
+        getReservedRects: () => overlay.getReservedRects(),
+      })
+      userQuestionPrompt.render(message, (answer) => {
+        client?.answerUserQuestion(message.sessionId, message.questionId, answer.value, answer.source, answer.optionId)
+      })
+      overlay.setTaskState('waiting_user')
+      return
+    }
     if (message.type === 'task.status') {
       if (message.status === 'executing' || message.status === 'confirmed') overlay.setTaskState('running')
+      if (message.status === 'pausing') overlay.setTaskState('pausing')
+      if (message.status === 'paused') overlay.setTaskState('paused')
       if (message.status === 'waiting_user') overlay.setTaskState('waiting_user', () => { client?.resume() })
+      if (message.status === 'resuming') overlay.setTaskState('resuming')
+      if (message.status === 'cancelling') overlay.setTaskState('cancelling')
       if (message.status === 'ready_for_submit') overlay.setTaskState('ready')
       if (message.status === 'failed') overlay.setTaskFailed('协作未完成')
+      if (message.status === 'cancelled') overlay.setTaskState('cancelled')
+      if (message.status === 'executing' || message.status === 'confirmed' || message.status === 'resuming') {
+        userQuestionPrompt?.destroy()
+        userQuestionPrompt = undefined
+      }
       return
     }
     if (message.type === 'page.rejected') {
@@ -145,6 +186,8 @@ export function init(config: RuntimeInit, document: Document = window.document):
       takeoverDetector?.stop()
       takeoverDetector = undefined
       client?.destroy()
+      userQuestionPrompt?.destroy()
+      userQuestionPrompt = undefined
       overlay.destroy()
       root.remove()
       if (activeRuntimes.get(document) === handle) activeRuntimes.delete(document)

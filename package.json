@@ -3,20 +3,25 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node scripts/dev.mjs",
     "dev:web": "vite --host 127.0.0.1",
-    "dev:server": "tsx src/server/server.ts",
-    "build": "tsc --noEmit && vite build",
+    "dev:iife": "vite build --mode iife --watch",
+    "dev:server": "node --watch --env-file-if-exists=.env --import tsx src/server/server.ts",
+    "dev:server:demo": "DEMO_RUNTIME_AUTH=disabled node --watch --env-file-if-exists=.env --import tsx src/server/server.ts",
+    "build": "tsc --noEmit && vite build && vite build --mode iife && VERIFY_BUILD_OUTPUT=1 vitest run tests/build-output.test.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "verify": "npm test && npm run build && npm run test:e2e",
     "benchmark:p0": "node scripts/p0-dom-benchmark.mjs"
   },
   "dependencies": {
     "@langchain/core": "^1.0.0",
     "@langchain/openai": "^1.0.0",
-    "@page-agent/page-controller": "1.12.2",
+    "antd": "^6.6.2",
     "langchain": "^1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "ws": "^8.21.3",
     "zod": "^4.0.0"
   },
   "devDependencies": {
@@ -24,6 +29,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.18.1",
     "@vitejs/plugin-react": "^5.0.0",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",

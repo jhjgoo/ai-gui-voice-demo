@@ -14,22 +14,41 @@ type ExecuteRequest = Extract<
   ToolMessage,
   { type: 'page.execute.request' }
 >
+type ExecuteAuthorizedRequest = Extract<
+  ToolMessage,
+  { type: 'page.execute.authorized.request' }
+>
+type ExecuteBatchRequest = Extract<
+  ToolMessage,
+  { type: 'page.execute.batch.request' }
+>
 export type ToolResult = Extract<
   ToolMessage,
-  { type: 'page.observe.result' | 'page.execute.result' }
+  { type: 'page.observe.result' | 'page.execute.result' | 'page.execute.batch.result' }
 >['payload']['result']
 
 export type ToolCommand =
   | Omit<ObserveRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
   | Omit<ExecuteRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
+  | Omit<ExecuteAuthorizedRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
+  | Omit<ExecuteBatchRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
 
 interface PendingRequest {
   sessionId: string
   message: ToolRequestMessage
-  resultType: 'page.observe.result' | 'page.execute.result'
+  resultType: 'page.observe.result' | 'page.execute.result' | 'page.execute.batch.result'
   resolve: (result: ToolResult) => void
   reject: (error: Error) => void
   timeout?: ReturnType<typeof setTimeout>
+}
+
+export class ToolRequestTimeoutError extends Error {
+  readonly code = 'TOOL_TIMEOUT'
+
+  constructor() {
+    super('Tool request timed out')
+    this.name = 'ToolRequestTimeoutError'
+  }
 }
 
 export class ClientToolGateway {
@@ -53,8 +72,10 @@ export class ClientToolGateway {
         message,
         resultType:
           message.type === 'page.observe.request'
-            ? 'page.observe.result'
-            : 'page.execute.result',
+          ? 'page.observe.result'
+            : message.type === 'page.execute.request'
+            ? 'page.execute.result'
+            : 'page.execute.batch.result',
         resolve,
         reject,
       }
@@ -77,7 +98,7 @@ export class ClientToolGateway {
     pending.timeout = setTimeout(() => {
       if (this.active.get(sessionId)?.message.requestId !== pending.message.requestId) return
       this.active.delete(sessionId)
-      pending.reject(new Error('Tool request timed out'))
+      pending.reject(new ToolRequestTimeoutError())
     }, this.timeoutMs)
     this.active.set(sessionId, pending)
     return [pending.message]
@@ -87,8 +108,7 @@ export class ClientToolGateway {
     const parsed = toolMessageSchema.safeParse(message)
     if (
       !parsed.success ||
-      (parsed.data.type !== 'page.observe.result' &&
-        parsed.data.type !== 'page.execute.result')
+      !['page.observe.result', 'page.execute.result', 'page.execute.batch.result'].includes(parsed.data.type)
     ) {
       return false
     }

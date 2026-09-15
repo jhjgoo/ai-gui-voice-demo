@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { createHostToolBridge } from '../src/web/host-form/toolBridge.js'
+import { createHostToolBridge } from '../src/web/m1-harness/toolBridge.js'
 
 const executeRequest = {
   protocolVersion: 1 as const,

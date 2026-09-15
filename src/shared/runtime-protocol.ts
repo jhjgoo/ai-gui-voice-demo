@@ -2,6 +2,7 @@ import { z } from 'zod'
 import {
   elementHandleSchema,
   pageActionResultSchema,
+  pageActionBatchResultSchema,
   pageActionSchema,
   pageObserveResultSchema,
 } from './page-protocol.js'
@@ -14,12 +15,40 @@ const baseMessageSchema = z.object({
 const sessionStatusSchema = z.enum([
   'confirmed',
   'executing',
+  'pausing',
+  'paused',
+  'resuming',
   'waiting_user',
   'ready_for_submit',
   'failed',
+  'cancelling',
+  'cancelled',
 ])
 
 const requiredValueSchema = z.unknown().refine((value) => value !== undefined)
+
+export const humanHandoffEntrySchema = z.object({
+  eventType: z.enum(['pointerdown', 'input', 'change']),
+  target: z.object({
+    name: z.string().trim().min(1).max(160).optional(),
+    role: z.string().trim().min(1).max(80).optional(),
+  }).strict(),
+  finalState: z.string().trim().min(1).max(160).optional(),
+}).strict()
+export type HumanHandoffEntry = z.infer<typeof humanHandoffEntrySchema>
+
+export const humanHandoffSchema = z.object({
+  entries: z.array(humanHandoffEntrySchema).max(20),
+}).strict()
+
+export type HumanHandoff = z.infer<typeof humanHandoffSchema>
+
+const userQuestionOptionSchema = z.object({
+  id: z.string().min(1).max(80),
+  label: z.string().min(1).max(160),
+  description: z.string().min(1).max(240).optional(),
+  recommended: z.boolean().optional(),
+}).strict()
 
 const toolRequestCommandSchema = z.discriminatedUnion('type', [
   z.object({
@@ -29,6 +58,14 @@ const toolRequestCommandSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('page.execute.request'),
     payload: z.object({ action: pageActionSchema }).strict(),
+  }).strict(),
+  z.object({
+    type: z.literal('page.execute.authorized.request'),
+    payload: z.object({ action: pageActionSchema, authorizationId: z.string().min(1) }).strict(),
+  }).strict(),
+  z.object({
+    type: z.literal('page.execute.batch.request'),
+    payload: z.object({ actions: z.array(pageActionSchema).min(2).max(12) }).strict(),
   }).strict(),
 ])
 
@@ -40,6 +77,10 @@ const toolResultValueSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('page.execute.result'),
     payload: z.object({ result: pageActionResultSchema }).strict(),
+  }).strict(),
+  z.object({
+    type: z.literal('page.execute.batch.result'),
+    payload: z.object({ result: pageActionBatchResultSchema }).strict(),
   }).strict(),
 ])
 
@@ -62,6 +103,7 @@ const sdkToCoreMessageVariants = [
   }),
   baseMessageSchema.extend({
     type: z.literal('run.start'),
+    workspaceId: z.string().min(1),
     mode: z.literal('agent'),
     taskInput: z.string().trim().min(1).max(2000),
     model: z.enum(['deepseek-v4-pro', 'deepseek-v4-flash']),
@@ -69,6 +111,7 @@ const sdkToCoreMessageVariants = [
   }),
   baseMessageSchema.extend({
     type: z.literal('run.start'),
+    workspaceId: z.string().min(1),
     mode: z.literal('scripted'),
     runRef: z.string().min(1),
   }),
@@ -97,6 +140,14 @@ const sdkToCoreMessageVariants = [
     value: requiredValueSchema,
   }),
   baseMessageSchema.extend({
+    type: z.literal('user.answer'),
+    sessionId: z.string().min(1),
+    questionId: z.string().min(1),
+    value: z.string(),
+    source: z.enum(['option', 'free_text', 'skip', 'cancel']),
+    optionId: z.string().min(1).max(80).optional(),
+  }),
+  baseMessageSchema.extend({
     type: z.literal('user.takeover'),
     sessionId: z.string().min(1),
     pageId: z.string().min(1),
@@ -110,6 +161,15 @@ const sdkToCoreMessageVariants = [
   }),
   baseMessageSchema.extend({
     type: z.literal('task.resume'),
+    sessionId: z.string().min(1),
+    handoff: humanHandoffSchema.optional(),
+  }),
+  baseMessageSchema.extend({
+    type: z.literal('task.pause'),
+    sessionId: z.string().min(1),
+  }),
+  baseMessageSchema.extend({
+    type: z.literal('task.cancel'),
     sessionId: z.string().min(1),
   }),
 ] as const
@@ -161,6 +221,16 @@ const coreToSdkMessageVariants = [
       id: z.string().min(1),
       label: z.string().min(1),
     }).strict()).min(1),
+    target: elementHandleSchema.strict().optional(),
+  }),
+  baseMessageSchema.extend({
+    type: z.literal('user.question'),
+    sessionId: z.string().min(1),
+    questionId: z.string().min(1),
+    question: z.string().min(1).max(500),
+    options: z.array(userQuestionOptionSchema).max(6),
+    allowFreeText: z.boolean(),
+    purpose: z.enum(['input', 'action_authorization']).optional(),
     target: elementHandleSchema.strict().optional(),
   }),
 ] as const

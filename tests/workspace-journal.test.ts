@@ -1,0 +1,130 @@
+import { expect, it } from 'vitest'
+import { WorkspaceJournal } from '../src/server/workspace-journal.js'
+
+const observation = (index: number) => ({
+  documentId: 'document-1', observationId: `observation-${index}`, pageRevision: index, elementCount: index,
+})
+
+it('keeps an action, its result, and its following observation in one complete transaction', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+  journal.recordObservation({ documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementCount: 3 })
+  journal.recordAction({ type: 'click', targetId: 'element-1' })
+  journal.recordActionResult({ status: 'succeeded', effect: 'satisfied' })
+  journal.recordObservation({ documentId: 'document-1', observationId: 'observation-2', pageRevision: 2, elementCount: 4 })
+
+  expect(journal.recentTransactions(1)).toEqual([
+    expect.objectContaining({
+      entries: [
+        expect.objectContaining({ type: 'action' }),
+        expect.objectContaining({ type: 'action.result' }),
+        expect.objectContaining({ type: 'observation' }),
+      ],
+    }),
+  ])
+})
+
+it('retains a checkpoint across sessions of the same task but requires the resumed run to observe before dispatch', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })
+  journal.recordObservation({ documentId: 'document-a', observationId: 'observation-a', pageRevision: 1, elementCount: 3 })
+  journal.replaceCheckpoint({ revision: 1, completedActions: ['click'] })
+
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-b' })
+
+  expect(journal.checkpoint()).toEqual({ revision: 1, completedActions: ['click'] })
+  expect(journal.canDispatchAction()).toBe(false)
+  expect(journal.latestObservation()).toBeUndefined()
+
+  journal.recordObservation({ documentId: 'document-b', observationId: 'observation-b', pageRevision: 2, elementCount: 4 })
+
+  expect(journal.canDispatchAction()).toBe(true)
+  expect(journal.latestObservation()).toMatchObject({ observationId: 'observation-b' })
+})
+
+it('keeps the first observation as the current task baseline', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })
+
+  journal.recordObservation({ documentId: 'document-a', observationId: 'observation-1', pageRevision: 1, elementCount: 3 })
+  journal.recordObservation({ documentId: 'document-a', observationId: 'observation-2', pageRevision: 2, elementCount: 4 })
+
+  expect(journal.baseline()).toMatchObject({ observationId: 'observation-1', pageRevision: 1 })
+})
+
+it('keeps every action and result from one batch in a complete transaction', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })
+  journal.recordObservation(observation(1))
+
+  journal.recordReflection({
+    evaluationPreviousGoal: 'success',
+    memory: '初始页面已有一条空白明细',
+    nextGoal: '填写新明细',
+  })
+  journal.recordActions([
+    { type: 'input', targetId: 'name-1', value: 'A4打印纸' },
+    { type: 'input', targetId: 'name-2', value: '签字笔' },
+  ])
+  journal.recordActionResult({ status: 'succeeded', effect: 'satisfied' })
+  journal.recordActionResult({ status: 'succeeded', effect: 'satisfied' })
+  journal.recordObservation(observation(2))
+
+  const entries = journal.recentTransactions(1)[0]!.entries
+  expect(entries.filter((entry) => entry.type === 'action')).toHaveLength(2)
+  expect(entries.filter((entry) => entry.type === 'action.result')).toHaveLength(2)
+  expect(entries.at(-1)).toMatchObject({ type: 'observation', observationId: 'observation-2' })
+  expect(journal.recentTransactions(1)[0]!.reflection).toEqual({
+    evaluationPreviousGoal: 'success',
+    memory: '初始页面已有一条空白明细',
+    nextGoal: '填写新明细',
+  })
+})
+
+it('records dispatched, attempted, and deferred counts for a partial batch', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-partial', sessionId: 'session-partial' })
+  journal.recordObservation(observation(1))
+  journal.recordActions([
+    { type: 'input', targetId: 'first', value: 'one' },
+    { type: 'input', targetId: 'second', value: 'two' },
+    { type: 'click', targetId: 'after-boundary' },
+  ])
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent' })
+  journal.recordActionResult({ status: 'stale', dispatch: 'not-sent', message: 'Element handle is no longer current' })
+  journal.recordObservation(observation(2))
+  journal.annotateLatestBatchPolicy({
+    actionCount: 3,
+    executedCount: 1,
+    attemptedCount: 2,
+    deferredCount: 1,
+    boundary: 'state-boundary',
+  })
+
+  expect(journal.recentTransactions(1)[0]).toMatchObject({
+    batchPolicy: {
+      actionCount: 3,
+      executedCount: 1,
+      attemptedCount: 2,
+      deferredCount: 1,
+      boundary: 'state-boundary',
+      batchBoundary: 'state-boundary',
+    },
+  })
+})
+
+it('clears task history when a different task starts in the same workspace', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })
+  journal.recordObservation(observation(1))
+  journal.recordAction({ type: 'click', targetId: 'add-detail' })
+  journal.recordActionResult({ status: 'succeeded' })
+  journal.recordObservation(observation(2))
+  journal.replaceCheckpoint({ revision: 1, completedActions: ['click'] })
+
+  journal.startRun({ taskId: 'task-b', sessionId: 'session-b' })
+
+  expect(journal.recentTransactions(10)).toEqual([])
+  expect(journal.checkpoint()).toBeUndefined()
+  expect(journal.baseline()).toBeUndefined()
+})

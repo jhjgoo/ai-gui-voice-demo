@@ -1,54 +1,162 @@
-# AI + GUI Voice Demo — M1
+# AI + GUI Voice Demo
 
-独立的 TypeScript 技术验证：已确认的费用报销 `FormSession` 由 AgentCore 通过受类型约束的页面工具操作宿主表单。表单 DOM 始终属于宿主页面；最终提交只允许用户使用宿主的原生“提交报销单”按钮完成。
+> 当前实现基线、里程碑出入和未证明边界见 [`docs/superpowers/CURRENT-BASELINE-2026-09.md`](docs/superpowers/CURRENT-BASELINE-2026-09.md)。README 不维护固定测试数量，以最近一次验证命令输出为准。
+
+> 当前基线：M1 Harness 保留为回归入口；M2a/M2b 已完成既定自动验收，M2 后的通用 Runtime、fallback/handoff、workspace/context、observability、structured Agent loop、任务来源路由、启动超时、锚定问题、高副作用授权确认和页面加载等待稳定化增量也已进入自动回归。真实 Maycur Adapter 仍未开始。架构依据见 [零侵入 SDK Runtime 设计](docs/superpowers/specs/2026-08-24-zero-intrusion-sdk-runtime-design.md) 与 [双路线 Roadmap](docs/superpowers/specs/2026-08-24-two-track-roadmap.md)。
+
+这是一个独立的 TypeScript 技术验证项目，用来验证 AgentCore 可在用户授权后，通过同页 SDK 感知并操作费用报销表单。表单始终属于宿主页面；最终提交、审批、付款、发送和删除等不可逆操作由 SDK 拦截，必须由用户在原生页面完成。
+
+## 三个入口
+
+| 入口 | 用途 | 架构 |
+| --- | --- | --- |
+| `/` | 纯宿主页。只渲染 `ExpenseForm`，不导入 SDK、不创建 iframe 或工具桥。 | 零侵入基线；正式接入时由外部脚本加载同一个 `ai-page-runtime.iife.js`。 |
+| `/runtime` | 模拟已点击书签的 M2b 本地 Demo 验收页。 | 渲染同一 `ExpenseForm` 后，动态加载构建出的 IIFE；SDK 在同一 `document` 的 Shadow DOM 中呈现收起的悬浮启动器，点击后展开协作浮框。 |
+| `/harness` | M1 回归验证页。 | `AgentCore → SSE/HTTP → iframe → postMessage → PageRuntime → 宿主表单`。此链路不构成正式接入方式。 |
+
+`/harness` 中的「脚本验证 / Agent 推理」、模型和思考开关是 M1 Harness 的调试能力。M2 Runtime 的浮框为一次任务选择两种严格互斥的输入：`scripted` 必须由用户粘贴完整的 `FormSession JSON`；`agent` 必须由用户填写自然语言任务描述，并选择模型和思考开关。SDK 不带 LLM，也不需要宿主业务回调。
+
+运行边界保持严格：SDK IIFE 只观察 DOM、执行通用原子动作并显示协作浮框；Agent 模式只接收 `taskInput`，不接收 `FormSession`、业务 `fieldCode` 或平台名称；脚本模式的 `FormSession` 仅在服务端 Demo Maycur Adapter 解析与执行。`runtime-scenario` URL 参数不是 Runtime 功能。
 
 ## 本地运行
 
-需要 Node.js 20+。先安装依赖：
+需要 Node.js 20+：
 
 ```bash
 npm install
 ```
 
-在两个终端分别启动 AgentCore 和 Web：
+### 本地 Demo 免鉴权
+
+`/runtime` 的本地验收需要先构建 IIFE；未构建的 Vite 开发服务器不会提供这份 Runtime：
 
 ```bash
+npm run build
+```
+
+然后在一个终端以显式 Demo 开关启动 AgentCore：
+
+```bash
+export MAYCUR_ALLOWED_ORIGIN='http://127.0.0.1:5173'
+export DEMO_RUNTIME_AUTH='disabled'
 npm run dev:server
 ```
+
+在另一终端启动 Web：
 
 ```bash
 npm run dev:web
 ```
 
-然后打开终端输出的 Web 地址，点击右侧“开始填写”。M1 预期填完五个主表字段和两条费用明细，时间线到达 `task.ready_for_submit`；Agent 对“提交报销单”的探测会得到 `blocked`，这证明安全边界生效，不是需要绕过的失败条件。
+打开 `http://127.0.0.1:5173/runtime`，即可验收动态 IIFE 注入后的 M2b 协作流程。`DEMO_RUNTIME_AUTH=disabled` 只允许本机 Demo 使用：它仍校验 `MAYCUR_ALLOWED_ORIGIN`，但不校验 Runtime 的 Token。删除该变量后会恢复必须携带 Token 的默认校验：
 
-真实手工运行必须同时设置以下环境变量：
+```bash
+unset DEMO_RUNTIME_AUTH
+export MAYCUR_ALLOWED_ORIGIN='http://127.0.0.1:5173'
+export MAYCUR_RUNTIME_BOOTSTRAP_TOKEN='replace-with-a-page-scoped-token-at-least-32-bytes'
+npm run dev:server
+```
+
+### 任意网页书签验收（仅本机 Demo）
+
+若要在任意网页上点击本地书签进行验收，必须同时显式开启两个开关：
+
+```bash
+export DEMO_RUNTIME_AUTH='disabled'
+export DEMO_ALLOW_ANY_ORIGIN='1'
+npm run dev:server
+```
+
+此时 Runtime WebSocket 接受任意页面来源，Demo 脚本接口返回 `Access-Control-Allow-Origin: *`。这只为本机演示提供便利：外部页面将能够尝试连接你的本地 AgentCore，绝不能用于生产环境。省略任一开关都会继续只允许 `MAYCUR_ALLOWED_ORIGIN`；省略 `DEMO_RUNTIME_AUTH` 时也继续要求有效的 Runtime Token。
+
+当前默认校验器只将 Runtime Token 与长度至少为 32 字节的 `MAYCUR_RUNTIME_BOOTSTRAP_TOKEN` 比较；它不验证用户、页面范围或过期时间。生产接入必须通过 `AgentServerOptions.validateBootstrapToken` 提供对应的鉴权集成。不要使用下例中的占位值，也不要把 Token 写入日志、静态前端配置/源码或持久化存储；鉴权完成后将短期 Token 仅在内存中即时传给 `init()` 是允许的。
+
+## M2 Runtime 接入
+
+先构建 IIFE：
+
+```bash
+npm run build
+```
+
+正式页面加载和动态注入必须复用同一个 `ai-page-runtime.iife.js`，唯一差别仅是脚本与短期 Token 的发放方式。
+
+### 本地 Demo 书签
+
+仅当 AgentCore 以 `DEMO_RUNTIME_AUTH=disabled` 显式启动在 `127.0.0.1:8000`、Web 在 `127.0.0.1:5173` 启动时，将下列整行保存为浏览器书签的 URL。书签页面与 `MAYCUR_ALLOWED_ORIGIN` 不同时，还需同时设置 `DEMO_ALLOW_ANY_ORIGIN=1`（仅本机 Demo）。它动态加载同一份 IIFE，不传 Token；书签点击后的默认状态只是收起的 AI 悬浮启动器，点击启动器才展开协作浮框。
+
+```js
+javascript:(()=>{const start=()=>window.MaycurAiPageRuntime.init({gatewayUrl:'ws://127.0.0.1:8000/runtime'});if(window.MaycurAiPageRuntime){start();return}const s=document.createElement('script');s.src='http://127.0.0.1:5173/dist/ai-page-runtime.iife.js?t='+Date.now();s.onload=start;s.onerror=()=>alert('AI Runtime 加载失败');document.head.append(s)})()
+```
+
+### 页面 Debug 日志
+
+`init()` 可选传入 `logLevel`，日志只输出到书签所在页面的浏览器 DevTools Console：
+
+- `silent`（默认）：不输出 SDK 诊断日志。
+- `error`：仅输出连接、协议、观察或动作失败。
+- `debug`：输出页面观察、AgentCore 指令、DOM 定位证据、动作结果和 WebSocket 消息阶段。
+
+真实页面排障时请使用下面的 Debug 书签。它会输出真实 DOM 文本、属性、候选项和 HTML 摘要，以定位动态控件、遮挡层或不可交互元素；仅限开发排障，不应作为生产遥测或用户侧日志。
+
+```js
+javascript:(()=>{const start=()=>window.MaycurAiPageRuntime.init({gatewayUrl:'ws://127.0.0.1:8000/runtime',logLevel:'debug'});if(window.MaycurAiPageRuntime){start();return}const s=document.createElement('script');s.src='http://127.0.0.1:5173/dist/ai-page-runtime.iife.js?t='+Date.now();s.onload=start;s.onerror=()=>alert('AI Runtime 加载失败');document.head.append(s)})()
+```
+
+在 Console 中按 `[MaycurAiRuntime]` 过滤即可看到相关记录。`bootstrapToken` 和完整的 WebSocket query 不会进入日志。
+
+### 正式脚本
+
+```html
+<script src="https://static.example.com/ai-page-runtime.iife.js"></script>
+<script type="module">
+  const bootstrapToken = await fetch('/runtime/bootstrap-token', { credentials: 'include' })
+    .then((response) => response.json())
+    .then(({ token }) => token)
+  window.MaycurAiPageRuntime.init({
+    gatewayUrl: 'wss://agent.example.com/runtime',
+    bootstrapToken
+  })
+</script>
+```
+
+### 动态脚本（书签/扩展入口，正式环境）
+
+```js
+const bootstrapToken = await fetch('/runtime/bootstrap-token', { credentials: 'include' })
+  .then((response) => response.json())
+  .then(({ token }) => token)
+const script = document.createElement('script')
+script.src = 'https://static.example.com/ai-page-runtime.iife.js'
+script.onload = () => window.MaycurAiPageRuntime.init({
+  gatewayUrl: 'wss://agent.example.com/runtime',
+  bootstrapToken
+})
+document.body.append(script)
+```
+
+`/runtime` 已自动用完全相同的 IIFE 做动态注入；仅在显式本地 `DEMO_RUNTIME_AUTH=disabled` 开关下，它可以只传 `gatewayUrl` 而不传 `bootstrapToken`。正式书签或扩展入口必须在用户、页面来源和有效期校验完成后即时换取短期 Token，并仅在内存中传给 `init()`；不得写进静态配置、源码或存储。当前 RuntimeClient 会将该值带到 WebSocket URL query，因此网关、代理和观测日志必须脱敏 `token` query 参数。两种动态注入路径都不创建 iframe，也不要求宿主提供工具桥。
+
+SDK 默认只显示收起的悬浮启动器；用户点击它填写当前模式所需输入并开始执行后才建立 WebSocket。`scripted` 只接受 `FormSession JSON`；`agent` 只接受任务描述、模型和思考开关。`task.offered` 是 AgentCore 内部通道确认，SDK 自动回送接受，不额外展示二次「接收并执行」按钮；随后 AgentCore 按发起连接路由任务并串行下发 `observe`/`execute`。运行中的工作台可收缩为最新活动浮条；需要用户补充信息或确认高副作用动作时，独立问题层会锚定到相关页面控件，而不是收进工作台。任务完成后 Runtime 保持结果态，用户点击「开始一项新任务」才创建新的 Runtime 任务。SDK 执行并回传技术证据；它不轮询会话，也不接收完整 `FormSession` 的外部写入。关闭浮框不会停止已开始的任务，启动器保留任务状态，重新打开可继续查看。
+
+选择 Agent 模式会由 AgentCore 调用其已配置的模型提供商；若未配置，任务不会伪装成脚本模式执行。自动 E2E 只验证 Agent 的任务描述、模型和思考已随 Runtime 协议上送并收到任务摘要，完整页面填写回归始终使用不调用提供商的脚本模式，并显式提供 `FormSession JSON`。
+
+M2b 在同一 Shadow DOM root 中补充可验证活动流、至多 4 个候选的快捷卡片和用户接管。候选 UI 是协议呈现能力；普通 Runtime 不会基于 URL、页面名称或预置数据生成任何候选，也不会写入 `FormSession` 或下发 `session.patch`。用户手改页面会令旧句柄失效并暂停任务。Generic Runtime 的「继续协作」只会重新观察，随后保持 `waiting_user`，不会恢复旧循环、再写字段或覆盖用户值。
+
+当前实现不加载 `platformAdapter`：该初始化参数仅为后续 M3 保持类型兼容，绝不能被当作宿主业务回调或映射配置。
+
+## M1 Harness 的模型调试（可选）
+
+M1 的 Agent 推理仅在 `/harness` 中可用。启动 AgentCore 前同时设置兼容 API Key 和端点，例如：
 
 ```bash
 export OPENAI_API_KEY='...'
-export OPENAI_MODEL='...'
+export OPENAI_BASE_URL='https://api.deepseek.com'
 ```
 
-`DEMO_MODEL=scripted` 仅用于自动测试中的确定性 AgentCore，不能作为正常手工运行的模型配置。
+M1 面板只允许 `deepseek-v4-pro` 和 `deepseek-v4-flash`，并可为单次运行显式开关 `thinking`。这些设置不会写入 `localStorage`，也不会被 M2a SDK 读取。
 
 ## 自动验证
-
-```bash
-npm test
-npm run test:e2e
-```
-
-端到端测试会自行以测试环境启动 `DEMO_MODEL=scripted` 的 AgentCore；不需要也不应为测试填写 OpenAI 凭据。
-
-## M1 范围
-
-M1 包含同文档内的桌面表单与移动视口全屏 Modal 验证。它不包含语音、Platform Adapter、真实 Maycur 页面、App WebView 或 Native Bridge。不会创建真实单据、调用提交接口，或自动提交表单。
-
-## 验证记录
-
-### 自动验证（2026-08-20）
-
-在提交本文档前执行：
 
 ```bash
 npm run build
@@ -56,10 +164,14 @@ npm test
 npm run test:e2e
 ```
 
-结果：三个命令均以退出码 0 完成。构建仅报告了上游 PageController 包内 `eval` 的 Vite 警告，未影响构建结果；Vitest 为 6 个文件、31 个测试通过；Playwright 为 6 个 Chrome 用例通过，覆盖协议、Gateway、PageRuntime、确定性 Agent、桌面完整填单流和移动端同文档 Modal。
+Playwright 会自行分配 Web 与 AgentCore 的空闲端口，不复用或停止手工启动的服务。默认 E2E 的完整填写使用脚本模式，不调用模型提供商；Runtime 的 Agent 设置回归只验证协议和任务摘要。真实模型验收只在显式设置 `RUN_REAL_LLM=1`、`OPENAI_API_KEY` 和 `OPENAI_BASE_URL` 后运行；它只覆盖 M1 Harness，不是 M2a 的退出条件。
 
-### 真实模型手工验证
+M2a E2E 覆盖静态 `addScriptTag` 和动态 `document.createElement('script')` 两种注入方式：两者均通过显式 Demo Maycur 脚本填写 5 个主表字段和 2 条同 document Modal 明细，最后停在 `task.ready_for_submit`，不会提交原生表单。M2b E2E 额外覆盖悬浮协作浮框与宿主 Modal 共存；用户接管的 observe-only 恢复由 Runtime 单测覆盖。M1 E2E 继续在 `/harness` 回归。
 
-本机检查结果：`OPENAI_API_KEY` 与 `OPENAI_MODEL` 均未设置（仅检查变量是否存在，未读取或输出任何值）。因此本次手工验证被凭据缺失阻塞，未启动真实模型，也没有伪造模型名、耗时、终态或明细行数。
+历史自动验收数量已过期，不作为当前结果。请运行 `npm test`、`npm run build` 和 `npm run test:e2e` 获取当前工作区结果；真实模型调用仍不属于默认验收。
 
-配置变量后，只执行一次“开始填写”，记录下列事实：模型名、开始至终态的耗时、终态（`task.ready_for_submit` 或首个失败层）、已完成明细行数。若出现 `uncertain`，停止并记录，不自动重试。
+## 当前范围
+
+- 已实现：M1 Harness、M2a 同页 IIFE、认证 WebSocket、用户接受任务后执行、同 document Modal、页面句柄失效和不可逆动作拦截；M2b 活动流、候选 UI、用户接管和 observe-only 恢复；M2 后的 M2D Generic DOM、一次 fallback、handoff journal、workspace/context/observability、收缩工作台、structured Agent loop、任务来源路由、启动超时提示、锚定用户问题、高副作用授权确认和页面加载等待；服务端 Demo Maycur Adapter 与 Demo Page Adapter。
+- 下一步：先补真实模型和真实 Maycur UAT 证据，然后进入 M3 Maycur Adapter Spike，验证真实动态页面和稳定字段语义。
+- 未实现：语音、生产 Platform Adapter 实际加载、真实 Maycur 页面适配、App WebView/Native Bridge、附件自动上传、自动最终提交、生产权限/审计/持久化断线恢复、tokenizer 级上下文预算门禁。默认验证不调用真实模型；没有把 mock/fixture 通过伪装成真实页面验收。

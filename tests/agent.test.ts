@@ -3,12 +3,17 @@ import type { AddressInfo } from 'node:net'
 import { createServer, type Server } from 'node:http'
 import { WebSocket } from 'ws'
 import { FakeToolCallingModel } from 'langchain'
+import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages'
 import { createAgentServer, type AgentServerOptions } from '../src/server/server.js'
-import { AgentCore, agentTaskMessage, summarizeAgentProgress, systemPrompt } from '../src/server/agent.js'
+import { AgentCore, agentTaskMessage, sanitizeRuntimeUserQuestion, summarizeAgentProgress, systemPrompt, type RuntimeTask } from '../src/server/agent.js'
 import { ExecutionChannel } from '../src/server/execution-channel.js'
 import { ClientToolGateway } from '../src/server/tool-gateway.js'
 import type { AgentEvent, PageAction, PageObservation, ToolMessage } from '../src/shared/protocol.js'
 import type { FormSession } from '../src/demo/maycur-form-session.js'
+import { procurementObservation, repeatedAddDecision } from './fixtures/agent-repeated-add-trace.js'
+import { cityPickerLoopTraceFixture } from './fixtures/agent-city-picker-loop-trace.js'
+import { malformedDecisionTraceFixture } from './fixtures/agent-malformed-decision-trace.js'
+import { modelAliasesFor } from '../src/server/model-projection.js'
 
 const session: FormSession = {
   sessionId: 'demo-expense-001',
@@ -64,6 +69,41 @@ const observation = (observationId = 'observation-1'): PageObservation => ({
   })),
 })
 
+const dateRangeObservation = (
+  observationId: string,
+  pageRevision: number,
+  optionFor: string | undefined,
+  startValue = '',
+  endValue = '',
+): PageObservation => {
+  const result = observation(observationId)
+  result.page.pageRevision = pageRevision
+  const control = (id: string, label: string, value: string) => ({
+    id, label, ...(value ? { value } : {}), groupId: 'range-group',
+  })
+  result.elements = [
+    {
+      ...result.elements[0]!, tagName: 'input', role: 'input', accessibleName: '请选择开始时间',
+      value: startValue, control: control('start-control', '请选择开始时间', startValue),
+      affordances: [{ action: 'click', source: 'native', evidence: [{ kind: 'native-element' }] }],
+      availableActions: ['click'],
+    },
+    {
+      ...result.elements[1]!, tagName: 'input', role: 'input', accessibleName: '请选择结束时间',
+      value: endValue, control: control('end-control', '请选择结束时间', endValue),
+      affordances: [{ action: 'click', source: 'native', evidence: [{ kind: 'native-element' }] }],
+      availableActions: ['click'],
+    },
+    ...(optionFor ? [{
+      handle: { documentId: 'document-1', observationId, pageRevision, elementId: 'date-11' },
+      tagName: 'td', role: 'gridcell', accessibleName: '11', optionFor,
+      affordances: [{ action: 'click' as const, source: 'declared' as const, evidence: [{ kind: 'aria-widget-role' as const }] }],
+      availableActions: ['click' as const],
+    }] : []),
+  ] as PageObservation['elements']
+  return result
+}
+
 const selectObservation = (observationId = 'observation-1'): PageObservation => {
   const result = observation(observationId)
   result.elements[1] = {
@@ -84,6 +124,21 @@ const duplicateNameObservation = (observationId = 'observation-1'): PageObservat
     }
   }
   return result
+}
+
+const primeAgentContext = (
+  context: ReturnType<AgentCore['createRun']>,
+  current: PageObservation = observation(),
+): void => {
+  context.latestObservation = current
+  context.modelAliases = modelAliasesFor(current)
+  context.observationConsumed = true
+  context.journal.recordObservation({
+    documentId: current.page.documentId,
+    observationId: current.page.observationId,
+    pageRevision: current.page.pageRevision,
+    elementCount: current.elements.length,
+  })
 }
 
 const nestedDuplicateActionObservation = (observationId = 'observation-1'): PageObservation => {
@@ -142,7 +197,7 @@ it('instructs the model to finish immediately after completing the user task', (
   expect(systemPrompt).toContain('不得为额外验证再次调用页面工具')
   expect(systemPrompt).toContain('select.value 必须与当前观察 choices 中的 text 完全一致')
   expect(systemPrompt).toContain('rejected 或 stale 后必须重新观察并重新规划')
-  expect(systemPrompt).toContain('每次只能发起一个下一步页面工具调用')
+  expect(systemPrompt).toContain('优先调用 execute_page_actions 一次返回整批动作')
   expect(systemPrompt).toContain('expectedEffect 是可选的 DOM 审计提示')
 })
 
@@ -152,6 +207,21 @@ it('gives Agent inference only the user task, never the seeded FormSession', () 
   expect(prompt).toBe('用户任务：把报销标题改成客户 A 会议差旅')
   expect(prompt).not.toContain('FormSession')
   expect(prompt).not.toContain(session.fields[0]!.value as string)
+})
+
+it('adds a generic human handoff as a subordinate prompt hint', () => {
+  const prompt = agentTaskMessage('继续填写行程', {
+    entries: [{
+      eventType: 'change',
+      target: { name: '出发地', role: 'combobox' },
+      finalState: '已选择 北京',
+    }],
+  })
+
+  expect(prompt).toContain('人工接管摘要')
+  expect(prompt).toContain('当前页面观察和当前句柄优先')
+  expect(prompt).toContain('出发地')
+  expect(prompt).not.toContain('FormSession')
 })
 
 it('creates an Agent run from only a generic runtime session id', () => {
@@ -169,6 +239,36 @@ it('creates an Agent run from only a generic runtime session id', () => {
   expect(context.taskInput).toBe('观察当前页面并填写用户明确给出的信息')
 })
 
+it('reuses one workspace Journal across runs without allowing stale actions before a new observation', () => {
+  const core = new AgentCore()
+  const first = core.createRun(
+    'runtime-session-a' as never,
+    () => undefined,
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    undefined,
+    undefined,
+    undefined,
+    'workspace-1',
+    'task-a',
+  )
+  first.journal.replaceCheckpoint({ revision: 1, completedActions: ['click'] })
+
+  const second = core.createRun(
+    'runtime-session-b' as never,
+    () => undefined,
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    undefined,
+    undefined,
+    undefined,
+    'workspace-1',
+    'task-b',
+  )
+
+  expect(second.journal).toBe(first.journal)
+  expect(second.journal.checkpoint()).toBeUndefined()
+  expect(second.journal.canDispatchAction()).toBe(false)
+})
+
 it('summarizes Agent page work as stages instead of one line per tool call', () => {
   expect(summarizeAgentProgress({ executedActions: 7 })).toEqual([
     '已完成页面协作\n已完成 7 项页面操作；请在原页面检查后自行提交',
@@ -178,7 +278,6 @@ it('summarizes Agent page work as stages instead of one line per tool call', () 
 it('reports Agent page observation and action progress as each tool call runs', async () => {
   const core = new AgentCore({
     model: new FakeToolCallingModel({ toolCalls: [
-      [{ name: 'observe_page', args: {}, id: 'observe-1' }],
       [{ name: 'execute_page_action', args: {
         action: { type: 'click', target: observation().elements[0]!.handle },
         reason: '当前页面中已找到报销标题，点击后可继续填写。',
@@ -197,23 +296,584 @@ it('reports Agent page observation and action progress as each tool call runs', 
     '点击报销标题',
     (text) => activities.push(text),
   )
+  primeAgentContext(context)
 
   const running = core.run(context)
   await waitFor(() => requests.length === 1)
-  expect(activities).toEqual([
-    '已理解任务\n点击报销标题',
-    '正在观察页面',
-  ])
-
-  expect(context.gateway.resolve(resultFor(requests[0]!))).toBe(true)
-  await waitFor(() => requests.length === 2)
-  expect(activities).toContain('已观察页面\n发现 12 个可操作元素')
-  expect(activities).toContain('正在点击：报销标题\n证据：declared / aria-widget-role')
+  expect(activities).toContainEqual(expect.stringMatching(
+    /^正在点击：报销标题\n证据：declared \/ aria-widget-role\n模型用量：调用 #1；/,
+  ))
   expect(activities.join('\n')).not.toContain('点击后可继续填写')
 
-  expect(context.gateway.resolve(resultFor(requests[1]!))).toBe(true)
+  expect(context.gateway.resolve(resultFor(requests[0]!))).toBe(true)
   await running
   expect(activities).toContain('已完成：点击 报销标题')
+})
+
+it('waits and re-observes when expected page content has not loaded', async () => {
+  const shell = observation('observation-shell')
+  shell.content = '差旅申请单编辑页'
+  shell.elements = shell.elements.slice(0, 1).map((element) => ({
+    ...element,
+    availableActions: ['click'],
+    affordances: (element.affordances ?? []).filter((item) => item.action === 'click'),
+  }))
+  const loaded = observation('observation-loaded')
+  const core = new AgentCore({
+    pageWaitMs: 1,
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'wait_page', args: {}, id: 'wait-travel-form' }],
+      [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: '页面已加载' }, id: 'finish-after-wait' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      if (event.type !== 'tool.request') return
+      requests.push(event.message)
+      queueMicrotask(() => context.gateway.resolve({
+        protocolVersion: 1,
+        sessionId: event.message.sessionId,
+        requestId: event.message.requestId,
+        type: 'page.observe.result',
+        payload: { result: { status: 'succeeded', observation: loaded } },
+      }))
+    },
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+    '创建差旅申请',
+  )
+  primeAgentContext(context, shell)
+
+  await core.run(context)
+
+  expect(requests.map((request) => request.type)).toEqual(['page.observe.request'])
+  expect(context.latestObservation?.page.observationId).toBe('observation-loaded')
+  expect(context.observationConsumed).toBe(true)
+})
+
+it('supports wait_page in structured Agent decisions', async () => {
+  const shell = observation('structured-shell')
+  const loaded = observation('structured-loaded')
+  let modelCalls = 0
+  const decision = () => {
+    modelCalls += 1
+    return {
+      evaluationPreviousGoal: 'success',
+      memory: '页面刚进入差旅申请编辑页',
+      nextGoal: modelCalls === 1 ? '等待表单加载' : '继续填写表单',
+      kind: modelCalls === 1 ? 'wait_page' as const : 'ready_for_submit' as const,
+      message: modelCalls === 1 ? '' : '页面已加载',
+      actions: [],
+      target: '',
+      questionId: '',
+      question: '',
+      options: [],
+      allowFreeText: false,
+    }
+  }
+  const core = new AgentCore({
+    structuredDecisions: true,
+    pageWaitMs: 1,
+    model: {
+      bindTools: vi.fn(() => ({
+        invoke: async () => ({
+          tool_calls: [{
+            name: 'agent_decision',
+            args: JSON.stringify(decision()),
+          }],
+        }),
+      })),
+    } as never,
+  })
+  const requests: ToolMessage[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      if (event.type !== 'tool.request') return
+      requests.push(event.message)
+      queueMicrotask(() => context.gateway.resolve({
+        protocolVersion: 1,
+        sessionId: event.message.sessionId,
+        requestId: event.message.requestId,
+        type: 'page.observe.result',
+        payload: { result: { status: 'succeeded', observation: loaded } },
+      }))
+    },
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+    '创建差旅申请',
+  )
+  primeAgentContext(context, shell)
+
+  await core.run(context)
+
+  expect(requests).toHaveLength(1)
+  expect(context.latestObservation?.page.observationId).toBe('structured-loaded')
+})
+
+it('executes a valid page action when the model omits its optional explanation', async () => {
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-without-reason' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: observation().elements[0]!.handle },
+      }, id: 'click-without-reason' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '点击报销标题',
+  )
+
+  const running = core.run(context)
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve(resultFor(requests[0]!))).toBe(true)
+  await waitFor(() => requests.length === 2)
+  expect(requests[1]?.type).toBe('page.execute.request')
+  expect(context.gateway.resolve(resultFor(requests[1]!))).toBe(true)
+  await expect(running).resolves.toBeUndefined()
+})
+
+it('shows the model call usage beneath the activity it selected', async () => {
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: observation().elements[0]!.handle }, reason: '点击标题',
+      }, id: 'usage-action' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const activities: string[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '观察当前页面',
+    (text) => activities.push(text),
+  )
+  primeAgentContext(context)
+  const running = core.run(context)
+
+  await waitFor(() => requests.length === 1)
+  expect(activities).toContainEqual(expect.stringMatching(
+    /^正在点击：报销标题\n证据：declared \/ aria-widget-role\n模型用量：调用 #1；耗时 \d+(?:\.\d)?s；输入 .+；输出 .+；Token 用量未返回；上下文 \d+ 条$/,
+  ))
+  expect(context.gateway.resolve(resultFor(requests[0]!))).toBe(true)
+  await running
+})
+
+it('uses provider token metadata when LangChain puts it on the response message', async () => {
+  const model = new FakeToolCallingModel()
+  const generate = vi.spyOn(FakeToolCallingModel.prototype, '_generate').mockResolvedValueOnce({
+    generations: [{
+      text: '',
+      message: new AIMessage({
+        content: '',
+        tool_calls: [{ name: 'execute_page_action', args: {
+          action: { type: 'click', target: observation().elements[0]!.handle }, reason: '点击标题',
+        }, id: 'provider-usage-action' }],
+        usage_metadata: { input_tokens: 321, output_tokens: 45, total_tokens: 366 },
+      }),
+    }],
+    llmOutput: {},
+  })
+  const core = new AgentCore({ model })
+  const requests: ToolMessage[] = []
+  const activities: string[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '观察当前页面',
+    (text) => activities.push(text),
+  )
+  primeAgentContext(context)
+  const running = core.run(context)
+
+  try {
+    await waitFor(() => requests.length === 1)
+    expect(activities).toContainEqual(expect.stringMatching(
+      /^正在点击：报销标题\n证据：declared \/ aria-widget-role\n模型用量：调用 #1；耗时 \d+(?:\.\d)?s；输入 321 tokens；输出 45 tokens；累计 366 tokens/,
+    ))
+    expect(context.gateway.resolve(resultFor(requests[0]!))).toBe(true)
+    await running
+  } finally {
+    generate.mockRestore()
+  }
+})
+
+it('reports the final model usage when the agent finishes without a page operation', async () => {
+  const core = new AgentCore({ model: new FakeToolCallingModel({ toolCalls: [[]] }) })
+  const activities: string[] = []
+  const context = core.createRun(
+    session.sessionId,
+    () => undefined,
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '观察当前页面',
+    (text) => activities.push(text),
+  )
+  primeAgentContext(context)
+
+  await core.run(context)
+
+  expect(activities).toContainEqual(expect.stringMatching(
+    /^模型判断完成 1 次\n调用 #1 \d+(?:\.\d)?s$/,
+  ))
+})
+
+it('records the input usage when a model call fails before producing output', async () => {
+  const model = new FakeToolCallingModel()
+  const generate = vi.spyOn(FakeToolCallingModel.prototype, '_generate')
+    .mockRejectedValueOnce(new Error('model service unavailable'))
+  const core = new AgentCore({ model })
+  const activities: string[] = []
+  const events: AgentEvent[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '观察当前页面',
+    (text) => activities.push(text),
+  )
+  primeAgentContext(context)
+
+  try {
+    await core.run(context)
+  } finally {
+    generate.mockRestore()
+  }
+
+  expect(activities).toContainEqual(expect.stringMatching(
+    /^模型调用失败\n模型用量：调用 #1；耗时 \d+(?:\.\d)?s；输入 .+；输出未产生；请求失败：model service unavailable；上下文 \d+ 条$/,
+  ))
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.failed', message: 'model service unavailable' }))
+})
+
+it('compacts the Journal checkpoint and retries one context-length model failure without dispatching a page tool', async () => {
+  const invoke = vi.fn()
+    .mockRejectedValueOnce(new Error('context length exceeded'))
+    .mockResolvedValueOnce({ tool_calls: [] })
+  const summarize = vi.fn().mockResolvedValue({
+    content: JSON.stringify({
+      goal: 'Complete the current page task',
+      confirmedState: 'No page tool has been dispatched',
+      completedActions: [],
+      blockedOrFailedActions: [],
+      pendingWork: ['Observe the page'],
+      nextStep: 'Observe the current page',
+    }),
+  })
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke }), invoke: summarize } as never,
+  })
+  const events: AgentEvent[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '观察当前页面',
+  )
+  primeAgentContext(context)
+
+  await core.run(context)
+
+  expect(invoke).toHaveBeenCalledTimes(2)
+  expect(summarize).toHaveBeenCalledTimes(1)
+  expect(events.filter((event) => event.type === 'tool.request')).toEqual([])
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+  expect(context.journal.checkpoint()).toMatchObject({
+    revision: 1,
+    goal: 'Complete the current page task',
+  })
+})
+
+it('publishes CONTEXT_EXHAUSTED after the compacted retry also overflows', async () => {
+  const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+  const invoke = vi.fn().mockRejectedValue(new Error('context length exceeded'))
+  const core = new AgentCore({
+    model: {
+      bindTools: () => ({ invoke }),
+      invoke: async () => ({ content: JSON.stringify({
+        goal: 'Complete the current page task', confirmedState: '', completedActions: [],
+        blockedOrFailedActions: [], pendingWork: [], nextStep: 'Observe the current page',
+      }) }),
+    } as never,
+  })
+  const events: AgentEvent[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '观察当前页面',
+  )
+  primeAgentContext(context)
+
+  try {
+    await core.run(context)
+
+    expect(invoke).toHaveBeenCalledTimes(2)
+    expect(events).toContainEqual(expect.objectContaining({ type: 'task.failed', message: 'Model context is exhausted after one compaction retry' }))
+    const logged = write.mock.calls.map(([line]) => JSON.parse(String(line)))
+    expect(logged).toContainEqual(expect.objectContaining({
+      event: 'run.terminal', status: 'failed', failureCode: 'CONTEXT_EXHAUSTED',
+    }))
+  } finally {
+    write.mockRestore()
+  }
+})
+
+it('routes a same-named structural menu to its unique clickable menu item', async () => {
+  const current = observation('observation-menu')
+  const menu = {
+    ...current.elements[0]!, handle: { ...current.elements[0]!.handle, elementId: 'expense-menu' },
+    tagName: 'ul', role: 'menu', accessibleName: '新建费用',
+    affordances: [{ action: 'pressKey' as const, source: 'declared' as const, evidence: [{ kind: 'aria-widget-role' as const }] }],
+    availableActions: ['pressKey' as const],
+  }
+  const item = {
+    ...menu, handle: { ...menu.handle, elementId: 'new-expense' },
+    tagName: 'li', role: 'menuitem', parentHandle: menu.handle, relation: 'contains' as const,
+    affordances: [{ action: 'click' as const, source: 'declared' as const, evidence: [{ kind: 'aria-widget-role' as const }] }],
+    availableActions: ['click' as const],
+  }
+  current.elements = [menu, item]
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-menu' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: menu.handle },
+        reason: '菜单中出现新建费用入口。',
+      }, id: 'new-expense' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '新建费用',
+  )
+  const running = core.run(context)
+
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[0]!.requestId,
+    type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: current } },
+  })).toBe(true)
+  await waitFor(() => requests.length === 2)
+  expect(requests[1]!.payload).toMatchObject({ action: { type: 'click', target: item.handle } })
+  expect(context.gateway.resolve(resultFor(requests[1]!))).toBe(true)
+  await running
+})
+
+it('terminates a swallowed repeated-observe tool error instead of requesting more model turns', async () => {
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-loop-1' }],
+      [{ name: 'observe_page', args: {}, id: 'observe-loop-2' }],
+      [{ name: 'observe_page', args: {}, id: 'observe-loop-3' }],
+      [{ name: 'observe_page', args: {}, id: 'observe-loop-4' }],
+      [{ name: 'observe_page', args: {}, id: 'observe-loop-5' }],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => {
+      events.push(event)
+      if (event.type === 'tool.request') requests.push(event.message)
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '观察当前页面',
+  )
+  primeAgentContext(context)
+
+  await core.run(context)
+
+  expect(requests).toHaveLength(0)
+  expect(events).toContainEqual(expect.objectContaining({
+    type: 'task.failed',
+    message: '模型在同一页面状态重复观察，已停止无效循环',
+  }))
+})
+
+it('repairs a malformed decision once with error feedback and only the agent_decision tool', async () => {
+  const validWireDecision = {
+    evaluationPreviousGoal: 'success', memory: '页面已经检查', nextGoal: '',
+    kind: 'ready_for_submit', message: '页面已准备好', actions: [], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+  }
+  const structuredInvoke = vi.fn<(input: unknown) => Promise<unknown>>()
+    .mockResolvedValueOnce(malformedDecisionTraceFixture.response.raw)
+    .mockResolvedValueOnce({ tool_calls: [{ id: 'decision-repaired', name: 'agent_decision', args: JSON.stringify(validWireDecision) }] })
+  const bindTools = vi.fn((_tools: unknown[], _options?: unknown) => ({ invoke: structuredInvoke }))
+  const withStructuredOutput = vi.fn()
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: {
+      withStructuredOutput,
+      bindTools,
+    } as never,
+  })
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => {
+      events.push(event)
+      if (event.type === 'tool.request') requests.push(event.message)
+    },
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+    '观察当前页面',
+  )
+
+  const running = core.run(context)
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve(resultFor(requests[0]!))).toBe(true)
+  await running
+
+  expect(structuredInvoke).toHaveBeenCalledTimes(2)
+  expect(withStructuredOutput).not.toHaveBeenCalled()
+  expect(bindTools).toHaveBeenCalledTimes(1)
+  expect(bindTools.mock.calls[0]![0]).toEqual([expect.objectContaining({ name: 'agent_decision' })])
+  expect(bindTools.mock.calls[0]![1]).toMatchObject({ tool_choice: 'agent_decision' })
+  const firstInput = structuredInvoke.mock.calls[0]![0]
+  const secondInput = structuredInvoke.mock.calls[1]![0] as HumanMessage[]
+  expect(secondInput).not.toEqual(firstInput)
+  expect(String(secondInput.at(-1)!.content)).toContain('invalid_json')
+  expect(String(secondInput.at(-1)!.content)).toContain(malformedDecisionTraceFixture.rawArguments)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('fails after one structured repair attempt without dispatching a page action', async () => {
+  const structuredInvoke = vi.fn<(input: unknown) => Promise<unknown>>()
+    .mockResolvedValue(malformedDecisionTraceFixture.response.raw)
+  const bindTools = vi.fn((_tools: unknown[], _options?: unknown) => ({ invoke: structuredInvoke }))
+  const withStructuredOutput = vi.fn()
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: { withStructuredOutput, bindTools } as never,
+  })
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  const context = core.createRun(session.sessionId, (event) => {
+    events.push(event)
+    if (event.type === 'tool.request') requests.push(event.message)
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+
+  const running = core.run(context)
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve(resultFor(requests[0]!))).toBe(true)
+  await running
+
+  expect(structuredInvoke).toHaveBeenCalledTimes(2)
+  expect(withStructuredOutput).not.toHaveBeenCalled()
+  expect(bindTools).toHaveBeenCalledTimes(1)
+  expect(requests.filter((request) => request.type !== 'page.observe.request')).toEqual([])
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('awaits pending model observations at an Agent terminal boundary', async () => {
+  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+  let release!: () => void
+  const fetch = vi.fn(() => new Promise<Response>((resolve) => {
+    release = () => resolve(new Response('{}', { status: 200 }))
+  }))
+  vi.stubGlobal('fetch', fetch)
+  const decision = {
+    evaluationPreviousGoal: 'success', memory: '页面已经检查', nextGoal: '',
+    kind: 'ready_for_submit', message: '页面已准备好', actions: [], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+  }
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ id: 'terminal', name: 'agent_decision', args: JSON.stringify(decision) }] }) }) } as never,
+  })
+  const context = core.createRun(session.sessionId, () => {}, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+  primeAgentContext(context)
+  let settled = false
+  const running = core.run(context).then(() => { settled = true })
+
+  await waitFor(() => fetch.mock.calls.length === 1)
+  expect(settled).toBe(false)
+  release()
+  await running
+  expect(settled).toBe(true)
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+it('records a structured provider failure once', async () => {
+  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
+  vi.stubGlobal('fetch', fetch)
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: { bindTools: () => ({ invoke: async () => { throw new Error('provider unavailable') } }) } as never,
+  })
+  const context = core.createRun(session.sessionId, () => {}, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+  primeAgentContext(context)
+
+  await core.run(context)
+
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(String(fetch.mock.calls[0]![0])).toContain('/api/public/otel/v1/traces')
+  const payload = JSON.parse(String(fetch.mock.calls[0]![1]?.body)) as {
+    resourceSpans?: Array<{ scopeSpans?: Array<{ spans?: Array<{ name?: string; status?: { code?: number; message?: string } }> }> }>
+  }
+  const spans = payload.resourceSpans?.flatMap((resource) => resource.scopeSpans ?? [])
+    .flatMap((scope) => scope.spans ?? []) ?? []
+  expect(spans).toContainEqual(expect.objectContaining({
+    name: 'model-call-1',
+    status: expect.objectContaining({ code: 2, message: 'provider unavailable' }),
+  }))
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+it('reaches the Agent terminal state when model ingestion stalls', async () => {
+  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+  vi.stubEnv('LANGFUSE_INGESTION_TIMEOUT_MS', '10')
+  let signal: AbortSignal | undefined
+  vi.stubGlobal('fetch', vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+    signal = init?.signal ?? undefined
+    return new Promise<Response>(() => {})
+  }))
+  const decision = {
+    evaluationPreviousGoal: 'success', memory: '页面已经检查', nextGoal: '',
+    kind: 'ready_for_submit', message: '页面已准备好', actions: [], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+  }
+  const events: AgentEvent[] = []
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ id: 'terminal-stalled', name: 'agent_decision', args: JSON.stringify(decision) }] }) }) } as never,
+  })
+  const context = core.createRun(session.sessionId, (event) => events.push(event), { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+  primeAgentContext(context)
+
+  const result = await Promise.race([
+    core.run(context).then(() => 'settled'),
+    new Promise<'timed-out'>((resolve) => setTimeout(() => resolve('timed-out'), 200)),
+  ])
+
+  expect(result).toBe('settled')
+  expect(signal?.aborted).toBe(true)
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 it('reports an unconfirmed effect as an executed action with its latest observation', async () => {
@@ -221,7 +881,6 @@ it('reports an unconfirmed effect as an executed action with its latest observat
   const picker = cityPickerObservation()
   const core = new AgentCore({
     model: new FakeToolCallingModel({ toolCalls: [
-      [{ name: 'observe_page', args: {}, id: 'observe-effect' }],
       [{ name: 'execute_page_action', args: {
         action: {
           type: 'click', target: first.elements[0]!.handle,
@@ -240,6 +899,61 @@ it('reports an unconfirmed effect as an executed action with its latest observat
     '打开城市选择器',
     (text) => activities.push(text),
   )
+  primeAgentContext(context, first)
+  const running = core.run(context)
+
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[0]!.requestId,
+    type: 'page.execute.result',
+    payload: { result: {
+      status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-observed',
+      execution: { strategy: 'fallback', attempts: 2 },
+      evidence: [{ kind: 'event-dispatched' }], observation: picker,
+    } },
+  })).toBe(true)
+  await running
+
+  expect(context.latestObservation).toStrictEqual(picker)
+  expect(activities).toContain('已执行：点击 报销标题\n常规方式未派发；已改用兼容交互方式。\n预期变化尚未从 DOM 确认，正基于最新页面继续判断')
+  expect(activities).not.toContain('未完成：点击 报销标题')
+})
+
+it('does not describe opening a combobox as completing a choice', async () => {
+  const first = observation('observation-1')
+  first.elements[6] = {
+    ...first.elements[6]!, role: 'combobox', state: { expanded: false },
+  }
+  const expanded = observation('observation-2')
+  expanded.elements[6] = {
+    ...expanded.elements[6]!, role: 'combobox', state: { expanded: true },
+  }
+  expanded.elements.push({
+    handle: { documentId: 'document-1', observationId: 'observation-2', pageRevision: 1, elementId: 'traffic-option' },
+    tagName: 'div', role: 'option', accessibleName: '交通费',
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  })
+  const plannedCalls = [
+      [{ name: 'observe_page', args: {}, id: 'observe-combobox' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'pressKey', target: first.elements[6]!.handle, key: 'Enter' },
+        reason: '类型控件可接收键盘动作。',
+      }, id: 'open-combobox' }],
+      [],
+    ]
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: plannedCalls.shift() }) }) } as never,
+  })
+  const requests: ToolMessage[] = []
+  const activities: string[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '选择交通费',
+    (text) => activities.push(text),
+  )
   const running = core.run(context)
 
   await waitFor(() => requests.length === 1)
@@ -252,15 +966,184 @@ it('reports an unconfirmed effect as an executed action with its latest observat
     protocolVersion: 1, sessionId: session.sessionId, requestId: requests[1]!.requestId,
     type: 'page.execute.result',
     payload: { result: {
-      status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-observed',
-      evidence: [{ kind: 'event-dispatched' }], observation: picker,
+      status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-applicable',
+      evidence: [{ kind: 'event-dispatched' }], observation: expanded,
     } },
   })).toBe(true)
   await running
 
-  expect(context.latestObservation).toStrictEqual(picker)
-  expect(activities).toContain('已执行：点击 报销标题\n预期变化尚未从 DOM 确认，正基于最新页面继续判断')
-  expect(activities).not.toContain('未完成：点击 报销标题')
+  expect(requests).toHaveLength(2)
+  expect(activities).toContainEqual(expect.stringMatching(/^已调整操作：类型\n键盘操作不适用，改为点击以打开候选项/))
+  expect(activities).toContainEqual(expect.stringMatching(/^已打开候选项：类型\n请从最新页面中的选项完成选择/))
+  expect(context.waitingForUser).toBe(true)
+})
+
+it('recovers a combobox key request by clicking the uniquely task-named visible option', async () => {
+  const initial = observation('observation-initial')
+  initial.elements[6] = {
+    ...initial.elements[6]!, role: 'combobox', state: { expanded: false },
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  }
+  const current = observation('observation-options')
+  current.elements[6] = {
+    ...current.elements[6]!, role: 'combobox', state: { expanded: true },
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  }
+  const dining = {
+    handle: { documentId: 'document-1', observationId: 'observation-options', pageRevision: 1, elementId: 'dining-option' },
+    tagName: 'div', role: 'option', accessibleName: '餐饮费',
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  } satisfies PageObservation['elements'][number]
+  current.elements.push(dining)
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-options' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: initial.elements[6]!.handle },
+        reason: '点击类型以显示可选费用。',
+      }, id: 'open-combobox' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'pressKey', target: current.elements[6]!.handle, key: 'Enter' },
+        reason: '尝试用键盘选择餐饮费。',
+      }, id: 'invalid-combobox-key' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '选择餐饮费',
+  )
+  const running = core.run(context)
+
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[0]!.requestId,
+    type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: initial } },
+  })).toBe(true)
+  await waitFor(() => requests.length === 2)
+  expect(requests[1]).toMatchObject({ payload: { action: {
+    type: 'click', target: initial.elements[6]!.handle,
+  } } })
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[1]!.requestId,
+    type: 'page.execute.result', payload: { result: {
+      status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-applicable',
+      evidence: [{ kind: 'event-dispatched' }], observation: current,
+    } },
+  })).toBe(true)
+  await waitFor(() => requests.length === 3)
+  expect(requests[2]).toMatchObject({ payload: { action: {
+    type: 'click', target: dining.handle,
+  } } })
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[2]!.requestId,
+    type: 'page.execute.result', payload: { result: {
+      status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-applicable',
+      evidence: [{ kind: 'event-dispatched' }], observation: observation('observation-selected'),
+    } },
+  })).toBe(true)
+  await running
+})
+
+it('chooses the uniquely task-named option instead of re-clicking an expanded combobox', async () => {
+  const expanded = observation('observation-expanded')
+  expanded.elements[6] = {
+    ...expanded.elements[6]!, role: 'combobox', state: { expanded: true },
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  }
+  const dining = {
+    handle: { documentId: 'document-1', observationId: 'observation-expanded', pageRevision: 1, elementId: 'dining-option' },
+    tagName: 'div', role: 'option', accessibleName: '餐饮费',
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  } satisfies PageObservation['elements'][number]
+  expanded.elements.push(dining)
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-expanded-combobox' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: expanded.elements[6]!.handle },
+        reason: '尝试继续选择餐饮费。',
+      }, id: 'repeat-expanded-combobox' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '选择餐饮费',
+  )
+  const running = core.run(context)
+
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[0]!.requestId,
+    type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: expanded } },
+  })).toBe(true)
+  await waitFor(() => requests.length === 2)
+  expect(requests[1]).toMatchObject({ payload: { action: { type: 'click', target: dining.handle } } })
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[1]!.requestId,
+    type: 'page.execute.result', payload: { result: {
+      status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-applicable',
+      evidence: [{ kind: 'event-dispatched' }], observation: observation('observation-selected'),
+    } },
+  })).toBe(true)
+  await running
+})
+
+it('opens a closed combobox by clicking it when the model requests an unavailable key action', async () => {
+  const current = observation('observation-closed-combobox')
+  current.elements[6] = {
+    ...current.elements[6]!, role: 'combobox', state: { expanded: false },
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  }
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-closed-combobox' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'pressKey', target: current.elements[6]!.handle, key: 'Enter' },
+        reason: '尝试打开类型候选项。',
+      }, id: 'open-combobox-with-key' }],
+      [],
+    ] }),
+  })
+  const requests: ToolMessage[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '选择餐饮费',
+  )
+  const running = core.run(context)
+
+  await waitFor(() => requests.length === 1)
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[0]!.requestId,
+    type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: current } },
+  })).toBe(true)
+  await waitFor(() => requests.length === 2)
+  expect(requests[1]).toMatchObject({ payload: { action: {
+    type: 'click', target: current.elements[6]!.handle,
+  } } })
+  expect(context.gateway.resolve({
+    protocolVersion: 1, sessionId: session.sessionId, requestId: requests[1]!.requestId,
+    type: 'page.execute.result', payload: { result: {
+      status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-applicable',
+      evidence: [{ kind: 'event-dispatched' }], observation: observation('observation-options-open'),
+    } },
+  })).toBe(true)
+  await running
 })
 
 it('does not send an action that is absent from the target affordances', async () => {
@@ -451,13 +1334,37 @@ it('labels an Agent runtime offer with the user task instead of the seeded form'
   }
   const core = new AgentCore()
 
-  core.offerRuntimeTask(session.sessionId, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, channel, '把报销标题改为客户 A 会议差旅')
+  core.offerRuntimeTask('socket-1', session.sessionId, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, channel, '把报销标题改为客户 A 会议差旅')
 
   expect(channel.offer).toHaveBeenCalledWith(
+    'socket-1',
     session.sessionId,
     expect.any(String),
     '协作任务：把报销标题改为客户 A 会议差旅',
   )
+})
+
+it('publishes the terminal runtime failure reason before its failed status', async () => {
+  const channel = {
+    offer: vi.fn(() => true),
+    sendTool: vi.fn(() => true),
+    sendStatus: vi.fn(() => true),
+    sendActivity: vi.fn(() => true),
+    pause: vi.fn(),
+    resume: vi.fn(),
+  }
+  const core = new AgentCore()
+  const task = core.offerRuntimeTask(
+    'socket-1',
+    session.sessionId,
+    { mode: 'scripted', model: 'deepseek-v4-pro', thinking: false },
+    channel,
+  )
+
+  await core.runScripted(task!.context, async () => { throw new Error('页面工具调用超时') })
+
+  expect(channel.sendActivity).toHaveBeenCalledWith(session.sessionId, '协作未完成\n页面工具调用超时')
+  expect(channel.sendStatus).toHaveBeenCalledWith(session.sessionId, 'failed')
 })
 
 afterEach(async () => {
@@ -515,6 +1422,30 @@ const rejectedRuntimeClient = async (...args: Parameters<typeof runtimeClient>) 
   throw new Error('Runtime upgrade unexpectedly succeeded')
 }
 
+it('logs protocol validation issues before closing an invalid Runtime client', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+  const baseUrl = await start({ toolTimeoutMs: 1_000, validateBootstrapToken: () => true })
+  const { socket } = await runtimeClient(baseUrl)
+  try {
+    const closed = new Promise<{ code: number, reason: string }>((resolve) => socket.once('close', (code, reason) => resolve({
+      code, reason: reason.toString(),
+    })))
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'invalid-hello', type: 'sdk.hello', sdkVersion: 'test',
+      page: { url: 'https://example.test', title: 'Invalid viewport', viewport: { width: 1280.5, height: 720 } },
+    }))
+
+    await expect(closed).resolves.toEqual({ code: 1008, reason: 'invalid runtime message' })
+    expect(error).toHaveBeenCalledWith('[MaycurAgentRuntime][protocol.invalid]', expect.objectContaining({
+      phase: 'hello', issues: expect.any(Array),
+    }))
+    expect(JSON.stringify(error.mock.calls[0]?.[1])).toContain('width')
+  } finally {
+    socket.close()
+    error.mockRestore()
+  }
+})
+
 const waitForRuntime = async (
   messages: Array<Record<string, unknown>>,
   predicate: (message: Record<string, unknown>) => boolean,
@@ -542,14 +1473,14 @@ const startRuntimeRun = async (
   socket.send(JSON.stringify({ protocolVersion: 3, messageId: `${pageId}-register`, type: 'page.register', pageId }))
   await waitForRuntime(messages, (message) => message.type === 'page.registered' && message.pageId === pageId)
   if (execution.mode === 'agent') {
-    socket.send(JSON.stringify({ protocolVersion: 3, messageId: `${pageId}-start`, type: 'run.start', ...execution }))
+    socket.send(JSON.stringify({ protocolVersion: 3, messageId: `${pageId}-start`, type: 'run.start', workspaceId: `${pageId}-workspace`, ...execution }))
   } else {
     const response = await fetch(`${baseUrl}/demo/scripted-runs`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ formSession: JSON.stringify(execution.formSession) }),
     })
     const { runRef } = await response.json() as { runRef: string }
-    socket.send(JSON.stringify({ protocolVersion: 3, messageId: `${pageId}-start`, type: 'run.start', mode: 'scripted', runRef }))
+    socket.send(JSON.stringify({ protocolVersion: 3, messageId: `${pageId}-start`, type: 'run.start', workspaceId: `${pageId}-workspace`, mode: 'scripted', runRef }))
   }
   return waitForRuntime(messages, (message) => message.type === 'task.offered')
 }
@@ -615,6 +1546,121 @@ it('relays a Runtime task failure reason to the SDK', async () => {
   } finally {
     socket.close()
   }
+})
+
+it('cancels an active Runtime task without closing its registered page connection', async () => {
+  const baseUrl = await start({ toolTimeoutMs: 1_000, validateBootstrapToken: (token) => token === 'accepted' })
+  const { socket, messages } = await runtimeClient(baseUrl)
+  try {
+    const offered = await startRuntimeRun(baseUrl, socket, messages, 'page-cancel')
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'cancel-accept', type: 'task.accepted', taskId: offered.taskId, pageId: 'page-cancel',
+    }))
+    const tool = await waitForRuntime(messages, (message) => message.type === 'tool.request')
+    socket.send(JSON.stringify({ protocolVersion: 3, messageId: 'cancel-run', type: 'task.cancel', sessionId: tool.sessionId }))
+
+    await expect.poll(() => messages.find((message) => message.type === 'task.status' && message.status === 'cancelling'))
+      .toMatchObject({ type: 'task.status', status: 'cancelling' })
+    expect(messages).not.toContainEqual(expect.objectContaining({ type: 'task.status', status: 'cancelled' }))
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'cancel-result', type: 'tool.result',
+      sessionId: tool.sessionId, pageId: tool.pageId, requestId: tool.requestId, pageRevision: tool.pageRevision,
+      payload: { result: { type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: observation() } } } },
+    }))
+    await expect.poll(() => messages.find((message) => message.type === 'task.status' && message.status === 'cancelled'))
+      .toMatchObject({ type: 'task.status', status: 'cancelled' })
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'next-start', type: 'run.start', workspaceId: 'page-cancel-workspace',
+      mode: 'agent', model: 'deepseek-v4-flash', thinking: false, taskInput: '开始下一项任务',
+    }))
+    await expect.poll(() => messages.filter((message) => message.type === 'task.offered')).toHaveLength(2)
+  } finally {
+    socket.close()
+  }
+})
+
+it('pauses only after the in-flight page tool has returned', async () => {
+  const baseUrl = await start({ toolTimeoutMs: 1_000, validateBootstrapToken: (token) => token === 'accepted' })
+  const { socket, messages } = await runtimeClient(baseUrl)
+  try {
+    const offered = await startRuntimeRun(baseUrl, socket, messages, 'page-pause')
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'pause-accept', type: 'task.accepted', taskId: offered.taskId, pageId: 'page-pause',
+    }))
+    const tool = await waitForRuntime(messages, (message) => message.type === 'tool.request')
+    socket.send(JSON.stringify({ protocolVersion: 3, messageId: 'pause-run', type: 'task.pause', sessionId: tool.sessionId }))
+    await expect.poll(() => messages.find((message) => message.type === 'task.status' && message.status === 'pausing'))
+      .toMatchObject({ type: 'task.status', status: 'pausing' })
+    expect(messages).not.toContainEqual(expect.objectContaining({ type: 'task.status', status: 'paused' }))
+
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'pause-result', type: 'tool.result',
+      sessionId: tool.sessionId, pageId: tool.pageId, requestId: tool.requestId, pageRevision: tool.pageRevision,
+      payload: { result: { type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: observation() } } } },
+    }))
+    await expect.poll(() => messages.find((message) => message.type === 'task.status' && message.status === 'paused'))
+      .toMatchObject({ type: 'task.status', status: 'paused' })
+  } finally {
+    socket.close()
+  }
+})
+
+it('resumes a normally paused Runtime task from a fresh observation', async () => {
+  const baseUrl = await start({ toolTimeoutMs: 1_000, validateBootstrapToken: (token) => token === 'accepted' })
+  const { socket, messages } = await runtimeClient(baseUrl)
+  try {
+    const offered = await startRuntimeRun(baseUrl, socket, messages, 'page-pause-resume')
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'pause-resume-accept', type: 'task.accepted', taskId: offered.taskId, pageId: 'page-pause-resume',
+    }))
+    const tool = await waitForRuntime(messages, (message) => message.type === 'tool.request')
+    socket.send(JSON.stringify({ protocolVersion: 3, messageId: 'pause-resume-pause', type: 'task.pause', sessionId: tool.sessionId }))
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'pause-resume-result', type: 'tool.result',
+      sessionId: tool.sessionId, pageId: tool.pageId, requestId: tool.requestId, pageRevision: tool.pageRevision,
+      payload: { result: { type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: observation() } } } },
+    }))
+    await expect.poll(() => messages.find((message) => message.type === 'task.status' && message.status === 'paused'))
+      .toMatchObject({ type: 'task.status', status: 'paused' })
+
+    socket.send(JSON.stringify({ protocolVersion: 3, messageId: 'pause-resume-resume', type: 'task.resume', sessionId: tool.sessionId }))
+    const recovery = await waitForRuntime(messages, (message) => message.type === 'tool.request' && message.requestId !== tool.requestId)
+    expect(recovery).toMatchObject({
+      type: 'tool.request', sessionId: tool.sessionId,
+      payload: { command: { type: 'page.observe.request' } },
+    })
+  } finally {
+    socket.close()
+  }
+})
+
+it('does not label a deliberate Runtime pause as a model invocation failure', async () => {
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [[{ name: 'observe_page', args: {}, id: 'observe-pause' }]] }),
+  })
+  const requests: ToolMessage[] = []
+  const activities: string[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => { if (event.type === 'tool.request') requests.push(event.message) },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '填写费用单',
+    (text) => activities.push(text),
+  )
+  const running = core.run(context)
+
+  await waitFor(() => requests.length === 1)
+  core.pauseRuntimeTask({ taskId: 'task-pause', context }, {
+    offer: () => true,
+    sendTool: () => true,
+    sendStatus: () => true,
+    sendActivity: () => true,
+    pause: () => undefined,
+    resume: () => undefined,
+  })
+  await running
+
+  expect(activities.join('\n')).not.toContain('模型调用失败')
 })
 
 it('uses execution settings from run.start for the offered Runtime task', async () => {
@@ -887,6 +1933,17 @@ const postResult = (baseUrl: string, message: ToolMessage, respond: ToolResultRe
   },
 )
 
+const completeCoreObservation = async (
+  baseUrl: string,
+  events: Array<{ type: string; message?: ToolMessage; [key: string]: unknown }>,
+  current: PageObservation = observation(),
+): Promise<void> => {
+  await waitFor(() => events.some((event) => event.type === 'tool.request'))
+  const request = events.find((event) => event.type === 'tool.request')!.message!
+  expect(request.type).toBe('page.observe.request')
+  expect((await postToolResult(baseUrl, request, { status: 'succeeded', observation: current })).status).toBe(204)
+}
+
 const postToolResult = (baseUrl: string, request: ToolMessage, result: unknown) => {
   if (request.type !== 'page.observe.request' && request.type !== 'page.execute.request') {
     throw new Error('Only tool requests can receive a tool result')
@@ -1078,8 +2135,10 @@ it('pauses on user takeover and resumes with one observe without replaying the o
     await waitForRuntime(messages, (message) => message.type === 'task.paused')
     expect(await waitForRuntime(messages, (message) => message.type === 'task.status' && message.status === 'waiting_user'))
       .toMatchObject({ sessionId: oldObserve.sessionId })
-    expect(await waitForRuntime(messages, (message) => message.type === 'activity.append'))
-      .toMatchObject({ sessionId: oldObserve.sessionId })
+    expect(messages).toContainEqual(expect.objectContaining({
+      sessionId: oldObserve.sessionId,
+      activity: expect.objectContaining({ text: '用户已接管页面：输入 项目，AI 已暂停' }),
+    }))
     expect(messages.filter((message) => message.type === 'tool.request')).toHaveLength(1)
 
     socket.send(JSON.stringify({
@@ -1233,6 +2292,7 @@ it('aborts the in-flight resume observation immediately when its Runtime socket 
 })
 
 it('rejects an SDK attempt to mutate a Runtime session directly', async () => {
+  const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
   const baseUrl = await start({
     toolTimeoutMs: 1_000,
     validateBootstrapToken: (token) => token === 'accepted',
@@ -1252,6 +2312,7 @@ it('rejects an SDK attempt to mutate a Runtime session directly', async () => {
     expect(await closed).toBe(1008)
   } finally {
     socket.close()
+    error.mockRestore()
   }
 })
 
@@ -1469,58 +2530,19 @@ it('waits for the user after an uncertain action instead of issuing another page
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
 })
 
-it('does not send a parallel sibling action after the first action refreshes page handles', async () => {
+it('uses the observation returned by a stale action without another observe request', async () => {
   const first = observation('observation-1')
   const refreshed = observation('observation-2')
   const baseUrl = await start({
     model: new FakeToolCallingModel({ toolCalls: [
-      [{ name: 'observe_page', args: {}, id: 'observe-1' }],
-      [
-        { name: 'execute_page_action', args: {
-          action: { type: 'click', target: first.elements[0]!.handle },
-          reason: '测试第一个并行动作。',
-        }, id: 'parallel-1' },
-        { name: 'execute_page_action', args: {
-          action: { type: 'click', target: first.elements[1]!.handle },
-          reason: '测试第二个并行动作。',
-        }, id: 'parallel-2' },
-      ],
-      [],
-    ] }),
-    toolTimeoutMs: 1_000,
-  })
-  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      session,
-      options: { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
-    }),
-  })
-  const { events, done } = streamEvents(response)
-
-  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 1)
-  const observe = events.find((event) => event.type === 'tool.request')!.message!
-  expect((await postToolResult(baseUrl, observe, { status: 'succeeded', observation: first })).status).toBe(204)
-
-  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 2)
-  const execute = events.filter((event) => event.type === 'tool.request')[1]!.message!
-  expect((await postToolResult(baseUrl, execute, { status: 'succeeded', message: '已点击', observation: refreshed })).status).toBe(204)
-
-  await done
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
-  expect(events.at(-1)?.type).toBe('task.ready_for_submit')
-})
-
-it('re-observes after a stale LangChain action before completing the run', async () => {
-  const baseUrl = await start({
-    model: new FakeToolCallingModel({ toolCalls: [
-      [{ name: 'observe_page', args: {}, id: 'observe-1' }],
       [{ name: 'execute_page_action', args: {
-        action: { type: 'click', target: observation().elements[0]!.handle },
+        action: { type: 'click', target: first.elements[0]!.handle },
         reason: '测试过期句柄。',
       }, id: 'stale-1' }],
-      [{ name: 'observe_page', args: {}, id: 'reobserve-1' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: refreshed.elements[1]!.handle },
+        reason: '使用 stale 结果中的最新页面继续。',
+      }, id: 'continue-refreshed' }],
       [],
     ] }),
     toolTimeoutMs: 1_000,
@@ -1538,7 +2560,7 @@ it('re-observes after a stale LangChain action before completing the run', async
   await waitFor(() => events.some((event) => event.type === 'tool.request'))
   const initialObserve = events.find((event) => event.type === 'tool.request')!.message!
   expect(initialObserve.type).toBe('page.observe.request')
-  expect((await postResult(baseUrl, initialObserve)).status).toBe(204)
+  expect((await postToolResult(baseUrl, initialObserve, { status: 'succeeded', observation: first })).status).toBe(204)
 
   await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 2)
   const action = events.filter((event) => event.type === 'tool.request')[1]!.message!
@@ -1550,7 +2572,7 @@ it('re-observes after a stale LangChain action before completing the run', async
     type: 'page.execute.result' as const,
     payload: { result: {
       status: 'stale' as const, message: '页面已变化', dispatch: 'not-sent', effect: 'not-applicable',
-      evidence: [{ kind: 'preflight-rejected' as const }], observation: observation(),
+      evidence: [{ kind: 'preflight-rejected' as const }], observation: refreshed,
     } },
   }
   const posted = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/tool-results`, {
@@ -1559,9 +2581,9 @@ it('re-observes after a stale LangChain action before completing the run', async
   expect(posted.status).toBe(204)
 
   await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
-  const reobserve = events.filter((event) => event.type === 'tool.request')[2]!.message!
-  expect(reobserve.type).toBe('page.observe.request')
-  expect((await postResult(baseUrl, reobserve)).status).toBe(204)
+  const continued = events.filter((event) => event.type === 'tool.request')[2]!.message!
+  expect(continued.type).toBe('page.execute.request')
+  expect((await postToolResult(baseUrl, continued, { status: 'succeeded', message: '已继续', observation: refreshed })).status).toBe(204)
   await done
   expect(events.at(-1)?.type).toBe('task.ready_for_submit')
 })
@@ -1571,11 +2593,9 @@ it('allows a newly observed handle to retry an action that previously went stale
   const refreshed = selectObservation('observation-2')
   const baseUrl = await start({
     model: new FakeToolCallingModel({ toolCalls: [
-      [{ name: 'observe_page', args: {}, id: 'observe-first' }],
       [{ name: 'execute_page_action', args: {
         action: { type: 'select', target: first.elements[1]!.handle, value: '每刻科技' }, reason: '首次选择。',
       }, id: 'select-stale' }],
-      [{ name: 'observe_page', args: {}, id: 'observe-refreshed' }],
       [{ name: 'execute_page_action', args: {
         action: { type: 'select', target: refreshed.elements[1]!.handle, value: '每刻科技' }, reason: '使用新句柄重试。',
       }, id: 'select-refreshed' }],
@@ -1596,23 +2616,20 @@ it('allows a newly observed handle to retry an action that previously went stale
     status: 'stale', message: '页面已变化', observation: refreshed,
   })).toMatchObject({ status: 204 })
   await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
-  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, { status: 'succeeded', observation: refreshed })).toMatchObject({ status: 204 })
-  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 4)
-  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[3]!.message!, {
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
     status: 'succeeded', message: '已选择', observation: refreshed,
   })).toMatchObject({ status: 204 })
   await done
 
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(4)
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
 })
 
-it('does not send an Agent action to the runtime before the first observation', async () => {
+it('sends the first Agent action only after the Core observation completes', async () => {
   const baseUrl = await start({
     model: new FakeToolCallingModel({ toolCalls: [
       [{ name: 'execute_page_action', args: {
         action: { type: 'click', target: observation().elements[0]!.handle }, reason: '未经观察直接点击。',
       }, id: 'unobserved-click' }],
-      [{ name: 'observe_page', args: {}, id: 'observe-after-rejection' }],
       [],
     ] }),
     toolTimeoutMs: 1_000,
@@ -1627,9 +2644,13 @@ it('does not send an Agent action to the runtime before the first observation', 
   const observe = events.find((event) => event.type === 'tool.request')!.message!
   expect(observe.type).toBe('page.observe.request')
   expect(await postToolResult(baseUrl, observe, { status: 'succeeded', observation: observation() })).toMatchObject({ status: 204 })
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 2)
+  const action = events.filter((event) => event.type === 'tool.request')[1]!.message!
+  expect(action.type).toBe('page.execute.request')
+  expect(await postToolResult(baseUrl, action, { status: 'succeeded', message: '已点击', observation: observation() })).toMatchObject({ status: 204 })
   await done
 
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(1)
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
 })
 
 it('returns a rejected select observation to the Agent so a different valid choice can continue', async () => {
@@ -1774,6 +2795,101 @@ it('does not replay the same atomic action after an unconfirmed dispatched resul
 
   expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+})
+
+it('treats same-named date choices for different controls as distinct actions', async () => {
+  const initial = dateRangeObservation('range-1', 1, 'start-control')
+  const afterStart = dateRangeObservation('range-2', 2, 'end-control', '2026-09-11')
+  const afterEnd = dateRangeObservation('range-3', 3, undefined, '2026-09-11', '2026-09-11')
+  let modelCalls = 0
+  const model = {
+    bindTools: () => ({
+      invoke: async () => {
+        modelCalls += 1
+        if (modelCalls === 1) return { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-range' }] }
+        if (modelCalls === 2) return { tool_calls: [{ name: 'execute_page_action', args: {
+          action: { type: 'click', target: initial.elements[2]!.handle }, reason: '选择开始日期。',
+        }, id: 'select-start' }] }
+        if (modelCalls === 3) return { tool_calls: [{ name: 'execute_page_action', args: {
+          action: { type: 'click', target: afterStart.elements[2]!.handle }, reason: '选择结束日期。',
+        }, id: 'select-end' }] }
+        return {}
+      },
+    }),
+  }
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  let executeCount = 0
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    const response = event.message.type === 'page.observe.request'
+      ? {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const,
+        payload: { result: { status: 'succeeded' as const, observation: initial } },
+      }
+      : {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result' as const,
+        payload: { result: {
+          status: 'succeeded' as const, message: '日期已选择',
+          observation: executeCount++ === 0 ? afterStart : afterEnd,
+          dispatch: 'sent' as const, effect: 'not-applicable' as const,
+          evidence: [{ kind: 'event-dispatched' as const }],
+        } },
+      }
+    queueMicrotask(() => context.gateway.resolve(response))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+
+  await core.run(context)
+
+  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(2)
+  expect(modelCalls).toBe(4)
+  expect(context.waitingForUser).toBe(false)
+})
+
+it('still rejects the same date choice when its owner is unchanged', async () => {
+  const current = dateRangeObservation('range-1', 1, 'end-control')
+  let modelCalls = 0
+  const model = {
+    bindTools: () => ({
+      invoke: async () => {
+        modelCalls += 1
+        return { tool_calls: [{ name: 'execute_page_action', args: {
+          action: { type: 'click', target: current.elements[2]!.handle }, reason: '重复选择结束日期。',
+        }, id: `repeat-date-${modelCalls}` }] }
+      },
+    }),
+  }
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const,
+        payload: { result: { status: 'succeeded' as const, observation: current } },
+      }
+      : {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result' as const,
+        payload: { result: {
+          status: 'succeeded' as const, message: '日期已选择', observation: current,
+          dispatch: 'sent' as const, effect: 'not-applicable' as const,
+          evidence: [{ kind: 'event-dispatched' as const }],
+        } },
+      }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+
+  await core.run(context)
+
+  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(1)
+  expect(context.waitingForUser).toBe(true)
 })
 
 it('allows the same logical atomic action after a different successful action advances the page task', async () => {
@@ -2083,7 +3199,7 @@ it.each([
 
   await waitFor(() => requests().length === 1)
   expect(await postToolResult(baseUrl, requests()[0]!.message!, { status: 'succeeded', observation: current })).toMatchObject({ status: 204 })
-  await waitFor(() => requests().length === 2 || generate.mock.calls.length >= callsBeforeRun + 3)
+  await waitFor(() => requests().length === 2 || generate.mock.calls.length >= callsBeforeRun + 2)
   if (requests()[1]) {
     expect(await postToolResult(baseUrl, requests()[1]!.message!, {
       status: 'succeeded', message: '不应派发的动作', observation: current,
@@ -2203,7 +3319,7 @@ it('reports a resolved failed resume observation as incomplete', async () => {
     pause: vi.fn(),
     resume: vi.fn(),
   }
-  task = core.offerRuntimeTask(session.sessionId, {
+  task = core.offerRuntimeTask('socket-1', session.sessionId, {
     mode: 'scripted', model: 'deepseek-v4-pro', thinking: false,
   }, channel)
   expect(task).not.toBeNull()
@@ -2215,6 +3331,159 @@ it('reports a resolved failed resume observation as incomplete', async () => {
     session.sessionId,
     '重新观察未完成，请继续填写或发起新任务',
   )
+})
+
+it('continues the Agent ReAct loop from a fresh observation after user takeover resume', async () => {
+  const resumed = observation('observation-after-takeover')
+  const handoff = {
+    entries: [{
+      eventType: 'change' as const,
+      target: { name: '出发地', role: 'combobox' },
+      finalState: '已填写',
+    }],
+  }
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'resume-agent-observe' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: resumed.elements[0]!.handle },
+        reason: '根据人工操作后的页面状态继续填写。',
+      }, id: 'resume-agent-click' }],
+      [],
+    ] }),
+  })
+  let task: ReturnType<AgentCore['offerRuntimeTask']>
+  const requests: ToolMessage[] = []
+  const channel = {
+    offer: vi.fn(() => true),
+    sendTool: vi.fn((_sessionId: string, message: ToolMessage) => {
+      requests.push(message)
+      queueMicrotask(() => {
+        const result = message.type === 'page.observe.request'
+          ? { status: 'succeeded', observation: resumed }
+          : { status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }], observation: resumed }
+        core.resolveRuntimeToolResult(task!, {
+          protocolVersion: 1, sessionId: message.sessionId, requestId: message.requestId,
+          type: message.type === 'page.observe.request' ? 'page.observe.result' : 'page.execute.result',
+          payload: { result },
+        })
+      })
+      return true
+    }),
+    sendStatus: vi.fn(() => true),
+    sendActivity: vi.fn(() => true),
+    pause: vi.fn(),
+    resume: vi.fn(),
+  }
+  task = core.offerRuntimeTask('socket-1', session.sessionId, {
+    mode: 'agent', model: 'deepseek-v4-pro', thinking: false,
+  }, channel, '点击报销标题')
+  expect(task).not.toBeNull()
+  core.takeoverRuntimeTask(task!, 2, channel)
+
+  await core.resumeRuntimeTask(task!, channel, handoff)
+
+  expect(requests.filter((request) => request.type === 'page.observe.request')).toHaveLength(2)
+  expect(requests.at(-1)).toMatchObject({
+    type: 'page.execute.request', payload: { action: { type: 'click', target: resumed.elements[0]!.handle } },
+  })
+  expect(channel.sendActivity).toHaveBeenCalledWith(
+    session.sessionId,
+    '已记录人工处理\n出发地：已填写',
+  )
+})
+
+it('resumes an Agent after an ask_user answer and observes before continuing', async () => {
+  const current = observation('ask-user-observation')
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'ask-observe' }],
+      [{ name: 'ask_user', args: { questionId: 'amounts', question: '请补充金额', options: [], allowFreeText: true }, id: 'ask-amounts' }],
+      [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: '用户已补充信息' }, id: 'ask-finish' }],
+    ] }),
+  })
+  let task: ReturnType<AgentCore['offerRuntimeTask']>
+  const requests: ToolMessage[] = []
+  const channel = {
+    offer: vi.fn(() => true),
+    sendTool: vi.fn((_sessionId: string, message: ToolMessage) => {
+      requests.push(message)
+      queueMicrotask(() => core.resolveRuntimeToolResult(task!, {
+        protocolVersion: 1, sessionId: message.sessionId, requestId: message.requestId,
+        type: message.type === 'page.observe.request' ? 'page.observe.result' : 'page.execute.result',
+        payload: { result: message.type === 'page.observe.request' ? { status: 'succeeded', observation: current } : { status: 'succeeded', message: 'Action completed', dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }], observation: current } },
+      }))
+      return true
+    }),
+    sendQuestion: vi.fn(() => true),
+    sendStatus: vi.fn(() => true), sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn(),
+  }
+  task = core.offerRuntimeTask('socket-1', session.sessionId, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, channel, '补充费用金额')
+  await core.run(task!.context)
+  expect(channel.sendQuestion).toHaveBeenCalledWith(session.sessionId, expect.objectContaining({ questionId: 'amounts' }))
+  expect(task!.context.waitingForUser).toBe(true)
+  await core.resumeRuntimeTask(task!, channel, undefined, { questionId: 'amounts', value: '高铁268，餐饮186', source: 'free_text' })
+  expect(requests.filter((request) => request.type === 'page.observe.request')).toHaveLength(2)
+  expect(channel.sendStatus).toHaveBeenCalledWith(session.sessionId, 'waiting_user')
+})
+
+it('resolves a structured ask_user target alias and preserves option metadata', async () => {
+  const current = observation('ask-user-anchor-observation')
+  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+  const wireDecision = {
+    evaluationPreviousGoal: 'success',
+    memory: '项目字段缺少业务判断',
+    nextGoal: '询问项目归属',
+    kind: 'ask_user',
+    message: '',
+    actions: [],
+    target: 'e1',
+    questionId: 'title',
+    question: '这笔差旅费应归属哪个项目？',
+    options: [{
+      id: 'marketing',
+      label: '市场活动费用',
+      description: '页面上下文显示该费用用于市场活动',
+      recommended: true,
+    }],
+    allowFreeText: true,
+  }
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: {
+      bindTools: () => ({
+        invoke: async () => ({
+          tool_calls: [{ name: 'agent_decision', id: 'anchored-question', args: JSON.stringify(wireDecision) }],
+        }),
+      }),
+    } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const context = core.createRun(
+    session.sessionId,
+    () => undefined,
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+    '确认项目归属',
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    (question) => { questions.push(question); return true },
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(questions[0]).toMatchObject({
+    questionId: 'title',
+    target: current.elements[0]!.handle,
+    options: [{
+      id: 'marketing',
+      label: '市场活动费用',
+      description: '页面上下文显示该费用用于市场活动',
+      recommended: true,
+    }],
+  })
 })
 
 it('emits a terminal failure when a page tool times out', async () => {
@@ -2239,9 +3508,10 @@ it('emits a terminal failure when a page tool times out', async () => {
 it('emits a terminal failure before issuing page tool request beyond the step limit', async () => {
   const maxSteps = 2
   const baseUrl = await start({
-    model: new FakeToolCallingModel({ toolCalls: Array.from({ length: maxSteps + 1 }, (_, index) => [{
-      name: 'observe_page', args: {}, id: `step-${index}`,
-    }]) }),
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'execute_page_action', args: { action: { type: 'click', target: observation().elements[0]!.handle }, reason: '测试步数限制' }, id: 'step-1' }],
+      [{ name: 'execute_page_action', args: { action: { type: 'click', target: observation().elements[1]!.handle }, reason: '超过步数的第二个动作' }, id: 'step-2' }],
+    ] }),
     toolTimeoutMs: 1_000,
     maxSteps,
   })
@@ -2301,11 +3571,9 @@ it('uses the request execution mode with an injected Agent model', async () => {
     }),
   })
   const { events, done } = streamEvents(response)
+  await completeCoreObservation(baseUrl, events)
   await done
-  expect(events).toEqual([
-    { type: 'task.started', sessionId: session.sessionId },
-    { type: 'task.ready_for_submit', sessionId: session.sessionId },
-  ])
+  expect(events.at(-1)).toEqual({ type: 'task.ready_for_submit', sessionId: session.sessionId })
 })
 
 it('sends disabled thinking to an OpenAI-compatible provider', async () => {
@@ -2340,6 +3608,7 @@ it('sends disabled thinking to an OpenAI-compatible provider', async () => {
       }),
     })
     const { events, done } = streamEvents(response)
+    await completeCoreObservation(baseUrl, events)
     await done
     expect(requestUrl).toContain('/chat/completions')
     expect(requestBody).toMatchObject({ thinking: { type: 'disabled' } })
@@ -2383,6 +3652,7 @@ it('uses the allowlisted per-run DeepSeek model', async () => {
     })
     expect(response.status).toBe(200)
     const { events, done } = streamEvents(response)
+    await completeCoreObservation(baseUrl, events)
     await done
     expect(requestBody).toMatchObject({
       model: 'deepseek-v4-flash',
@@ -2427,6 +3697,7 @@ it('explicitly enables DeepSeek thinking for an Agent run', async () => {
       }),
     })
     const { events, done } = streamEvents(response)
+    await completeCoreObservation(baseUrl, events)
     await done
     expect(requestBody).toMatchObject({ thinking: { type: 'enabled' } })
     expect(events.at(-1)?.type).toBe('task.ready_for_submit')
@@ -2436,4 +3707,1056 @@ it('explicitly enables DeepSeek thinking for an Agent run', async () => {
     if (previousBaseUrl === undefined) delete process.env.OPENAI_BASE_URL
     else process.env.OPENAI_BASE_URL = previousBaseUrl
   }
+})
+
+it('writes correlated Runtime socket open and close events without browser payloads', async () => {
+  const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+  const baseUrl = await start({ toolTimeoutMs: 1_000, validateBootstrapToken: () => true })
+  const { socket } = await runtimeClient(baseUrl)
+  const closed = new Promise<void>((resolve) => socket.once('close', () => resolve()))
+  socket.close()
+  await closed
+  await waitFor(() => write.mock.calls.length === 2)
+
+  const events = write.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>)
+  expect(events).toContainEqual(expect.objectContaining({ event: 'runtime.socket.open' }))
+  expect(events).toContainEqual(expect.objectContaining({ event: 'runtime.socket.closed' }))
+})
+
+it('writes task offer, acceptance, and tool dispatch with the same Runtime session', async () => {
+  const write = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+  const baseUrl = await start({
+    toolTimeoutMs: 1_000,
+    validateBootstrapToken: () => true,
+    model: new FakeToolCallingModel({ toolCalls: [[{ name: 'observe_page', args: {}, id: 'observe-1' }]] }),
+  })
+  const { socket, messages } = await runtimeClient(baseUrl)
+  try {
+    const offered = await startRuntimeRun(baseUrl, socket, messages, 'page-observability', {
+      mode: 'agent', model: 'deepseek-v4-pro', thinking: false, taskInput: 'UNIQUE_TASK_SECRET',
+    })
+    socket.send(JSON.stringify({
+      protocolVersion: 3, messageId: 'accept-observability', type: 'task.accepted', taskId: offered.taskId, pageId: 'page-observability',
+    }))
+    await waitForRuntime(messages, (message) => message.type === 'tool.request')
+    await waitFor(() => write.mock.calls.length >= 5)
+
+    const events = write.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>)
+    expect(events).toEqual(expect.arrayContaining([
+      expect.objectContaining({ event: 'run.offered', taskId: offered.taskId, sessionId: expect.any(String) }),
+      expect.objectContaining({ event: 'run.accepted', taskId: offered.taskId, sessionId: expect.any(String) }),
+      expect.objectContaining({ event: 'tool.dispatched', sessionId: expect.any(String), pageId: 'page-observability' }),
+    ]))
+    expect(JSON.stringify(events)).not.toContain('UNIQUE_TASK_SECRET')
+  } finally {
+    socket.close()
+  }
+})
+
+it('instructs the Agent to ground relative dates in browser temporal facts', () => {
+  expect(systemPrompt).toContain('browserState.page.temporalContext')
+  expect(systemPrompt).toContain('browserState.state 为 loading')
+  expect(systemPrompt).toContain('wait_page')
+  expect(systemPrompt).toContain('localDate')
+  expect(systemPrompt).toContain('timeZone')
+  expect(systemPrompt).toContain('evaluationPreviousGoal')
+  expect(systemPrompt).toContain('memory')
+  expect(systemPrompt).toContain('nextGoal')
+})
+
+it('turns an authorization-required page result into a one-shot user question', async () => {
+  const current = observation('observation-authorization')
+  const submit = current.elements.at(-1)!
+  const events: AgentEvent[] = []
+  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+  const model = {
+    bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'execute_page_action', id: 'authorize-submit', args: {
+        action: { type: 'click', target: submit.handle }, reason: '提交当前页面单据',
+      },
+    }] }) }),
+  }
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    'authorization-session',
+    (event) => {
+      events.push(event)
+      if (event.type !== 'tool.request') return
+      queueMicrotask(() => context.gateway.resolve({
+        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result', payload: { result: {
+          status: 'authorization_required',
+          message: '需要用户授权',
+          dispatch: 'not-sent', effect: 'not-applicable',
+          failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+          authorization: {
+            authorizationId: 'auth-submit-1', target: { elementId: submit.handle.elementId, accessibleName: '提交报销单' },
+            actionType: 'click', pageRevision: current.page.pageRevision,
+          },
+          evidence: [{ kind: 'user-takeover' }], observation: current,
+        } },
+      }))
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '提交报销单', undefined, undefined, undefined, undefined,
+    (question) => { questions.push(question); return true },
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(questions[0]).toMatchObject({
+    purpose: 'action_authorization',
+    question: '是否点击「提交报销单」？',
+    target: submit.handle,
+    options: [
+      {
+        id: 'cancel',
+        label: '暂不提交',
+        description: '保留当前内容，AI 不执行该动作',
+        recommended: true,
+      },
+      {
+        id: 'authorize',
+        label: '确认提交',
+        description: 'AI 将点击该按钮一次',
+      },
+    ],
+  })
+  expect(questions[0]!.question).not.toContain('click')
+  expect(events.some((event) => event.type === 'task.ready_for_submit')).toBe(false)
+  expect(context.waitingForUser).toBe(true)
+})
+
+it('describes authorization questions without technical action enums', async () => {
+  const cases = [
+    {
+      name: 'role-only click target',
+      authorization: { authorizationId: 'auth-role-1', target: { elementId: 'submit-role', role: 'button' }, actionType: 'click' as const },
+      expected: '是否点击该按钮？',
+    },
+    {
+      name: 'pressKey without a named target',
+      authorization: { authorizationId: 'auth-key-1', target: { elementId: 'key-target' }, actionType: 'pressKey' as const },
+      expected: '是否执行按键操作？',
+    },
+  ]
+  for (const item of cases) {
+    const current = observation(`observation-${item.name.replace(/\W+/g, '-')}`)
+    const element = current.elements.at(-1)!
+    const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+    const model = {
+      bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+        name: 'execute_page_action', id: `authorize-${item.authorization.authorizationId}`, args: {
+          action: { type: item.authorization.actionType, target: element.handle, ...(item.authorization.actionType === 'pressKey' ? { key: 'Enter' as const } : {}) }, reason: '验证授权文案',
+        },
+      }] }) }),
+    }
+    const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+    let context: ReturnType<AgentCore['createRun']>
+    context = core.createRun(
+      `authorization-copy-${item.authorization.authorizationId}`,
+      (event) => {
+        if (event.type !== 'tool.request') return
+        queueMicrotask(() => context.gateway.resolve({
+          protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+          type: 'page.execute.result', payload: { result: {
+            status: 'authorization_required',
+            message: '需要用户授权',
+            dispatch: 'not-sent', effect: 'not-applicable',
+            failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+            authorization: { ...item.authorization, target: { ...item.authorization.target, elementId: element.handle.elementId }, pageRevision: current.page.pageRevision },
+            evidence: [{ kind: 'user-takeover' }], observation: current,
+          } },
+        }))
+      },
+      { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+      '验证授权文案', undefined, undefined, undefined, undefined,
+      (question) => { questions.push(question); return true },
+    )
+    primeAgentContext(context, current)
+
+    await core.run(context)
+
+    expect(questions[0]!.question, item.name).toBe(item.expected)
+    expect(questions[0]!.question, item.name).not.toMatch(/click|pressKey|button/)
+  }
+})
+
+it('does not let ready_for_submit bypass authorization for a visible high-impact control', async () => {
+  const current = observation('observation-ready-authorization')
+  const submit = { ...current.elements.at(-1)!, tagName: 'button', role: 'button', requiresUserAuthorization: true }
+  current.elements[current.elements.length - 1] = submit
+  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+  const model = {
+    bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'ready-too-early', args: { kind: 'ready_for_submit', message: '已完成' } }] }) }),
+  }
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    'ready-authorization-session',
+    (event) => {
+      if (event.type !== 'tool.request') return
+      queueMicrotask(() => context.gateway.resolve({
+        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result', payload: { result: {
+          status: 'authorization_required', message: '需要用户授权', dispatch: 'not-sent', effect: 'not-applicable',
+          failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+          authorization: { authorizationId: 'auth-ready-1', target: { elementId: submit.handle.elementId, accessibleName: '提交报销单' }, actionType: 'click', pageRevision: current.page.pageRevision },
+          evidence: [{ kind: 'user-takeover' }], observation: current,
+        } },
+      }))
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '请填写并提交', undefined, undefined, undefined, undefined,
+    (question) => { questions.push(question); return true },
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(questions[0]).toMatchObject({ purpose: 'action_authorization', options: [{ id: 'cancel' }, { id: 'authorize' }] })
+  expect(context.waitingForUser).toBe(true)
+})
+
+it('executes the exact authorized action after the user selects allow once', async () => {
+  const current = observation('observation-authorization-resume')
+  const action = { type: 'click' as const, target: current.elements.at(-1)!.handle }
+  const events: AgentEvent[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done', args: { kind: 'ready_for_submit', message: '授权动作完成' } }] }) }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  let task: RuntimeTask
+  const channel = {
+    offer: () => true,
+    sendTool: () => true,
+    sendStatus: vi.fn(() => true), sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn(),
+  }
+  const context = core.createRun('authorization-resume', (event) => {
+    events.push(event)
+    if (event.type !== 'tool.request') return
+    queueMicrotask(() => task.recovery?.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.result', payload: { result: {
+        status: 'succeeded', message: 'authorized click', dispatch: 'sent', effect: 'not-applicable',
+        evidence: [{ kind: 'event-dispatched' }], observation: current,
+      } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false })
+  primeAgentContext(context, current)
+  context.coordinator.takeover(current.page.pageRevision)
+  context.session = context.coordinator.snapshot()
+  context.pendingAuthorization = { questionId: 'authorize-auth-1', authorizationId: 'auth-1', action }
+  task = { taskId: 'task-authorization-resume', context }
+
+  await core.resumeRuntimeTask(task, channel, undefined, {
+    questionId: 'authorize-auth-1', value: '允许执行一次', source: 'option', optionId: 'authorize',
+  })
+
+  expect(events.map((event) => event.type === 'tool.request' ? event.message?.type : event.type)).toContain('page.execute.authorized.request')
+  expect(channel.sendStatus).toHaveBeenCalledWith('authorization-resume', 'executing')
+})
+
+it('rebuilds each AgentCore model call from the current projection instead of accumulating tool transcripts', async () => {
+  const current = observation('observation-projection')
+  const inputs: unknown[] = []
+  const responses = [
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-projection' }] },
+    { tool_calls: [{ name: 'execute_page_action', args: {
+      action: { type: 'click', target: current.elements[0]!.handle }, reason: '当前页面元素可执行点击。',
+    }, id: 'execute-projection' }] },
+    {},
+  ]
+  const model = {
+    bindTools: () => ({
+      invoke: async (input: unknown) => {
+        inputs.push(input)
+        const response = responses.shift()!
+        return response
+      },
+    }),
+  }
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      events.push(event)
+      if (event.type === 'tool.request') {
+        requests.push(event.message)
+        queueMicrotask(() => {
+          context.gateway.resolve(resultFor(event.message))
+        })
+      }
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+  )
+  await core.run(context)
+  expect(events.at(-1)?.type).toBe('task.ready_for_submit')
+  expect(requests).toHaveLength(1)
+  expect(inputs).toHaveLength(3)
+  expect(inputs.every((messages) => Array.isArray(messages) && messages.length === 2)).toBe(true)
+  expect(inputs.every((messages) => Array.isArray(messages)
+    && messages[0] instanceof SystemMessage
+    && messages[0].content === systemPrompt)).toBe(true)
+  expect(JSON.stringify(inputs)).not.toContain('tool_call_id')
+})
+
+it('projects a duplicate preflight outcome so the model can stop after one physical dispatch', async () => {
+  const current = observation('observation-save-detail')
+  const saveDetail = current.elements[10]!
+  const inputs: unknown[] = []
+  let modelCall = 0
+  const repeatedSave = {
+    name: 'execute_page_action',
+    args: {
+      action: { type: 'click', target: saveDetail.handle },
+      reason: '当前明细已经填写完成，保存这条明细。',
+    },
+  }
+  const model = {
+    bindTools: () => ({
+      invoke: async (input: unknown) => {
+        inputs.push(input)
+        modelCall += 1
+        if (modelCall === 1) return { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-save-detail' }] }
+        if (modelCall === 2) return { tool_calls: [{ ...repeatedSave, id: 'save-detail' }] }
+        if (modelCall === 3) return { tool_calls: [{ ...repeatedSave, id: 'repeat-save-detail' }] }
+        return {}
+      },
+    }),
+  }
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      events.push(event)
+      if (event.type !== 'tool.request') return
+      requests.push(event.message)
+      queueMicrotask(() => {
+        const result = event.message.type === 'page.observe.request'
+          ? {
+            protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+            type: 'page.observe.result' as const,
+            payload: { result: { status: 'succeeded' as const, observation: current } },
+          }
+          : {
+            protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+            type: 'page.execute.result' as const,
+            payload: { result: {
+              status: 'succeeded' as const, message: '保存点击已派发', observation: current,
+              dispatch: 'sent' as const, effect: 'not-applicable' as const,
+              evidence: [{ kind: 'event-dispatched' as const }],
+            } },
+          }
+        context.gateway.resolve(result)
+      })
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+  )
+
+  await core.run(context)
+
+  expect(requests).toHaveLength(2)
+  expect(modelCall).toBe(4)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+  const projected = JSON.parse(String((inputs[3] as Array<{ content?: unknown }>)[1]!.content))
+  expect(projected.agentHistory.at(-1).entries).toEqual(expect.arrayContaining([
+    expect.objectContaining({ type: 'action', targetName: '保存明细' }),
+    expect.objectContaining({ type: 'action.result', duplicate: true, dispatch: 'not-sent' }),
+  ]))
+})
+
+it('observes before the first model decision and does not expose observe_page as a model tool', async () => {
+  const current = procurementObservation(1, 1)
+  let modelCalls = 0
+  let boundToolNames: string[] = []
+  const inputs: unknown[] = []
+  const model = {
+    bindTools: (tools: Array<{ name: string }>) => {
+      boundToolNames = tools.map((tool) => tool.name)
+      return {
+        invoke: async (input: unknown) => {
+          inputs.push(input)
+          modelCalls += 1
+          return modelCalls === 1
+            ? { tool_calls: [repeatedAddDecision(current, 'add-after-core-observe')] }
+            : {}
+        },
+      }
+    },
+  }
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const,
+        payload: { result: { status: 'succeeded' as const, observation: current } },
+      }
+      : {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result' as const,
+        payload: { result: {
+          status: 'succeeded' as const, message: 'Action completed', observation: current,
+          dispatch: 'sent' as const, effect: 'not-applicable' as const,
+          evidence: [{ kind: 'event-dispatched' as const }],
+        } },
+      }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+
+  await core.run(context)
+
+  expect(boundToolNames).not.toContain('observe_page')
+  expect(requests.map((request) => request.type)).toEqual([
+    'page.observe.request',
+    'page.execute.request',
+  ])
+  const firstProjection = JSON.parse(String((inputs[0] as Array<{ content?: unknown }>)[1]!.content))
+  expect(firstProjection.browserState.page.revision).toBe(1)
+})
+
+it('stops a repeated add decision within three model generations after one physical dispatch', async () => {
+  const initial = procurementObservation(1, 1)
+  const added = procurementObservation(2, 2)
+  let modelCalls = 0
+  const model = {
+    bindTools: () => ({
+      invoke: async () => {
+        modelCalls += 1
+        return { tool_calls: [repeatedAddDecision(modelCalls === 1 ? initial : added, `add-${modelCalls}`)] }
+      },
+    }),
+  }
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000, maxSteps: 4 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    events.push(event)
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const,
+        payload: { result: { status: 'succeeded' as const, observation: initial } },
+      }
+      : {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result' as const,
+        payload: { result: {
+          status: 'succeeded' as const, message: 'Action completed', observation: added,
+          dispatch: 'sent' as const, effect: 'not-applicable' as const,
+          evidence: [{ kind: 'event-dispatched' as const }],
+        } },
+      }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, '帮我随便加一个采购明细，并填充内容')
+
+  await core.run(context)
+
+  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(1)
+  expect(modelCalls).toBeLessThanOrEqual(3)
+  expect(context.waitingForUser).toBe(true)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('keeps every batch action and result in the next model projection', async () => {
+  const current = procurementObservation(2, 2)
+  const filled = procurementObservation(2, 3)
+  filled.elements[1]!.value = 'A4打印纸'
+  filled.elements[2]!.value = '签字笔'
+  const inputs: unknown[] = []
+  let modelCalls = 0
+  const model = {
+    bindTools: () => ({
+      invoke: async (input: unknown) => {
+        inputs.push(input)
+        modelCalls += 1
+        if (modelCalls === 1) return { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-batch-history' }] }
+        if (modelCalls === 2) return { tool_calls: [{ name: 'execute_page_actions', id: 'fill-batch', args: { actions: [
+          { action: { type: 'input', target: current.elements[1]!.handle, value: 'A4打印纸' }, reason: '填写第一行' },
+          { action: { type: 'input', target: current.elements[2]!.handle, value: '签字笔' }, reason: '填写第二行' },
+        ] } }] }
+        return {}
+      },
+    }),
+  }
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const,
+        payload: { result: { status: 'succeeded' as const, observation: current } },
+      }
+      : {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.batch.result' as const,
+        payload: { result: {
+          status: 'succeeded' as const,
+          results: event.message.type === 'page.execute.batch.request'
+            ? event.message.payload.actions.map(() => ({
+              status: 'succeeded' as const, message: 'Action completed', observation: filled,
+              dispatch: 'sent' as const, effect: 'satisfied' as const,
+              evidence: [{ kind: 'event-dispatched' as const }],
+            }))
+            : [],
+          observation: filled,
+        } },
+      }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+
+  await core.run(context)
+
+  const projection = JSON.parse(String((inputs[2] as Array<{ content?: unknown }>)[1]!.content))
+  const actions = projection.agentHistory.flatMap((transaction: { entries: Array<{ type: string }> }) =>
+    transaction.entries.filter((entry) => entry.type === 'action'))
+  const results = projection.agentHistory.flatMap((transaction: { entries: Array<{ type: string }> }) =>
+    transaction.entries.filter((entry) => entry.type === 'action.result'))
+  expect(actions).toHaveLength(2)
+  expect(results).toHaveLength(2)
+  expect(projection.agentHistory.at(-1)).toMatchObject({
+    progress: 'changed',
+    pageDelta: { changed: expect.arrayContaining([
+      expect.objectContaining({ after: 'A4打印纸' }),
+      expect.objectContaining({ after: '签字笔' }),
+    ]) },
+  })
+})
+
+it('does not dispatch another observation after a locally rejected duplicate', async () => {
+  const current = procurementObservation(1, 1)
+  let modelCalls = 0
+  const responses = [
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-first' }] },
+    { tool_calls: [repeatedAddDecision(current, 'add-first')] },
+    { tool_calls: [repeatedAddDecision(current, 'add-duplicate')] },
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-after-duplicate' }] },
+    {},
+  ]
+  const model = { bindTools: () => ({ invoke: async () => {
+    modelCalls += 1
+    return responses.shift()!
+  } }) }
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const,
+        payload: { result: { status: 'succeeded' as const, observation: current } },
+      }
+      : {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result' as const,
+        payload: { result: {
+          status: 'succeeded' as const, message: 'Action completed', observation: current,
+          dispatch: 'sent' as const, effect: 'not-applicable' as const,
+          evidence: [{ kind: 'event-dispatched' as const }],
+        } },
+      }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+
+  await core.run(context)
+
+  expect(requests.filter((request) => request.type === 'page.observe.request')).toHaveLength(1)
+  expect(modelCalls).toBe(5)
+})
+
+it('does not accept ready_for_submit immediately after a rejected action', async () => {
+  const current = procurementObservation(1, 1)
+  let modelCalls = 0
+  const model = { bindTools: () => ({ invoke: async () => {
+    modelCalls += 1
+    if (modelCalls === 1) return { tool_calls: [{ name: 'execute_page_action', id: 'invalid-action', args: {
+      action: { type: 'select', target: current.elements[0]!.handle, value: '不存在' },
+      reason: '尝试不存在的动作',
+    } }] }
+    return { tool_calls: [{ name: 'finish_task', id: 'false-ready', args: {
+      kind: 'ready_for_submit', message: '任务完成',
+    } }] }
+  } }) }
+  const events: AgentEvent[] = []
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    events.push(event)
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.observe.result' as const,
+      payload: { result: { status: 'succeeded' as const, observation: current } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+
+  await core.run(context)
+
+  expect(context.waitingForUser).toBe(true)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+  expect(requests).toHaveLength(1)
+})
+
+it('executes a valid serialized page action returned by the model', async () => {
+  const current = observation('observation-serialized-action')
+  const responses = [
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-serialized-action' }] },
+    { tool_calls: [{ name: 'execute_page_action', args: {
+      action: JSON.stringify({ type: 'click', target: current.elements[5]!.handle }),
+      reason: '当前页面提供添加费用明细入口。',
+    }, id: 'execute-serialized-action' }] },
+    {},
+  ]
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => responses.shift()! }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      events.push(event)
+      if (event.type !== 'tool.request') return
+      requests.push(event.message)
+      queueMicrotask(() => {
+        const result = event.message.type === 'page.observe.request'
+          ? {
+            protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+            type: 'page.observe.result' as const, payload: { result: { status: 'succeeded' as const, observation: current } },
+          }
+          : resultFor(event.message)
+        context.gateway.resolve(result)
+      })
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+  )
+
+  await core.run(context)
+
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+  expect(requests).toHaveLength(2)
+  expect(requests[1]!.payload).toMatchObject({ action: {
+    type: 'click', target: current.elements[5]!.handle,
+  } })
+})
+
+it('dispatches a model-provided action batch as one Runtime request', async () => {
+  const current = observation('observation-batch')
+  const responses = [
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-batch' }] },
+    { tool_calls: [{ name: 'execute_page_actions', args: {
+      actions: [
+        { action: { type: 'click', target: current.elements[5]!.handle }, reason: '第一步' },
+        { action: { type: 'click', target: current.elements[6]!.handle }, reason: '第二步' },
+      ],
+    }, id: 'execute-batch' }] },
+    {},
+  ]
+  const core = new AgentCore({ model: { bindTools: () => ({ invoke: async () => responses.shift()! }) } as never, toolTimeoutMs: 1_000 })
+  const requests: ToolMessage[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => {
+      const result = event.message.type === 'page.observe.request'
+        ? { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId, type: 'page.observe.result' as const, payload: { result: { status: 'succeeded' as const, observation: current } } }
+        : event.message.type === 'page.execute.batch.request'
+        ? { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId, type: 'page.execute.batch.result' as const, payload: { result: { status: 'succeeded' as const, results: event.message.payload.actions.map(() => ({ status: 'succeeded' as const, message: 'batch action', observation: current, dispatch: 'sent' as const, effect: 'satisfied' as const, evidence: [{ kind: 'event-dispatched' as const }] })), observation: current } } }
+        : resultFor(event.message)
+      context.gateway.resolve(result)
+    })
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false })
+  await core.run(context)
+  expect(requests).toHaveLength(2)
+  const batch = requests[1] as Extract<ToolMessage, { type: 'page.execute.batch.request' }>
+  expect(batch.type).toBe('page.execute.batch.request')
+  expect(batch.payload.actions).toHaveLength(2)
+})
+
+it('normalizes provider batch fields before the Runtime wire schema', async () => {
+  const current = observation('observation-batch-normalize')
+  const responses = [
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-batch-normalize' }] },
+    { tool_calls: [{ name: 'execute_page_actions', args: {
+      actions: [
+        { action: { type: 'click', target: current.elements[5]!.handle, reason: '嵌套原因' }, type2: {}, reason: '第一步' },
+        { action: { type: 'click', target: current.elements[6]!.handle }, reason: '第二步' },
+      ],
+    }, id: 'execute-batch-normalize' }] },
+    {},
+  ]
+  const core = new AgentCore({ model: { bindTools: () => ({ invoke: async () => responses.shift()! }) } as never, toolTimeoutMs: 1_000 })
+  const requests: ToolMessage[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => {
+      const result = event.message.type === 'page.observe.request'
+        ? { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId, type: 'page.observe.result' as const, payload: { result: { status: 'succeeded' as const, observation: current } } }
+        : event.message.type === 'page.execute.batch.request'
+        ? { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId, type: 'page.execute.batch.result' as const, payload: { result: { status: 'succeeded' as const, results: event.message.payload.actions.map(() => ({ status: 'succeeded' as const, message: 'batch action', observation: current, dispatch: 'sent' as const, effect: 'satisfied' as const, evidence: [{ kind: 'event-dispatched' as const }] })), observation: current } } }
+        : resultFor(event.message)
+      context.gateway.resolve(result)
+    })
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false })
+  await core.run(context)
+  const batch = requests[1] as Extract<ToolMessage, { type: 'page.execute.batch.request' }>
+  expect(batch.payload.actions[0]).not.toHaveProperty('reason')
+  expect(batch.payload.actions[0]).not.toHaveProperty('type2')
+  expect(batch.payload.actions).toHaveLength(2)
+})
+
+it('emits an Agent question and enters waiting_user without reporting completion', async () => {
+  const askUser = vi.fn(() => true)
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'ask_user', id: 'ask-amounts', args: {
+        questionId: 'amounts', question: '请补充费用金额', options: [{ id: 'done', label: '我已在页面填写' }], allowFreeText: true,
+      },
+    }] }) }) } as never,
+  })
+  const events: AgentEvent[] = []
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '填写费用明细',
+    undefined,
+    undefined,
+    session.sessionId,
+    session.sessionId,
+    askUser,
+  )
+  primeAgentContext(context)
+  await core.run(context)
+  expect(askUser).toHaveBeenCalledWith(expect.objectContaining({ questionId: 'amounts', allowFreeText: true }))
+  expect(context.waitingForUser).toBe(true)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('keeps only directly selectable ask_user answers and falls back to free text', () => {
+  expect(sanitizeRuntimeUserQuestion({
+    questionId: 'expense-details',
+    question: '请补充费用明细',
+    options: [
+      { id: 'process', label: '我来分别填写两条明细的日期和金额' },
+      { id: 'provide', label: '由我补充具体日期和金额' },
+      { id: 'today', label: '两条明细日期都使用 2026-09-09' },
+      { id: 'today-duplicate', label: '两条明细日期都使用 2026-09-09' },
+    ],
+    allowFreeText: false,
+  })).toEqual({
+    questionId: 'expense-details',
+    question: '请补充费用明细',
+    options: [{ id: 'today', label: '两条明细日期都使用 2026-09-09' }],
+    allowFreeText: false,
+  })
+
+  expect(sanitizeRuntimeUserQuestion({
+    questionId: 'expense-amounts',
+    question: '请补充金额',
+    options: [{ id: 'provide', label: '我直接提供各明细的金额' }],
+    allowFreeText: false,
+  })).toMatchObject({ options: [], allowFreeText: true })
+})
+
+it('normalizes anchored question options and keeps only the first recommendation', () => {
+  expect(sanitizeRuntimeUserQuestion({
+    questionId: 'project',
+    question: '这笔差旅费应归属哪个项目？',
+    options: [
+      { id: 'beijing', label: '北京客户交流', description: '  ' },
+      { id: 'shanghai', label: '上海客户交流', description: '与最近 3 笔费用一致', recommended: true },
+      { id: 'east', label: '华东区域市场活动', description: '活动预算 MKT-EA-2026-091', recommended: true },
+    ],
+    allowFreeText: true,
+    target: {
+      documentId: 'document-1',
+      observationId: 'observation-1',
+      pageRevision: 2,
+      elementId: 'project',
+    },
+  })).toEqual({
+    questionId: 'project',
+    question: '这笔差旅费应归属哪个项目？',
+    options: [{
+      id: 'shanghai',
+      label: '上海客户交流',
+      description: '与最近 3 笔费用一致',
+      recommended: true,
+    }, {
+      id: 'beijing',
+      label: '北京客户交流',
+    }, {
+      id: 'east',
+      label: '华东区域市场活动',
+      description: '活动预算 MKT-EA-2026-091',
+    }],
+    allowFreeText: true,
+    target: {
+      documentId: 'document-1',
+      observationId: 'observation-1',
+      pageRevision: 2,
+      elementId: 'project',
+    },
+  })
+})
+
+it('accepts a model explanation nested inside an otherwise valid strict page action', async () => {
+  const current = observation('observation-nested-reason')
+  const responses = [
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-nested-reason' }] },
+    { tool_calls: [{ name: 'execute_page_action', args: {
+      action: {
+        type: 'click', target: current.elements[5]!.handle,
+        reason: '当前页面提供添加费用明细入口。',
+      },
+    }, id: 'execute-nested-reason' }] },
+    {},
+  ]
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => responses.shift()! }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const requests: ToolMessage[] = []
+  const events: AgentEvent[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      events.push(event)
+      if (event.type !== 'tool.request') return
+      requests.push(event.message)
+      queueMicrotask(() => {
+        const result = event.message.type === 'page.observe.request'
+          ? {
+            protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+            type: 'page.observe.result' as const,
+            payload: { result: { status: 'succeeded' as const, observation: current } },
+          }
+          : resultFor(event.message)
+        context.gateway.resolve(result)
+      })
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+  )
+
+  await core.run(context)
+
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+  expect(requests).toHaveLength(2)
+  expect(requests[1]!.payload).toEqual({ action: { type: 'click', target: current.elements[5]!.handle } })
+})
+
+it('keeps rejecting serialized page actions that fail the existing action schema', async () => {
+  const current = observation('observation-invalid-serialized-action')
+  const responses = [
+    { tool_calls: [{ name: 'observe_page', args: {}, id: 'observe-invalid-serialized-action' }] },
+    { tool_calls: [{ name: 'execute_page_action', args: {
+      action: JSON.stringify({ type: 'click', target: current.elements[5]!.handle, unexpected: true }),
+      reason: '当前页面提供添加费用明细入口。',
+    }, id: 'execute-invalid-serialized-action' }] },
+  ]
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => responses.shift()! }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const events: AgentEvent[] = []
+  const requests: ToolMessage[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      events.push(event)
+      if (event.type !== 'tool.request') return
+      requests.push(event.message)
+      queueMicrotask(() => {
+        context.gateway.resolve({
+          protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+          type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: current } },
+        })
+      })
+    },
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+  )
+
+  await core.run(context)
+
+  expect(requests).toHaveLength(1)
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+})
+
+it('does not send two candidate-opening city clicks as one Runtime batch', async () => {
+  const [initial, destinationSelected] = cityPickerLoopTraceFixture.observations
+  const domainDecisions = [
+    {
+      evaluationPreviousGoal: 'success', memory: '已观察城市字段', nextGoal: '分别打开城市候选层',
+      kind: 'actions' as const, message: '', actions: [
+        { action: { type: 'click' as const, target: initial.elements[0]!.handle }, reason: '打开出发地候选项。' },
+        { action: { type: 'click' as const, target: initial.elements[1]!.handle }, reason: '打开目的地候选项。' },
+      ], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+    },
+    {
+      evaluationPreviousGoal: 'success', memory: '候选层已处理', nextGoal: '',
+      kind: 'ready_for_submit' as const, message: '等待用户检查', actions: [], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+    },
+  ]
+  const wireDecisions = [
+    {
+      evaluationPreviousGoal: 'success', memory: '已观察城市字段', nextGoal: '分别打开城市候选层',
+      kind: 'actions', message: '', actions: [
+        { type: 'click', target: 'e1', value: '', direction: '', amount: 0, key: '', reason: '打开出发地候选项。' },
+        { type: 'click', target: 'e2', value: '', direction: '', amount: 0, key: '', reason: '打开目的地候选项。' },
+      ], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+    },
+    {
+      evaluationPreviousGoal: 'success', memory: '候选层已处理', nextGoal: '',
+      kind: 'ready_for_submit', message: '等待用户检查', actions: [], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+    },
+  ]
+  const requests: ToolMessage[] = []
+  const bindTools = vi.fn(() => ({
+    invoke: async () => ({ tool_calls: [{ name: 'agent_decision', id: 'wire-city-batch', args: JSON.stringify(wireDecisions.shift()) }] }),
+  }))
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: {
+      withStructuredOutput: () => ({ invoke: async () => ({ raw: {}, parsed: domainDecisions.shift() }) }),
+      bindTools,
+    } as never,
+    toolTimeoutMs: 1_000,
+  })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => {
+      if (event.message.type === 'page.execute.batch.request') {
+        context.gateway.resolve({
+          protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+          type: 'page.execute.batch.result',
+          payload: { result: {
+            status: 'succeeded', observation: destinationSelected,
+            results: event.message.payload.actions.map(() => ({
+              status: 'succeeded' as const, message: 'opened candidate layer', observation: destinationSelected,
+              dispatch: 'sent' as const, effect: 'not-applicable' as const,
+              evidence: [{ kind: 'event-dispatched' as const }],
+            })),
+          } },
+        })
+        return
+      }
+      context.gateway.resolve({
+        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result',
+        payload: { result: {
+          status: 'succeeded', message: 'opened candidate layer', observation: destinationSelected,
+          dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+        } },
+      })
+    })
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+  primeAgentContext(context, initial)
+
+  await core.run(context)
+
+  expect(requests).not.toContainEqual(expect.objectContaining({ type: 'page.execute.batch.request' }))
+})
+
+it('bounds dispatches and model generations when an owned city option leaves its control value unchanged', async () => {
+  const { unchangedOriginOptionAttempts } = cityPickerLoopTraceFixture
+  let current = unchangedOriginOptionAttempts[0]!
+  let modelCalls = 0
+  const domainDecision = () => ({
+    evaluationPreviousGoal: 'uncertain', memory: '出发地仍为杭州市', nextGoal: '重试选择杭州市',
+    kind: 'actions' as const, message: '', actions: [{
+      action: { type: 'click' as const, target: current.elements[2 + ((modelCalls - 1) % 2)]!.handle },
+      reason: '选择出发地候选项杭州市。',
+    }], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+  })
+  const wireDecision = () => ({
+    evaluationPreviousGoal: 'uncertain', memory: '出发地仍为杭州市', nextGoal: '重试选择杭州市',
+    kind: 'actions', message: '', actions: [{
+      type: 'click', target: `e${3 + ((modelCalls - 1) % 2)}`, value: '', direction: '', amount: 0, key: '', reason: '选择出发地候选项杭州市。',
+    }], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+  })
+  const model = {
+    withStructuredOutput: () => ({ invoke: async () => {
+      modelCalls += 1
+      return { raw: {}, parsed: domainDecision() }
+    } }),
+    bindTools: () => ({
+      invoke: async () => {
+        modelCalls += 1
+        return { tool_calls: [{ name: 'agent_decision', id: `wire-city-loop-${modelCalls}`, args: JSON.stringify(wireDecision()) }] }
+      },
+    }),
+  }
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ structuredDecisions: true, model: model as never, maxSteps: 6, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => {
+      current = current === unchangedOriginOptionAttempts[1]
+        ? unchangedOriginOptionAttempts[2]!
+        : unchangedOriginOptionAttempts[1]!
+      if (event.message.type === 'page.execute.batch.request') {
+        context.gateway.resolve({
+          protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+          type: 'page.execute.batch.result',
+          payload: { result: {
+            status: 'succeeded', observation: current,
+            results: event.message.payload.actions.map(() => ({
+              status: 'succeeded' as const, message: 'city value unchanged', observation: current,
+              dispatch: 'sent' as const, effect: 'not-applicable' as const,
+              evidence: [{ kind: 'event-dispatched' as const }],
+            })),
+          } },
+        })
+        return
+      }
+      context.gateway.resolve({
+        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result',
+        payload: { result: {
+          status: 'succeeded', message: 'city value unchanged', observation: current,
+          dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+        } },
+      })
+    })
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, '把出发地改成杭州市')
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  const dispatches = requests.filter((request) => request.type === 'page.execute.request')
+  expect(dispatches.length).toBeGreaterThanOrEqual(1)
+  expect(dispatches.length).toBeLessThanOrEqual(2)
+  expect(modelCalls).toBeLessThanOrEqual(3)
+  expect(context.waitingForUser).toBe(true)
 })

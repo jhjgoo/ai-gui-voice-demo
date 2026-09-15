@@ -26,6 +26,18 @@ const observation = {
   validationErrors: [],
 }
 
+it('preserves browser-local temporal facts on a page observation', () => {
+  const parsed = pageObservationSchema.parse({
+    ...observation,
+    page: {
+      ...observation.page,
+      temporalContext: { localDate: '2026-09-01', timeZone: 'Asia/Shanghai' },
+    },
+  })
+
+  expect(parsed.page.temporalContext).toEqual({ localDate: '2026-09-01', timeZone: 'Asia/Shanghai' })
+})
+
 it('accepts an execute request with a versioned temporary handle', () => {
   const value = toolMessageSchema.parse({
     protocolVersion: 1,

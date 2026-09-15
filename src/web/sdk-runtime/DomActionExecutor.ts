@@ -1,4 +1,4 @@
-import type { ExecutionEvidence, PageActionFailureCode } from '../../shared/page-protocol.js'
+import type { ExecutionEvidence, PageActionExecution, PageActionFailureCode } from '../../shared/page-protocol.js'
 import { DomObservation } from './DomObservation.js'
 
 export type DomExecutorResult = {
@@ -9,6 +9,7 @@ export type DomExecutorResult = {
   evidence: ExecutionEvidence[]
   dispatch?: 'sent' | 'not-sent'
   effect?: 'satisfied' | 'not-observed' | 'not-applicable'
+  execution?: PageActionExecution
 }
 
 type Direction = 'up' | 'down' | 'left' | 'right'
@@ -24,7 +25,16 @@ export class DomActionExecutor {
 
   async click(index: number): Promise<DomExecutorResult> {
     const prepared = await this.prepare(index, 'click')
-    if ('result' in prepared) return prepared.result
+    if ('result' in prepared) {
+      if (prepared.result.failure?.code !== 'ELEMENT_NOT_INTERACTABLE') return prepared.result
+      const fallback = await this.prepare(index, 'click')
+      if ('result' in fallback) return fallback.result
+      return this.tagged('fallback', 2, this.dispatchFallbackClick(fallback))
+    }
+    return this.tagged('primary', 1, this.dispatchPrimaryClick(prepared))
+  }
+
+  private dispatchPrimaryClick(prepared: { element: HTMLElement, hit?: Element, evidence: ExecutionEvidence[] }): DomExecutorResult {
     return this.withAiAction(() => {
       const hit = prepared.hit!
       const view = prepared.element.ownerDocument.defaultView
@@ -32,10 +42,12 @@ export class DomActionExecutor {
       const pointerEvent = (type: string) => view?.PointerEvent
         ? new view.PointerEvent(type, { bubbles: true, cancelable: true, view })
         : mouseEvent(type)
-      const events = [pointerEvent('pointerdown'), mouseEvent('mousedown'), pointerEvent('pointerup'), mouseEvent('mouseup')]
-      if (!events.every((event) => hit.dispatchEvent(event))) {
-        return this.dispatchedUnconfirmed('Pointer input was dispatched but its effect was not confirmed')
+      if (!hit.dispatchEvent(pointerEvent('pointerdown'))) {
+        return this.dispatchedUnconfirmed('Pointer input was dispatched but its effect was not confirmed', [
+          ...prepared.evidence, { kind: 'hit-test-contained' },
+        ])
       }
+      for (const event of [mouseEvent('mousedown'), pointerEvent('pointerup'), mouseEvent('mouseup')]) hit.dispatchEvent(event)
       prepared.element.focus({ preventScroll: true })
       if ('click' in hit && typeof hit.click === 'function') hit.click()
       else {
@@ -44,6 +56,24 @@ export class DomActionExecutor {
           ...prepared.evidence, { kind: 'hit-test-contained' },
         ])
       }
+      return this.succeeded([...prepared.evidence, { kind: 'hit-test-contained' }, { kind: 'event-dispatched' }])
+    })
+  }
+
+  private dispatchFallbackClick(prepared: { element: HTMLElement, hit?: Element, evidence: ExecutionEvidence[] }): DomExecutorResult {
+    return this.withAiAction(() => {
+      const hit = prepared.hit!
+      const view = prepared.element.ownerDocument.defaultView
+      const mouseEvent = (type: string) => new (view?.MouseEvent ?? MouseEvent)(type, { bubbles: true, cancelable: true, view })
+      const pointerEvent = (type: string) => view?.PointerEvent
+        ? new view.PointerEvent(type, { bubbles: true, cancelable: true, view })
+        : mouseEvent(type)
+      const events = [
+        pointerEvent('pointerover'), pointerEvent('pointerenter'), pointerEvent('pointerdown'), mouseEvent('mousedown'),
+        pointerEvent('pointerup'), mouseEvent('mouseup'), mouseEvent('click'),
+      ]
+      events.forEach((event) => hit.dispatchEvent(event))
+      prepared.element.focus({ preventScroll: true })
       return this.succeeded([...prepared.evidence, { kind: 'hit-test-contained' }, { kind: 'event-dispatched' }])
     })
   }
@@ -66,16 +96,20 @@ export class DomActionExecutor {
       if (!element.dispatchEvent(beforeInput)) {
         return this.dispatchedUnconfirmed('Input was dispatched but its effect was not confirmed')
       }
-      if (this.isContentEditable(element)) element.textContent = value
-      else this.setNativeValue(element as HTMLInputElement | HTMLTextAreaElement, value)
+      const apply = (): boolean => {
+        if (this.isContentEditable(element)) element.textContent = value
+        else this.setNativeValue(element as HTMLInputElement | HTMLTextAreaElement, value)
+        return this.isContentEditable(element) ? element.textContent === value
+          : (element as HTMLInputElement | HTMLTextAreaElement).value === value
+      }
+      if (!apply()) {
+        return this.rejected('Input value was not applied', 'VALUE_NOT_APPLIED')
+      }
       element.dispatchEvent(new Event('input', { bubbles: true }))
       element.dispatchEvent(new Event('change', { bubbles: true }))
       element.blur()
-      const applied = this.isContentEditable(element) ? element.textContent === value
-        : (element as HTMLInputElement | HTMLTextAreaElement).value === value
-      return applied
-        ? this.succeeded([...prepared.evidence, { kind: 'element-editable' }, { kind: 'event-dispatched' }, { kind: 'value-applied' }])
-        : this.dispatchedUnconfirmed('Input was dispatched but readback did not match', prepared.evidence)
+      return this.tagged('primary', 1,
+        this.succeeded([...prepared.evidence, { kind: 'element-editable' }, { kind: 'event-dispatched' }, { kind: 'value-applied' }]))
     })
   }
 
@@ -116,18 +150,11 @@ export class DomActionExecutor {
     }
     const prepared = await this.prepare(index, 'scroll')
     if ('result' in prepared) return prepared.result
-    const element = prepared.element
-    if (!this.observation.scrollStateFor(element)) return this.rejected('Element is not scrollable', 'SCROLL_NOT_MOVED')
-    const before = { top: element.scrollTop, left: element.scrollLeft }
-    const delta = ['down', 'right'].includes(direction) ? amount : -amount
-    this.withAiAction(() => {
-      if (direction === 'up' || direction === 'down') element.scrollBy({ top: delta })
-      else element.scrollBy({ left: delta })
-    })
-    await this.nextFrame(element.ownerDocument.defaultView)
-    return element.scrollTop !== before.top || element.scrollLeft !== before.left
-      ? this.succeeded([...prepared.evidence, { kind: 'event-dispatched' }, { kind: 'scroll-moved' }])
-      : this.rejected('Scroll position did not change', 'SCROLL_NOT_MOVED')
+    const primary = await this.scrollElement(prepared.element, direction, amount, prepared.evidence)
+    if (primary.success) return this.tagged('primary', 1, primary)
+    const fallbackTarget = this.nearestScrollableAncestor(prepared.element, direction)
+    if (!fallbackTarget) return primary
+    return this.tagged('fallback', 2, await this.scrollElement(fallbackTarget, direction, amount, prepared.evidence))
   }
 
   async focus(index: number): Promise<DomExecutorResult> {
@@ -284,6 +311,36 @@ export class DomActionExecutor {
     const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(element), 'value')?.set
     if (setter) setter.call(element, value)
     else element.value = value
+  }
+
+  private async scrollElement(element: HTMLElement, direction: Direction, amount: number, evidence: ExecutionEvidence[]): Promise<DomExecutorResult> {
+    if (!this.observation.scrollStateFor(element)) return this.rejected('Element is not scrollable', 'SCROLL_NOT_MOVED')
+    const before = { top: element.scrollTop, left: element.scrollLeft }
+    const delta = ['down', 'right'].includes(direction) ? amount : -amount
+    this.withAiAction(() => {
+      if (direction === 'up' || direction === 'down') element.scrollBy({ top: delta })
+      else element.scrollBy({ left: delta })
+    })
+    await this.nextFrame(element.ownerDocument.defaultView)
+    return element.scrollTop !== before.top || element.scrollLeft !== before.left
+      ? this.succeeded([...evidence, { kind: 'event-dispatched' }, { kind: 'scroll-moved' }])
+      : this.rejected('Scroll position did not change', 'SCROLL_NOT_MOVED')
+  }
+
+  private nearestScrollableAncestor(element: HTMLElement, direction: Direction): HTMLElement | undefined {
+    for (let current = element.parentElement; current; current = current.parentElement) {
+      if (!this.observation.scrollStateFor(current)) continue
+      const remaining = direction === 'down' ? current.scrollTop < current.scrollHeight - current.clientHeight
+        : direction === 'up' ? current.scrollTop > 0
+        : direction === 'right' ? current.scrollLeft < current.scrollWidth - current.clientWidth
+        : current.scrollLeft > 0
+      if (remaining) return current
+    }
+    return undefined
+  }
+
+  private tagged(strategy: PageActionExecution['strategy'], attempts: 1 | 2, result: DomExecutorResult): DomExecutorResult {
+    return { ...result, execution: { strategy, attempts } }
   }
 
   private nextFrame(view: Window | null): Promise<void> {

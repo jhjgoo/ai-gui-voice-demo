@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 询问层 · 页面组件就近挂载</title>
+  <style>
+    :root {
+      --ink: #1f2b3f;
+      --muted: #66748c;
+      --line: #dfe5ef;
+      --surface: #fff;
+      --page: #eef2f8;
+      --brand: #5d67d8;
+      --brand-soft: #f1f2ff;
+      --warning: #b26b00;
+      --warning-soft: #fff8e9;
+      --ok: #18796f;
+      --ok-soft: #edf9f6;
+      --shadow: 0 18px 50px rgba(31,43,63,.16);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 14px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, textarea:focus-visible {
+      outline: 3px solid #97a5ff;
+      outline-offset: 2px;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 34px 0 90px;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .intro-main, .placement-note {
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 6px 22px rgba(31,43,63,.05);
+    }
+
+    h1 { margin: 0 0 7px; font-size: 26px; line-height: 1.25; letter-spacing: -.3px; }
+    .intro-main p { margin: 0; color: var(--muted); max-width: 720px; }
+    .placement-note h2 { margin: 0 0 8px; font-size: 16px; }
+    .placement-note ol { margin: 0; padding-left: 20px; color: var(--muted); }
+    .placement-note li + li { margin-top: 5px; }
+
+    .controls {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+      margin-bottom: 14px;
+    }
+
+    .controls strong { margin-right: 4px; align-self: center; color: var(--muted); font-size: 12px; }
+    .controls button {
+      min-height: 30px;
+      padding: 4px 9px;
+      border: 1px solid #cfd7e5;
+      border-radius: 999px;
+      background: #fff;
+      color: #4d5a72;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .controls button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
+
+    .stage {
+      position: relative;
+      width: min(920px, 100%);
+      min-height: 620px;
+      margin: 0 auto;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 10px 34px rgba(31,43,63,.07);
+      overflow: visible;
+    }
+
+    .stage h2 { margin: 0 0 5px; font-size: 20px; }
+    .stage > p { margin: 0 0 18px; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { padding: 13px; border: 1px solid #e4e9f1; border-radius: 12px; background: #f8fafc; }
+    .field label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; }
+    .field strong { font-size: 15px; }
+    .field.anchor { position: relative; z-index: 4; border-color: #a9b5ed; background: var(--brand-soft); }
+    .field.anchor strong { color: var(--brand); }
+    .field.action-anchor { border-color: #e4bd7d; background: var(--warning-soft); }
+    .field.action-anchor strong { color: var(--warning); }
+
+    .submit-row {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 10px;
+      border: 1px dashed #e4bd7d;
+      border-radius: 12px;
+      background: #fffdf7;
+    }
+
+    .submit-row .real-submit {
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: #2f6f68;
+      color: #fff;
+      font-weight: 750;
+    }
+
+    .question {
+      position: absolute;
+      z-index: 10;
+      left: calc(100% + 14px);
+      top: 50%;
+      width: 355px;
+      transform: translateY(-50%);
+      overflow: visible;
+      border: 1px solid #d8def8;
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .question::before {
+      content: "";
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      width: 14px;
+      height: 2px;
+      background: #aeb8ef;
+    }
+
+    .question.left {
+      left: auto;
+      right: calc(100% + 14px);
+      transform: translateY(-50%);
+    }
+
+    .question.left::before { right: auto; left: -14px; }
+    .question.below {
+      left: 0;
+      top: calc(100% + 13px);
+      transform: none;
+    }
+
+    .question.below::before {
+      right: auto;
+      top: -13px;
+      left: 32px;
+      width: 2px;
+      height: 13px;
+    }
+
+    .question.warning {
+      border-color: #e8c58a;
+      background: var(--warning-soft);
+      box-shadow: 0 18px 50px rgba(178,107,0,.14);
+    }
+
+    .question-inner { padding: 14px; }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 6px;
+      color: #5e66b8;
+      font-size: 11px;
+      font-weight: 820;
+      letter-spacing: .07em;
+    }
+
+    .warning .kicker { color: var(--warning); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .question h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.35; }
+    .summary { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .options { display: grid; gap: 7px; margin: 0; padding: 0; }
+
+    .option {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      min-height: 55px;
+      padding: 9px 10px;
+      border: 1px solid #dfe4f0;
+      border-radius: 11px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .option:hover { border-color: #a9b2e8; background: #fafaff; }
+    .option-label { display: block; overflow-wrap: anywhere; font-weight: 730; }
+    .option-desc { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .tag {
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: #eef0fb;
+      color: #565ec5;
+      font-size: 11px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .tag.why { background: #e9f7f2; color: #18796f; }
+    .tag.safe { background: #f8ecd6; color: #97650a; }
+    .recommended { border-color: #aeb9f1; box-shadow: inset 4px 0 0 var(--brand); }
+    .warning .recommended { box-shadow: inset 4px 0 0 var(--warning); }
+    .secondary-toggle {
+      width: 100%;
+      padding: 8px;
+      border: 1px dashed #c6cede;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .secondary-toggle[aria-expanded="true"] { border-color: #a9b2e8; color: var(--brand); }
+    .hidden-options { display: none; }
+    .secondary-toggle[aria-expanded="true"] + .hidden-options { display: grid; }
+    .other-row {
+      display: grid;
+      gap: 7px;
+      margin-top: 7px;
+      padding-top: 8px;
+      border-top: 1px solid #edf0f6;
+    }
+
+    .other-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border: 1px solid #dfe4f0;
+      border-radius: 10px;
+      background: #fff;
+      color: #4a576f;
+      font-weight: 650;
+    }
+
+    .other-box { display: none; grid-template-columns: 1fr auto; gap: 7px; }
+    .other-box.open { display: grid; }
+    .other-box textarea {
+      min-height: 58px;
+      padding: 8px 10px;
+      border: 1px solid #cfd7e5;
+      border-radius: 10px;
+      resize: vertical;
+    }
+
+    .primary {
+      min-height: 36px;
+      padding: 7px 12px;
+      border: 1px solid var(--brand);
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 730;
+    }
+
+    .answered {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      color: #156b63;
+      font-weight: 720;
+    }
+
+    .answered p { margin: 0; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .answered button {
+      justify-self:start;
+      padding: 6px 10px;
+      border: 1px solid #cfd7e5;
+      border-radius: 8px;
+      background: #fff;
+      color: #4d5a72;
+      font-size: 12px;
+      font-weight: 680;
+    }
+
+    .workbench {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 8;
+      width: 340px;
+      padding: 15px;
+      border: 1px solid #e1e3f0;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 12px 40px rgba(39,51,99,.15);
+      color: #25324a;
+      font: 13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    }
+
+    .workbench-head { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; }
+    .workbench-head strong { flex: 1; font-size: 15px; line-height: 1.35; }
+    .workbench-head button {
+      padding: 5px 8px;
+      border: 1px solid #d7ddec;
+      border-radius: 8px;
+      background: #fff;
+      color: #4b5871;
+    }
+
+    .workbench-head .expand { border-color:#dedaf8; background:#f4f2ff; color:#635be8; }
+    .workbench-latest {
+      height: 42px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .workbench small { color:#8792a6; }
+
+    body.mobile .page { width: min(100% - 20px, 430px); padding-bottom: 330px; }
+    body.mobile .intro { grid-template-columns: 1fr; }
+    body.mobile .placement-note { display: none; }
+    body.mobile .controls { justify-content: flex-start; }
+    body.mobile .stage { width: 100%; min-height: auto; padding: 15px; }
+    body.mobile .form-grid { grid-template-columns: 1fr; }
+    body.mobile .question {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      top: auto;
+      width: auto;
+      max-height: min(72vh, 520px);
+      overflow: auto;
+      transform: none;
+    }
+
+    body.mobile .question::before { display: none; }
+    body.mobile .workbench {
+      right: 10px;
+      bottom: auto;
+      top: 10px;
+      width: calc(100vw - 20px);
+    }
+
+    @media (max-width: 860px) {
+      .intro { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .question { width: min(340px, calc(100vw - 40px)); }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <section class="intro">
+    <div class="intro-main">
+      <h1>AI 询问层 · 页面组件就近挂载</h1>
+      <p>
+        工作台保持原有职责，只展示任务状态和记录；业务询问作为独立浮层，
+        自动挂载到相关页面组件附近。目标组件会保持高亮，浮层根据可用空间自适应换边、换位或转为底部面板。
+      </p>
+    </div>
+    <aside class="placement-note">
+      <h2>自适应规则</h2>
+      <ol>
+        <li>优先出现在目标组件右侧</li>
+        <li>右侧空间不足时切到左侧</li>
+        <li>左右都不足时出现在下方</li>
+        <li>移动端转为底部面板，并保留目标字段摘要</li>
+        <li>目标失效时退回视口底部，不嵌入工作台</li>
+      </ol>
+    </aside>
+  </section>
+
+  <div class="controls" id="controls" aria-label="原型切换"></div>
+
+  <section class="stage" aria-label="宿主页面示意">
+    <h2>费用报销单</h2>
+    <p>这是宿主页面；右下角是原有 AI 工作台，询问层不改变它的结构。</p>
+    <div class="form-grid">
+      <div class="field"><label>报销单号</label><strong>BX-20260915-008</strong></div>
+      <div class="field"><label>费用日期</label><strong>2026年9月12日</strong></div>
+      <div class="field"><label>客户</label><strong>云朵科技</strong></div>
+      <div class="field"><label>金额</label><strong>¥1,286.00</strong></div>
+      <div class="field anchor" id="field-anchor">
+        <label>项目归属</label>
+        <strong>等待选择</strong>
+        <section class="question" id="question" aria-live="polite"></section>
+      </div>
+      <div class="field"><label>附件</label><strong>已上传 2 个文件</strong></div>
+      <div class="field"><label>出发城市</label><strong>上海</strong></div>
+      <div class="field"><label>到达城市</label><strong>杭州</strong></div>
+    </div>
+
+    <div class="submit-row" id="submit-anchor">
+      <button class="real-submit" type="button">提交报销单</button>
+      <section class="question warning" id="submit-question" aria-live="polite" hidden></section>
+    </div>
+  </section>
+</main>
+
+<aside class="workbench" id="workbench" aria-label="AI 协作浮条"></aside>
+
+<script>
+  const state = {
+    scenario: 'business',
+    placement: 'right',
+    secondaryOpen: false,
+    otherOpen: false,
+    answer: ''
+  };
+
+  const scenarios = {
+    business: {
+      kicker: '项目归属',
+      title: '这笔差旅费应归属哪个项目？',
+      summary: '客户：云朵科技 · 费用日期：9月12日 · 金额：¥1,286',
+      recommended: {
+        label: '上海客户交流',
+        desc: '客户、城市和费用类型与最近 3 笔一致',
+        tag: '推荐',
+        tagType: 'why'
+      },
+      secondary: [
+        { label: '北京客户交流', desc: '客户：星河零售；匹配发票抬头，但交通路线不一致' },
+        { label: '华东区域市场活动', desc: '活动预算 MKT-EA-2026-091；需确认是否包含客户住宿' },
+        { label: '研发协作项目', desc: '需要补充协作说明；不建议直接匹配差旅费用' }
+      ],
+      allowOther: true,
+      waitingLatest: '填写项目归属：缺少业务判断',
+      answeredLatest: '项目归属已确认',
+      afterAnswer: '已继续填写报销单。'
+    },
+    authorization: {
+      kicker: '提交确认',
+      title: '是否点击「提交报销单」？',
+      summary: '提交后会进入审批流，且不能直接修改。',
+      recommended: {
+        label: '暂不提交',
+        desc: '保留当前草稿，AI 停止后续动作',
+        tag: '安全默认',
+        tagType: 'safe'
+      },
+      secondary: [
+        { label: '确认提交', desc: '点击页面上的提交按钮一次' }
+      ],
+      allowOther: false,
+      waitingLatest: '提交动作等待确认',
+      answeredLatest: '提交选择已记录',
+      afterAnswer: '已按你的选择处理当前报销单。'
+    }
+  };
+
+  const option = ({ label, desc, tag = '', tagType = '', recommended = false }) => `
+    <button class="option ${recommended ? 'recommended' : ''}" type="button" data-label="${label}">
+      <span>
+        <span class="option-label">${label}</span>
+        <span class="option-desc">${desc}</span>
+      </span>
+      ${tag ? `<span class="tag ${tagType}">${tag}</span>` : ''}
+    </button>`;
+
+  function questionHtml() {
+    const data = scenarios[state.scenario];
+    if (state.answer) {
+      return `
+        <div class="question-inner">
+          <div class="answered">
+            <span>已提交：${state.answer}</span>
+            <p>${data.afterAnswer}</p>
+            <button type="button" data-action="reset">重新查看</button>
+          </div>
+        </div>`;
+    }
+
+    const collapseSecondary = data.secondary.length > 1;
+    const secondary = data.secondary.map(item => option(item)).join('');
+    const secondaryNode = collapseSecondary
+      ? `<button class="secondary-toggle" type="button" data-action="secondary" aria-expanded="${state.secondaryOpen}">${state.secondaryOpen ? '收起其他选项' : `查看其他 ${data.secondary.length} 个选项`}</button><div class="options hidden-options">${secondary}</div>`
+      : secondary;
+    const other = data.allowOther ? `
+      <div class="other-row">
+        <button class="other-trigger" type="button" data-action="other"><span>其他项目</span><span aria-hidden="true">›</span></button>
+        <div class="other-box ${state.otherOpen ? 'open' : ''}">
+          <textarea aria-label="补充其他项目" placeholder="输入项目名称或补充原因"></textarea>
+          <button class="primary" type="button" data-action="submit-other">提交</button>
+        </div>
+      </div>` : '';
+
+    return `
+      <div class="question-inner">
+        <div class="kicker"><i class="dot"></i>${data.kicker}</div>
+        <h3>${data.title}</h3>
+        <p class="summary">${data.summary}</p>
+        <div class="options">
+          ${option({ ...data.recommended, recommended: true })}
+          ${secondaryNode}
+        </div>
+        ${other}
+      </div>`;
+  }
+
+  function renderControls() {
+    document.getElementById('controls').innerHTML = `
+      <strong>场景</strong>
+      <button type="button" data-scenario="business" aria-pressed="${state.scenario === 'business'}">项目归属</button>
+      <button type="button" data-scenario="authorization" aria-pressed="${state.scenario === 'authorization'}">提交授权</button>
+      <strong>空间</strong>
+      <button type="button" data-placement="right" aria-pressed="${state.placement === 'right'}">右侧可用</button>
+      <button type="button" data-placement="left" aria-pressed="${state.placement === 'left'}">右侧不足</button>
+      <button type="button" data-placement="below" aria-pressed="${state.placement === 'below'}">下方可用</button>
+      <button type="button" data-placement="mobile" aria-pressed="${state.placement === 'mobile'}">移动端</button>`;
+  }
+
+  function render() {
+    renderControls();
+    document.body.classList.toggle('mobile', state.placement === 'mobile');
+
+    const businessQuestion = document.getElementById('question');
+    const submitQuestion = document.getElementById('submit-question');
+    businessQuestion.hidden = state.scenario !== 'business';
+    submitQuestion.hidden = state.scenario !== 'authorization';
+    const active = state.scenario === 'business' ? businessQuestion : submitQuestion;
+    active.className = `question ${state.placement !== 'mobile' ? state.placement : ''} ${state.scenario === 'authorization' ? 'warning' : ''}`.trim();
+    active.innerHTML = questionHtml();
+
+    const data = scenarios[state.scenario];
+    document.getElementById('workbench').innerHTML = `
+      <div class="workbench-head">
+        <strong>${state.answer ? 'AI · 协作进行中' : 'AI · 等待你处理'}</strong>
+        <button type="button" aria-label="继续协作">▶</button>
+        <button class="expand" type="button" aria-label="展开 AI 协作">⤢</button>
+      </div>
+      <div class="workbench-latest">${state.answer ? data.answeredLatest : data.waitingLatest}</div>
+      <small>展开查看完整记录</small>`;
+  }
+
+  function setAnswer(value) {
+    state.answer = value;
+    state.secondaryOpen = false;
+    state.otherOpen = false;
+    render();
+  }
+
+  document.body.addEventListener('click', event => {
+    const scenario = event.target.closest('[data-scenario]');
+    if (scenario) {
+      state.scenario = scenario.dataset.scenario;
+      state.answer = '';
+      state.secondaryOpen = false;
+      state.otherOpen = false;
+      render();
+      return;
+    }
+
+    const placement = event.target.closest('[data-placement]');
+    if (placement) {
+      state.placement = placement.dataset.placement;
+      render();
+      return;
+    }
+
+    const optionElement = event.target.closest('.question [data-label]');
+    if (optionElement) {
+      setAnswer(optionElement.dataset.label);
+      return;
+    }
+
+    const trigger = event.target.closest('.question [data-action]');
+    if (!trigger) return;
+    const otherValue = document.querySelector('.other-box textarea')?.value.trim();
+    if (trigger.dataset.action === 'secondary') state.secondaryOpen = !state.secondaryOpen;
+    if (trigger.dataset.action === 'other') state.otherOpen = true;
+    if (trigger.dataset.action === 'reset') {
+      state.answer = '';
+      state.secondaryOpen = false;
+      state.otherOpen = false;
+    }
+    render();
+    if (trigger.dataset.action === 'other') document.querySelector('.other-box textarea')?.focus();
+    if (trigger.dataset.action === 'submit-other') setAnswer(otherValue || '其他项目');
+  });
+  render();
+</script>
+</body>
+</html>

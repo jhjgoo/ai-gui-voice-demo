@@ -39,7 +39,7 @@ Benchmark 子代理只能创建或修改：
 - Create: `tests/benchmark/metrics.ts`
 - Create: `tests/benchmark/metrics.test.ts`
 
-- [ ] **Step 1: 写指标红测。**
+- [x] **Step 1: 写指标红测。**
 
   ```ts
   expect(calculateMetrics({
@@ -62,17 +62,17 @@ Benchmark 子代理只能创建或修改：
   })
   ```
 
-- [ ] **Step 2: 运行红测。**
+- [x] **Step 2: 运行红测。**
 
   Run: `rtk npx vitest run tests/benchmark/metrics.test.ts`
 
   Expected: FAIL，指标模块不存在。
 
-- [ ] **Step 3: 实现纯函数与门槛。**
+- [x] **Step 3: 实现纯函数与门槛。**
 
   P0 thresholds 固定为 recall ≥ 0.90、precision ≥ 0.92、mechanical success ≥ 0.95、false click ≤ 0.05、6–10 步任务 completion ≥ 0.75。分母为 0 时抛错，不静默返回 1。
 
-- [ ] **Step 4: 运行绿测并提交。**
+- [x] **Step 4: 运行绿测并提交。**
 
   Run: `rtk npx vitest run tests/benchmark/metrics.test.ts`
 
@@ -87,21 +87,21 @@ Benchmark 子代理只能创建或修改：
 - Create: `tests/e2e/p0-dom-benchmark.spec.ts`
 - Create: `tests/benchmark/neutral-fixtures.ts`
 
-- [ ] **Step 1: 写可复现 benchmark。**
+- [x] **Step 1: 写可复现 benchmark。**
 
   通过页面公开 Runtime API 或 WebSocket tool protocol 请求 observation；manifest 只按可见 label、role 与预期动作标注，不使用 class/selector 作为 SDK 输入。覆盖 native、ARIA、无语义重复卡片、唯一 tile、Portal、自定义 Modal、虚拟列表、contenteditable、open Shadow DOM 和同源 iframe。
 
-- [ ] **Step 2: 运行并记录初始结果。**
+- [x] **Step 2: 运行并记录初始结果。**
 
   Run: `rtk npx playwright test tests/e2e/p0-dom-benchmark.spec.ts --workers=1`
 
   Expected: 测试生成 `test-results/p0-dom-benchmark.json`；若任一门槛不达标，测试以具体指标失败，而不是泛化报错。
 
-- [ ] **Step 3: 验证 benchmark 会抓到回归。**
+- [x] **Step 3: 验证 benchmark 会抓到回归。**
 
   临时在测试进程过滤一个已标注 native action，确认 recall 门槛失败；撤销临时过滤，再运行恢复。不得修改生产源码完成该负向验证。
 
-- [ ] **Step 4: 提交。**
+- [x] **Step 4: 提交。**
 
   Commit: `test(benchmark): measure DOM discovery and actions`
 
@@ -113,21 +113,21 @@ Benchmark 子代理只能创建或修改：
 - Create: `scripts/p0-dom-benchmark.mjs`
 - Modify: `package.json`
 
-- [ ] **Step 1: 加入三种配置 × 两种模式。**
+- [x] **Step 1: 加入三种配置 × 两种模式。**
 
   固定配置为 baseline/off、adversarial/off、adversarial/demo；Scripted 使用确定性 FormSession，Agent 默认使用 deterministic model stub。真实模型只在 `RUN_REAL_LLM=1` 时追加 opt-in 路径。
 
-- [ ] **Step 2: 每次运行记录。**
+- [x] **Step 2: 每次运行记录。**
 
   记录完成状态、动作数、observe 次数、rejected、stale、waiting_user、false click 和耗时。Completion 必须检查主表、明细、Modal 关闭、无 validation error、未提交和 ready-for-submit。
 
-- [ ] **Step 3: 运行矩阵。**
+- [x] **Step 3: 运行矩阵。**
 
   Run: `rtk npm run benchmark:p0`
 
   Expected: 输出 JSON 并按 P0 thresholds 决定 exit code。adapter=demo 不得比 adversarial/off 增加技术失败。
 
-- [ ] **Step 4: 提交。**
+- [x] **Step 4: 提交。**
 
   Commit: `test(benchmark): add P0 execution matrix`
 
@@ -138,11 +138,11 @@ Benchmark 子代理只能创建或修改：
 - Modify: `tests/build-output.test.ts`
 - Create: `docs/validation/2026-08-28-p0-dom-benchmark.md`
 
-- [ ] **Step 1: 增加 build boundary 断言。**
+- [x] **Step 1: 增加 build boundary 断言。**
 
   `dist/ai-page-runtime.iife.js` 不得包含 Demo Adapter id、FormSession、fieldCode、adversarial fixture 名称或业务字段；Demo web asset 必须包含 Demo Adapter id，证明只存在于宿主 bundle。
 
-- [ ] **Step 2: 运行完整黑盒验收。**
+- [x] **Step 2: 运行完整黑盒验收。**
 
   ```bash
   rtk npm test
@@ -154,11 +154,11 @@ Benchmark 子代理只能创建或修改：
 
   Expected: 全部 exit 0 才能判定 P0 达标。
 
-- [ ] **Step 3: 写报告。**
+- [x] **Step 3: 写报告。**
 
   报告列出每类 fixture 和三种配置的原始计数、五个指标、P50/P95、失败样本、是否达到各门槛。不得只写“测试通过”；真实模型结果与 deterministic 结果分栏。
 
-- [ ] **Step 4: 提交 Benchmark Track。**
+- [x] **Step 4: 提交 Benchmark Track。**
 
   Commit: `test: add independent P0 DOM benchmark report`
 

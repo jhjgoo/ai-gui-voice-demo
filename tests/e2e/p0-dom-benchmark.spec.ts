@@ -85,5 +85,6 @@ test('P0 full black-box DOM benchmark', async ({ page }) => {
     'adversarial/demo/Scripted', 'adversarial/demo/Agent',
   ])
   expect(adapterComparisons.every(({ passed }) => passed), diagnostics).toBe(true)
+  expect(matrix.runs.every(({ technicalFailures, socketClosed }) => technicalFailures === 0 && !socketClosed), diagnostics).toBe(true)
   expect(thresholds.failures, diagnostics).toEqual([])
 })

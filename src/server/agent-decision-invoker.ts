@@ -1,0 +1,153 @@
+import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
+import { HumanMessage, type BaseMessage } from '@langchain/core/messages'
+import { tool } from 'langchain'
+import { ZodError } from 'zod'
+import {
+  agentDecisionWireSchema,
+  decodeAgentDecision,
+  type AgentDecision,
+} from '../shared/agent-decision.js'
+
+export type DecisionFailureStage =
+  | 'missing_tool_call'
+  | 'invalid_json'
+  | 'wire_schema'
+  | 'domain_schema'
+
+export type DecisionAttempt = {
+  decision?: AgentDecision
+  failure?: {
+    stage: DecisionFailureStage
+    message: string
+    issuePaths: string[]
+    rawArguments?: string
+  }
+  raw: unknown
+}
+
+type BoundDecisionModel = {
+  invoke: (messages: BaseMessage[], options?: unknown) => Promise<unknown>
+}
+
+const decisionTool = tool(async (input) => input, {
+  name: 'agent_decision',
+  description: 'Return the next bounded Agent decision for the supplied browser state.',
+  schema: agentDecisionWireSchema,
+})
+
+const valueRecord = (value: unknown): Record<string, any> | undefined =>
+  value && typeof value === 'object' ? value as Record<string, any> : undefined
+
+const rawResponse = (response: unknown): Record<string, any> | undefined => {
+  const record = valueRecord(response)
+  return valueRecord(record?.raw) ?? record
+}
+
+const rawArgumentsFor = (response: unknown): string | undefined => {
+  const raw = rawResponse(response)
+  const providerCall = Array.isArray(raw?.additional_kwargs?.tool_calls)
+    ? raw.additional_kwargs.tool_calls.find((call: any) => call?.function?.name === 'agent_decision')
+    : undefined
+  if (typeof providerCall?.function?.arguments === 'string') return providerCall.function.arguments
+
+  const invalidCall = Array.isArray(raw?.invalid_tool_calls)
+    ? raw.invalid_tool_calls.find((call: any) => call?.name === 'agent_decision')
+    : undefined
+  if (typeof invalidCall?.args === 'string') return invalidCall.args
+
+  const toolCall = Array.isArray(raw?.tool_calls)
+    ? raw.tool_calls.find((call: any) => call?.name === 'agent_decision')
+    : undefined
+  if (typeof toolCall?.args === 'string') return toolCall.args
+  if (toolCall?.args !== undefined) return JSON.stringify(toolCall.args)
+  return undefined
+}
+
+const issuesFor = (error: unknown): string[] => error instanceof ZodError
+  ? error.issues.map((issue) => issue.path.join('.')).filter(Boolean)
+  : []
+
+const messageFor = (error: unknown): string => error instanceof Error ? error.message : String(error)
+
+const failureAttempt = (
+  raw: unknown,
+  stage: DecisionFailureStage,
+  error: unknown,
+  rawArguments?: string,
+): DecisionAttempt => ({
+  raw,
+  failure: { stage, message: messageFor(error), issuePaths: issuesFor(error), ...(rawArguments === undefined ? {} : { rawArguments }) },
+})
+
+const MAX_REPAIR_FEEDBACK_BYTES = 12 * 1024
+const MAX_REPAIR_ERROR_BYTES = 2 * 1024
+const MAX_REPAIR_RAW_ARGUMENT_BYTES = 8 * 1024
+const MAX_REPAIR_ISSUES = 20
+const MAX_REPAIR_ISSUE_BYTES = 160
+
+const utf8Prefix = (value: string, maxBytes: number): string => {
+  let bytes = 0
+  let result = ''
+  for (const character of value) {
+    const characterBytes = Buffer.byteLength(character, 'utf8')
+    if (bytes + characterBytes > maxBytes) break
+    result += character
+    bytes += characterBytes
+  }
+  return result
+}
+
+export class AgentDecisionInvoker {
+  private readonly model: BoundDecisionModel
+  private readonly invokeOptions?: unknown
+
+  constructor(model: BaseChatModel, invokeOptions?: unknown) {
+    const bindTools = model.bindTools as unknown as (
+      tools: unknown[], options: { tool_choice: string },
+    ) => BoundDecisionModel
+    this.model = bindTools.call(model, [decisionTool], { tool_choice: 'agent_decision' })
+    this.invokeOptions = invokeOptions
+  }
+
+  async invoke(messages: BaseMessage[]): Promise<DecisionAttempt> {
+    const raw = await this.model.invoke(messages, this.invokeOptions)
+    const rawArguments = rawArgumentsFor(raw)
+    if (rawArguments === undefined) return failureAttempt(raw, 'missing_tool_call', new Error('agent_decision tool call is missing'))
+
+    let wire: unknown
+    try {
+      wire = JSON.parse(rawArguments)
+    } catch (error) {
+      return failureAttempt(raw, 'invalid_json', error, rawArguments)
+    }
+
+    const parsedWire = agentDecisionWireSchema.safeParse(wire)
+    if (!parsedWire.success) return failureAttempt(raw, 'wire_schema', parsedWire.error, rawArguments)
+
+    try {
+      return { raw, decision: decodeAgentDecision(parsedWire.data) }
+    } catch (error) {
+      return failureAttempt(raw, 'domain_schema', error, rawArguments)
+    }
+  }
+
+  repair(messages: BaseMessage[], failure: NonNullable<DecisionAttempt['failure']>): Promise<DecisionAttempt> {
+    return this.invoke(this.repairInput(messages, failure))
+  }
+
+  repairInput(messages: BaseMessage[], failure: NonNullable<DecisionAttempt['failure']>): BaseMessage[] {
+    const issuePaths = failure.issuePaths
+      .slice(0, MAX_REPAIR_ISSUES)
+      .map((path) => utf8Prefix(path, MAX_REPAIR_ISSUE_BYTES))
+    const omittedIssues = failure.issuePaths.length - issuePaths.length
+    const feedback = utf8Prefix([
+      'The previous agent_decision was invalid. Regenerate one agent_decision for the exact same browserState and user task.',
+      `failureStage: ${failure.stage}`,
+      `error: ${utf8Prefix(failure.message, MAX_REPAIR_ERROR_BYTES)}`,
+      `issuePaths (showing ${issuePaths.length} of ${failure.issuePaths.length}; omitted ${omittedIssues}): ${JSON.stringify(issuePaths)}`,
+      `rawArguments: ${failure.rawArguments === undefined ? '(none)' : utf8Prefix(failure.rawArguments, MAX_REPAIR_RAW_ARGUMENT_BYTES)}`,
+      'Do not add page facts. Return only the bound agent_decision tool.',
+    ].join('\n'), MAX_REPAIR_FEEDBACK_BYTES)
+    return [...messages, new HumanMessage(feedback)]
+  }
+}

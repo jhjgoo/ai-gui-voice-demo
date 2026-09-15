@@ -4,6 +4,7 @@ import { compileDemoTask } from '../src/demo/demo-task-compiler.js'
 import { executePageIntent } from '../src/demo/page-intent.js'
 import { demoPageAdapter } from '../src/web/demo-adapter/DemoPageAdapter.js'
 import type { FormSession } from '../src/demo/maycur-form-session.js'
+import { travelExpenseSessionSchema, type TravelExpenseSession } from '../src/demo/travel-expense-session.js'
 import type { PageActionResult, PageObservation, RuntimePageAction } from '../src/shared/page-protocol.js'
 
 const session: FormSession = {
@@ -28,6 +29,34 @@ const session: FormSession = {
   }],
   status: 'confirmed',
 }
+
+const travelSession: TravelExpenseSession = {
+  ...session,
+  travel: {
+    itineraries: [{ departure: '上海', destination: '杭州', startsOn: '2026-08-12' }],
+    paymentAccount: '招商银行（1234）',
+    linkedRequest: '差旅申请：上海客户交流',
+    loanOffset: 200,
+  },
+}
+
+it('compiles demo-only travel data into ordinary page intents', () => {
+  expect(compileDemoTask(travelSession)).toEqual(expect.arrayContaining([
+    expect.objectContaining({ kind: 'activate', label: '添加行程' }),
+    expect.objectContaining({ kind: 'set-field', label: '出发地', value: '上海' }),
+    expect.objectContaining({ kind: 'choose', label: '收款账户', value: '招商银行（1234）' }),
+    expect.objectContaining({ kind: 'choose', label: '关联差旅申请', value: '差旅申请：上海客户交流' }),
+  ]))
+  expect(compileDemoTask(travelSession)).toContainEqual({ kind: 'activate', label: '费用明细', optional: true })
+  expect(compileDemoTask(travelSession).at(-1)).toEqual({
+    kind: 'wait-visible', label: '交通费 · 2026-08-12 · 268 · 高铁票', absentLabel: '保存明细',
+    allOf: ['交通费', '2026-08-12', '268', '高铁票'],
+  })
+})
+
+it('retains optional travel data when parsing a scripted demo session', () => {
+  expect(travelExpenseSessionSchema.parse(travelSession).travel).toEqual(travelSession.travel)
+})
 
 const observation: PageObservation = {
   page: {
@@ -69,6 +98,7 @@ it('compiles a FormSession into UI-agnostic page intents', () => {
     kind: 'wait-visible',
     label: '交通费 · 2026-08-12 · 268 · 高铁票',
     absentLabel: '保存明细',
+    allOf: ['交通费', '2026-08-12', '268', '高铁票'],
   })
   expect(intents.filter(({ kind }) => kind === 'wait-visible')).toHaveLength(1)
   expect(JSON.stringify(intents)).not.toMatch(/selector|handle|tagName|reactState/i)
@@ -93,6 +123,7 @@ it('compiles exactly one final detail-save verification after the last detail', 
     kind: 'wait-visible',
     label: '餐饮费 · 2026-08-13 · 88 · 客户午餐',
     absentLabel: '保存明细',
+    allOf: ['餐饮费', '2026-08-13', '88', '客户午餐'],
   }])
   expect(intents.at(-2)).toEqual({ kind: 'activate', label: '保存明细' })
 })
@@ -117,6 +148,35 @@ it('converts a confirmed Maycur expense session into ordered non-submit page act
     '添加费用明细', '类型', '日期', '金额', '说明', '保存明细',
   ])
   expect(actions.some((action) => action.type === 'click' && targetName(action) === '提交报销单')).toBe(false)
+})
+
+it('keeps scripted actions deterministic when control metadata is present and never invokes a model', async () => {
+  const run = async (input: FormSession, observed = observation) => {
+    const actions: RuntimePageAction[] = []
+    const activities: string[] = []
+    await createMaycurExpenseScript(input)({
+      observe: async () => observed,
+      execute: async (action) => {
+        actions.push(action)
+        return succeeded(action.type === 'click' && targetName(action) === '保存明细'
+          ? { ...observation, elements: observation.elements.filter(({ accessibleName }) => accessibleName !== '保存明细') }
+          : observation)
+      },
+      activity: (message) => { activities.push(message) },
+      waitForUser: (message) => { throw new Error(message) },
+    })
+    return { actions, activities }
+  }
+
+  const baseline = await run(session)
+  const metadataObservation = structuredClone(observation)
+  metadataObservation.elements = metadataObservation.elements.map((element, index) => index === 1
+    ? { ...element, control: { id: 'stable-1', label: element.accessibleName ?? '法人实体', value: '每刻科技' }, optionFor: 'stable-1' }
+    : element)
+  const withMetadata = await run(session, metadataObservation)
+
+  expect(withMetadata.actions).toEqual(baseline.actions)
+  expect(withMetadata.activities).toEqual(baseline.activities)
 })
 
 it('re-resolves a rejected script action once with the returned observation', async () => {
@@ -209,6 +269,62 @@ it('actively observes when an intent has no fresh observation from a previous pr
   expect(observeCount).toBe(1)
 })
 
+it('verifies a saved row from its visible semantic fields when they are not one joined string', async () => {
+  const saved = structuredClone(observation)
+  saved.content = '餐饮费\n2026-08-13\n¥186.00\n客户工作餐'
+  saved.elements = []
+  const result = await executePageIntent({
+    kind: 'wait-visible', label: '餐饮费 · 2026-08-13 · 186 · 客户工作餐', absentLabel: '保存明细',
+    allOf: ['餐饮费', '2026-08-13', '186', '客户工作餐'],
+  }, {
+    observe: async () => saved,
+    execute: async () => { throw new Error('wait-visible must not execute a primitive') },
+    waitForUser: (message) => { throw new Error(message) },
+  }, saved)
+
+  expect(result.completed).toBe(true)
+})
+
+it('completes an activate intent without clicking an already selected ARIA tab', async () => {
+  const selectedTab = structuredClone(observation)
+  selectedTab.elements = [{
+    handle: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'tab-container' },
+    tagName: 'div', role: 'div', accessibleName: '行程信息', availableActions: ['click'],
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'onclick-property' }] }],
+  }, {
+    handle: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'itinerary-tab' },
+    tagName: 'div', role: 'tab', accessibleName: '行程信息', availableActions: ['click'], state: { selected: true },
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+  }]
+  let executeCount = 0
+
+  const result = await executePageIntent({ kind: 'activate', label: '行程信息' }, {
+    observe: async () => selectedTab,
+    execute: async () => { executeCount += 1; return succeeded(selectedTab) },
+    waitForUser: (message) => { throw new Error(message) },
+  })
+
+  expect(result.completed).toBe(true)
+  expect(executeCount).toBe(0)
+})
+
+it('skips an optional activation when its semantic section is absent', async () => {
+  const missing = structuredClone(observation)
+  missing.elements = []
+  const actions: RuntimePageAction[] = []
+  const waits: string[] = []
+
+  const result = await executePageIntent({ kind: 'activate', label: '费用明细', optional: true }, {
+    observe: async () => missing,
+    execute: async (action) => { actions.push(action); return succeeded(missing) },
+    waitForUser: (message) => { waits.push(message) },
+  }, missing)
+
+  expect(result.completed).toBe(true)
+  expect(actions).toEqual([])
+  expect(waits).toEqual([])
+})
+
 it('does not complete choose after opening when the option only appears in the next fresh observation', async () => {
   const initial = structuredClone(observation)
   initial.elements = [{
@@ -244,6 +360,101 @@ it('does not complete choose after opening when the option only appears in the n
   expect(actions).toHaveLength(2)
   expect('target' in actions[1]! ? actions[1].target?.observationId : undefined).toBe('observation-3')
   expect(waits).toEqual([])
+})
+
+it('reveals one cascader parent whose label prefixes the requested leaf', async () => {
+  const initial = structuredClone(observation)
+  initial.elements = [{
+    handle: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'project' },
+    tagName: 'input', role: 'combobox', accessibleName: '项目', availableActions: ['click'],
+  }]
+  const parentVisible = structuredClone(initial)
+  parentVisible.page.observationId = 'observation-2'
+  parentVisible.page.pageRevision = 2
+  parentVisible.elements.push({
+    handle: { documentId: 'document-1', observationId: 'observation-2', pageRevision: 2, elementId: 'customer-parent' },
+    tagName: 'li', role: 'option', accessibleName: '客户', availableActions: ['click'],
+  })
+  const leafVisible = structuredClone(parentVisible)
+  leafVisible.page.observationId = 'observation-3'
+  leafVisible.page.pageRevision = 3
+  leafVisible.elements.push({
+    handle: { documentId: 'document-1', observationId: 'observation-3', pageRevision: 3, elementId: 'customer-a' },
+    tagName: 'li', role: 'option', accessibleName: '客户 A 交付项目', availableActions: ['click'],
+  })
+  const actions: RuntimePageAction[] = []
+  const result = await executePageIntent({ kind: 'choose', label: '项目', value: '客户 A 交付项目' }, {
+    observe: async () => parentVisible,
+    execute: async (action) => {
+      actions.push(action)
+      return succeeded('target' in action && action.target?.elementId === 'customer-parent' ? leafVisible : parentVisible)
+    },
+    waitForUser: (message) => { throw new Error(message) },
+  }, initial)
+
+  expect(result.completed).toBe(true)
+  expect(actions.map((action) => action.type)).toEqual(['click', 'click', 'click'])
+  expect(actions.at(-1)).toMatchObject({ type: 'click', target: leafVisible.elements[2]!.handle })
+})
+
+it('closes a still-expanded combobox after choosing its current option', async () => {
+  const initial = structuredClone(observation)
+  initial.elements = [{
+    handle: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'currency' },
+    tagName: 'input', role: 'combobox', accessibleName: '币种', availableActions: ['click', 'pressKey'], state: { expanded: false },
+  }]
+  const opened = structuredClone(initial)
+  opened.page.observationId = 'observation-2'
+  opened.page.pageRevision = 2
+  opened.elements[0]!.handle.observationId = 'observation-2'
+  opened.elements[0]!.handle.pageRevision = 2
+  opened.elements[0]!.state = { expanded: true }
+  opened.elements.push({
+    handle: { documentId: 'document-1', observationId: 'observation-2', pageRevision: 2, elementId: 'currency-cny' },
+    tagName: 'div', role: 'div', accessibleName: '人民币', availableActions: ['click'],
+  })
+  const actions: RuntimePageAction[] = []
+
+  const result = await executePageIntent({ kind: 'choose', label: '币种', value: '人民币' }, {
+    observe: async () => opened,
+    execute: async (action) => {
+      actions.push(action)
+      return succeeded(opened)
+    },
+    waitForUser: (message) => { throw new Error(message) },
+  }, initial)
+
+  expect(result.completed).toBe(true)
+  expect(actions.map(({ type }) => type)).toEqual(['click', 'click', 'pressKey'])
+  expect(actions.at(-1)).toMatchObject({ type: 'pressKey', key: 'Escape' })
+})
+
+it('closes an expanded editable combobox after setting its value', async () => {
+  const initial = structuredClone(observation)
+  initial.elements = [{
+    handle: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'date' },
+    tagName: 'input', role: 'combobox', accessibleName: '开始日期', availableActions: ['input', 'pressKey'], state: { expanded: false },
+  }]
+  const opened = structuredClone(initial)
+  opened.page.observationId = 'observation-2'
+  opened.page.pageRevision = 2
+  opened.elements[0]!.handle.observationId = 'observation-2'
+  opened.elements[0]!.handle.pageRevision = 2
+  opened.elements[0]!.state = { expanded: true }
+  const actions: RuntimePageAction[] = []
+
+  const result = await executePageIntent({ kind: 'set-field', label: '开始日期', value: '2026-08-12' }, {
+    observe: async () => opened,
+    execute: async (action) => {
+      actions.push(action)
+      return succeeded(opened)
+    },
+    waitForUser: (message) => { throw new Error(message) },
+  }, initial)
+
+  expect(result.completed).toBe(true)
+  expect(actions.map(({ type }) => type)).toEqual(['input', 'pressKey'])
+  expect(actions.at(-1)).toMatchObject({ type: 'pressKey', key: 'Escape' })
 })
 
 it('does not complete a virtual choose merely because input or scroll succeeded without the option', async () => {
@@ -412,6 +623,27 @@ it('waits once for an asynchronously settling activation target before using its
   visible.elements = [observation.elements.find(({ accessibleName }) => accessibleName === '添加费用明细')!]
   let settled = false
   const timer = setTimeout(() => { settled = true }, 20)
+  const actions: RuntimePageAction[] = []
+  const waits: string[] = []
+  const result = await executePageIntent({ kind: 'activate', label: '添加费用明细' }, {
+    observe: async () => settled ? visible : missing,
+    execute: async (action) => { actions.push(action); return succeeded(visible) },
+    waitForUser: (message) => { waits.push(message) },
+  }, missing)
+  clearTimeout(timer)
+
+  expect(result.completed).toBe(true)
+  expect(actions).toHaveLength(1)
+  expect(waits).toEqual([])
+})
+
+it('waits through a closing overlay transition before retrying an activation target', async () => {
+  const missing = structuredClone(observation)
+  missing.elements = []
+  const visible = structuredClone(observation)
+  visible.elements = [observation.elements.find(({ accessibleName }) => accessibleName === '添加费用明细')!]
+  let settled = false
+  const timer = setTimeout(() => { settled = true }, 180)
   const actions: RuntimePageAction[] = []
   const waits: string[] = []
   const result = await executePageIntent({ kind: 'activate', label: '添加费用明细' }, {

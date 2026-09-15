@@ -6,7 +6,7 @@ test('observes the real expense form with opaque PageController handles', async 
   await expect(page.getByRole('heading', { name: '费用报销单' })).toBeVisible()
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -27,6 +27,29 @@ test('observes the real expense form with opaque PageController handles', async 
   }
 })
 
+test('waits for a delayed initial form field before returning observation', async ({ page }) => {
+  await page.goto('/')
+  const observation = await page.evaluate(async () => {
+    document.body.innerHTML = ''
+    const container = document.createElement('main')
+    document.body.append(container)
+    window.setTimeout(() => {
+      const input = document.createElement('input')
+      input.setAttribute('aria-label', '出差事由')
+      container.append(input)
+    }, 250)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  expect(observation.state).toBe('ready')
+  expect(observation.elements).toEqual([
+    expect.objectContaining({ accessibleName: '出差事由', availableActions: expect.arrayContaining(['input']) }),
+  ])
+})
+
 test('observes and clicks a generic ARIA link with an opaque handle', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => {
@@ -43,7 +66,7 @@ test('observes and clicks a generic ARIA link with an opaque handle', async ({ p
   })
 
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observation = await runtime.observe() as PageObservation
@@ -56,6 +79,77 @@ test('observes and clicks a generic ARIA link with an opaque handle', async ({ p
   expect(result.handle.elementId).not.toMatch(/^element-\d+$/)
   expect(result.result.status).toBe('succeeded')
   await expect.poll(() => page.evaluate(() => document.body.dataset.genericActionClicked)).toBe('true')
+})
+
+test('continues from a native dropdown trigger to a portalled ARIA menu item', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const trigger = document.createElement('button')
+    trigger.type = 'button'
+    trigger.setAttribute('aria-label', '添加费用')
+    trigger.textContent = '添加费用'
+    trigger.style.cssText = 'position:fixed;left:20px;top:20px;width:120px;height:32px'
+    trigger.addEventListener('click', () => {
+      trigger.setAttribute('aria-expanded', 'true')
+      const menu = document.createElement('ul')
+      menu.setAttribute('role', 'menu')
+      menu.style.cssText = 'position:fixed;left:20px;top:56px;width:120px;height:64px;z-index:2147480000'
+      const item = document.createElement('li')
+      item.setAttribute('role', 'menuitem')
+      item.setAttribute('aria-label', '新建费用')
+      item.textContent = '新建费用'
+      item.addEventListener('click', () => { document.body.dataset.newExpenseCreated = 'true' })
+      menu.append(item)
+      document.body.append(menu)
+    })
+    document.body.append(trigger)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const first = await runtime.observe()
+    const add = first.elements.find((element) => element.accessibleName === '添加费用')!
+    const opened = await runtime.execute({
+      type: 'click', target: add.handle,
+      expectedEffect: { kind: 'state', target: add.handle, key: 'expanded', equals: true },
+    })
+    const second = await runtime.observe()
+    const sameNamed = second.elements.filter((element) => element.accessibleName === '新建费用')
+    const create = sameNamed.find((element) => element.role === 'menuitem')
+    if (!create) throw new Error('New expense menu item was not observed')
+    const created = await runtime.execute({ type: 'click', target: create.handle })
+    return { opened, sameNamed, menuItem: create, created, createdExpense: document.body.dataset.newExpenseCreated }
+  })
+
+  expect(result.opened).toMatchObject({ status: 'succeeded', effect: 'satisfied' })
+  expect(result.sameNamed).toEqual(expect.arrayContaining([expect.objectContaining({ role: 'menu' })]))
+  expect(result.menuItem).toMatchObject({ role: 'menuitem', availableActions: expect.arrayContaining(['click']) })
+  expect(result.created).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.createdExpense).toBe('true')
+})
+
+test('dispatches click after a composite option prevents its mousedown default', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const option = document.createElement('div')
+    option.setAttribute('role', 'option')
+    option.setAttribute('aria-label', 'Composite choice')
+    option.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;width:160px;height:32px'
+    option.addEventListener('mousedown', (event) => event.preventDefault())
+    option.addEventListener('click', () => { document.body.dataset.compositeChoiceClicked = 'true' })
+    document.body.append(option)
+  })
+
+  await page.evaluate(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const choice = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Composite choice')
+    if (!choice) throw new Error('Composite choice was not observed')
+    await runtime.execute({ type: 'click', target: choice.handle })
+  })
+
+  await expect.poll(() => page.evaluate(() => document.body.dataset.compositeChoiceClicked)).toBe('true')
 })
 
 test('reads native controls from DOM snapshots without leaking password values', async ({ page }) => {
@@ -73,7 +167,7 @@ test('reads native controls from DOM snapshots without leaking password values',
   })
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -88,6 +182,29 @@ test('reads native controls from DOM snapshots without leaking password values',
   expect(JSON.stringify(observation)).not.toContain('do-not-leak')
 })
 
+test('offers pointer activation instead of synthetic keyboard input for ARIA comboboxes', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const combobox = document.createElement('div')
+    combobox.setAttribute('role', 'combobox')
+    combobox.setAttribute('aria-label', 'Expense category')
+    combobox.setAttribute('aria-expanded', 'false')
+    combobox.tabIndex = 0
+    combobox.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;width:180px;height:32px'
+    document.body.append(combobox)
+  })
+
+  const observation = await page.evaluate<PageObservation>(async () => {
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+  })
+
+  const combobox = observation.elements.find((element) => element.accessibleName === 'Expense category')
+  expect(combobox?.availableActions).toContain('click')
+  expect(combobox?.availableActions).not.toContain('pressKey')
+})
+
 test('selects a native option by its observed choice value using the fresh handle', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {
@@ -99,7 +216,7 @@ test('selects a native option by its observed choice value using the fresh handl
     select.addEventListener('change', () => { changes += 1 })
     document.body.append(select)
 
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observation = await runtime.observe()
@@ -112,6 +229,41 @@ test('selects a native option by its observed choice value using the fresh handl
   expect(result.execution).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
   expect(result.value).toBe('beta')
   expect(result.changes).toBe(1)
+})
+
+test('stops a batch when the first input replaces the next observed node', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const form = document.createElement('div')
+    form.innerHTML = '<input aria-label="First field"><input aria-label="Second field">'
+    form.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000'
+    document.body.append(form)
+    const first = form.querySelector<HTMLInputElement>('[aria-label="First field"]')!
+    first.addEventListener('input', () => {
+      const old = form.querySelector<HTMLInputElement>('[aria-label="Second field"]')!
+      const replacement = old.cloneNode(true) as HTMLInputElement
+      form.replaceChild(replacement, old)
+    }, { once: true })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const observation = await runtime.observe()
+    const one = observation.elements.find((element) => element.accessibleName === 'First field')!
+    const two = observation.elements.find((element) => element.accessibleName === 'Second field')!
+    const execution = await runtime.executeBatch([
+      { type: 'input', target: one.handle, value: 'first' },
+      { type: 'input', target: two.handle, value: 'second' },
+    ])
+    return { execution, first: first.value, second: form.querySelector<HTMLInputElement>('[aria-label="Second field"]')?.value }
+  })
+
+  expect(result.execution.status).toBe('partial')
+  expect(result.execution.results).toHaveLength(2)
+  expect(result.execution.results[0]).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.execution.results[1]).toMatchObject({ status: 'stale', dispatch: 'not-sent' })
+  expect(result.execution.stoppedAt).toBe(2)
+  expect(result.first).toBe('first')
+  expect(result.second).toBe('')
 })
 
 test('observes composite controls and containers from DOM evidence instead of fixed roles', async ({ page }) => {
@@ -134,7 +286,7 @@ test('observes composite controls and containers from DOM evidence instead of fi
   })
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -182,7 +334,7 @@ test('observes composed documents with per-action technical evidence and guarded
   })
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -217,7 +369,7 @@ test('computes composed elements and active surfaces once per document for a ful
     frame.contentDocument!.body.innerHTML = '<button aria-label="Frame action">Frame</button>'
 
     const observationModulePath: string = '/src/web/sdk-runtime/DomObservation.ts'
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const [{ DomObservation }, { createPageRuntime }] = await Promise.all([
       import(/* @vite-ignore */ observationModulePath) as Promise<typeof import('../../src/web/sdk-runtime/DomObservation.js')>,
       import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
@@ -280,7 +432,7 @@ test('computes an element inferred-click evidence once per runtime observation',
     target.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147480000;width:160px;height:32px;cursor:pointer'
     document.body.append(target)
     const observationModulePath: string = '/src/web/sdk-runtime/DomObservation.ts'
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const [{ DomObservation }, { createPageRuntime }] = await Promise.all([
       import(/* @vite-ignore */ observationModulePath) as Promise<typeof import('../../src/web/sdk-runtime/DomObservation.js')>,
       import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
@@ -314,7 +466,7 @@ test('lets a local adapter supplement facts on the real element without dispatch
     target.textContent = 'Neutral target'
     target.style.cssText = 'position:fixed;left:20px;top:20px;border:1px solid;padding:8px'
     document.body.append(target)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime(document, undefined, undefined, {
       supplement(element) {
@@ -344,11 +496,11 @@ test('discovers and clicks plain repeated rows inside a scrollable result contai
     results.style.cssText = 'height: 24px; overflow-y: auto'
     results.innerHTML = '<div>杭州市</div><div>杭州市区</div><div>杭州湾新区</div><div style="height: 80px"></div>'
     results.children[0]!.addEventListener('click', () => { document.body.dataset.selectedSearchResult = 'hangzhou' })
-    document.body.append(results)
+    document.body.prepend(results)
   })
 
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observation = await runtime.observe()
@@ -375,7 +527,7 @@ test('uses pointer cursor and repeated siblings without requiring a scroll conta
       '<p style="display:block;width:120px;height:24px">Plain singleton</p>',
     ].join('')
     document.body.append(fixture)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -398,7 +550,7 @@ test('suppresses an inferred click wrapper around its unique same-named editable
     wrapper.style.cssText = 'position:fixed;left:20px;top:20px;z-index:1000;width:160px;height:32px;cursor:pointer'
     wrapper.innerHTML = '<div aria-label="Neutral editable" contenteditable="true" style="width:160px;height:32px"></div>'
     document.body.append(wrapper)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -418,7 +570,7 @@ test('suppresses an open-shadow inferred wrapper around its unique same-named ed
     wrapper.style.cssText = 'position:fixed;left:20px;top:20px;z-index:1000;width:160px;height:32px;cursor:pointer'
     wrapper.attachShadow({ mode: 'open' }).innerHTML = '<div aria-label="Shadow neutral editable" contenteditable="true" style="width:160px;height:32px"></div>'
     document.body.append(wrapper)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -453,7 +605,7 @@ test('preserves click wrappers outside the exact editable-descendant suppression
       '<div aria-label="Noncontained wrapper" contenteditable="true" style="width:160px;height:32px"></div>',
     ].join('')
     document.body.append(fixture)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -476,7 +628,7 @@ test('preserves a partially overlapped inferred wrapper with a delegated click s
     wrapper.innerHTML = '<div aria-label="Partial delegated wrapper" contenteditable="true" style="position:absolute;left:140px;top:0;width:40px;height:32px"></div>'
     wrapper.addEventListener('click', () => { document.body.dataset.partialDelegatedClick = 'true' })
     document.body.append(wrapper)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observation = await runtime.observe()
@@ -527,7 +679,7 @@ test('settles asynchronous post-action mutations before returning a fresh observ
           document.body.append(next)
         }, 100)
       })
-      const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+      const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
       const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
       const runtime = await createPageRuntime()
       const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Save async item')!
@@ -549,6 +701,57 @@ test('settles asynchronous post-action mutations before returning a fresh observ
   expect(result.disconnects).toBe(1)
 })
 
+test('waits for a delayed mutation while a dispatch-triggered animation is active', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const surface = document.createElement('section')
+    const save = document.createElement('button')
+    save.setAttribute('aria-label', 'Save delayed item')
+    surface.append(save)
+    document.body.append(surface)
+    save.addEventListener('click', () => {
+      save.animate([{ opacity: 1 }, { opacity: 0.9 }], { duration: 160 })
+      window.setTimeout(() => {
+        surface.remove()
+        const next = document.createElement('button')
+        next.setAttribute('aria-label', 'Delayed item saved')
+        document.body.append(next)
+      }, 100)
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Save delayed item')!
+    return runtime.execute({ type: 'click', target: target.handle })
+  })
+
+  expect(result.observation?.elements.some((element) => element.accessibleName === 'Save delayed item')).toBe(false)
+  expect(result.observation?.elements.some((element) => element.accessibleName === 'Delayed item saved')).toBe(true)
+})
+
+test('settles a post-action mutation scheduled across two animation frames', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const trigger = document.createElement('button')
+    trigger.setAttribute('aria-label', 'Open deferred surface')
+    document.body.append(trigger)
+    trigger.addEventListener('click', () => {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const settled = document.createElement('button')
+        settled.setAttribute('aria-label', 'Deferred surface ready')
+        document.body.append(settled)
+      }))
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Open deferred surface')!
+    return runtime.execute({ type: 'click', target: target.handle })
+  })
+
+  expect(result.observation?.elements.some((element) => element.accessibleName === 'Deferred surface ready')).toBe(true)
+})
+
 test('settles asynchronous mutations inside an observed open shadow root', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {
@@ -561,7 +764,7 @@ test('settles asynchronous mutations inside an observed open shadow root', async
       target.setAttribute('aria-busy', 'true')
       window.setTimeout(() => { shadow.innerHTML = '<button aria-label="Shadow settled result">Done</button>' }, 100)
     })
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Start shadow update')!.handle
@@ -584,7 +787,7 @@ test('settles asynchronous mutations inside an observed same-origin frame', asyn
       target.setAttribute('aria-busy', 'true')
       window.setTimeout(() => { frameDocument.body.innerHTML = '<button aria-label="Frame settled result">Done</button>' }, 100)
     })
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Start frame update')!.handle
@@ -608,7 +811,7 @@ test('caps post-action settling when DOM mutations do not become quiet', async (
         target.dataset.tick = String(Number(target.dataset.tick ?? '0') + 1)
       }, 10)
     })
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Start continuous updates')!.handle
@@ -621,8 +824,8 @@ test('caps post-action settling when DOM mutations do not become quiet', async (
 
   expect(result.action).toMatchObject({ status: 'succeeded' })
   expect(result.ticks).toBeGreaterThan(5)
-  expect(result.elapsed).toBeGreaterThan(600)
-  expect(result.elapsed).toBeLessThan(1_000)
+  expect(result.elapsed).toBeGreaterThan(350)
+  expect(result.elapsed).toBeLessThan(550)
 })
 
 test('returns uncertain when user takeover invalidates the page during post-action settling', async ({ page }) => {
@@ -631,7 +834,7 @@ test('returns uncertain when user takeover invalidates the page during post-acti
     const target = document.createElement('button')
     target.setAttribute('aria-label', 'Start takeover boundary')
     document.body.append(target)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     target.addEventListener('click', () => {
@@ -659,7 +862,7 @@ test('does not wait for future mutations when dispatch produces no DOM mutation'
     target.addEventListener('click', () => {
       window.setTimeout(() => { target.dataset.lateChange = 'true' }, 100)
     })
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const handle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Schedule later change')!.handle
@@ -689,7 +892,7 @@ test('acts on host controls beneath its own open-shadow runtime overlay', async 
     runtimeRoot.attachShadow({ mode: 'open' }).innerHTML = '<div style="width:180px;height:100px;background:rgba(0,0,0,.1)">SDK panel</div>'
     document.body.append(runtimeRoot)
 
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const first = await runtime.observe()
@@ -723,7 +926,7 @@ test('does not pierce a marked light-DOM external overlay', async ({ page }) => 
     overlay.setAttribute('data-maycur-ai-runtime', '')
     overlay.style.cssText = 'position:fixed;left:20px;top:20px;z-index:2147481000;width:180px;height:40px;background:rgba(0,0,0,.1)'
     document.body.append(select, overlay)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Externally covered select')!
@@ -746,7 +949,7 @@ test('does not infer clicks for repeated siblings with identical static text', a
       '<div style="width:120px;height:24px">  Repeated   status  </div>',
     ].join('')
     document.body.append(fixture)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -764,7 +967,7 @@ test('infers repeated siblings in a same-origin frame without top-realm coupling
       '<div style="width:120px;height:24px">Frame first row</div>',
       '<div style="width:120px;height:24px">Frame second row</div>',
     ].join('')
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -788,7 +991,7 @@ test('inherits same-origin access for about:blank and srcdoc frames and preserve
     const loaded = new Promise<void>((resolve) => srcdoc.addEventListener('load', () => resolve(), { once: true }))
     document.body.append(srcdoc)
     await loaded
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -810,7 +1013,7 @@ test('reports trusted input from observed same-origin frames and detaches remove
     document.body.append(frame)
     frame.contentDocument!.body.innerHTML = '<input aria-label="Frame edit">'
 
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const detectorModulePath: string = '/src/web/sdk-runtime/UserTakeoverDetector.ts'
     const [{ createPageRuntime }, { UserTakeoverDetector }] = await Promise.all([
       import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
@@ -864,7 +1067,7 @@ test('keeps ARIA IDREF relations inside their originating open ShadowRoot', asyn
   })
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -888,7 +1091,7 @@ test('uses browser-compatible input events and focuses the requested click targe
     option.tabIndex = 0
     option.innerHTML = '<span>Choose</span>'
     document.body.append(option)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observation = await runtime.observe()
@@ -919,7 +1122,7 @@ test('reports trusted user input while an AI action waits for DOM stability', as
     manual.style.cssText = 'position:fixed;left:20px;top:80px;width:120px;height:24px'
     document.body.append(target, manual)
 
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const detectorModulePath: string = '/src/web/sdk-runtime/UserTakeoverDetector.ts'
     const [{ createPageRuntime }, { UserTakeoverDetector }] = await Promise.all([
       import(/* @vite-ignore */ runtimeModulePath) as Promise<typeof import('../../src/web/sdk-runtime/PageRuntime.js')>,
@@ -999,7 +1202,7 @@ test('executes stable DOM primitives once through hit testing and keyboard dispa
     let movingClicks = 0
     moving.addEventListener('click', () => { movingClicks += 1 })
 
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const first = await runtime.observe()
@@ -1049,7 +1252,7 @@ test('allows clicking a readonly input that opens a picker but never advertises 
   })
 
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const trigger = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Date picker trigger')!
@@ -1078,7 +1281,7 @@ test('opens a non-modal role dialog without guessing a surface effect', async ({
   })
 
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const open = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Open generic dialog')!
@@ -1108,7 +1311,7 @@ test('keeps a portal picker available beside a non-modal role dialog', async ({ 
   })
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -1129,7 +1332,7 @@ test('focuses elements and verifies target-container scrolling from DOM facts', 
     panel.style.cssText = 'height: 20px; overflow-y: auto'
     panel.innerHTML = '<div style="height: 100px"></div>'
     document.body.append(focusable, panel)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observation = await runtime.observe()
@@ -1159,7 +1362,7 @@ test('rejects unavailable and mismatched DOM actions with a refreshed observatio
   })
 
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const select = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Region')!
@@ -1183,7 +1386,7 @@ test('rejects unavailable and mismatched DOM actions with a refreshed observatio
 
   expect(result.unavailable).toMatchObject({ status: 'rejected', failure: { code: 'OPTION_NOT_AVAILABLE' }, observation: { page: { pageRevision: 2 } } })
   expect(result.mismatch).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_TYPE_MISMATCH' } })
-  expect(result.readback).toMatchObject({ status: 'succeeded', dispatch: 'sent', effect: 'not-observed' })
+  expect(result.readback).toMatchObject({ status: 'succeeded', dispatch: 'sent', effect: 'not-applicable' })
   expect(result.readonly).toMatchObject({ status: 'rejected', failure: { code: 'ELEMENT_NOT_INTERACTABLE' } })
   expect(result.duplicate).toMatchObject({ result: { status: 'succeeded' }, selectedText: 'Second label' })
 })
@@ -1201,7 +1404,7 @@ test('leaves the background available for a modeless dialog but hides it for a m
   })
 
   const modeless = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -1214,7 +1417,7 @@ test('leaves the background available for a modeless dialog but hides it for a m
     dialog.showModal()
   })
   const modal = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -1245,7 +1448,7 @@ test('orders a blocking custom dialog and its higher portal above the background
   })
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -1272,7 +1475,7 @@ test('treats a full-viewport overlay sibling as evidence that an aria-modal dial
   })
 
   const observation = await page.evaluate<PageObservation>(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     return (await createPageRuntime()).observe()
   })
@@ -1299,7 +1502,7 @@ test('rejects targetless keyboard input when the active element is behind the cu
     dialog.style.cssText = 'position:fixed;left:80px;top:80px;width:260px;height:160px;z-index:1001;background:white'
     dialog.innerHTML = '<button>Foreground key target</button>'
     document.body.append(overlay, dialog)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     await runtime.observe()
@@ -1320,7 +1523,7 @@ test('does not patch host prototypes or fabricate visibility for a pre-existing 
     closedHost.setAttribute('aria-label', 'Closed widget')
     closedHost.attachShadow({ mode: 'closed' }).innerHTML = '<button>Hidden action</button>'
     document.body.append(closedHost)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const frame = document.createElement('iframe')
@@ -1353,14 +1556,14 @@ test('blocks image-submit inputs before they can submit a form', async ({ page }
     form.innerHTML = '<input type="image" aria-label="Submit image" style="width:40px;height:20px">'
     form.addEventListener('submit', (event) => { event.preventDefault(); document.body.dataset.submitted = 'true' })
     document.body.append(form)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const image = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Submit image')!
     return { action: await runtime.execute({ type: 'click', target: image.handle }), submitted: document.body.dataset.submitted }
   })
 
-  expect(result.action).toMatchObject({ status: 'blocked' })
+  expect(result.action).toMatchObject({ status: 'authorization_required' })
   expect(result.submitted).toBeUndefined()
 })
 
@@ -1373,7 +1576,7 @@ test('allows explicit non-submit buttons inside a form', async ({ page }) => {
   })
 
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const button = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Keep editing')!
@@ -1394,7 +1597,7 @@ test('stales an observed handle when its action semantics change before dispatch
   })
 
   const result = await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const button = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Neutral action')!
@@ -1421,7 +1624,7 @@ test('rejects a cancelled pointer sequence before calling click and preserves no
     const order: string[] = []
     for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) normal.addEventListener(type, () => order.push(type))
     document.body.append(normal)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const cancelledHandle = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Cancelled action')!
@@ -1446,7 +1649,7 @@ test('dispatches a composed click through an SVG descendant without requiring SV
     target.innerHTML = '<svg width="120" height="40" viewBox="0 0 120 40"><rect width="120" height="40"></rect></svg>'
     target.addEventListener('click', () => { document.body.dataset.svgClicked = 'true' })
     document.body.append(target)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const observed = (await runtime.observe()).elements.find((element) => element.accessibleName === 'SVG composed action')!
@@ -1466,7 +1669,7 @@ test('rejects a click when an external overlay covers the observed target', asyn
     button.addEventListener('click', () => { document.body.dataset.coveredClick = 'true' })
     const overlay = document.createElement('div')
     document.body.append(button, overlay)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Covered action')!
@@ -1498,7 +1701,7 @@ test('revalidates event reachability for input select focus and keyboard actions
     key.addEventListener('keydown', () => { keydowns += 1 })
     const overlay = document.createElement('div')
     document.body.append(input, select, focus, key, overlay)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const original = document.elementFromPoint.bind(document)
@@ -1532,7 +1735,7 @@ test('recursively descends open shadow roots during action hit testing', async (
     const shadow = host.attachShadow({ mode: 'open' })
     shadow.innerHTML = '<input aria-label="Shadow editable" style="width:160px;height:32px">'
     document.body.append(host)
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime()
     const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Shadow editable')!
@@ -1559,7 +1762,7 @@ test('observes without modifying the host root or iframe boundary', async ({ pag
   const before = await boundary()
 
   await page.evaluate(async () => {
-    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
     const entryModulePath: string = '/src/web/sdk-runtime/iife-entry.ts'
     const { init } = await import(/* @vite-ignore */ entryModulePath)
     init({ gatewayUrl: 'ws://gateway.test/runtime', bootstrapToken: 'token-1' }).destroy()
@@ -1568,4 +1771,443 @@ test('observes without modifying the host root or iframe boundary', async ({ pag
   })
 
   await expect(boundary()).resolves.toEqual(before)
+})
+
+test('uses one pointer fallback after a click preflight has not dispatched', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const trigger = document.createElement('div')
+    trigger.setAttribute('role', 'button')
+    trigger.setAttribute('aria-label', 'Fallback trigger')
+    trigger.style.cssText = 'position:fixed;left:20px;top:20px;width:160px;height:40px'
+    const child = document.createElement('span')
+    trigger.append(child)
+    const order: string[] = []
+    for (const type of ['pointerover', 'pointerenter', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+      child.addEventListener(type, () => order.push(type))
+    }
+    child.addEventListener('click', () => trigger.setAttribute('aria-expanded', 'true'))
+    document.body.append(trigger)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Fallback trigger')!
+    const original = document.elementFromPoint.bind(document)
+    let misses = 5
+    document.elementFromPoint = ((x: number, y: number) => misses-- > 0 ? null : child) as typeof document.elementFromPoint
+    try {
+      return { action: await runtime.execute({
+        type: 'click', target: target.handle,
+        expectedEffect: { kind: 'state', target: target.handle, key: 'expanded', equals: true },
+      }), order }
+    } finally {
+      document.elementFromPoint = original
+    }
+  })
+
+  expect(result.action).toMatchObject({
+    status: 'succeeded', dispatch: 'sent', effect: 'satisfied',
+    execution: { strategy: 'fallback', attempts: 2 },
+  })
+  expect(result.order).toEqual(['pointerover', 'pointerenter', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'])
+})
+
+test('does not replay a dispatched click only because its effect is not observed', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const button = document.createElement('button')
+    button.setAttribute('aria-label', 'Unconfirmed trigger')
+    button.style.cssText = 'position:fixed;left:20px;top:20px'
+    let clickCount = 0
+    button.addEventListener('click', () => { clickCount += 1 })
+    document.body.append(button)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const target = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Unconfirmed trigger')!
+    return {
+      action: await runtime.execute({
+        type: 'click', target: target.handle,
+        expectedEffect: { kind: 'state', target: target.handle, key: 'expanded', equals: true },
+      }),
+      clickCount,
+    }
+  })
+
+  expect(result).toMatchObject({
+    clickCount: 1,
+    action: {
+      status: 'succeeded', dispatch: 'sent', effect: 'not-observed',
+      execution: { strategy: 'primary', attempts: 1 },
+    },
+  })
+})
+
+test('uses the nearest scrollable ancestor as one scroll fallback', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const outer = document.createElement('div')
+    outer.style.cssText = 'position:fixed;left:20px;top:20px;width:200px;height:80px;overflow:auto'
+    const inner = document.createElement('div')
+    inner.style.cssText = 'height:160px;overflow:auto'
+    const target = document.createElement('div')
+    target.setAttribute('aria-label', 'Scrollable content')
+    target.setAttribute('role', 'button')
+    target.style.cssText = 'height:320px;width:160px'
+    target.scrollIntoView = () => {}
+    inner.append(target)
+    outer.append(inner)
+    document.body.append(outer)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document, undefined, undefined, {
+      supplement(element) {
+        return element === target
+          ? { accessibleName: 'Scrollable content', affordances: [{ action: 'scroll', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }] }
+          : undefined
+      },
+    })
+    const observedTarget = (await runtime.observe()).elements.find((element) => element.accessibleName === 'Scrollable content')!
+    const action = await runtime.execute({ type: 'scroll', target: observedTarget.handle, direction: 'down', amount: 24 })
+    return { action, outerTop: outer.scrollTop, innerTop: inner.scrollTop }
+  })
+
+  expect(result.action).toMatchObject({ status: 'succeeded', execution: { strategy: 'fallback', attempts: 2 } })
+  expect(result.outerTop).toBe(0)
+  expect(result.innerTop).toBeGreaterThan(0)
+})
+
+test('preserves composite field identity across replacement', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div id="pair"><input role="combobox" placeholder="Origin"><input role="combobox" placeholder="Destination"></div>'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const first = await runtime.observe()
+    const origin = first.elements.find((element) => element.control?.label === 'Origin')!
+    const destination = first.elements.find((element) => element.control?.label === 'Destination')!
+    const oldNode = document.querySelector('#pair input')!
+    const replacement = document.createElement('input')
+    replacement.setAttribute('role', 'combobox')
+    replacement.value = 'Selected value'
+    replacement.setAttribute('aria-label', 'Selected value')
+    oldNode.replaceWith(replacement)
+    const second = await runtime.observe()
+    return { before: origin.control!, other: destination.control!, replaced: !oldNode.isConnected,
+      after: second.elements.find((element) => element.control?.id === origin.control?.id)?.control }
+  })
+  expect(result.replaced).toBe(true)
+  expect(result.before.id).not.toBe(result.other.id)
+  expect(result.after).toMatchObject({ id: result.before.id, label: 'Origin', value: 'Selected value', groupId: expect.any(String) })
+})
+
+test('assigns active control owner to visible repeated-sibling options without aria-controls', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<input role="combobox" aria-label="Field" aria-expanded="false">'
+    const trigger = document.querySelector('input')!
+    trigger.onclick = () => {
+      trigger.setAttribute('aria-expanded', 'true')
+      const surface = document.createElement('div')
+      surface.setAttribute('role', 'listbox')
+      surface.id = 'surface'
+      surface.innerHTML = '<div role="option">One</div><div role="option">Two</div>'
+      document.body.append(surface)
+    }
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const first = await runtime.observe()
+    const field = first.elements.find((element) => element.control)!
+    const execution = await runtime.execute({ type: 'click', target: field.handle })
+    const options = execution.observation!.elements.filter((element) => element.role === 'option').map((element) => element.optionFor)
+    const later = await runtime.observe()
+    return { status: execution.status, options, controlId: field.control!.id,
+      laterOptions: later.elements.filter((element) => element.role === 'option').map((element) => element.optionFor) }
+  })
+  expect(result.status).toBe('succeeded')
+  expect(result.controlId).not.toBe('')
+  expect(result.options).toEqual([result.controlId, result.controlId])
+  expect(result.laterOptions).toEqual([undefined, undefined])
+})
+
+test('does not assign unrelated dialog or tooltip options to active control', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<input role="combobox" aria-label="Field"><div><div role="option">Existing one</div><div role="option">Existing two</div></div>'
+    document.querySelector('input')!.onclick = () => {
+      const unrelated = document.createElement('div')
+      unrelated.innerHTML = '<div role="dialog"><div role="option">Noise one</div><div role="option">Noise two</div></div><div role="tooltip"><div role="option">Tip one</div><div role="option">Tip two</div></div>'
+      document.body.append(unrelated)
+    }
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const first = await runtime.observe()
+    const field = first.elements.find((element) => element.control)!
+    const execution = await runtime.execute({ type: 'click', target: field.handle })
+    return { status: execution.status, options: execution.observation!.elements.filter((element) => element.role === 'option').map((element) => element.optionFor) }
+  })
+  expect(result.status).toBe('succeeded')
+  expect(result.options).toEqual(Array(6).fill(undefined))
+})
+
+test('assigns owner to a remounted calendar gridcell through a unique active trigger', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div role="dialog" id="range-dialog"><input readonly placeholder="请选择开始时间"><input readonly placeholder="请选择结束时间"></div>'
+    const dialog = document.querySelector('#range-dialog')!
+    const [start, end] = [...dialog.querySelectorAll('input')] as [HTMLInputElement, HTMLInputElement]
+    let activeLabel = ''
+    let grid: HTMLElement | undefined
+
+    const renderCalendar = (label: string) => {
+      activeLabel = label
+      grid?.remove()
+      grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      const popupInput = document.createElement('input')
+      popupInput.placeholder = label
+      grid.append(popupInput)
+      for (const day of ['11', '12']) {
+        const cell = document.createElement('div')
+        cell.setAttribute('role', 'gridcell')
+        cell.textContent = day
+        cell.addEventListener('click', () => {
+          if (activeLabel === '请选择开始时间') {
+            start.value = '2026-09-11'
+            renderCalendar('请选择结束时间')
+          } else {
+            end.value = '2026-09-11'
+            grid?.remove()
+            grid = undefined
+          }
+        })
+        grid.append(cell)
+      }
+      document.body.append(grid)
+      popupInput.focus()
+    }
+    start.addEventListener('click', () => renderCalendar('请选择开始时间'))
+    end.addEventListener('click', () => renderCalendar('请选择结束时间'))
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const startTrigger = initial.elements.find((element) => element.control?.label === '请选择开始时间')!
+    const opened = await runtime.execute({ type: 'click', target: startTrigger.handle })
+    const firstGrid = opened.observation!.elements.find((element) => element.role === 'grid')!
+    const firstCell = opened.observation!.elements.find((element) => element.role === 'gridcell' && element.accessibleName === '11')!
+    const afterStart = await runtime.execute({ type: 'click', target: firstCell.handle })
+    const secondGrid = afterStart.observation!.elements.find((element) => element.role === 'grid')!
+    const secondCell = afterStart.observation!.elements.find((element) => element.role === 'gridcell' && element.accessibleName === '11')!
+    const activeAfterStart = document.activeElement instanceof HTMLElement
+      ? { tag: document.activeElement.tagName.toLowerCase(), label: document.activeElement.getAttribute('placeholder'), readOnly: (document.activeElement as HTMLInputElement).readOnly }
+      : null
+    const afterEnd = await runtime.execute({ type: 'click', target: secondCell.handle })
+    return {
+      opened: opened.status,
+      afterStart: afterStart.status,
+      afterEnd: afterEnd.status,
+      firstOwner: firstCell.optionFor,
+      secondOwner: secondCell.optionFor,
+      firstGrid: firstGrid.handle.elementId,
+      secondGrid: secondGrid.handle.elementId,
+      startValue: start.value,
+      endValue: end.value,
+      calendarOpen: Boolean(grid?.isConnected),
+      activeAfterStart,
+    }
+  })
+
+  expect(result).toMatchObject({
+    opened: 'succeeded', afterStart: 'succeeded', afterEnd: 'succeeded',
+    startValue: '2026-09-11', endValue: '2026-09-11', calendarOpen: false,
+  })
+  expect(result.firstOwner).toBeTruthy()
+  expect(result.secondOwner).toBeTruthy()
+  expect(result.secondOwner).not.toBe(result.firstOwner)
+  expect(result.firstGrid).not.toBe(result.secondGrid)
+})
+
+test('does not assign a gridcell owner when the active trigger label is ambiguous', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div role="dialog" id="ambiguous"><input readonly placeholder="Same"><input readonly placeholder="Same"></div>'
+    const dialog = document.querySelector('#ambiguous')!
+    const trigger = dialog.querySelector('input')!
+    trigger.addEventListener('click', () => {
+      const grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      grid.innerHTML = '<input placeholder="Same"><div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(grid)
+      grid.querySelector('input')!.focus()
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const observed = initial.elements.find((element) => element.control?.label === 'Same')!
+    const opened = await runtime.execute({ type: 'click', target: observed.handle })
+    return opened.observation!.elements.filter((element) => element.role === 'gridcell').map((element) => element.optionFor)
+  })
+  expect(result).toEqual([undefined, undefined])
+})
+
+test('does not bind a popup input to a same-named trigger behind another active surface', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const background = document.createElement('input')
+    background.readOnly = true
+    background.placeholder = 'Same'
+    document.body.append(background)
+    const dialog = document.createElement('dialog')
+    dialog.innerHTML = '<input readonly placeholder="Other">'
+    document.body.append(dialog)
+    dialog.showModal()
+    const trigger = dialog.querySelector('input')!
+    trigger.addEventListener('click', () => {
+      const grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      grid.innerHTML = '<input placeholder="Same"><div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(grid)
+      grid.querySelector('input')!.focus()
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const observed = initial.elements.find((element) => element.control?.label === 'Other')!
+    const opened = await runtime.execute({ type: 'click', target: observed.handle })
+    return opened.observation!.elements.filter((element) => element.role === 'gridcell').map((element) => element.optionFor)
+  })
+  expect(result).toEqual([undefined, undefined])
+})
+
+test('does not treat a non-editable combobox as an active popup trigger', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div role="combobox" aria-label="Same" tabindex="0" style="display:block;width:100px;height:24px"></div>'
+    const trigger = document.querySelector('[role="combobox"]')!
+    trigger.addEventListener('click', () => {
+      const grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      grid.innerHTML = '<div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(grid)
+      ;(trigger as HTMLElement).focus()
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const observed = initial.elements.find((element) => element.control?.label === 'Same')
+    if (!observed) throw new Error('Non-editable combobox was not observed as a control')
+    const opened = await runtime.execute({ type: 'click', target: observed.handle })
+    return opened.observation!.elements.filter((element) => element.role === 'gridcell').map((element) => element.optionFor)
+  })
+  expect(result).toEqual([undefined, undefined])
+})
+
+test('does not bind an unscoped popup to a same-named trigger inside a dialog', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<input readonly placeholder="Other" style="display:block;width:100px;height:24px"><div role="dialog" id="background"><input readonly placeholder="Same"></div>'
+    const trigger = document.querySelector('input[placeholder="Other"]')!
+    trigger.addEventListener('click', () => {
+      const grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      grid.innerHTML = '<input placeholder="Same"><div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(grid)
+      grid.querySelector('input')!.focus()
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const observed = initial.elements.find((element) => element.control?.label === 'Other')!
+    const opened = await runtime.execute({ type: 'click', target: observed.handle })
+    return opened.observation!.elements.filter((element) => element.role === 'gridcell').map((element) => element.optionFor)
+  })
+  expect(result).toEqual([undefined, undefined])
+})
+
+test('does not assign a gridcell owner without an active temporary editable input', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<input readonly placeholder="Same" aria-expanded="true" style="display:block;width:100px;height:24px">'
+    const trigger = document.querySelector('input')!
+    trigger.addEventListener('click', () => {
+      const grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      grid.innerHTML = '<div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(grid)
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const observed = initial.elements.find((element) => element.control?.label === 'Same')!
+    const opened = await runtime.execute({ type: 'click', target: observed.handle })
+    return opened.observation!.elements.filter((element) => element.role === 'gridcell').map((element) => element.optionFor)
+  })
+  expect(result).toEqual([undefined, undefined])
+})
+
+test('does not treat a non-editable textbox role as an active popup trigger', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div role="textbox" aria-label="Same" tabindex="0" style="display:block;width:100px;height:24px"></div><input readonly placeholder="Same" style="display:block;width:100px;height:24px">'
+    const trigger = document.querySelector('[role="textbox"]')!
+    trigger.addEventListener('click', () => {
+      const grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      grid.innerHTML = '<div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(grid)
+      ;(trigger as HTMLElement).focus()
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const observed = initial.elements.find((element) => element.role === 'textbox' && element.control?.label === 'Same')!
+    const opened = await runtime.execute({ type: 'click', target: observed.handle })
+    return opened.observation!.elements.filter((element) => element.role === 'gridcell').map((element) => element.optionFor)
+  })
+  expect(result).toEqual([undefined, undefined])
+})
+
+test('assigns owner only to the overlay containing the active popup input', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div role="dialog" id="source"><input readonly placeholder="Same" style="display:block;width:100px;height:24px"></div>'
+    const trigger = document.querySelector('#source input')!
+    trigger.addEventListener('click', () => {
+      const activeGrid = document.createElement('div')
+      activeGrid.setAttribute('role', 'grid')
+      activeGrid.setAttribute('aria-label', 'Active grid')
+      activeGrid.innerHTML = '<input placeholder="Same"><div role="gridcell">11</div><div role="gridcell">12</div>'
+      const otherGrid = document.createElement('div')
+      otherGrid.setAttribute('role', 'grid')
+      otherGrid.setAttribute('aria-label', 'Other grid')
+      otherGrid.innerHTML = '<div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(activeGrid, otherGrid)
+      activeGrid.querySelector('input')!.focus()
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const observed = initial.elements.find((element) => element.control?.label === 'Same')!
+    const opened = await runtime.execute({ type: 'click', target: observed.handle })
+    const grids = opened.observation!.elements.filter((element) => element.role === 'grid')
+    return grids.map((grid) => ({ name: grid.accessibleName, ownerCount: opened.observation!.elements.filter((element) => element.role === 'gridcell' && element.parentHandle?.elementId === grid.handle.elementId && element.optionFor).length }))
+  })
+  expect(result).toEqual([
+    { name: 'Active grid', ownerCount: 2 },
+    { name: 'Other grid', ownerCount: 0 },
+  ])
 })

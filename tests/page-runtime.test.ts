@@ -65,6 +65,45 @@ it('builds generic opaque elements exclusively from controller snapshots', async
   expect(observation.elements).not.toContainEqual(expect.objectContaining({ accessibleName: 'ignored serialized control' }))
 })
 
+it('re-observes after initial content arrives instead of returning an empty page immediately', async () => {
+  const delayedElements: InteractiveElementSnapshot[] = []
+  const runtime = new PageRuntime(controller([], {
+    getInteractiveElements: async () => delayedElements,
+    waitForInitialContent: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      delayedElements.push({ index: 1, tagName: 'input', accessibleName: '出差事由' })
+      return true
+    },
+  }))
+
+  const observation = await runtime.observe()
+
+  expect(observation.state).toBe('ready')
+  expect(observation.elements).toEqual([
+    expect.objectContaining({ accessibleName: '出差事由' }),
+  ])
+})
+
+it('marks an still-empty initial page as loading after the bounded wait', async () => {
+  const runtime = new PageRuntime(controller([], {
+    waitForInitialContent: async () => false,
+  }))
+
+  await expect(runtime.observe()).resolves.toMatchObject({
+    state: 'loading',
+    elements: [],
+  })
+})
+
+it('reports the browser-local date and time zone with each observation', async () => {
+  const observation = await new PageRuntime(controller([])).observe()
+
+  expect(observation.page.temporalContext).toEqual({
+    localDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  })
+})
+
 it('preserves standard state from the controller snapshot', async () => {
   const observation = await new PageRuntime(controller([
     { index: 2, tagName: 'input', role: 'checkbox', accessibleName: 'Receive updates', state: { checked: true, required: true } },
@@ -88,12 +127,51 @@ it('labels legacy controller actions as low-confidence compatibility evidence', 
   ])
 })
 
-it('blocks a submit-like click without invoking the PageController', async () => {
+it('requires authorization for a submit-like click without invoking the PageController', async () => {
   const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
   const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit' }], { clickElement }))
   const observation = await runtime.observe()
 
-  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle })).resolves.toMatchObject({ status: 'blocked' })
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle })).resolves.toMatchObject({ status: 'authorization_required' })
+  expect(clickElement).not.toHaveBeenCalled()
+})
+
+it('offers one-shot authorization for a submit-like click and consumes it once', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit' }], { clickElement }))
+  const observation = await runtime.observe()
+  const action = { type: 'click' as const, target: observation.elements[0]!.handle }
+
+  const authorization = await runtime.execute(action)
+  expect(authorization).toMatchObject({
+    status: 'authorization_required',
+    authorization: {
+      target: { elementId: action.target.elementId, accessibleName: 'Submit' },
+      actionType: 'click',
+      pageRevision: observation.page.pageRevision,
+    },
+  })
+  const authorizationId = (authorization as any).authorization.authorizationId as string
+
+  await expect(runtime.executeAuthorized(action, authorizationId)).resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(clickElement).toHaveBeenCalledOnce()
+  await expect(runtime.executeAuthorized(action, authorizationId)).resolves.toMatchObject({ status: 'stale' })
+})
+
+it('requires authorization when Enter targets a submit-like control', async () => {
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit', availableActions: ['click', 'pressKey'] }]))
+  const observation = await runtime.observe()
+  await expect(runtime.execute({ type: 'pressKey', target: observation.elements[0]!.handle, key: 'Enter' }))
+    .resolves.toMatchObject({ status: 'authorization_required', authorization: { actionType: 'pressKey' } })
+})
+
+it('honors an adapter-provided authorization marker without matching business labels', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Approve request', availableActions: ['click'], requiresUserAuthorization: true }], { clickElement }))
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle }))
+    .resolves.toMatchObject({ status: 'authorization_required', authorization: { target: { accessibleName: 'Approve request' } } })
   expect(clickElement).not.toHaveBeenCalled()
 })
 
@@ -145,6 +223,38 @@ it('highlights only a current opaque handle', async () => {
   expect(highlightElement).toHaveBeenCalledWith(4)
   await runtime.observe()
   await expect(runtime.highlight(first.elements[0]!.handle)).resolves.toMatchObject({ status: 'stale' })
+})
+
+it('returns target geometry and scrolls only when requested', async () => {
+  const scrollElementIntoView = vi.fn(async () => true)
+  const targetRect = { top: 40, left: 240, width: 160, height: 32 }
+  const runtime = new PageRuntime(controller(
+    [{ index: 4, tagName: 'input', accessibleName: '项目', availableActions: ['input'] }],
+    {
+      scrollElementIntoView,
+      getElementRect: async () => targetRect,
+    },
+  ))
+  const observation = await runtime.observe()
+
+  await expect(runtime.getTargetRect(observation.elements[0]!.handle, { scrollIntoView: false }))
+    .resolves.toEqual({ status: 'succeeded', message: 'Target geometry resolved', rect: targetRect })
+  await expect(runtime.getTargetRect(observation.elements[0]!.handle))
+    .resolves.toMatchObject({ status: 'succeeded' })
+  expect(scrollElementIntoView).toHaveBeenCalledTimes(1)
+})
+
+it('reports stale geometry for an old question target without invoking the controller', async () => {
+  const getElementRect = vi.fn(async () => ({ top: 0, left: 0, width: 10, height: 10 }))
+  const runtime = new PageRuntime(controller(
+    [{ index: 4, tagName: 'input', accessibleName: '项目', availableActions: ['input'] }],
+    { getElementRect },
+  ))
+  const first = await runtime.observe()
+  await runtime.observe()
+
+  await expect(runtime.getTargetRect(first.elements[0]!.handle)).resolves.toMatchObject({ status: 'stale' })
+  expect(getElementRect).not.toHaveBeenCalled()
 })
 
 it('returns a rejected fresh observation when a select option is unavailable', async () => {
@@ -286,6 +396,19 @@ it('marks an observed generic expected effect as satisfied', async () => {
     type: 'input', target, value: 'after',
     expectedEffect: { kind: 'value', target, equals: 'after' },
   })).resolves.toMatchObject({ status: 'succeeded', effect: 'satisfied' })
+})
+
+it('does not dispatch an input when the current page value already satisfies it', async () => {
+  const inputText = vi.fn(async () => ({ success: true, message: 'updated' }))
+  const runtime = new PageRuntime(controller([{
+    index: 1, tagName: 'input', accessibleName: 'Title', value: 'already there', availableActions: ['input', 'focus'],
+  }], { inputText }))
+  const target = (await runtime.observe()).elements[0]!.handle
+
+  await expect(runtime.execute({ type: 'input', target, value: 'already there' })).resolves.toMatchObject({
+    status: 'succeeded', dispatch: 'not-sent', effect: 'satisfied', evidence: [{ kind: 'already-satisfied' }],
+  })
+  expect(inputText).not.toHaveBeenCalled()
 })
 
 it('matches expected effects by stable logical identity after controller indices reorder', async () => {

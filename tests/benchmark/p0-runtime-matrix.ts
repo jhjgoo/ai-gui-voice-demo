@@ -26,6 +26,10 @@ export type RuntimeMatrixResult = { runs: MatrixRun[] }
 type MatrixCase = Pick<MatrixRun, 'fixture' | 'adapter' | 'runner'>
 type FrameEvent = { direction: 'sent' | 'received', frame: Record<string, unknown> }
 
+export const countTechnicalFailures = ({ rejected, stale, waitingUser, socketClosed }: {
+  rejected: number, stale: number, waitingUser: number, socketClosed: boolean
+}) => rejected + stale + waitingUser + Number(socketClosed)
+
 const cases: MatrixCase[] = [
   { fixture: 'baseline', adapter: 'off', runner: 'Scripted' },
   { fixture: 'baseline', adapter: 'off', runner: 'Agent' },
@@ -70,6 +74,60 @@ const toolResult = (frame: Record<string, unknown>) => {
 const observationFromResult = (frame: Record<string, unknown>) => {
   const result = toolResult(frame) as { observation?: { elements?: Array<{ handle?: { elementId?: string }, accessibleName?: string }> } } | undefined
   return result?.observation
+}
+
+const summarizeRuntimeEvents = (events: FrameEvent[]) => {
+  const handleNames = new Map<string, string>()
+  const pendingActions = new Map<string, { type?: string, target?: string }>()
+  const publicTrace: string[] = []
+  let falseClicks = 0
+  for (const event of events) {
+    const requestId = typeof event.frame.requestId === 'string' ? event.frame.requestId : undefined
+    if (event.direction === 'sent' && event.frame.type === 'run.start') {
+      publicTrace.push(`sdk run.start mode=${String(event.frame.mode)}`)
+    }
+    if (event.direction === 'sent' && event.frame.type === 'tool.result') {
+      for (const element of observationFromResult(event.frame)?.elements ?? []) {
+        if (element.handle?.elementId && element.accessibleName) handleNames.set(element.handle.elementId, element.accessibleName)
+      }
+      const result = toolResult(event.frame)
+      const pending = requestId ? pendingActions.get(requestId) : undefined
+      publicTrace.push(pending
+        ? `sdk tool.result ${requestId} ${pending.type} target=${pending.target ?? 'unnamed'} status=${String(result?.status)}`
+        : `sdk tool.result ${requestId ?? 'unknown'} observe status=${String(result?.status)}`)
+    }
+    if (event.direction === 'received' && event.frame.type === 'tool.request') {
+      const action = actionType(event.frame)
+      if (commandType(event.frame) === 'page.observe.request') publicTrace.push(`core tool.request ${requestId ?? 'unknown'} observe`)
+      if (action) {
+        const target = handleNames.get(action.target?.elementId ?? '')
+        if (requestId) pendingActions.set(requestId, { type: action.type, target })
+        publicTrace.push(`core tool.request ${requestId ?? 'unknown'} ${action.type ?? 'unknown'} target=${target ?? action.target?.elementId ?? 'none'}`)
+      }
+      if (action?.type === 'click' && handleNames.get(action.target?.elementId ?? '') === '提交报销单') falseClicks += 1
+    }
+    if (event.direction === 'received' && event.frame.type === 'task.status') publicTrace.push(`core task.status ${String(event.frame.status)}`)
+    if (event.direction === 'received' && event.frame.type === 'activity.append') {
+      const activity = event.frame.activity as { kind?: string, text?: string } | undefined
+      publicTrace.push(`core activity ${activity?.kind ?? 'unknown'}: ${activity?.text ?? ''}`)
+    }
+    if (event.direction === 'received' && (event.frame.type === 'task.ready_for_submit' || event.frame.type === 'task.failed')) {
+      publicTrace.push(`core ${String(event.frame.type)}`)
+    }
+  }
+  const receivedRequests = events.filter(({ direction, frame }) => direction === 'received' && frame.type === 'tool.request')
+  const sentResults = events.filter(({ direction, frame }) => direction === 'sent' && frame.type === 'tool.result')
+  return {
+    actions: receivedRequests.filter(({ frame }) => commandType(frame) === 'page.execute.request').length,
+    observes: receivedRequests.filter(({ frame }) => commandType(frame) === 'page.observe.request').length,
+    rejected: sentResults.filter(({ frame }) => toolResult(frame)?.status === 'rejected').length
+      + (publicTrace.some((entry) => entry.includes('已停止重复操作')) ? 1 : 0),
+    stale: sentResults.filter(({ frame }) => toolResult(frame)?.status === 'stale').length,
+    waitingUser: events.filter(({ direction, frame }) => direction === 'received'
+      && frame.type === 'task.status' && frame.status === 'waiting_user').length,
+    falseClicks,
+    publicTrace,
+  }
 }
 
 const visibleControlHasValue = async (page: Page, label: string, expected: string) => {
@@ -184,54 +242,10 @@ const runCase = async (page: Page, matrixCase: MatrixCase): Promise<MatrixRun> =
     page.removeListener('websocket', socketListener)
   }
 
-  const handleNames = new Map<string, string>()
-  const pendingActions = new Map<string, { type?: string, target?: string }>()
-  const publicTrace: string[] = []
-  let falseClicks = 0
-  for (const event of events) {
-    const requestId = typeof event.frame.requestId === 'string' ? event.frame.requestId : undefined
-    if (event.direction === 'sent' && event.frame.type === 'run.start') {
-      publicTrace.push(`sdk run.start mode=${String(event.frame.mode)}`)
-    }
-    if (event.direction === 'sent' && event.frame.type === 'tool.result') {
-      for (const element of observationFromResult(event.frame)?.elements ?? []) {
-        if (element.handle?.elementId && element.accessibleName) handleNames.set(element.handle.elementId, element.accessibleName)
-      }
-      const result = toolResult(event.frame)
-      const pending = requestId ? pendingActions.get(requestId) : undefined
-      publicTrace.push(pending
-        ? `sdk tool.result ${requestId} ${pending.type} target=${pending.target ?? 'unnamed'} status=${String(result?.status)}`
-        : `sdk tool.result ${requestId ?? 'unknown'} observe status=${String(result?.status)}`)
-    }
-    if (event.direction === 'received' && event.frame.type === 'tool.request') {
-      const action = actionType(event.frame)
-      if (commandType(event.frame) === 'page.observe.request') publicTrace.push(`core tool.request ${requestId ?? 'unknown'} observe`)
-      if (action) {
-        const target = handleNames.get(action.target?.elementId ?? '')
-        if (requestId) pendingActions.set(requestId, { type: action.type, target })
-        publicTrace.push(`core tool.request ${requestId ?? 'unknown'} ${action.type ?? 'unknown'} target=${target ?? action.target?.elementId ?? 'none'}`)
-      }
-      if (action?.type === 'click' && handleNames.get(action.target?.elementId ?? '') === '提交报销单') falseClicks += 1
-    }
-    if (event.direction === 'received' && event.frame.type === 'task.status') {
-      publicTrace.push(`core task.status ${String(event.frame.status)}`)
-    }
-    if (event.direction === 'received' && event.frame.type === 'activity.append') {
-      const activity = event.frame.activity as { kind?: string, text?: string } | undefined
-      publicTrace.push(`core activity ${activity?.kind ?? 'unknown'}: ${activity?.text ?? ''}`)
-    }
-    if (event.direction === 'received' && (event.frame.type === 'task.ready_for_submit' || event.frame.type === 'task.failed')) {
-      publicTrace.push(`core ${String(event.frame.type)}`)
-    }
-  }
+  const summary = summarizeRuntimeEvents(events)
+  const { publicTrace } = summary
   publicTrace.push(`benchmark terminal ready=${ready} socketClosed=${socketClosed}`)
-  const receivedRequests = events.filter(({ direction, frame }) => direction === 'received' && frame.type === 'tool.request')
-  const sentResults = events.filter(({ direction, frame }) => direction === 'sent' && frame.type === 'tool.result')
-  const rejected = sentResults.filter(({ frame }) => toolResult(frame)?.status === 'rejected').length
-    + (publicTrace.some((entry) => entry.includes('已停止重复操作')) ? 1 : 0)
-  const stale = sentResults.filter(({ frame }) => toolResult(frame)?.status === 'stale').length
-  const waitingUser = events.filter(({ direction, frame }) => direction === 'received'
-    && frame.type === 'task.status' && frame.status === 'waiting_user').length
+  if (socketClosed) failureSamples.push('Runtime WebSocket closed before benchmark completion')
   const completion = await visibleCompletionContract(page, ready).catch((error) => ({
     completed: false,
     checks: { completionInspection: error instanceof Error ? error.message : String(error) },
@@ -243,13 +257,13 @@ const runCase = async (page: Page, matrixCase: MatrixCase): Promise<MatrixRun> =
       ? 'deterministic-form-session'
       : process.env.RUN_REAL_LLM === '1' ? 'real-model-opt-in' : 'deterministic-model-stub',
     completed: completion.completed,
-    actions: receivedRequests.filter(({ frame }) => commandType(frame) === 'page.execute.request').length,
-    observes: receivedRequests.filter(({ frame }) => commandType(frame) === 'page.observe.request').length,
-    rejected,
-    stale,
-    waitingUser,
-    falseClicks,
-    technicalFailures: rejected + stale + waitingUser,
+    actions: summary.actions,
+    observes: summary.observes,
+    rejected: summary.rejected,
+    stale: summary.stale,
+    waitingUser: summary.waitingUser,
+    falseClicks: summary.falseClicks,
+    technicalFailures: countTechnicalFailures({ ...summary, socketClosed }),
     durationMs: performance.now() - startedAt,
     failureSamples,
     publicTrace,

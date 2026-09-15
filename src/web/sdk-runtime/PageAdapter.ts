@@ -4,6 +4,7 @@ export type PageAdapterSupplement = {
   accessibleName?: string
   role?: string
   affordances?: Affordance[]
+  requiresUserAuthorization?: boolean
 }
 
 export type PageAdapter = {

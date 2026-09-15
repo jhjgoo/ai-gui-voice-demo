@@ -1,4 +1,6 @@
-import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageActionFailureCode, PageActionResult, PageElement, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
+import { createUuid } from './Uuid.js'
+import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageActionBatchResult, PageActionExecution, PageActionFailureCode, PageActionResult, PageElement, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
+import type { HumanHandoffEntry } from '../../shared/runtime-protocol.js'
 import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
 import { DomActionExecutor, type AiActionWindow } from './DomActionExecutor.js'
@@ -8,6 +10,7 @@ type BrowserState = { url: string, title: string, header: string, content: strin
 type HighlightRect = { top: number, left: number, width: number, height: number }
 type ControllerFailureCode = PageActionFailureCode
 type PostActionSettle = () => Promise<void>
+type InitialContentWait = () => Promise<boolean>
 type ControllerResult = {
   success: boolean
   status?: 'rejected' | 'blocked' | 'unsupported'
@@ -17,6 +20,7 @@ type ControllerResult = {
   evidence?: ExecutionEvidence[]
   dispatch?: 'sent' | 'not-sent'
   effect?: 'satisfied' | 'not-observed' | 'not-applicable'
+  execution?: PageActionExecution
 }
 
 export type InteractiveElementSnapshot = {
@@ -28,10 +32,13 @@ export type InteractiveElementSnapshot = {
   value?: unknown
   state?: PageElement['state']
   choices?: PageElement['choices']
+  control?: PageElement['control']
+  optionFor?: string
   type?: string
   parentIndex?: number
   relation?: PageElement['relation']
   unsupportedBoundary?: PageElement['unsupportedBoundary']
+  requiresUserAuthorization?: boolean
   availableActions?: AvailableAction[]
   affordances?: Affordance[]
   scroll?: PageElement['scroll']
@@ -40,9 +47,17 @@ export type InteractiveElementSnapshot = {
 
 export type HighlightResult = { status: 'succeeded' | 'failed' | 'stale', message: string, rect?: HighlightRect }
 
+export type TargetRect = {
+  top: number
+  left: number
+  width: number
+  height: number
+}
+
 export type PageControllerPort = {
   getBrowserState(): Promise<BrowserState>
   getInteractiveElements(): Promise<InteractiveElementSnapshot[]>
+  waitForInitialContent?: InitialContentWait
   getObservedPageMarker?(): Promise<string>
   getObservedElementMarker?(index: number): Promise<string | undefined>
   getPageMarker?(): Promise<string>
@@ -55,23 +70,58 @@ export type PageControllerPort = {
   focusElement?(index: number): Promise<ControllerResult>
   pressKeyElement?(index: number | undefined, key: Extract<RuntimePageAction, { type: 'pressKey' }>['key']): Promise<ControllerResult>
   highlightElement?(index: number): Promise<ControllerResult>
+  getElementRect?(index: number): Promise<TargetRect | undefined>
+  scrollElementIntoView?(index: number): Promise<boolean>
   getElementIndex?(target: EventTarget | null): number | undefined
   getElementDebugInfo?(index: number): Promise<unknown>
+  describeUserInteraction?(target: EventTarget | null): Omit<HumanHandoffEntry, 'eventType'>
   beginPostActionSettle?(): PostActionSettle
+  recordActiveControlHint?(index: number): void
 }
 
 export type UserTakeoverFact = { pageRevision: number, target: { elementId: string, name?: string } }
 
-type SafetyDescriptor = { tag: string, role?: string, accessibleName?: string, value?: string, type?: string }
+type SafetyDescriptor = { tag: string, role?: string, accessibleName?: string, value?: string, type?: string, requiresUserAuthorization?: boolean }
 type IndexedElement = { element: HTMLElement, snapshot: InteractiveElementSnapshot }
 
-const isUnsafeControl = ({ tag, role, accessibleName, value, type }: SafetyDescriptor) =>
+const isUnsafeControl = ({ tag, role, accessibleName, value, type, requiresUserAuthorization }: SafetyDescriptor) =>
   (tag === 'input' && ['file', 'image'].includes(type?.toLowerCase() ?? ''))
   || ((tag === 'button' || tag === 'input') && type?.toLowerCase() === 'submit')
+  || Boolean(requiresUserAuthorization)
+  || Boolean(accessibleName && (['button', 'input'].includes(tag) || role === 'button') && /(?:提交|提\s*交|审批|审\s*批|发送|submit|approve|send)/iu.test(accessibleName))
+
+const requiresAuthorization = (descriptor: SafetyDescriptor) =>
+  Boolean(descriptor.requiresUserAuthorization)
+  || ((descriptor.tag === 'button' || descriptor.tag === 'input') && descriptor.type?.toLowerCase() === 'submit')
+  || Boolean(descriptor.accessibleName && (['button', 'input'].includes(descriptor.tag) || descriptor.role === 'button') && /(?:提交|提\s*交|审批|审\s*批|发送|submit|approve|send)/iu.test(descriptor.accessibleName))
 
 const completePostActionSettle = async (settle: PostActionSettle | undefined): Promise<void> => {
   try { await settle?.() } catch { /* Settlement evidence must not rewrite the dispatch outcome. */ }
 }
+
+const browserTemporalContext = () => {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const localDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(new Date())
+  return { localDate, timeZone }
+}
+
+const settleDocumentAnimations = async (document: Document): Promise<void> => {
+  const view = document.defaultView
+  const getAnimations = document.getAnimations?.bind(document)
+  if (!view || !getAnimations) return
+  const animations = getAnimations().filter((animation) => animation.playState === 'running'
+    && Number.isFinite(animation.effect?.getComputedTiming().endTime))
+  if (!animations.length) return
+  await Promise.race([
+    Promise.allSettled(animations.map((animation) => animation.finished)),
+    new Promise<void>((resolve) => view.setTimeout(resolve, 400)),
+  ])
+}
+
+const INITIAL_CONTENT_MAX_WAIT_MS = 3_000
+const INITIAL_CONTENT_POLL_MS = 100
 
 class SameDocumentController implements PageControllerPort {
   private indexedElements: IndexedElement[] = []
@@ -102,12 +152,28 @@ class SameDocumentController implements PageControllerPort {
   }
 
   async getInteractiveElements(): Promise<InteractiveElementSnapshot[]> {
+    await settleDocumentAnimations(this.document)
     const observation = this.domObservation.observe(this.onDocumentsObserved)
     this.indexedElements = observation.elements
     this.observedPageMarker = observation.pageMarker
     this.observedElementMarkers.clear()
     for (const { snapshot, marker } of observation.elements) this.observedElementMarkers.set(snapshot.index, marker)
     return this.indexedElements.map(({ snapshot }) => snapshot)
+  }
+
+  async waitForInitialContent(): Promise<boolean> {
+    const view = this.document.defaultView
+    const startedAt = Date.now()
+    while (true) {
+      if ((await this.getInteractiveElements()).length > 0) return true
+      const remaining = INITIAL_CONTENT_MAX_WAIT_MS - (Date.now() - startedAt)
+      if (remaining <= 0) return false
+      if (!view) return false
+      await new Promise<void>((resolve) => view.setTimeout(
+        resolve,
+        Math.min(INITIAL_CONTENT_POLL_MS, remaining),
+      ))
+    }
   }
 
   async getObservedPageMarker(): Promise<string> { return this.observedPageMarker }
@@ -129,7 +195,10 @@ class SameDocumentController implements PageControllerPort {
   }
 
   async clickElement(index: number): Promise<ControllerResult> {
-    return this.actionExecutor.click(index)
+    const result = await this.actionExecutor.click(index)
+    if (result.success) this.domObservation.setActiveControl(index)
+    else this.domObservation.clearActiveControl()
+    return result
   }
 
   async inputText(index: number, value: string): Promise<ControllerResult> {
@@ -158,6 +227,20 @@ class SameDocumentController implements PageControllerPort {
     element.scrollIntoView({ block: 'center', inline: 'nearest' })
     const { top, left, width, height } = element.getBoundingClientRect()
     return { success: true, message: 'Field highlighted', rect: { top, left, width, height } }
+  }
+
+  async scrollElementIntoView(index: number): Promise<boolean> {
+    const element = this.elementAt(index)
+    if (!element) return false
+    element.scrollIntoView({ block: 'center', inline: 'nearest' })
+    return true
+  }
+
+  async getElementRect(index: number): Promise<TargetRect | undefined> {
+    const element = this.elementAt(index)
+    if (!element) return undefined
+    const { top, left, width, height } = element.getBoundingClientRect()
+    return { top, left, width, height }
   }
 
   getElementIndex(target: EventTarget | null): number | undefined {
@@ -189,6 +272,25 @@ class SameDocumentController implements PageControllerPort {
     }
   }
 
+  describeUserInteraction(target: EventTarget | null): Omit<HumanHandoffEntry, 'eventType'> {
+    const element = target instanceof Element ? target.closest('input, textarea, select, button, [role], [contenteditable="true"]') as HTMLElement | null : null
+    if (!element || !element.isConnected) return { target: {} }
+    const role = element.getAttribute('role') ?? (element.tagName === 'SELECT' ? 'combobox'
+      : element.tagName === 'TEXTAREA' || element.tagName === 'INPUT' ? 'textbox'
+      : element.tagName === 'BUTTON' ? 'button' : undefined)
+    const name = this.accessibleName(element)
+    const input = element as HTMLInputElement
+    const finalState = element.tagName === 'INPUT' && input.type === 'password' ? '[redacted]'
+      : this.hasValue(element) ? (this.valueFor(element) ? '已填写' : '已清空')
+      : element.getAttribute('aria-selected') === 'true' || element.getAttribute('aria-checked') === 'true' ? '已选中'
+      : element.getAttribute('aria-expanded') === 'true' ? '已展开'
+      : undefined
+    return {
+      target: { ...(name ? { name } : {}), ...(role ? { role } : {}) },
+      ...(finalState ? { finalState } : {}),
+    }
+  }
+
   beginPostActionSettle(): PostActionSettle {
     const view = this.document.defaultView
     const Observer = view?.MutationObserver
@@ -209,10 +311,11 @@ class SameDocumentController implements PageControllerPort {
     let settlement: Promise<void> | undefined
     return () => settlement ??= (async () => {
       const quietWindowMs = 150
-      const maxSettleMs = 750
+      const maxSettleMs = 400
       const startedAt = view.performance.now()
       try {
         await Promise.resolve()
+        await new Promise<void>((resolve) => view.requestAnimationFrame(() => view.requestAnimationFrame(() => resolve())))
         while (lastMutationAt !== undefined) {
           const now = view.performance.now()
           const quietRemaining = quietWindowMs - (now - lastMutationAt)
@@ -282,7 +385,7 @@ class SameDocumentController implements PageControllerPort {
 }
 
 export class PageRuntime {
-  private readonly runtimeId = crypto.randomUUID()
+  private readonly runtimeId = createUuid()
   private readonly documentId = `document-${this.runtimeId}`
   private pageRevision = 0
   private observationId = ''
@@ -293,6 +396,7 @@ export class PageRuntime {
   private readonly documentIdByElementId = new Map<string, string>()
   private readonly elementByControllerIndex = new Map<number, PageElement>()
   private readonly safetyByElementId = new Map<string, SafetyDescriptor>()
+  private readonly pendingAuthorizations = new Map<string, { action: RuntimePageAction, pageRevision: number, expiresAt: number }>()
   private readonly markerByElementId = new Map<string, string | undefined>()
   private readonly identityByElementId = new Map<string, string>()
   private readonly elementByIdentity = new Map<string, PageElement>()
@@ -301,6 +405,8 @@ export class PageRuntime {
   private readonly scrollOffsetsByControllerIndex = new Map<number, { x: number, y: number }>()
   private pageMarker: string | undefined
   private latestObservation: PageObservation | undefined
+  private readinessUrl: string | undefined
+  private latestObservationWasLoading = false
 
   constructor(
     private readonly controller: PageControllerPort,
@@ -310,8 +416,23 @@ export class PageRuntime {
   ) {}
 
   async observe(): Promise<PageObservation> {
-    const [state, snapshots] = await Promise.all([this.controller.getBrowserState(), this.controller.getInteractiveElements()])
+    let [state, snapshots] = await Promise.all([this.controller.getBrowserState(), this.controller.getInteractiveElements()])
+    let observationState: PageObservation['state'] = 'ready'
+    const shouldWaitForInitialContent = !snapshots.length
+      && (this.readinessUrl !== state.url || this.latestObservationWasLoading)
+    if (shouldWaitForInitialContent) {
+      const hasInitialContent = await this.controller.waitForInitialContent?.()
+      if (hasInitialContent !== undefined) {
+        ;[state, snapshots] = await Promise.all([this.controller.getBrowserState(), this.controller.getInteractiveElements()])
+        observationState = hasInitialContent || snapshots.length > 0 ? 'ready' : 'loading'
+      }
+    }
+    this.readinessUrl = state.url
+    this.latestObservationWasLoading = observationState === 'loading'
     this.pageRevision += 1
+    for (const [authorizationId, pending] of this.pendingAuthorizations) {
+      if (pending.pageRevision !== this.pageRevision) this.pendingAuthorizations.delete(authorizationId)
+    }
     this.observationId = `observation-${this.pageRevision}`
     this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.elementByIdentity.clear(); this.identityByElementId.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.scrollOffsetsByControllerIndex.clear(); this.scrollOffsetsByIdentity.clear()
     this.pageMarker = this.controller.getObservedPageMarker
@@ -332,7 +453,8 @@ export class PageRuntime {
       this.documentIdByElementId.set(elementId, documentId)
       this.nameByElementId.set(elementId, snapshot.accessibleName)
       this.actionsByElementId.set(elementId, this.actionsForSnapshot(snapshot))
-      this.safetyByElementId.set(elementId, { tag: snapshot.tagName.toLowerCase(), role: snapshot.role, accessibleName: snapshot.accessibleName, value: typeof snapshot.value === 'string' ? snapshot.value : undefined, type: snapshot.type })
+      const safety = { tag: snapshot.tagName.toLowerCase(), role: snapshot.role, accessibleName: snapshot.accessibleName, value: typeof snapshot.value === 'string' ? snapshot.value : undefined, type: snapshot.type, requiresUserAuthorization: snapshot.requiresUserAuthorization }
+      this.safetyByElementId.set(elementId, safety)
       const marker = this.controller.getObservedElementMarker
         ? await this.controller.getObservedElementMarker(snapshot.index)
         : await this.controller.getElementMarker?.(snapshot.index)
@@ -342,7 +464,9 @@ export class PageRuntime {
       return { handle, snapshot, identity }
     }))
     const handlesByIndex = new Map(records.map(({ handle, snapshot }) => [snapshot.index, handle]))
-    const elements = records.map(({ handle, snapshot }) => ({
+    const elements = records.map(({ handle, snapshot }) => {
+      const safety = { tag: snapshot.tagName.toLowerCase(), role: snapshot.role, accessibleName: snapshot.accessibleName, value: typeof snapshot.value === 'string' ? snapshot.value : undefined, type: snapshot.type, requiresUserAuthorization: snapshot.requiresUserAuthorization }
+      return ({
       handle,
       tagName: snapshot.tagName,
       role: snapshot.role ?? snapshot.tagName.toLowerCase(),
@@ -351,20 +475,24 @@ export class PageRuntime {
         ? { parentHandle: handlesByIndex.get(snapshot.parentIndex), relation: snapshot.relation ?? 'contains' as const }
         : {}),
       ...(snapshot.unsupportedBoundary ? { unsupportedBoundary: snapshot.unsupportedBoundary } : {}),
+      ...(requiresAuthorization(safety) ? { requiresUserAuthorization: true } : {}),
       ...(snapshot.value !== undefined ? { value: snapshot.value } : {}),
       ...(snapshot.state ? { state: snapshot.state } : {}),
       affordances: this.affordancesForSnapshot(snapshot),
       availableActions: this.actionsForSnapshot(snapshot),
       ...(snapshot.scroll ? { scroll: snapshot.scroll } : {}),
       ...(snapshot.choices ? { choices: snapshot.choices } : {}),
-    }))
+      ...(snapshot.control ? { control: snapshot.control } : {}),
+      ...(snapshot.optionFor ? { optionFor: snapshot.optionFor } : {}),
+      })
+    })
     for (let index = 0; index < records.length; index += 1) {
       this.elementByControllerIndex.set(records[index]!.snapshot.index, elements[index]!)
       this.elementByIdentity.set(records[index]!.identity, elements[index]!)
       const offset = records[index]!.snapshot.scrollOffset
       if (offset) this.scrollOffsetsByIdentity.set(records[index]!.identity, offset)
     }
-    const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title }, state: 'ready' as const, content: [state.header, state.content, state.footer].filter(Boolean).join('\n'), elements, validationErrors: [] }
+    const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title, temporalContext: browserTemporalContext() }, state: observationState, content: [state.header, state.content, state.footer].filter(Boolean).join('\n'), elements, validationErrors: [] }
     this.latestObservation = observation
     this.logger.debug('page.observe', { observation })
     return observation
@@ -382,7 +510,30 @@ export class PageRuntime {
     return planned.result ?? this.executeCore(action)
   }
 
-  private async executeCore(action: RuntimePageAction): Promise<PageActionResult> {
+  async executeAuthorized(action: RuntimePageAction, authorizationId: string): Promise<PageActionResult> {
+    return this.executeCore(action, { authorizationId })
+  }
+
+  async executeBatch(actions: RuntimePageAction[]): Promise<PageActionBatchResult> {
+    const results: PageActionResult[] = []
+    for (const action of actions) {
+      const result = await this.executeCore(action, { observeAfter: false })
+      results.push(result)
+      if (result.status !== 'succeeded' || result.dispatch !== 'sent') break
+    }
+    const observation = await this.observe()
+    const normalizedResults = results.map((result) => result.status === 'succeeded' ? { ...result, observation } : result)
+    const allSucceeded = normalizedResults.length === actions.length
+      && normalizedResults.every((result) => result.status === 'succeeded')
+    return {
+      status: allSucceeded ? 'succeeded' : normalizedResults.length > 0 ? 'partial' : 'failed',
+      results: normalizedResults,
+      observation,
+      ...(allSucceeded ? {} : { stoppedAt: normalizedResults.length }),
+    }
+  }
+
+  private async executeCore(action: RuntimePageAction, options: { observeAfter?: boolean, authorizationId?: string } = {}): Promise<PageActionResult> {
     const target = action.target
     const effectTarget = action.expectedEffect && 'target' in action.expectedEffect ? action.expectedEffect.target : undefined
     const effectIdentity = effectTarget ? this.identityByElementId.get(effectTarget.elementId) : undefined
@@ -397,8 +548,31 @@ export class PageRuntime {
     if (target && !this.actionsByElementId.get(target.elementId)?.includes(action.type)) {
       return this.logExecution(action, await this.rejectedResult('Element does not support this action', this.unsupportedActionCode(action.type, target.elementId), [{ kind: 'preflight-rejected' }]), evidence)
     }
-    if (action.type === 'click' && isUnsafeControl(this.safetyByElementId.get(action.target.elementId) ?? { tag: '' })) {
+    const safety = action.target ? this.safetyByElementId.get(action.target.elementId) ?? { tag: '' } : { tag: '' }
+    const pending = options.authorizationId ? this.pendingAuthorizations.get(options.authorizationId) : undefined
+    if (options.authorizationId && (!pending || pending.expiresAt < Date.now() || pending.pageRevision !== this.pageRevision
+      || JSON.stringify(pending.action) !== JSON.stringify(action))) {
+      return this.logExecution(action, await this.rejectedResult('Authorization is invalid or expired', 'TRUSTED_ACTIVATION_REQUIRED', [{ kind: 'preflight-rejected' }]), evidence)
+    }
+    const activationAction = action.type === 'click' || action.type === 'pressKey' && Boolean(action.target)
+    if (activationAction && isUnsafeControl(safety) && !(options.authorizationId && pending && requiresAuthorization(safety))) {
+      if (requiresAuthorization(safety)) {
+        const authorizationId = createUuid()
+        this.pendingAuthorizations.set(authorizationId, { action, pageRevision: this.pageRevision, expiresAt: Date.now() + 120_000 })
+        return this.logExecution(action, await this.authorizationResult(action as Extract<RuntimePageAction, { type: 'click' | 'pressKey' }>, authorizationId, safety), evidence)
+      }
       return this.logExecution(action, await this.observedResult('blocked', 'This action requires a user to complete it', [{ kind: 'user-takeover' }], { code: 'TRUSTED_ACTIVATION_REQUIRED' }), evidence)
+    }
+    if (options.authorizationId) this.pendingAuthorizations.delete(options.authorizationId)
+    if (this.alreadySatisfied(action, effectIdentity)) {
+      return this.logExecution(action, {
+        status: 'succeeded',
+        message: 'Current page already satisfies this action',
+        observation: this.latestObservation!,
+        dispatch: 'not-sent',
+        effect: 'satisfied',
+        evidence: [{ kind: 'already-satisfied' }],
+      }, evidence)
     }
     let settle: PostActionSettle | undefined
     try {
@@ -424,7 +598,7 @@ export class PageRuntime {
           : await this.observedResult('unsupported', result.message, [{ kind: 'unsupported-boundary' }], { code: 'DOCUMENT_UNAVAILABLE' })
         return this.logExecution(action, pageResult, evidence)
       }
-      const observation = await this.observe()
+      const observation = options.observeAfter === false ? this.latestObservation! : await this.observe()
       const observeEndedAt = timingStart === undefined ? undefined : performance.now()
       const effect = action.expectedEffect
         ? this.expectedEffectSatisfied(action, effectIdentity, previousScrollOffsets)
@@ -446,6 +620,7 @@ export class PageRuntime {
         status: 'succeeded', message: result.message || 'Action completed', observation,
         dispatch: 'sent',
         effect: effect ?? 'not-applicable',
+        execution: result.execution,
         evidence: result.evidence ?? [{ kind: 'event-dispatched' }],
       }, evidence, timing)
     } catch (error) {
@@ -460,11 +635,16 @@ export class PageRuntime {
   }
 
   invalidateForUserTakeover(target: EventTarget | null = null): UserTakeoverFact {
+    this.pendingAuthorizations.clear()
     const index = this.controller.getElementIndex?.(target)
     const elementId = index === undefined ? undefined : [...this.indexByElementId.entries()].find(([, value]) => value === index)?.[0]
     const name = elementId ? this.nameByElementId.get(elementId) : undefined
     this.pageRevision += 1; this.observationId = ''; this.indexByElementId.clear(); this.nameByElementId.clear(); this.actionsByElementId.clear(); this.documentIdByElementId.clear(); this.elementByControllerIndex.clear(); this.elementByIdentity.clear(); this.identityByElementId.clear(); this.safetyByElementId.clear(); this.markerByElementId.clear(); this.boundaryByElementId.clear(); this.pageMarker = undefined; this.latestObservation = undefined
-    return { pageRevision: this.pageRevision, target: { elementId: elementId ?? `takeover-${crypto.randomUUID()}`, ...(name ? { name } : {}) } }
+    return { pageRevision: this.pageRevision, target: { elementId: elementId ?? `takeover-${createUuid()}`, ...(name ? { name } : {}) } }
+  }
+
+  describeUserInteraction(target: EventTarget | null): Omit<HumanHandoffEntry, 'eventType'> {
+    return this.controller.describeUserInteraction?.(target) ?? { target: {} }
   }
 
   async highlight(target: ElementHandle): Promise<HighlightResult> {
@@ -473,6 +653,27 @@ export class PageRuntime {
       const result = await this.controller.highlightElement?.(this.indexByElementId.get(target.elementId)!) ?? { success: false, message: 'Element cannot be highlighted' }
       return { status: result.success ? 'succeeded' : 'failed', message: result.message, ...(result.rect ? { rect: result.rect } : {}) }
     } catch (error) { return { status: 'failed', message: error instanceof Error ? error.message : 'Element cannot be highlighted' } }
+  }
+
+  async getTargetRect(
+    target: ElementHandle,
+    { scrollIntoView = true }: { scrollIntoView?: boolean } = {},
+  ): Promise<HighlightResult> {
+    if (!await this.isCurrent(target)) return { status: 'stale', message: 'Element handle is no longer current' }
+    const index = this.indexByElementId.get(target.elementId)
+    if (index === undefined) return { status: 'stale', message: 'Element handle is no longer current' }
+    try {
+      if (scrollIntoView && !(await this.controller.scrollElementIntoView?.(index))) {
+        return { status: 'failed', message: 'Element cannot be scrolled into view' }
+      }
+      const rect = await this.controller.getElementRect?.(index)
+      if (!rect || rect.width <= 0 || rect.height <= 0) {
+        return { status: 'failed', message: 'Element has no visible geometry' }
+      }
+      return { status: 'succeeded', message: 'Target geometry resolved', rect }
+    } catch (error) {
+      return { status: 'failed', message: error instanceof Error ? error.message : 'Element geometry cannot be resolved' }
+    }
   }
 
   private async isCurrent(target: ElementHandle | undefined): Promise<boolean> {
@@ -518,6 +719,28 @@ export class PageRuntime {
       ...(status !== 'stale' && failure ? { failure } : {}),
     }
   }
+
+  private async authorizationResult(action: Extract<RuntimePageAction, { type: 'click' | 'pressKey' }>, authorizationId: string, descriptor: SafetyDescriptor): Promise<PageActionResult> {
+    return {
+      status: 'authorization_required',
+      message: 'This action requires explicit user authorization',
+      dispatch: 'not-sent',
+      effect: 'not-applicable',
+      failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+      authorization: {
+        authorizationId,
+        target: {
+          elementId: action.target!.elementId,
+          ...(descriptor.accessibleName ? { accessibleName: descriptor.accessibleName } : {}),
+          ...(descriptor.role ? { role: descriptor.role } : {}),
+        },
+        actionType: action.type,
+        pageRevision: this.pageRevision,
+      },
+      evidence: [{ kind: 'user-takeover' }],
+      observation: this.latestObservation!,
+    }
+  }
   private async rejectedResult(message: string, code: ControllerFailureCode, evidence: ExecutionEvidence[] = [{ kind: 'preflight-rejected' }]): Promise<PageActionResult> {
     return { status: 'rejected', message, failure: { code }, dispatch: 'not-sent', effect: 'not-applicable', evidence, observation: await this.observe() }
   }
@@ -561,6 +784,16 @@ export class PageRuntime {
     if (effect.kind === 'value') return element.value === effect.equals
     return element.state?.[effect.key] === effect.equals
   }
+  private alreadySatisfied(action: RuntimePageAction, effectIdentity: string | undefined): boolean {
+    if (action.type === 'input' || action.type === 'select') {
+      const element = this.elementByIdentity.get(this.identityByElementId.get(action.target.elementId) ?? '')
+      if (element?.value === action.value) return true
+      return false
+    }
+    return action.expectedEffect?.kind !== 'scroll'
+      && action.expectedEffect !== undefined
+      && this.expectedEffectSatisfied(action, effectIdentity, new Map())
+  }
   private dispatch(action: RuntimePageAction): Promise<ControllerResult> {
     switch (action.type) {
       case 'click': return this.controller.clickElement(this.indexByElementId.get(action.target.elementId)!)
@@ -589,6 +822,14 @@ export class PageRuntime {
     timing?: { dispatchMs: number, settleMs: number, observeMs: number, effectCheckMs: number, totalMs: number },
   ): PageActionResult {
     const details = { action, evidence, result, ...(timing ? { timing } : {}) }
+    const execution = 'execution' in result ? result.execution : undefined
+    this.logger.debug(`page.execute.strategy.${execution?.strategy ?? 'primary'}`, {
+      action,
+      execution,
+      dispatch: 'dispatch' in result ? result.dispatch : undefined,
+      verification: 'effect' in result ? result.effect : undefined,
+      ...(timing ? { timing } : {}),
+    })
     if (result.status === 'succeeded') this.logger.debug('page.execute.succeeded', details)
     else this.logger.error(`page.execute.${result.status}`, details)
     return result

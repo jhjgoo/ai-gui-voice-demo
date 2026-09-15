@@ -4,10 +4,22 @@ import {
   runtimeMessageSchema,
   sdkToCoreMessageSchema,
 } from '../src/shared/runtime-protocol.js'
+import { pageActionResultSchema } from '../src/shared/page-protocol.js'
 
 const envelope = {
   protocolVersion: 3,
   messageId: 'message-1',
+}
+
+const pageObservation = {
+  page: {
+    runtimeId: 'runtime-1', documentId: 'document-1', observationId: 'observation-1',
+    pageRevision: 0, url: 'https://example.test/', title: 'Example',
+  },
+  state: 'ready' as const,
+  content: '',
+  elements: [],
+  validationErrors: [],
 }
 
 it('accepts V3 page.register with only a page ID', () => {
@@ -32,6 +44,7 @@ it('accepts both V3 run.start variants', () => {
     ...envelope,
     messageId: 'agent-start',
     type: 'run.start',
+    workspaceId: 'workspace-1',
     mode: 'agent',
     taskInput: 'Fill in the report',
     model: 'deepseek-v4-pro',
@@ -42,9 +55,194 @@ it('accepts both V3 run.start variants', () => {
     ...envelope,
     messageId: 'scripted-start',
     type: 'run.start',
+    workspaceId: 'workspace-1',
     mode: 'scripted',
     runRef: 'expense-demo-001',
   })).toMatchObject({ type: 'run.start', mode: 'scripted' })
+})
+
+it('requires a workspace for every run and accepts explicit run controls', () => {
+  expect(() => sdkToCoreMessageSchema.parse({
+    ...envelope,
+    type: 'run.start',
+    mode: 'agent',
+    taskInput: 'Fill in the report',
+    model: 'deepseek-v4-pro',
+    thinking: true,
+  })).toThrow()
+
+  expect(runtimeMessageSchema.parse({
+    ...envelope,
+    type: 'task.pause',
+    sessionId: 'session-1',
+  })).toMatchObject({ type: 'task.pause' })
+  expect(runtimeMessageSchema.parse({
+    ...envelope,
+    type: 'task.cancel',
+    sessionId: 'session-1',
+  })).toMatchObject({ type: 'task.cancel' })
+  expect(coreToSdkMessageSchema.parse({
+    ...envelope,
+    type: 'task.status',
+    sessionId: 'session-1',
+    status: 'cancelled',
+  })).toMatchObject({ type: 'task.status', status: 'cancelled' })
+})
+
+it('accepts a bounded human handoff only on task.resume', () => {
+  expect(runtimeMessageSchema.parse({
+    ...envelope,
+    type: 'task.resume',
+    sessionId: 'session-1',
+    handoff: {
+      entries: [{
+        eventType: 'change',
+        target: { name: '出发地', role: 'combobox' },
+        finalState: '已选择 北京',
+      }],
+    },
+  })).toMatchObject({
+    type: 'task.resume',
+    handoff: { entries: [{ target: { role: 'combobox' } }] },
+  })
+
+  expect(() => runtimeMessageSchema.parse({
+    ...envelope,
+    messageId: 'overlong-handoff',
+    type: 'task.resume',
+    sessionId: 'session-1',
+    handoff: { entries: Array.from({ length: 21 }, () => ({ eventType: 'input', target: {} })) },
+  })).toThrow()
+})
+
+it('accepts explicit Agent question and answer messages', () => {
+  expect(coreToSdkMessageSchema.parse({
+    ...envelope,
+    type: 'user.question',
+    sessionId: 'session-1',
+    questionId: 'amounts',
+    question: '请补充金额',
+    options: [{ id: 'done', label: '我已填写' }],
+    allowFreeText: true,
+  })).toMatchObject({ type: 'user.question', questionId: 'amounts' })
+
+  expect(sdkToCoreMessageSchema.parse({
+    ...envelope,
+    type: 'user.answer',
+    sessionId: 'session-1',
+    questionId: 'amounts',
+    value: '高铁 268，餐饮 186',
+    source: 'free_text',
+  })).toMatchObject({ type: 'user.answer', source: 'free_text' })
+
+  expect(sdkToCoreMessageSchema.parse({
+    ...envelope,
+    type: 'user.answer', sessionId: 'session-1', questionId: 'authorize-auth-1',
+    value: '允许执行一次', source: 'option', optionId: 'authorize',
+  })).toMatchObject({ type: 'user.answer', optionId: 'authorize' })
+})
+
+it('accepts an anchored question with business option metadata', () => {
+  expect(coreToSdkMessageSchema.parse({
+    ...envelope,
+    messageId: 'question-anchor',
+    type: 'user.question',
+    sessionId: 'session-1',
+    questionId: 'project',
+    question: '这笔差旅费应归属哪个项目？',
+    options: [{
+      id: 'shanghai',
+      label: '上海客户交流',
+      description: '客户、城市和费用类型与最近 3 笔一致',
+      recommended: true,
+    }],
+    allowFreeText: true,
+    purpose: 'input',
+    target: {
+      documentId: 'document-1',
+      observationId: 'observation-1',
+      pageRevision: 2,
+      elementId: 'project',
+    },
+  })).toMatchObject({
+    type: 'user.question',
+    options: [{
+      id: 'shanghai',
+      recommended: true,
+      description: '客户、城市和费用类型与最近 3 笔一致',
+    }],
+    target: {
+      elementId: 'project',
+      pageRevision: 2,
+    },
+  })
+})
+
+it('rejects an invalid anchored question target', () => {
+  expect(() => coreToSdkMessageSchema.parse({
+    ...envelope,
+    messageId: 'question-invalid-anchor',
+    type: 'user.question',
+    sessionId: 'session-1',
+    questionId: 'project',
+    question: '这笔差旅费应归属哪个项目？',
+    options: [],
+    allowFreeText: true,
+    target: {
+      documentId: 'document-1',
+      observationId: 'observation-1',
+      pageRevision: -1,
+      elementId: 'project',
+    },
+  })).toThrow()
+})
+
+it('keeps a dispatched unconfirmed fallback as a succeeded action', () => {
+  expect(pageActionResultSchema.parse({
+    status: 'succeeded',
+    message: 'Fallback click was dispatched',
+    dispatch: 'sent',
+    effect: 'not-observed',
+    execution: { strategy: 'fallback', attempts: 2 },
+    evidence: [{ kind: 'event-dispatched' }],
+    observation: pageObservation,
+  })).toMatchObject({
+    status: 'succeeded',
+    execution: { strategy: 'fallback', attempts: 2 },
+  })
+})
+
+it('accepts an authorization-required result and an authorized execute command', () => {
+  expect(pageActionResultSchema.parse({
+    status: 'authorization_required',
+    message: '需要用户授权',
+    dispatch: 'not-sent',
+    effect: 'not-applicable',
+    failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+    authorization: {
+      authorizationId: 'auth-1',
+      target: { elementId: 'handle-1', accessibleName: '提交' },
+      actionType: 'click',
+      pageRevision: 3,
+    },
+    evidence: [{ kind: 'user-takeover' }],
+    observation: pageObservation,
+  })).toMatchObject({ status: 'authorization_required' })
+
+  expect(coreToSdkMessageSchema.parse({
+    ...envelope,
+    type: 'tool.request',
+    sessionId: 'session-1', pageId: 'page-1', requestId: 'request-auth', pageRevision: 3,
+    payload: {
+      command: {
+        type: 'page.execute.authorized.request',
+        payload: {
+          action: { type: 'click', target: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 3, elementId: 'handle-1' } },
+          authorizationId: 'auth-1',
+        },
+      },
+    },
+  })).toMatchObject({ type: 'tool.request' })
 })
 
 it('uses generic V3 page tool contracts', () => {

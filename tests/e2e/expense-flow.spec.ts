@@ -2,16 +2,20 @@ import { expect, test } from '@playwright/test'
 
 test.use({ channel: process.env.PLAYWRIGHT_CHANNEL })
 
-test('makes the test AgentCore health endpoint available to the iframe origin', async ({ page }) => {
-  await page.goto('/')
-  await expect.poll(() => page.evaluate(async () => {
-    const response = await fetch('http://127.0.0.1:8000/health')
-    return response.status
-  })).toBe(204)
+const agentCoreUrl = process.env.PLAYWRIGHT_AGENT_CORE_URL!
+const webOrigin = process.env.PLAYWRIGHT_WEB_ORIGIN!
+
+test('makes the AgentCore health endpoint available to the iframe origin', async ({ page }) => {
+  await page.goto('/harness')
+  await expect.poll(async () => page.evaluate(async (coreUrl) => {
+    const response = await fetch(`${coreUrl}/health`)
+    const body: unknown = await response.json()
+    return { status: response.status, isValid: typeof body === 'object' && body !== null && 'agentAvailable' in body }
+  }, agentCoreUrl)).toEqual({ status: 200, isValid: true })
 })
 
 test('relays a same-origin iframe observation request to the host runtime', async ({ page }) => {
-  await page.goto('/?bridge-test=1')
+  await page.goto('/harness?bridge-test=1')
 
   const frame = page.frameLocator('iframe[title="AI 协作"]')
   const hostRequestCount = page.getByTestId('test-host-runtime-request-count')
@@ -43,11 +47,21 @@ test('relays a same-origin iframe observation request to the host runtime', asyn
 
 test('stops before submission after filling the confirmed session through the real tool bridge', async ({ page }) => {
   test.setTimeout(30_000)
-  await page.goto('/')
+  await page.goto('/harness')
 
   const frame = page.frameLocator('iframe[title="AI 协作"]')
   await expect(frame.getByText('AgentCore 已连接').first()).toBeVisible()
-  await frame.getByRole('button', { name: '开始填写' }).click()
+  const [runRequest] = await Promise.all([
+    page.waitForRequest((request) => request.method() === 'POST'
+      && request.url() === `${agentCoreUrl}/api/sessions/demo-expense-001/runs`),
+    frame.getByRole('button', { name: '开始填写' }).click(),
+  ])
+  const runRequestBody = JSON.parse(runRequest.postData() ?? '{}')
+  expect(runRequestBody.options).toEqual({
+    mode: 'scripted',
+    model: 'deepseek-v4-pro',
+    thinking: false,
+  })
 
   await expect(frame.locator('body')).toContainText('task.ready_for_submit', { timeout: 30_000 })
   await expect(page.getByLabel('报销标题')).toHaveValue('上海客户交流差旅报销')
@@ -61,18 +75,85 @@ test('stops before submission after filling the confirmed session through the re
   await expect(frame.getByText('tool.request: page.observe.request').first()).toBeVisible()
   await expect(frame.getByText('tool.result: page.execute.result').first()).toBeVisible()
   await expect(frame.getByText('task.ready_for_submit')).toBeVisible()
-  await expect(frame.getByText('提交操作已拦截，等待用户提交')).toBeVisible()
   await expect(page.getByText('已提交报销单')).toHaveCount(0)
 })
 
-test('keeps a full-screen detail modal in the same document on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/')
-  await page.getByRole('button', { name: '添加费用明细' }).click()
+test('sends Agent-mode options without contacting a model provider', async ({ page }) => {
+  await page.route(`${agentCoreUrl}/health`, async (route) => {
+    await route.fulfill({ json: { agentAvailable: true } })
+  })
+  let requestBody: unknown
+  await page.route(`${agentCoreUrl}/api/sessions/demo-expense-001/runs`, async (route) => {
+    requestBody = route.request().postDataJSON()
+    await route.fulfill({ status: 500, json: { message: 'controlled Agent failure' } })
+  })
+  await page.goto('/harness')
 
-  await expect(page.getByRole('dialog', { name: '费用明细' })).toBeVisible()
-  await expect(page).toHaveURL('http://127.0.0.1:5173/')
-  await page.getByLabel('说明').fill('高铁票')
-  await page.getByRole('button', { name: '保存明细' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const frame = page.frameLocator('iframe[title="AI 协作"]')
+  await expect(frame.getByText('AgentCore 已连接').first()).toBeVisible()
+  await frame.getByLabel('执行模式').selectOption('agent')
+  await frame.getByLabel('模型').selectOption('deepseek-v4-flash')
+  await frame.getByLabel('启用思考').check()
+  await frame.getByRole('button', { name: '开始填写' }).click()
+
+  await expect(frame.getByText('task.failed: 无法启动 AgentCore 执行')).toBeVisible()
+  expect(requestBody).toMatchObject({ options: {
+    mode: 'agent',
+    model: 'deepseek-v4-flash',
+    thinking: true,
+  } })
+  await expect(frame.getByLabel('执行模式')).toHaveValue('agent')
+  await expect(frame.getByLabel('模型')).toHaveValue('deepseek-v4-flash')
+  await expect(frame.getByLabel('启用思考')).toBeChecked()
+})
+
+test('disables Agent mode when AgentCore declares no model provider', async ({ page }) => {
+  await page.route(`${agentCoreUrl}/health`, async (route) => {
+    await route.fulfill({ json: { agentAvailable: false } })
+  })
+  await page.goto('/harness')
+
+  const frame = page.frameLocator('iframe[title="AI 协作"]')
+  await expect(frame.getByText('AgentCore 已连接').first()).toBeVisible()
+  await expect(frame.locator('option[value="agent"]')).toHaveAttribute('disabled', '')
+})
+
+test('retains Agent controls when a scripted run fails to start', async ({ page }) => {
+  await page.route(`${agentCoreUrl}/health`, async (route) => {
+    await route.fulfill({ json: { agentAvailable: true } })
+  })
+  await page.route(`${agentCoreUrl}/api/sessions/demo-expense-001/runs`, async (route) => {
+    await route.fulfill({ status: 500, json: { message: 'simulated start failure' } })
+  })
+  await page.goto('/harness')
+
+  const frame = page.frameLocator('iframe[title="AI 协作"]')
+  await expect(frame.getByText('AgentCore 已连接').first()).toBeVisible()
+  await frame.getByLabel('执行模式').selectOption('agent')
+  await frame.getByLabel('模型').selectOption('deepseek-v4-flash')
+  await frame.getByLabel('启用思考').check()
+  await frame.getByLabel('执行模式').selectOption('scripted')
+  await frame.getByRole('button', { name: '开始填写' }).click()
+
+  await expect(frame.getByText(/task.failed: 无法启动 AgentCore 执行/)).toBeVisible()
+  await frame.getByLabel('执行模式').selectOption('agent')
+  await expect(frame.getByLabel('模型')).toHaveValue('deepseek-v4-flash')
+  await expect(frame.getByLabel('启用思考')).toBeChecked()
+})
+
+test('fills mobile detail modals through the AgentCore tool bridge', async ({ page }) => {
+  test.setTimeout(30_000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/harness')
+
+  const frame = page.frameLocator('iframe[title="AI 协作"]')
+  await expect(frame.getByText('AgentCore 已连接').first()).toBeVisible()
+  await expect(frame.getByLabel('执行模式')).toHaveValue('scripted')
+  await frame.getByRole('button', { name: '开始填写' }).click()
+
+  await expect(frame.locator('body')).toContainText('task.ready_for_submit', { timeout: 30_000 })
+  await expect(page).toHaveURL(`${webOrigin}/harness`)
+  await expect(page.getByText('交通费 · 2026-08-12 · 268 · 高铁票')).toBeVisible()
+  await expect(page.getByText('餐饮费 · 2026-08-13 · 186 · 客户工作餐')).toBeVisible()
+  await expect(page.getByText('已提交报销单')).toHaveCount(0)
 })

@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest'
-import { consumeSseEvent } from '../src/web/agent-ui/AgentPanel.js'
+import { consumeSseEvent, defaultRunOptions } from '../src/web/m1-harness/AgentPanel.js'
+
+it('uses scripted DeepSeek Pro without thinking as the default per-run options', () => {
+  expect(defaultRunOptions).toEqual({
+    mode: 'scripted',
+    model: 'deepseek-v4-pro',
+    thinking: false,
+  })
+})
 
 it('rejects another session tool SSE event without forwarding it to the panel', () => {
   const event = {

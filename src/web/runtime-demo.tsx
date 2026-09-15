@@ -1,14 +1,24 @@
 import { createRoot } from 'react-dom/client'
 import { ExpenseForm } from './host-form/ExpenseForm'
+import { readFixtureOptions } from './fixture-options.js'
 import demoFormSession from '../../fixtures/form-session.json'
 
 const demoTaskInput = '填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。'
 
 document.title = '书签 Runtime 验收'
 
-const parameters = new URLSearchParams(location.search)
-const fixture = parameters.get('fixture') === 'baseline' ? 'baseline' : 'adversarial'
-const adapter = parameters.get('adapter') === 'demo' ? 'demo' : 'off'
+const { fixture, adapter, logLevel } = readFixtureOptions(location.search)
+const defaultFormSession = fixture === 'adversarial'
+  ? {
+      ...demoFormSession,
+      travel: {
+        itineraries: [{ departure: '上海', destination: '杭州', startsOn: '2026-08-12' }],
+        paymentAccount: '招商银行（1234）',
+        linkedRequest: '差旅申请：上海客户交流',
+        loanOffset: 200,
+      },
+    }
+  : demoFormSession
 
 let runtimeHandle: { destroy(): void } | undefined
 
@@ -31,7 +41,8 @@ void loadRuntime()
     if (!runtime) throw new Error('AI Runtime 加载失败')
     runtimeHandle = runtime.init({
       gatewayUrl: gatewayUrl(),
-      defaults: { formSession: JSON.stringify(demoFormSession, null, 2), taskInput: demoTaskInput },
+      defaults: { formSession: JSON.stringify(defaultFormSession, null, 2), taskInput: demoTaskInput },
+      ...(logLevel ? { logLevel } : {}),
       ...(adapter === 'demo' ? {
         platformAdapter: {
           load: () => import('./demo-adapter/DemoPageAdapter.js').then(({ loadDemoPageAdapter }) => loadDemoPageAdapter(document)),

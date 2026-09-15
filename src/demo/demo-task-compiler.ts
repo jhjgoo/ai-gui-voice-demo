@@ -1,5 +1,6 @@
 import type { FormSession } from './maycur-form-session.js'
 import type { PageIntent } from './page-intent.js'
+import type { TravelExpenseSession } from './travel-expense-session.js'
 
 const valueFor = (fields: FormSession['fields'], fieldCode: string): string => {
   const value = fields.find((field) => field.fieldCode === fieldCode)?.value
@@ -7,7 +8,7 @@ const valueFor = (fields: FormSession['fields'], fieldCode: string): string => {
   return String(value)
 }
 
-export function compileDemoTask(session: FormSession): PageIntent[] {
+export function compileDemoTask(session: TravelExpenseSession): PageIntent[] {
   const details = session.subforms.find(({ subformCode }) => subformCode === 'expense_details')?.rows ?? []
   if (session.fields.length === 0 && details.length === 0) return []
   const intents: PageIntent[] = [
@@ -17,6 +18,25 @@ export function compileDemoTask(session: FormSession): PageIntent[] {
     { kind: 'choose', label: '项目', value: valueFor(session.fields, 'project') },
     { kind: 'choose', label: '币种', value: valueFor(session.fields, 'currency') },
   ]
+  if (session.travel) {
+    for (const itinerary of session.travel.itineraries) {
+      intents.push(
+        { kind: 'activate', label: '行程信息' },
+        { kind: 'activate', label: '添加行程' },
+        { kind: 'set-field', label: '出发地', value: itinerary.departure },
+        { kind: 'set-field', label: '目的地', value: itinerary.destination },
+        { kind: 'set-field', label: '开始日期', value: itinerary.startsOn },
+        { kind: 'activate', label: '保存行程' },
+      )
+    }
+    intents.push(
+      { kind: 'activate', label: '收款与关联' },
+      { kind: 'choose', label: '收款账户', value: session.travel.paymentAccount },
+      { kind: 'choose', label: '关联差旅申请', value: session.travel.linkedRequest },
+    )
+    if (session.travel.loanOffset !== undefined) intents.push({ kind: 'set-field', label: '借款冲销', value: String(session.travel.loanOffset) })
+  }
+  if (details.length > 0) intents.push({ kind: 'activate', label: '费用明细', optional: true })
   for (const [index, detail] of details.entries()) {
     const description = valueFor(detail.fields, 'description')
     const expenseType = valueFor(detail.fields, 'expense_type')
@@ -35,6 +55,7 @@ export function compileDemoTask(session: FormSession): PageIntent[] {
         kind: 'wait-visible',
         label: `${expenseType} · ${date} · ${amount} · ${description}`,
         absentLabel: '保存明细',
+        allOf: [expenseType, date, amount, description],
       })
     }
   }

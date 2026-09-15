@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import type { PageObservation } from '../../src/shared/protocol.js'
 
 test.use({ channel: process.env.PLAYWRIGHT_CHANNEL })
 
@@ -21,47 +22,143 @@ const acceptanceState = (page: import('@playwright/test').Page) => page.evaluate
   (window as typeof window & { __DEMO_ACCEPTANCE_STATE__?: AcceptanceState }).__DEMO_ACCEPTANCE_STATE__
 ))
 
-test('runtime fixture URL selects a shared initial acceptance contract', async ({ page }) => {
+test('runtime fixture URL keeps the baseline contract and exposes the travel contract separately', async ({ page }) => {
   await page.goto('/runtime?fixture=baseline&adapter=off')
   await expect(page.getByText('baseline · adapter off')).toBeVisible()
-  const baseline = await acceptanceState(page)
-
-  await page.goto('/runtime?fixture=adversarial&adapter=off')
-  await expect(page.getByText('adversarial · adapter off')).toBeVisible()
-  expect(await acceptanceState(page)).toEqual(baseline)
-  expect(baseline).toEqual({
+  expect(await acceptanceState(page)).toEqual({
     title: '', legalEntity: '每刻科技', department: '华东销售部', project: '客户 A 交付项目', currency: '人民币',
     details: [], detailOpen: false, saving: false, submitted: false, validationErrors: [],
   })
+
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await expect(page.getByText('adversarial · adapter off')).toBeVisible()
+  expect(await acceptanceState(page)).toEqual(expect.objectContaining({
+    title: '', legalEntity: '', department: '', project: '', currency: '',
+    itineraries: [], expenses: [], paymentAccount: '',
+  }))
 })
 
-test('runtime defaults to the adversarial fixture with its adapter off', async ({ page }) => {
+test('host fixture URL selects the same complex fixture as the runtime entry', async ({ page }) => {
+  await page.goto('/?fixture=adversarial&adapter=off')
+
+  await expect(page.getByText('adversarial · adapter off')).toBeVisible()
+  await expect(page.getByRole('link', { name: '复杂组件' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('runtime defaults to baseline and exposes a lightweight fixture switch', async ({ page }) => {
   await page.goto('/runtime')
+  await expect(page.getByText('baseline · adapter off')).toBeVisible()
+  await expect(page.getByRole('link', { name: '标准表单' })).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('link', { name: '复杂组件' }).click()
+  await expect(page).toHaveURL(/fixture=adversarial/)
   await expect(page.getByText('adversarial · adapter off')).toBeVisible()
 })
 
-test('adversarial main fields expose complex controls while updating the shared state', async ({ page }) => {
-  await page.goto('/runtime?fixture=adversarial&adapter=off')
+test('runtime debug URL enables SDK console logging', async ({ page }) => {
+  const logs: string[] = []
+  page.on('console', (message) => logs.push(message.text()))
 
-  await page.getByLabel('报销标题').fill('受控标题')
-  await page.getByRole('combobox', { name: '法人实体' }).click()
-  await expect(page.getByRole('listbox', { name: '法人实体候选' })).toBeVisible()
-  await page.getByRole('option', { name: '每刻中国' }).click()
+  await page.goto('/runtime?logLevel=debug')
+  const runtime = page.locator('[data-maycur-ai-runtime="true"]')
+  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+  await runtime.getByRole('button', { name: '开始执行' }).click()
 
-  await page.getByRole('treeitem', { name: '交付部' }).click()
-  await page.getByLabel('项目').fill('日常')
-  await expect(page.getByText('正在搜索项目…')).toBeVisible()
-  await expect(page.locator('[data-project-virtual-list] > *')).toHaveCount(8)
-  await page.getByText('日常经营', { exact: true }).click()
-  await page.getByText('美元', { exact: true }).click()
-
-  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
-    title: '受控标题', legalEntity: '每刻中国', department: '交付部', project: '日常经营', currency: '美元',
-  }))
-  await expect(page.getByText('美元', { exact: true })).not.toHaveAttribute('role')
+  await expect.poll(() => logs.some((log) => log.includes('[MaycurAiRuntime][runtime.transport.connecting]'))).toBe(true)
 })
 
-test('adversarial detail modal saves normalized complex-field values without submitting', async ({ page }) => {
+test('fixture switching preserves the selected adapter', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=demo')
+
+  await page.getByRole('link', { name: '标准表单' }).click()
+
+  await expect(page).toHaveURL(/fixture=baseline&adapter=demo/)
+  await expect(page.getByText('baseline · adapter demo')).toBeVisible()
+})
+
+test('Ant Design travel title updates the travel acceptance state', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await page.getByLabel('报销标题').fill('受控标题')
+
+  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({ title: '受控标题' }))
+})
+
+test('Runtime observes the rendered value of a selected Ant Design combobox', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+
+  const legalEntity = await page.evaluate<PageObservation['elements'][number] | undefined>(async () => {
+    const runtimeModulePath = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    return (await createPageRuntime()).observe()
+      .then(({ elements }) => elements.find((element) => element.role === 'combobox' && element.accessibleName === '法人实体'))
+  })
+
+  expect(legalEntity).toEqual(expect.objectContaining({ value: '' }))
+})
+
+test('Ant Design travel fixture exposes a real itinerary workflow', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+
+  await expect(page.getByRole('tab', { name: '行程信息' })).toBeVisible()
+  await page.getByLabel('费用承担部门').click()
+  await expect(page.getByRole('tree')).toBeVisible()
+  await page.getByRole('tab', { name: '行程信息' }).click()
+  await page.getByRole('button', { name: '添加行程' }).click()
+  const drawer = page.getByRole('dialog', { name: '编辑行程' })
+  await expect(drawer).toBeVisible()
+  await drawer.getByLabel('出发地').fill('苏州')
+  await drawer.getByLabel('目的地').fill('上海')
+  await drawer.getByRole('button', { name: '保存行程' }).click()
+  await expect(page.getByRole('cell', { name: '苏州' })).toBeVisible()
+})
+
+test('Runtime observes visible Select options portalled outside an Ant Design Modal', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await page.getByRole('tab', { name: '费用明细' }).click()
+  await page.getByRole('button', { name: '添加费用明细' }).click()
+  await expect.poll(() => page.getByRole('dialog', { name: '费用明细' })
+    .evaluate((element) => getComputedStyle(element).opacity)).not.toBe('0')
+  await page.getByLabel('类型').click()
+  await expect.poll(() => page.getByText('餐饮费', { exact: true }).locator('..').evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+    return rect.width > 0 && rect.height > 0 && Boolean(hit && element.contains(hit))
+  })).toBe(true)
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const option = (await runtime.observe()).elements.find((element) => element.accessibleName === '餐饮费')
+    if (!option) throw new Error('餐饮费 is not an actionable page element')
+    const selected = await runtime.execute({ type: 'click', target: option.handle })
+    return { actions: option.availableActions, status: selected.status, title: document.querySelector('input[aria-label="类型"]')?.parentElement?.getAttribute('title') }
+  })
+
+  expect(result).toEqual({ actions: expect.arrayContaining(['click']), status: 'succeeded', title: '餐饮费' })
+})
+
+test('Runtime returns the settled Ant Design page after saving an expense detail', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  await page.getByRole('tab', { name: '费用明细' }).click()
+  await page.getByRole('button', { name: '添加费用明细' }).click()
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const save = (await runtime.observe()).elements.find((element) => element.accessibleName === '保存明细')
+    if (!save) throw new Error('保存明细 is not an actionable page element')
+    return runtime.execute({ type: 'click', target: save.handle })
+  })
+
+  expect(result).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.observation?.elements.some((element) => element.accessibleName === '保存明细')).toBe(false)
+  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
+    expenses: [expect.objectContaining({ category: '', originalAmount: 0 })],
+  }))
+})
+
+test.skip('legacy hand-written detail value normalization was replaced by the Ant Design expense modal', async ({ page }) => {
   await page.goto('/runtime?fixture=adversarial&adapter=off')
 
   const addTile = page.getByText('添加费用明细', { exact: true })
@@ -90,7 +187,7 @@ test('adversarial detail modal saves normalized complex-field values without sub
   }))
 })
 
-test('adversarial save rebuilds the add-detail entry before the next detail', async ({ page }) => {
+test.skip('legacy hand-written detail re-render was replaced by the Ant Design expense modal', async ({ page }) => {
   await page.goto('/runtime?fixture=adversarial&adapter=demo')
 
   const addTile = page.getByText('添加费用明细', { exact: true })
@@ -107,7 +204,7 @@ test('adversarial save rebuilds the add-detail entry before the next detail', as
   await expect(page.locator('[data-detail-overlay]')).toBeVisible()
 })
 
-test('adversarial pending save is cancelled without appending a detail', async ({ page }) => {
+test.skip('legacy hand-written pending save was replaced by the Ant Design expense modal', async ({ page }) => {
   await page.goto('/runtime?fixture=adversarial&adapter=off')
   await page.getByText('添加费用明细', { exact: true }).click()
   await page.getByLabel('说明').fill('应取消的旧明细')
@@ -121,7 +218,7 @@ test('adversarial pending save is cancelled without appending a detail', async (
   }))
 })
 
-test('cancelled save cannot cross a newly opened modal generation', async ({ page }) => {
+test.skip('legacy hand-written modal generation was replaced by the Ant Design expense modal', async ({ page }) => {
   await page.goto('/runtime?fixture=adversarial&adapter=off')
   await page.getByText('添加费用明细', { exact: true }).click()
   await page.getByLabel('说明').fill('旧 generation')
@@ -193,7 +290,28 @@ test('runtime demo keeps the bookmarklet collapsed, pre-fills both modes, and se
   ))).toEqual(expect.objectContaining({
     mode: 'agent', model: 'deepseek-v4-flash', thinking: true, taskInput: '填写客户拜访费用报销单',
   }))
+  await runtime.getByRole('button', { name: '展开 AI 协作', exact: true }).click()
   await expect(runtime.getByText('协作任务：填写客户拜访费用报销单')).toBeVisible()
+})
+
+test('adversarial runtime pre-fills a demo-only travel session', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  const runtime = page.locator('[data-maycur-ai-runtime="true"]')
+  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+
+  const session = JSON.parse(await runtime.getByLabel('脚本 JSON').inputValue())
+  expect(session.travel).toMatchObject({ paymentAccount: '招商银行（1234）', linkedRequest: '差旅申请：上海客户交流' })
+})
+
+test('adversarial runtime reaches ready for submit with its default travel session', async ({ page }) => {
+  test.setTimeout(30_000)
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+  const runtime = page.locator('[data-maycur-ai-runtime="true"]')
+  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+  await runtime.getByRole('button', { name: '开始执行' }).click()
+
+  await runtime.getByRole('button', { name: '展开 AI 协作', exact: true }).click()
+  await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible({ timeout: 20_000 })
 })
 
 for (const configuration of ['baseline&adapter=off', 'adversarial&adapter=off', 'adversarial&adapter=demo'] as const) {
@@ -205,28 +323,46 @@ test(`runtime demo completes the scripted fixture for ${configuration}`, async (
   await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
   await runtime.getByLabel('脚本 JSON').fill(scriptedFormSession())
   await runtime.getByRole('button', { name: '开始执行' }).click()
+  await expect(runtime.locator('[data-maycur-ai-compact="true"]')).toBeVisible()
+  await runtime.getByRole('button', { name: '展开 AI 协作', exact: true }).click()
 
   await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible({ timeout: 20_000 })
   await expect(runtime.getByRole('button', { name: '接收并执行' })).toHaveCount(0)
   await expect(runtime.getByText('已理解任务')).toBeVisible()
   await expect(runtime.getByText('正在操作：费用明细 1/2')).toBeVisible()
   await expect(runtime.locator('[data-activity-feed="true"]').getByText('已完成填写', { exact: true })).toBeVisible()
-  await expect.poll(() => acceptanceState(page)).toEqual({
-    title: '上海客户交流差旅报销', legalEntity: '每刻科技', department: '华东销售部',
-    project: '客户 A 交付项目', currency: '人民币', detailOpen: false, saving: false, submitted: false, validationErrors: [],
-    details: [
-      { type: '交通费', date: '2026-08-12', amount: '268', description: '高铁票' },
-      { type: '餐饮费', date: '2026-08-13', amount: '186', description: '客户工作餐' },
-    ],
-  })
-  await expect(page.getByText('交通费 · 2026-08-12 · 268 · 高铁票')).toBeVisible()
-  await expect(page.getByText('餐饮费 · 2026-08-13 · 186 · 客户工作餐')).toBeVisible()
+  if (configuration === 'baseline&adapter=off') {
+    await expect.poll(() => acceptanceState(page)).toEqual({
+      title: '上海客户交流差旅报销', legalEntity: '每刻科技', department: '华东销售部',
+      project: '客户 A 交付项目', currency: '人民币', detailOpen: false, saving: false, submitted: false, validationErrors: [],
+      details: [
+        { type: '交通费', date: '2026-08-12', amount: '268', description: '高铁票' },
+        { type: '餐饮费', date: '2026-08-13', amount: '186', description: '客户工作餐' },
+      ],
+    })
+  } else {
+    await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({
+      title: '上海客户交流差旅报销', legalEntity: '每刻科技', department: '华东销售部',
+      project: '客户 A 交付项目', currency: '人民币',
+      expenses: expect.arrayContaining([
+        expect.objectContaining({ category: '交通费', occurredOn: '2026-08-12', originalAmount: 268, description: '高铁票' }),
+        expect.objectContaining({ category: '餐饮费', occurredOn: '2026-08-13', originalAmount: 186, description: '客户工作餐' }),
+      ]),
+    }))
+  }
+  if (configuration === 'baseline&adapter=off') {
+    await expect(page.getByText('交通费 · 2026-08-12 · 268 · 高铁票')).toBeVisible()
+    await expect(page.getByText('餐饮费 · 2026-08-13 · 186 · 客户工作餐')).toBeVisible()
+  } else {
+    await expect(page.getByRole('cell', { name: '高铁票' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: '客户工作餐' })).toBeVisible()
+  }
   await expect(page.getByText('已提交报销单')).toHaveCount(0)
 
-  await runtime.getByRole('button', { name: '关闭 AI 协作' }).click()
-  await expect(runtime.getByRole('button', { name: '打开 AI 协作' })).toBeVisible()
-  await expect(runtime.locator('[data-maycur-ai-panel="true"]')).toHaveCount(0)
-  await runtime.getByRole('button', { name: '打开 AI 协作' }).click()
+  await runtime.getByRole('button', { name: '收缩 AI 协作' }).click()
+  await expect(runtime.locator('[data-maycur-ai-compact="true"]')).toBeVisible()
+  await expect(runtime.locator('[data-maycur-ai-panel="true"]')).toBeHidden()
+  await runtime.getByRole('button', { name: '展开 AI 协作', exact: true }).click()
   await expect(runtime.getByText('已准备好，请在页面中提交')).toBeVisible()
 })
 }
@@ -234,4 +370,46 @@ test(`runtime demo completes the scripted fixture for ${configuration}`, async (
 test('default host page does not inject the runtime', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('[data-maycur-ai-runtime="true"]')).toHaveCount(0)
+})
+
+test('compact workbench preserves keyboard focus, scroll position and host interaction', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.evaluate(async () => {
+    const path = '/src/web/sdk-runtime/CollaborationOverlay.ts'
+    const { CollaborationOverlay } = await import(/* @vite-ignore */ path)
+    const host = document.createElement('div')
+    document.body.append(host)
+    const overlay = new CollaborationOverlay(host.attachShadow({ mode: 'open' }), () => {}, { formSession: '{}' })
+    Object.assign(window, { compactTestOverlay: overlay })
+  })
+  await page.getByRole('button', { name: '打开 AI 协作', exact: true }).click()
+  await page.getByRole('button', { name: '开始执行', exact: true }).click()
+  await page.evaluate(() => (window as any).compactTestOverlay.setTaskState('running'))
+  const compact = page.locator('[data-maycur-ai-compact="true"]')
+  await expect(compact).toBeVisible()
+  const box = (await compact.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  await page.screenshot({ path: 'test-results/compact-workbench-mobile.png' })
+  await page.getByRole('button', { name: '展开 AI 协作', exact: true }).focus()
+  await page.evaluate(() => (window as any).compactTestOverlay.appendActivity('正在填写：金额'))
+  await expect(page.getByRole('button', { name: '展开 AI 协作', exact: true })).toBeFocused()
+  await page.getByRole('button', { name: '展开 AI 协作', exact: true }).press('Enter')
+  await expect(page.getByRole('button', { name: '收缩 AI 协作', exact: true })).toBeFocused()
+  await page.evaluate(() => {
+    for (let i = 0; i < 60; i++) (window as any).compactTestOverlay.appendActivity(`步骤 ${i}`)
+  })
+  const feed = page.locator('[data-activity-feed="true"]')
+  await feed.evaluate(el => { el.scrollTop = 20 })
+  await page.evaluate(() => (window as any).compactTestOverlay.appendActivity('最后一步'))
+  expect(await feed.evaluate(el => el.scrollTop)).toBe(20)
+  await page.getByRole('button', { name: '收缩 AI 协作', exact: true }).click()
+  await page.getByLabel('报销标题', { exact: true }).fill('人工修改')
+  await expect(page.getByLabel('报销标题', { exact: true })).toHaveValue('人工修改')
+  await page.getByRole('button', { name: '展开 AI 协作', exact: true }).click()
+  expect(await feed.evaluate(el => el.scrollTop)).toBe(20)
+  await expect(feed.locator('li')).toHaveCount(62)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.screenshot({ path: 'test-results/compact-workbench-expanded.png' })
 })

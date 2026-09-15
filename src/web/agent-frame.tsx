@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { AgentPanel } from './agent-ui/AgentPanel'
+import { AgentPanel } from './m1-harness/AgentPanel'
 
 const testBridge = new URLSearchParams(window.location.search).has('bridge-test')
 
