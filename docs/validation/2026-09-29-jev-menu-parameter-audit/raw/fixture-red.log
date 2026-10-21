@@ -1,0 +1,60 @@
+[WebServer] (node:70237) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:70264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:70266) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:70292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:70293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:70294) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:579:3 › menu save fixture exposes its persisted result to SDK readback: base (664ms)
+(node:70310) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:579:3 › menu save fixture exposes its persisted result to SDK readback: non-button-menu-item (519ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:579:3 › menu save fixture exposes its persisted result to SDK readback: base 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "客户拜访"
+    Received string:    "添加明细"
+
+      595 |     expect(await page.evaluate(() => (window as any).fixtureState.savedObject)).toEqual({ description: '客户拜访' })
+      596 |     const saved = await page.evaluate(() => (window as any).__menuReadbackRuntime.observe())
+    > 597 |     expect(saved.content).toContain('客户拜访')
+          |                           ^
+      598 |     expect(saved.elements.some((element: any) => element.role === 'dialog')).toBe(false)
+      599 |   })
+      600 | }
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:597:27
+
+    Error Context: test-results/jev-observation-menu-save--720e1-result-to-SDK-readback-base-chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:579:3 › menu save fixture exposes its persisted result to SDK readback: non-button-menu-item 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "客户拜访"
+    Received string:    "添加明细"
+
+      595 |     expect(await page.evaluate(() => (window as any).fixtureState.savedObject)).toEqual({ description: '客户拜访' })
+      596 |     const saved = await page.evaluate(() => (window as any).__menuReadbackRuntime.observe())
+    > 597 |     expect(saved.content).toContain('客户拜访')
+          |                           ^
+      598 |     expect(saved.elements.some((element: any) => element.role === 'dialog')).toBe(false)
+      599 |   })
+      600 | }
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:597:27
+
+    Error Context: test-results/jev-observation-menu-save--9921a-adback-non-button-menu-item-chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:579:3 › menu save fixture exposes its persisted result to SDK readback: base 
+    [chrome] › tests/e2e/jev-observation.spec.ts:579:3 › menu save fixture exposes its persisted result to SDK readback: non-button-menu-item 

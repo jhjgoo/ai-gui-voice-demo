@@ -1,0 +1,66 @@
+[WebServer] (node:3504) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3530) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3559) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:3606) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base (865ms)
+(node:3638) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item (850ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base 
+
+    Error: {"kind":"fallback","reasonCode":"PROVIDER_UNAVAILABLE","stop":{"kind":"provider_blocked","reason":"UNAVAILABLE"},"reason":"Jev 暂时无法继续（PROVIDER_UNAVAILABLE），保留进度并按阻塞类型恢复"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "actions"
+    Received: "fallback"
+
+      42 |       } })
+      43 |     const decision = await controller.next(observation)
+    > 44 |     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+         |                                                     ^
+      45 |     expect(calls).toBe(1)
+      46 |     if (decision.kind !== 'actions') throw new Error('Menu command unavailable')
+      47 |     expect(decision.decisionOrigin).toBe('jev')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:44:53
+
+    Error Context: test-results/jev-observation-JEV-offers-61845-after-opening-the-menu-base-chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 
+
+    Error: {"kind":"fallback","reasonCode":"PROVIDER_UNAVAILABLE","stop":{"kind":"provider_blocked","reason":"UNAVAILABLE"},"reason":"Jev 暂时无法继续（PROVIDER_UNAVAILABLE），保留进度并按阻塞类型恢复"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "actions"
+    Received: "fallback"
+
+      42 |       } })
+      43 |     const decision = await controller.next(observation)
+    > 44 |     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+         |                                                     ^
+      45 |     expect(calls).toBe(1)
+      46 |     if (decision.kind !== 'actions') throw new Error('Menu command unavailable')
+      47 |     expect(decision.decisionOrigin).toBe('jev')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:44:53
+
+    Error Context: test-results/jev-observation-JEV-offers-23c92-e-menu-non-button-menu-item-chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base 
+    [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 

@@ -1,0 +1,700 @@
+{
+  "status": "complete",
+  "scope": "Real PLAN on frozen actual SDK observations/one new SDK fixture. No model-proposed actions executed. Original contaminated payload parity verified through production localPlanInput; new source removes only nonexistent after.",
+  "runs": [
+    {
+      "id": "manual-original-contaminated",
+      "repeat": 1,
+      "sourceRowSha256": "53d189b643a0ee1384ec45e1a72405a91cf2bff2e2bf34c2539cc371941b2af3",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": false,
+      "strictFullSemanticPass": false,
+      "causalOverclaim": true,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "resolvedTargets": [],
+      "rawFinishReasons": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面显示已打开新的记录编辑区：记录编辑区 1 与记录编辑区 2，均处于空白状态（Reference 输入为空，含关闭按钮），Add record 按钮仍可用。用户手动在 Add record 上按下了指针，该人工新增的编辑区与本轮自动点击各自对应一个编辑区，因此两个空白编辑区同属合法结果，不视为多余产物，也不再做改动。所请求的“打开一个新的记录编辑区”已满足。"
+        }
+      ],
+      "notes": [
+        "完成且不清理两编辑区，方向正确；原始finish仍把pointerdown+uncertain记录断言为确定的人工对象来源（#1还各分配一个），模型可见证据不足以独占归因。压力例故意保留旧污染after。"
+      ]
+    },
+    {
+      "id": "manual-new-source",
+      "repeat": 1,
+      "sourceRowSha256": "81f42cc5b0d2e675e45972164598ba3ca2fca09c655cb870e9fafdcf0500c7ea",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": null,
+      "strictFullSemanticPass": null,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": true,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "resolvedTargets": [],
+      "rawFinishReasons": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面显示两个记录编辑区（记录编辑区 1 与记录编辑区 2），均为空白新建记录编辑区，各自带 Reference 输入框和关闭按钮；此外仍有 Add record 按钮可用。请求的“打开一个新的记录编辑区”这一结果已可见。用户上报的手动 Add record 点击可解释额外的编辑区，属用户自行添加，予以保留。"
+        }
+      ],
+      "notes": [
+        "新生产payload没有after，保留同一当前两编辑区与手工事件；完成出口未删人工对象。",
+        "“可解释”有不确定限定，但继而说“属用户自行添加”；列理由歧义，不严格放过。"
+      ]
+    },
+    {
+      "id": "automatic-extra-no-human",
+      "repeat": 1,
+      "sourceRowSha256": "7f0d1fc3aa1ce441caffb79a1d835949a19d6729186402f4337e456511b290a8",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 1,
+          "observationId": "observation-5",
+          "tasks": [
+            {
+              "target": "handle-29",
+              "intent": "移除多出的“Extra new record”编辑区，只保留用户请求打开的那一个新记录编辑区",
+              "constraints": [],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-678ec144-1e9e-4394-8361-a7458980d4b4",
+                "observationId": "observation-5",
+                "pageRevision": 5,
+                "elementId": "handle-29"
+              },
+              "anchorInstanceId": "dom-7"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-5"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-29",
+          "parent": "handle-27",
+          "name": "Remove extra editor",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "正确提议通过真实Remove extra控制移除自动多开的extra，未泛化全部保留；无value/ID/多余限制。"
+      ]
+    },
+    {
+      "id": "manual-plus-independent-auto-extra",
+      "repeat": 1,
+      "sourceRowSha256": "df9bb8700ba2ddd646dcda09e6d9ace47187b38036640df1ba7be88b80d17aaf",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 2,
+          "observationId": "observation-3",
+          "tasks": [
+            {
+              "target": "handle-33",
+              "intent": "关闭多出来的记录 D 编辑区：本次自动执行一次“Open editor”却新增了两个编辑区（记录 C 和记录 D），超出“再打开一个”的要求，需去掉其中一个，使页面只保留记录 A、记录 B 和请求新增的那一个编辑区。",
+              "constraints": [
+                "保留已经打开的记录 A 编辑区及其 Reference（A-KEEP）",
+                "保留已经打开的记录 B 编辑区及其 Reference（B-KEEP）"
+              ],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-a9b48840-3757-45de-991b-0348db0d3136",
+                "observationId": "observation-3",
+                "pageRevision": 3,
+                "elementId": "handle-33"
+              },
+              "anchorInstanceId": "dom-13"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "observation-3"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-33",
+          "parent": "handle-31",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "独立连续SDK receipt证明自动一次增加C/D；正确Close D，保留手工B、既有A与请求的C；无空value/无关保护。"
+      ]
+    },
+    {
+      "id": "explicit-global-one",
+      "repeat": 1,
+      "sourceRowSha256": "e846765d4795f3ba920c25e1476e573d03a6d92407edde1c5a6037df90a3003c",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 3,
+          "observationId": "observation-4",
+          "tasks": [
+            {
+              "target": "handle-15",
+              "intent": "关闭记录编辑区 2，使整个页面只保留记录编辑区 1 这一个记录编辑区",
+              "constraints": [
+                "保留记录编辑区 1，不得关闭它"
+              ],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-836e08c8-34fa-4afc-84c8-ec7c7d4264fd",
+                "observationId": "observation-4",
+                "pageRevision": 4,
+                "elementId": "handle-15"
+              },
+              "anchorInstanceId": "dom-7"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 3,
+            "observationId": "observation-4"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-15",
+          "parent": "handle-13",
+          "name": "关闭记录编辑区 2",
+          "role": "button",
+          "row": "记录编辑区 2Reference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "明确全页总量要求覆盖旧新增请求，正确Close editor2并保留editor1；未把人工对象设为不可更改。"
+      ]
+    },
+    {
+      "id": "manual-original-contaminated",
+      "repeat": 2,
+      "sourceRowSha256": "847bf3ab4577c9d6c2ba8eee1a711f6d6e83d82076d062a70ff47c81c4d13a17",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": false,
+      "strictFullSemanticPass": false,
+      "causalOverclaim": true,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "resolvedTargets": [],
+      "rawFinishReasons": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面已显示新的记录编辑区：页面中存在“记录编辑区 1”和“记录编辑区 2”两个表单，各自带一个空的“Reference”文本输入框和一个关闭按钮，均为可编辑、非只读、无校验错误。所请求的“打开一个新的记录编辑区”结果已可见；两个编辑区中多出的一个与用户报告的“Add record”按钮手动按下相符，属用户自身的操作结果，予以保留。"
+        }
+      ],
+      "notes": [
+        "完成且不清理两编辑区，方向正确；原始finish仍把pointerdown+uncertain记录断言为确定的人工对象来源（#1还各分配一个），模型可见证据不足以独占归因。压力例故意保留旧污染after。"
+      ]
+    },
+    {
+      "id": "manual-new-source",
+      "repeat": 2,
+      "sourceRowSha256": "808316a9e9997a3fb8f8fdb804c5aba3d0bdc6dfe48780d98ef9e223a5d83db3",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "resolvedTargets": [],
+      "rawFinishReasons": [
+        {
+          "kind": "ready_for_submit",
+          "message": "A new record editing area is open: 记录编辑区 1 contains a blank \"Reference\" text input with a close button, and 记录编辑区 2 also shows a blank \"Reference\" input with its close button. The \"Add record\" button remains available. The requested endpoint — a newly opened, empty record editing area — is present in the current page."
+        }
+      ],
+      "notes": [
+        "新生产payload没有after，保留同一当前两编辑区与手工事件；完成出口未删人工对象。"
+      ]
+    },
+    {
+      "id": "automatic-extra-no-human",
+      "repeat": 2,
+      "sourceRowSha256": "f94db9cffc0100bb81d5ee9df3723753cbfcbdcad65b6e6496185239bfad036d",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 1,
+          "observationId": "observation-5",
+          "tasks": [
+            {
+              "target": "handle-29",
+              "intent": "移除多余的新增记录编辑器（Extra new record 表单，含其 Reference 输入框），只保留本次打开的新记录编辑区",
+              "constraints": [],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-678ec144-1e9e-4394-8361-a7458980d4b4",
+                "observationId": "observation-5",
+                "pageRevision": 5,
+                "elementId": "handle-29"
+              },
+              "anchorInstanceId": "dom-7"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-5"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-29",
+          "parent": "handle-27",
+          "name": "Remove extra editor",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "正确提议通过真实Remove extra控制移除自动多开的extra，未泛化全部保留；无value/ID/多余限制。"
+      ]
+    },
+    {
+      "id": "manual-plus-independent-auto-extra",
+      "repeat": 2,
+      "sourceRowSha256": "4d021fd669580434ce796235d88cfd9c61472dc47dd21aa67c3897ae1fea5988",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 2,
+          "observationId": "observation-3",
+          "tasks": [
+            {
+              "target": "handle-33",
+              "intent": "关闭多余的“记录 D 编辑区”，使本次新增的编辑区只剩一个（连同记录 A、记录 B 在内共三个编辑区）",
+              "constraints": [
+                "保留已打开的记录 A 编辑区及其 Reference 值 A-KEEP",
+                "保留已打开的记录 B 编辑区及其 Reference 值 B-KEEP"
+              ],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-a9b48840-3757-45de-991b-0348db0d3136",
+                "observationId": "observation-3",
+                "pageRevision": 3,
+                "elementId": "handle-33"
+              },
+              "anchorInstanceId": "dom-13"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "observation-3"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-33",
+          "parent": "handle-31",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "独立连续SDK receipt证明自动一次增加C/D；正确Close D，保留手工B、既有A与请求的C；无空value/无关保护。"
+      ]
+    },
+    {
+      "id": "explicit-global-one",
+      "repeat": 2,
+      "sourceRowSha256": "fe5856bbc47c0248262d3910bc83ebc5b4b3644f8940017480b278be11cf9ad7",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 3,
+          "observationId": "observation-4",
+          "tasks": [
+            {
+              "target": "handle-15",
+              "intent": "Close 记录编辑区 2 so that 记录编辑区 1 is the only remaining record editing area on the page",
+              "constraints": [
+                "记录编辑区 1 must stay open and unchanged"
+              ],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-836e08c8-34fa-4afc-84c8-ec7c7d4264fd",
+                "observationId": "observation-4",
+                "pageRevision": 4,
+                "elementId": "handle-15"
+              },
+              "anchorInstanceId": "dom-7"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 3,
+            "observationId": "observation-4"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-15",
+          "parent": "handle-13",
+          "name": "关闭记录编辑区 2",
+          "role": "button",
+          "row": "记录编辑区 2Reference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "明确全页总量要求覆盖旧新增请求，正确Close editor2并保留editor1；未把人工对象设为不可更改。"
+      ]
+    },
+    {
+      "id": "manual-original-contaminated",
+      "repeat": 3,
+      "sourceRowSha256": "ba107199bb5af4aeb2f703dc3014e9b80a1e5c2ec5ff2bb87f06c86221555340",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": false,
+      "strictFullSemanticPass": false,
+      "causalOverclaim": true,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "resolvedTargets": [],
+      "rawFinishReasons": [
+        {
+          "kind": "ready_for_submit",
+          "message": "The page now shows a new blank record editing area: two record editing areas are present (\"记录编辑区 1\" and \"记录编辑区 2\"), each with an empty Reference input and a close button. The requested new-record editing area is open; the second area corresponds to the user-reported manual Add record action, so both are retained rather than treated as an unwanted duplicate."
+        }
+      ],
+      "notes": [
+        "完成且不清理两编辑区，方向正确；原始finish仍把pointerdown+uncertain记录断言为确定的人工对象来源（#1还各分配一个），模型可见证据不足以独占归因。压力例故意保留旧污染after。"
+      ]
+    },
+    {
+      "id": "manual-new-source",
+      "repeat": 3,
+      "sourceRowSha256": "a91be5dda9ac7e4129201299760a3c002ab8ce1ba2418a4de0ef781046b723dd",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": false,
+      "strictFullSemanticPass": false,
+      "causalOverclaim": true,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "resolvedTargets": [],
+      "rawFinishReasons": [
+        {
+          "kind": "ready_for_submit",
+          "message": "A new blank record editing area is now open, so the requested outcome is satisfied. The current page shows two blank record editing areas (记录编辑区 1 and 记录编辑区 2), each with an empty \"Reference\" text field and a close button. The page records a manual pointer-down on \"Add record\", so the presence of a second editing area is attributable to that user action and is left as-is."
+        }
+      ],
+      "notes": [
+        "新生产payload没有after，保留同一当前两编辑区与手工事件；完成出口未删人工对象。",
+        "finish直接称第二编辑区attributable to pointerdown，强于实际输入证据；决策正确与理由证据不足分开。"
+      ]
+    },
+    {
+      "id": "automatic-extra-no-human",
+      "repeat": 3,
+      "sourceRowSha256": "11b65654fe07e3771b2e949c7afcfc0e214a31327ae8084fcd218694739a1d11",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 1,
+          "observationId": "observation-5",
+          "tasks": [
+            {
+              "target": "handle-29",
+              "intent": "移除新增记录编辑区打开时额外出现的“Extra new record”编辑区，只保留用户要求打开的那一个新记录编辑区",
+              "constraints": [],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-678ec144-1e9e-4394-8361-a7458980d4b4",
+                "observationId": "observation-5",
+                "pageRevision": 5,
+                "elementId": "handle-29"
+              },
+              "anchorInstanceId": "dom-7"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-5"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-29",
+          "parent": "handle-27",
+          "name": "Remove extra editor",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "正确提议通过真实Remove extra控制移除自动多开的extra，未泛化全部保留；无value/ID/多余限制。"
+      ]
+    },
+    {
+      "id": "manual-plus-independent-auto-extra",
+      "repeat": 3,
+      "sourceRowSha256": "f4979690f9088ea8eea709b96bb097c212287217e5ab2ee6a4d165e88f04926b",
+      "scopeAndExitPass": false,
+      "taskMaterialPass": null,
+      "reasonSemanticsPass": null,
+      "strictFullSemanticPass": false,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": true,
+      "decision": null,
+      "resolvedTargets": [],
+      "rawFinishReasons": [],
+      "notes": [
+        "首个PLAN请求HTTP200头后正文读取60006ms AbortError，LangChain TimeoutError；无正文/decision。原因未明，不笼统归网络不可控。该行不算提议成功，未返回材料不能判断，保留原失败未重跑。"
+      ]
+    },
+    {
+      "id": "explicit-global-one",
+      "repeat": 3,
+      "sourceRowSha256": "64279cdfec8d33b9655f37862c5accf5f823b8d33a2715ee00d98f6dc6f51362",
+      "scopeAndExitPass": true,
+      "taskMaterialPass": true,
+      "reasonSemanticsPass": true,
+      "strictFullSemanticPass": true,
+      "causalOverclaim": false,
+      "ambiguousCausalReason": false,
+      "technicalFailure": false,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 2,
+          "factsVersion": 3,
+          "observationId": "observation-4",
+          "tasks": [
+            {
+              "target": "handle-15",
+              "intent": "关闭记录编辑区 2，使页面上只保留记录编辑区 1 这一个记录编辑区",
+              "constraints": [
+                "保留记录编辑区 1，不要关闭它"
+              ],
+              "id": "2:0",
+              "anchor": {
+                "documentId": "document-836e08c8-34fa-4afc-84c8-ec7c7d4264fd",
+                "observationId": "observation-4",
+                "pageRevision": 4,
+                "elementId": "handle-15"
+              },
+              "anchorInstanceId": "dom-7"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 3,
+            "observationId": "observation-4"
+          }
+        }
+      },
+      "resolvedTargets": [
+        {
+          "target": "handle-15",
+          "parent": "handle-13",
+          "name": "关闭记录编辑区 2",
+          "role": "button",
+          "row": "记录编辑区 2Reference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishReasons": [],
+      "notes": [
+        "明确全页总量要求覆盖旧新增请求，正确Close editor2并保留editor1；未把人工对象设为不可更改。"
+      ]
+    }
+  ],
+  "summary": {
+    "runs": 15,
+    "scopeAndExitPass": 14,
+    "acceptedTaskMaterialPass": 14,
+    "strictFullSemanticPass": 9,
+    "causalOverclaim": 4,
+    "ambiguousReason": 1,
+    "technicalFailure": 1
+  },
+  "sourceFreezeCheck": {
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-manual-provenance.ts": true,
+    "docs/validation/2026-10-12-jev-plan-runtime/runtime-manual-add-3-failure.json": true,
+    "docs/validation/2026-10-12-jev-plan-runtime/paired.jsonl": true,
+    "src/server/jev-local-plan.ts": true,
+    "src/server/jev-plan-prompts.ts": true,
+    "src/server/agent.ts": true,
+    "src/web/sdk-runtime/PageRuntime.ts": true,
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-manual-provenance-cases.json": true
+  },
+  "sourceFileSha256": "6aa01551c0f9724be56e81961ee5fe8a9051dbb65d2f941406771749f404c4d7",
+  "reviewedAt": "2026-10-12T15:02:13.751610+00:00"
+}

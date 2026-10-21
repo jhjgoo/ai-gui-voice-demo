@@ -1,0 +1,131 @@
+[WebServer] (node:82382) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:82408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:82410) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:82436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:82437) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:82439) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:586:3 › menu save fixture exposes its persisted result to SDK readback: base (568ms)
+(node:82456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:586:3 › menu save fixture exposes its persisted result to SDK readback: non-button-menu-item (535ms)
+(node:82478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: aria (3.4s)
+(node:82493) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: ul (3.4s)
+(node:82517) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: ol (3.4s)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:586:3 › menu save fixture exposes its persisted result to SDK readback: base 
+
+    Error: expect(received).toMatchObject(expected)
+
+    Matcher error: received value must be a non-null object
+
+    Received has value: undefined
+
+      605 |     expect(saved.elements.some((element: any) => element.role === 'dialog')).toBe(false)
+      606 |     const record = saved.elements.find((element: any) => element.role === 'listitem')
+    > 607 |     expect(record).toMatchObject({ accessibleName: '说明：客户拜访' })
+          |                    ^
+      608 |     expect(saved.elements.find((element: any) => element.handle.elementId === record.parentHandle?.elementId))
+      609 |       .toMatchObject({ role: 'list', accessibleName: '已保存记录' })
+      610 |   })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:607:20
+
+    Error Context: test-results/jev-observation-menu-save--720e1-result-to-SDK-readback-base-chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:586:3 › menu save fixture exposes its persisted result to SDK readback: non-button-menu-item 
+
+    Error: expect(received).toMatchObject(expected)
+
+    Matcher error: received value must be a non-null object
+
+    Received has value: undefined
+
+      605 |     expect(saved.elements.some((element: any) => element.role === 'dialog')).toBe(false)
+      606 |     const record = saved.elements.find((element: any) => element.role === 'listitem')
+    > 607 |     expect(record).toMatchObject({ accessibleName: '说明：客户拜访' })
+          |                    ^
+      608 |     expect(saved.elements.find((element: any) => element.handle.elementId === record.parentHandle?.elementId))
+      609 |       .toMatchObject({ role: 'list', accessibleName: '已保存记录' })
+      610 |   })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:607:20
+
+    Error Context: test-results/jev-observation-menu-save--9921a-adback-non-button-menu-item-chrome/error-context.md
+
+  3) [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: aria 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 0
+    Received array:  []
+
+      624 |     })
+      625 |     const records = observation.elements.filter(element => element.role === 'listitem' || element.tagName === 'li')
+    > 626 |     expect(records).toHaveLength(2)
+          |                     ^
+      627 |     expect(records.map(record => observation.elements.find(element => element.handle.elementId === record.parentHandle?.elementId)?.accessibleName))
+      628 |       .toEqual(['Workspace A', 'Workspace B'])
+      629 |     expect(records.every(record => record.accessibleName === 'Reference: ABC' && record.availableActions?.length === 0)).toBe(true)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:626:21
+
+    Error Context: test-results/jev-observation-SDK-preser-5d91d-hout-inventing-actions-aria-chrome/error-context.md
+
+  4) [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: ul 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 0
+    Received array:  []
+
+      624 |     })
+      625 |     const records = observation.elements.filter(element => element.role === 'listitem' || element.tagName === 'li')
+    > 626 |     expect(records).toHaveLength(2)
+          |                     ^
+      627 |     expect(records.map(record => observation.elements.find(element => element.handle.elementId === record.parentHandle?.elementId)?.accessibleName))
+      628 |       .toEqual(['Workspace A', 'Workspace B'])
+      629 |     expect(records.every(record => record.accessibleName === 'Reference: ABC' && record.availableActions?.length === 0)).toBe(true)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:626:21
+
+    Error Context: test-results/jev-observation-SDK-preser-d0522-ithout-inventing-actions-ul-chrome/error-context.md
+
+  5) [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: ol 
+
+    Error: expect(received).toHaveLength(expected)
+
+    Expected length: 2
+    Received length: 0
+    Received array:  []
+
+      624 |     })
+      625 |     const records = observation.elements.filter(element => element.role === 'listitem' || element.tagName === 'li')
+    > 626 |     expect(records).toHaveLength(2)
+          |                     ^
+      627 |     expect(records.map(record => observation.elements.find(element => element.handle.elementId === record.parentHandle?.elementId)?.accessibleName))
+      628 |       .toEqual(['Workspace A', 'Workspace B'])
+      629 |     expect(records.every(record => record.accessibleName === 'Reference: ABC' && record.availableActions?.length === 0)).toBe(true)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:626:21
+
+    Error Context: test-results/jev-observation-SDK-preser-c193f-ithout-inventing-actions-ol-chrome/error-context.md
+
+  5 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:586:3 › menu save fixture exposes its persisted result to SDK readback: base 
+    [chrome] › tests/e2e/jev-observation.spec.ts:586:3 › menu save fixture exposes its persisted result to SDK readback: non-button-menu-item 
+    [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: aria 
+    [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: ul 
+    [chrome] › tests/e2e/jev-observation.spec.ts:614:3 › SDK preserves static list object boundaries without inventing actions: ol 

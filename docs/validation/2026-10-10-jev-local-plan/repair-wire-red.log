@@ -1,0 +1,56 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-plan-eval-provider.test.ts (4 tests | 1 failed) 1834ms
+   × sends the original invalid draft and validation evidence for a local repair evaluation 428ms
+     → expected { task: 'Set reference 007', …(1) } to match object { task: 'Set reference 007', …(2) }
+(5 matching properties omitted from actual)
+   ✓ rejects a local-plan dataset without its observation before scheduling requests  398ms
+   ✓ accounts for HTTP 402 without treating a provider outage as model output  553ms
+   ✓ accounts for HTTP 503 without treating a provider outage as model output  454ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-plan-eval-provider.test.ts > sends the original invalid draft and validation evidence for a local repair evaluation
+AssertionError: expected { task: 'Set reference 007', …(1) } to match object { task: 'Set reference 007', …(2) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "invalidDraft": {
+-     "tasks": [
+-       {
+-         "intent": "Set reference",
+-         "target": "missing",
+-         "value": "007",
+-       },
+-     ],
+-   },
+    "task": "Set reference 007",
+-   "validationIssues": [
+-     {
+-       "code": "UNKNOWN_TARGET",
+-       "message": "Use current target",
+-       "path": "tasks.0.target",
+-     },
+-   ],
+  }
+
+ ❯ tests/jev-plan-eval-provider.test.ts:37:50
+     35|     expect(requests).toHaveLength(1)
+     36|     const wire = requests[0]!
+     37|     expect(JSON.parse(wire.messages[1].content)).toMatchObject({ task:…
+       |                                                  ^
+     38|     expect(wire.messages[0].content).toContain(localPlanControlPrompt)
+     39|     expect(wire.messages[0].content).toContain('Repair the supplied dr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  17:35:45
+   Duration  2.29s (transform 45ms, setup 0ms, collect 235ms, tests 1.83s, environment 0ms, prepare 36ms)
+

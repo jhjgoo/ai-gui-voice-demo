@@ -1,0 +1,54 @@
+[
+  {
+    "sourceTrace": "5d66d69a-2720-4d43-a54b-878d05434665",
+    "model": "jev-1.13.0",
+    "purpose": "jev_result_check",
+    "inputShape": [
+      "state",
+      "questions"
+    ],
+    "at": "2026-10-13T02:42:51.754Z",
+    "status": 400,
+    "durationMs": 1584,
+    "body": "{\"detail\":{\"error_type\":\"max_tokens_exceeded\"}}"
+  },
+  {
+    "sourceTrace": "0f28e4dd-63e1-4fc8-85e3-5f089a125404",
+    "model": "jev-1.13.0",
+    "purpose": "jev_tool_route",
+    "inputShape": [
+      "state",
+      "questions"
+    ],
+    "at": "2026-10-13T02:42:53.340Z",
+    "status": 200,
+    "durationMs": 345,
+    "body": "{\"model\":\"jev-1.13.0\",\"answers\":{\"tool\":{\"type\":\"choice\",\"choice\":\"execute_action\",\"confidence\":0.96,\"probabilities\":{\"observe_local\":0.0,\"compare_candidates\":0.0,\"execute_action\":0.97,\"verify_result\":0.03,\"return_plan\":0.0}}},\"usage\":{\"input_tokens\":9778,\"output_tokens\":58}}"
+  },
+  {
+    "sourceTrace": "af77800b-e927-4400-bccd-d9e6289cc64d",
+    "model": "bocha-jev-v1",
+    "purpose": "jev_tool_arguments",
+    "inputShape": [
+      "state",
+      "questions"
+    ],
+    "at": "2026-10-13T02:42:53.687Z",
+    "status": 422,
+    "durationMs": 396,
+    "body": "{\"detail\":{\"code\":\"token_budget_exceeded\",\"budget\":\"expanded_input_tokens\",\"counted_tokens\":34194,\"limit_tokens\":32768,\"count_complete\":false,\"message\":\"expanded_input_tokens exceeds 32768 tokens; no truncation performed\"}}"
+  },
+  {
+    "sourceTrace": "f5815afa-e2a3-4bcc-9188-6992e7d63e3c",
+    "model": "bocha-jev-v1",
+    "purpose": "jev_tool_arguments",
+    "inputShape": [
+      "state",
+      "questions"
+    ],
+    "at": "2026-10-13T02:42:54.083Z",
+    "status": 422,
+    "durationMs": 124,
+    "body": "{\"detail\":{\"code\":\"token_budget_exceeded\",\"budget\":\"expanded_input_tokens\",\"counted_tokens\":34194,\"limit_tokens\":32768,\"count_complete\":false,\"message\":\"expanded_input_tokens exceeds 32768 tokens; no truncation performed\"}}"
+  }
+]

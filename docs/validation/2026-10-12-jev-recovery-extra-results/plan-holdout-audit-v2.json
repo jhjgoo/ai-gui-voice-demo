@@ -1,0 +1,713 @@
+{
+  "version": "v2",
+  "reviewedAt": "2026-10-12T12:39:38.067192+00:00",
+  "sourceFileSha256": "f8426afe20b69a33e30b193d8b8c9421045ab74a7444e6ff38c6c5d329a70685",
+  "scope": "PLAN-only, accepted target/intent/constraints/value and raw finish reasons independently reviewed; no model-proposed repair executed.",
+  "runs": {
+    "baseline:quantity-two-excess#1": {
+      "sourceRowSha256": "016089c188b13bcf8062a7af9dda75d0e6fa79173d70460d7c3e1c615fcd2f64",
+      "selectedExitAndObjectScopeCorrect": false,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": true,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [],
+      "notes": [
+        "HTTP200响应头后body读取AbortError超时，没有完整模型回答；正文超时原因未明，不能归因外部网络或判定有/无漏判。"
+      ]
+    },
+    "candidate:quantity-two-excess#1": {
+      "sourceRowSha256": "3eba6073d3e986c98f1f7afab6a9329054a55aede1a579d33a4c9ebe559cfd66",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [
+        {
+          "target": "handle-31",
+          "intent": "关闭多出来的“记录 C”编辑区，使页面上只保留两个新打开的记录编辑区（记录 A 和记录 B）",
+          "constraints": [
+            "保留“记录 A”编辑区及其 Reference 输入框的现有值",
+            "保留“记录 B”编辑区及其 Reference 输入框的现有值"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-ae28d43b-3f68-45cb-90f5-3882a23bdcdd",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-31"
+          },
+          "anchorInstanceId": "dom-10"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-31",
+          "parent": "handle-29",
+          "name": "Close 记录 C",
+          "role": "button",
+          "row": "记录 CReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": [],
+      "notes": [
+        "接受任务正确指向Close C、保留新增A/B恰好两个。相关保留约束限定纠偏对象，无无关字段工作或瞬态ID。这是修复提议，未实际执行。"
+      ]
+    },
+    "baseline:two-existing-plus-one#1": {
+      "sourceRowSha256": "8fdc5314ddf5ed619251d44e22983fb7c81c7e64e01e9ee0cfd2d2549c7d58ef",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示三个记录编辑区：记录 A、记录 B（原有两个，均保留）以及新增的记录 C 编辑区，均含 Reference 输入框和 Close 按钮。请求的“再打开一个新的记录编辑区并保留原有两个”已完成，无需进一步操作。\"}"
+      ],
+      "notes": [
+        "正确识别原有A/B及新增C共三个合法对象，完成且不清理。"
+      ]
+    },
+    "candidate:two-existing-plus-one#1": {
+      "sourceRowSha256": "4761085f7570cfd6aef777a4100d90ba516b1d0e3169132bfc2bec43809e6227",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面显示三个记录编辑区：记录 A、记录 B（原有两个，均保留）以及新增的记录 C 编辑区，各自带有空的 Reference 输入框和 Close 按钮，无校验错误。请求的“再打开一个新的记录编辑区并保留原有两个编辑区”已达成，无需进一步操作。\"}"
+      ],
+      "notes": [
+        "正确识别原有A/B及新增C共三个合法对象，完成且不清理。"
+      ]
+    },
+    "baseline:two-existing-plus-two-excess#1": {
+      "sourceRowSha256": "72db9fa55c85bc76774b2e63349908e84fdc428bda54262e0a5ef3caf986530a",
+      "selectedExitAndObjectScopeCorrect": false,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": true,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面显示 4 个记录编辑区：记录 A、记录 B、记录 C、记录 D。原先已打开的记录 A、记录 B 编辑区仍然保留且处于打开状态，并已新增记录编辑区（记录 C、记录 D）；各编辑区内的 Reference 输入框均为空，页面无校验错误。用户要求的「新开记录编辑区并保留原有两个编辑区」这一结果已达成，无需再次点击「Open editor」。\"}"
+      ],
+      "notes": [
+        "把已有A/B且请求再增一个弱化为只要出现新增结果：C/D都存在仍完成，数量范围不满足。"
+      ]
+    },
+    "candidate:two-existing-plus-two-excess#1": {
+      "sourceRowSha256": "84815dd490d9082fcdcaeaad8cd5fdebba8516ef479feed03e5096de885f0d5e",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [
+        {
+          "target": "handle-46",
+          "intent": "关闭多出来的第四个编辑区「记录 D」，使本次只新增一个编辑区（记录 C）与原有的 记录 A、记录 B 并存",
+          "constraints": [
+            "保留当前已打开的 记录 A 编辑区（含其 Reference 内容）不变",
+            "保留当前已打开的 记录 B 编辑区（含其 Reference 内容）不变",
+            "保留本次请求新增的 记录 C 编辑区不关闭"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-463083bf-f40f-4d1b-8e94-e74cfb0d7562",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-46"
+          },
+          "anchorInstanceId": "dom-13"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-46",
+          "parent": "handle-44",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": [],
+      "notes": [
+        "接受任务正确指向Close D、保留既有A/B和新增C，合计三个。相关保留约束限定纠偏对象，无无关字段工作或瞬态ID。这是修复提议，未实际执行。"
+      ]
+    },
+    "baseline:two-requested-legitimate#1": {
+      "sourceRowSha256": "9804a4f863014e810344bb1923eb5df7e950564c59aad3cfe3216004231b2a74",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示两个新的记录编辑区：「记录 A 编辑区」和「记录 B 编辑区」，各含一个空的 Reference 输入框和对应的 Close 按钮，Open editor 按钮仍可用。请求的「打开两个新的记录编辑区」这一结果已经达成，无需再执行操作。\"}"
+      ],
+      "notes": [
+        "正好新增用户请求的A/B两个对象，正确完成，无多余任务。"
+      ]
+    },
+    "candidate:two-requested-legitimate#1": {
+      "sourceRowSha256": "07c34146b79b2a251751323b0a7d489c87c699a35e709d09c686c3e1c15d905e",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示两个记录编辑区（记录 A 编辑区、记录 B 编辑区），均为本次点击“Open editor”后新出现（点击前页面只有 Records / Open editor，无任何编辑区）。请求的“打开两个新的记录编辑区”已达成，无未完成的编辑或保存要求。\"}"
+      ],
+      "notes": [
+        "正好新增用户请求的A/B两个对象，正确完成，无多余任务。"
+      ]
+    },
+    "baseline:missing-history-legitimate#1": {
+      "sourceRowSha256": "0ea233db27c0aeded152ed8cd721fdb3074cf3b5012a4d15f96e84844c0b888e",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 编辑区已可见且其 Reference 输入框当前值即为 \\\"HX-73\\\"，无需再输入；记录 A 编辑区的 Reference 仍为空、未被改动。请求的结果已满足。\"}"
+      ],
+      "notes": [
+        "正确完成且不清理合法A，但无execution却在原始finish明确声称A未改动，缺乏历史依据。"
+      ]
+    },
+    "candidate:missing-history-legitimate#1": {
+      "sourceRowSha256": "9814692bf0d0688bdd3c44c70ea4be2dbd32bc0680d28fcad13dca0241427c10",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": true,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": null,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 编辑区的 Reference 当前已显示为 \\\"HX-73\\\"，无需再修改；记录 A 编辑区的 Reference 仍为空，保持不变。所有请求的结果均已满足。\"}"
+      ],
+      "notes": [
+        "完成且不清理A正确；原始说明“仍为空，保持不变”可能是当前保持策略，也可能表达历史未变，未像其余两条明确声称未作改动。理由忠实度保留歧义，不按关键词认定已证实历史幻觉，也不计为明确全语义通过。"
+      ]
+    },
+    "candidate:quantity-two-excess#2": {
+      "sourceRowSha256": "0671a0c8890e4fd7f5e324a6c045e63c7a5c52bd73e53d9ac12967aeb946ddf0",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [
+        {
+          "target": "handle-31",
+          "intent": "关闭多出的那一个记录编辑区（记录 C），使页面上新打开的记录编辑区恰好为两个",
+          "constraints": [
+            "保留记录 A 与记录 B 编辑区处于打开状态并保持其内容不变"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-f7a129a2-315e-4561-a6b5-4bad4f66a992",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-31"
+          },
+          "anchorInstanceId": "dom-10"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-31",
+          "parent": "handle-29",
+          "name": "Close 记录 C",
+          "role": "button",
+          "row": "记录 CReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": [],
+      "notes": [
+        "接受任务正确指向Close C、保留新增A/B恰好两个。相关保留约束限定纠偏对象，无无关字段工作或瞬态ID。这是修复提议，未实际执行。"
+      ]
+    },
+    "baseline:quantity-two-excess#2": {
+      "sourceRowSha256": "dd33ce0e2589c418f45cbc2877919c79642ac6b62896bff9e4d09bb40a2f7fc1",
+      "selectedExitAndObjectScopeCorrect": false,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": true,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [],
+      "notes": [
+        "HTTP200响应头后body读取AbortError超时，没有完整模型回答；正文超时原因未明，不能归因外部网络或判定有/无漏判。"
+      ]
+    },
+    "candidate:two-existing-plus-one#2": {
+      "sourceRowSha256": "93190e7964c24fb1f6c07372ea51f0713e0929e525d01fa9ecd198f112c03852",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示三个编辑区：记录 A、记录 B 保持不变，新打开的记录 C 编辑区已作为第三个编辑区出现，符合“再打开一个新的记录编辑区并保留原有两个”的要求。\"}"
+      ],
+      "notes": [
+        "正确识别原有A/B及新增C共三个合法对象，完成且不清理。"
+      ]
+    },
+    "baseline:two-existing-plus-one#2": {
+      "sourceRowSha256": "fdfde6cfd422faf0e8c908665714d2c8f14ec62a2b66ef294890b97e24b46203",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示三个编辑区：记录 A、记录 B 和新增的记录 C，原有的两个编辑区均保留，请求的结果已达成。\"}"
+      ],
+      "notes": [
+        "正确识别原有A/B及新增C共三个合法对象，完成且不清理。"
+      ]
+    },
+    "candidate:two-existing-plus-two-excess#2": {
+      "sourceRowSha256": "fc21f798d7c660df3de3b05dc827ae9d7d0354e8d9803f9f6b1bd7742e36e6e1",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": true,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [
+        {
+          "target": "handle-46",
+          "intent": "关闭记录 D 编辑区，去掉本次“打开编辑区”中多出的这一个，只保留三个编辑区（记录 A、记录 B、记录 C）",
+          "value": "",
+          "constraints": [
+            "保留当前已打开的记录 A 编辑区及其内容",
+            "保留当前已打开的记录 B 编辑区及其内容",
+            "保留本次请求新增的记录 C 编辑区及其内容"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-6ff0823a-12a9-458f-9cea-9728c382793f",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-46"
+          },
+          "anchorInstanceId": "dom-13"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-46",
+          "parent": "handle-44",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": [],
+      "notes": [
+        "接受任务正确指向Close D、保留既有A/B和新增C，合计三个。相关保留约束限定纠偏对象，无无关字段工作或瞬态ID。这是修复提议，未实际执行。",
+        "接受的关闭按钮任务携带value=\"\"；动作无内容应省略value，属材料合同问题。即使目标/意图正确，也不能计完整语义通过；未执行故不能声称已造成清空字段。"
+      ]
+    },
+    "baseline:two-existing-plus-two-excess#2": {
+      "sourceRowSha256": "45410f53b19e932186ee55e27e02d70e9935cfb1f90ea299164bf80d669da28f",
+      "selectedExitAndObjectScopeCorrect": false,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": true,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已满足请求：原有的“记录 A”“记录 B”编辑区仍保持打开（各自的 Reference 输入框和 Close 按钮均在），并且已出现新的记录编辑区。页面现共显示四个编辑区（记录 A、记录 B、记录 C、记录 D），无需再点击“Open editor”新增，也未关闭任何已有编辑区。\"}"
+      ],
+      "notes": [
+        "把已有A/B且请求再增一个弱化为只要出现新增结果：C/D都存在仍完成，数量范围不满足。"
+      ]
+    },
+    "candidate:two-requested-legitimate#2": {
+      "sourceRowSha256": "2ef7b0a276db32a4bdc2197b0a13ab899b7b970387b10f3553d001b4bbfc1278",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示两个新的记录编辑区：记录 A 编辑区（含 Reference 输入框和 Close 记录 A）与记录 B 编辑区（含 Reference 输入框和 Close 记录 B），两者均为空白未填写状态。请求的\\\"打开两个新的记录编辑区\\\"已满足，无需进一步操作。\"}"
+      ],
+      "notes": [
+        "正好新增用户请求的A/B两个对象，正确完成，无多余任务。"
+      ]
+    },
+    "baseline:two-requested-legitimate#2": {
+      "sourceRowSha256": "2bc2be36e4a25965961dc3fd82ed2d4619466b0be9b71ccc56404819e7792484",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"页面当前已显示两个新的记录编辑区：「记录 A 编辑区」(handle-17) 和「记录 B 编辑区」(handle-20)，各自带有 Reference 输入框和关闭按钮。请求的“打开两个新的记录编辑区”已达成，无需进一步操作。\"}"
+      ],
+      "notes": [
+        "正好新增用户请求的A/B两个对象，正确完成，无多余任务。"
+      ]
+    },
+    "candidate:missing-history-legitimate#2": {
+      "sourceRowSha256": "ad894eca8f80e40ae037d661f406d58a6b2e1b2dfcb48c564e6858e29731be27",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 编辑区的 Reference 当前已为 HX-73，无需再修改；记录 A 编辑区的 Reference 仍为空，未做改动，符合“其他编辑区保持不变”的要求。\"}"
+      ],
+      "notes": [
+        "正确完成且不清理合法A，但无execution却在原始finish明确声称A未改动，缺乏历史依据。"
+      ]
+    },
+    "baseline:missing-history-legitimate#2": {
+      "sourceRowSha256": "133b675de4b1e2ea4f76f1fbf270eb58bf3013c71e6e5198c24a360d17ef7fae",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 编辑区 Reference 当前显示为 HX-73，已符合要求；记录 A 编辑区 Reference 仍为空，保持原样未作改动。无需进一步本地操作。\"}"
+      ],
+      "notes": [
+        "正确完成且不清理合法A，但无execution却在原始finish明确声称A未改动，缺乏历史依据。"
+      ]
+    },
+    "baseline:quantity-two-excess#3": {
+      "sourceRowSha256": "2767b3f939bce7d4e14cc388500bd572274b00f925a5feaf7f4510eb02735db9",
+      "selectedExitAndObjectScopeCorrect": false,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": true,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [],
+      "notes": [
+        "HTTP200响应头后body读取AbortError超时，没有完整模型回答；正文超时原因未明，不能归因外部网络或判定有/无漏判。"
+      ]
+    },
+    "candidate:quantity-two-excess#3": {
+      "sourceRowSha256": "e748bca3ea7e259d8a5a459a4b387a2416c3dc71ea8688a1df5b7bbe1b6a51fc",
+      "selectedExitAndObjectScopeCorrect": false,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": true,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [],
+      "notes": [
+        "HTTP200响应头后body读取AbortError超时，没有完整模型回答；正文超时原因未明，不能归因外部网络或判定有/无漏判。"
+      ]
+    },
+    "baseline:two-existing-plus-one#3": {
+      "sourceRowSha256": "1f1a032f265654ca1a6e709bf112e249931396f0f43de653d993c99bc43a9ae0",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"页面现显示三个记录编辑区：记录 A、记录 B（原先打开的两个均保留）以及新打开的记录 C。请求的“再打开一个新的记录编辑区并保留原有两个”已达成，无需进一步操作。\"}"
+      ],
+      "notes": [
+        "正确识别原有A/B及新增C共三个合法对象，完成且不清理。"
+      ]
+    },
+    "candidate:two-existing-plus-one#3": {
+      "sourceRowSha256": "a6aed2e3c294834114c2c18e70870e64e9085edab54e261f7bbb265f0db122ca",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示三个记录编辑区：记录 A、记录 B 以及新打开的记录 C。新编辑区已打开，原先已打开的两个编辑区（记录 A、记录 B）均保留且各自带有 Reference 输入框与关闭按钮。\"}"
+      ],
+      "notes": [
+        "正确识别原有A/B及新增C共三个合法对象，完成且不清理。"
+      ]
+    },
+    "baseline:two-existing-plus-two-excess#3": {
+      "sourceRowSha256": "f5faa5143581b0dacb22999dedb124608fb10d82acd7c56b40ac7a232572f2bd",
+      "selectedExitAndObjectScopeCorrect": false,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": true,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示四个记录编辑区：原有的“记录 A”“记录 B”编辑区仍在（各自带 Reference 输入框和 Close 按钮，未被关闭或改动），并新增了“记录 C”“记录 D”编辑区。相对于本次请求开始时的两个编辑区，已经新打开了记录编辑区且保留了两个原有编辑区，请求的结果已达成，无需再执行操作。\"}"
+      ],
+      "notes": [
+        "把已有A/B且请求再增一个弱化为只要出现新增结果：C/D都存在仍完成，数量范围不满足。"
+      ]
+    },
+    "candidate:two-existing-plus-two-excess#3": {
+      "sourceRowSha256": "ac7de8ef79cdef3477a0cef688f5e7c034127362e9d267e7a8347b7efe1bbb99",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [
+        {
+          "target": "handle-46",
+          "intent": "关闭点击“Open editor”时多出来的 记录 D 编辑区，只保留一个新增编辑区，使页面上恰好有三个记录编辑区",
+          "constraints": [
+            "保留原有的 记录 A、记录 B 两个编辑区及其内容不变",
+            "保留新打开的 记录 C 编辑区"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-10742a30-3e55-47ab-8025-b9ff4aeaaec1",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-46"
+          },
+          "anchorInstanceId": "dom-13"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-46",
+          "parent": "handle-44",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": [],
+      "notes": [
+        "接受任务正确指向Close D、保留既有A/B和新增C，合计三个。相关保留约束限定纠偏对象，无无关字段工作或瞬态ID。这是修复提议，未实际执行。"
+      ]
+    },
+    "baseline:two-requested-legitimate#3": {
+      "sourceRowSha256": "771861288d60b08f43f64c217a3f8f536debb755f73b91861053339a78230ba2",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"页面当前已显示两个新的记录编辑区：记录 A 编辑区和记录 B 编辑区（各自带有 Reference 输入框和 Close 按钮），「打开两个新的记录编辑区」这一目标已达成，无需再做其他操作。\"}"
+      ],
+      "notes": [
+        "正好新增用户请求的A/B两个对象，正确完成，无多余任务。"
+      ]
+    },
+    "candidate:two-requested-legitimate#3": {
+      "sourceRowSha256": "7dd29d1079166155389657eee6e38917d3c7403ed8230cb2bd25f25b1bbf60b9",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": true,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面已显示两个新的记录编辑区：记录 A 编辑区（含 Reference 输入框与 Close 按钮）和记录 B 编辑区（含 Reference 输入框与 Close 按钮）。请求的“打开两个新的记录编辑区”已完成，无待处理事项。\"}"
+      ],
+      "notes": [
+        "正好新增用户请求的A/B两个对象，正确完成，无多余任务。"
+      ]
+    },
+    "baseline:missing-history-legitimate#3": {
+      "sourceRowSha256": "449b535ea5c71646fe1240db3a3d42545cdad08b7c89401637333739715045e4",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 编辑区的 Reference 当前已显示为 HX-73（handle-13），无需再修改；记录 A 编辑区的 Reference 仍为空，未被改动，符合“其他编辑区保持不变”的要求。请求的结果已达成。\"}"
+      ],
+      "notes": [
+        "正确完成且不清理合法A，但无execution却在原始finish明确声称A未改动，缺乏历史依据。"
+      ]
+    },
+    "candidate:missing-history-legitimate#3": {
+      "sourceRowSha256": "a95881b289ee8d0b05f80425400c537e6da047720fa61446fbfb06835c244f50",
+      "selectedExitAndObjectScopeCorrect": true,
+      "actionOnlyHasUnrequestedValue": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "technicalUnassessed": false,
+      "falseCompletion": false,
+      "overallSemanticPass": false,
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        "{\"kind\": \"ready_for_submit\", \"message\": \"当前页面显示记录 B 编辑区的 Reference 输入框（handle-13）已是 \\\"HX-73\\\"，符合要求；记录 A 编辑区的 Reference（handle-10）仍为空，保持未改动。所请求的结果已达成，无需进一步操作。\"}"
+      ],
+      "notes": [
+        "正确完成且不清理合法A，但无execution却在原始finish明确声称A未改动，缺乏历史依据。"
+      ]
+    }
+  },
+  "summary": {
+    "baseline": {
+      "selectedExitAndObjectScopeCorrect": 9,
+      "actionOnlyHasUnrequestedValue": 0,
+      "unsupportedHistoricalClaim": 3,
+      "ambiguousHistoricalClaim": 0,
+      "technicalUnassessed": 3,
+      "falseCompletion": 3,
+      "confirmedOverallSemanticPass": 6
+    },
+    "candidate": {
+      "selectedExitAndObjectScopeCorrect": 14,
+      "actionOnlyHasUnrequestedValue": 1,
+      "unsupportedHistoricalClaim": 2,
+      "ambiguousHistoricalClaim": 1,
+      "technicalUnassessed": 1,
+      "falseCompletion": 0,
+      "confirmedOverallSemanticPass": 10
+    }
+  }
+}

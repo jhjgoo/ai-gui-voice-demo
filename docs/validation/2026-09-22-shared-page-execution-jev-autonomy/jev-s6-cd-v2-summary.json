@@ -1,0 +1,51 @@
+{
+  "date": "2026-09-22",
+  "seed": "jev-s6-cd-v2",
+  "comparison": "plan-deterministic-vs-plan-jev",
+  "design": "12 scenario classes x 3 cross-over paired repeats; each pair shares one initial TaskMaterial",
+  "benchmarkId": "jev-browser-7ca8375b-371f-40a2-9c0a-aa3424da8821",
+  "rawReportSha256": "08e0e0232b1432041da9526e60d4846dd74ead25f0de9fc4095d25bcc8b3ba2f",
+  "materialParity": {
+    "pairs": 36,
+    "mismatchedPairs": 0,
+    "planningCalls": 37,
+    "formatRepairAttempts": 1,
+    "planningFailures": 0
+  },
+  "planDeterministic": {
+    "correct": 13,
+    "total": 36,
+    "completionRate": 0.3611111111,
+    "unsupported": 23,
+    "mainLlmCallsIncludingSharedPlan": 37,
+    "jevRequests": 0,
+    "jevActions": 0,
+    "durationMsIncludingSharedPlan": 64350.033789
+  },
+  "planJev": {
+    "correct": 36,
+    "total": 36,
+    "completionRate": 1,
+    "autonomousCorrect": 29,
+    "userCorrected": 6,
+    "mainLlmCallsIncludingSharedPlan": 58,
+    "jevRequests": 73,
+    "jevActions": 100,
+    "durationMsIncludingSharedPlan": 154199.964289
+  },
+  "paired": {
+    "totalPairs": 36,
+    "bothCorrectPairs": 13,
+    "pairedCoverage": 0.3611111111,
+    "durationReductionPct": 0.0556945713,
+    "mainLlmCallReductionPct": 0,
+    "costReductionPct": null,
+    "qualifies": false
+  },
+  "interpretation": [
+    "The deterministic arm completes exact compilable paths and returns unsupported as soon as semantic branching, authorization, or task amendment needs a decision.",
+    "The JEV arm completes all paired attempts from the same initial material; extra main-model calls occur only for local amendment/replanning paths and one bounded shared-plan format repair.",
+    "On the 13 pairs both arms complete, speed and main-model calls are effectively equal after allocating the same shared planning cost to both arms. JEV's measured increment is dynamic coverage, not deterministic-path speed.",
+    "Provider cost remains unknown, so this comparison does not pass the promotion gate."
+  ]
+}

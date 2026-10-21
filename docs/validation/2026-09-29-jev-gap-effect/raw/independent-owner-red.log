@@ -1,0 +1,307 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-fill-controller.test.ts (262 tests | 1 failed | 258 skipped) 32ms
+   ↓ returns unlinked coverage to PLAN with the original requirement instead of silently deleting it
+   ↓ asks PLAN to return neutral field intents without embedding business case examples
+   ↓ returns a material intent gap instead of guessing a field binding from hints
+   ↓ does not expand a mismatched field intent onto the sole writable candidate
+   ↓ does not deterministically choose an exact option owned by a field that contradicts fieldIntents
+   ↓ does not let a sole gated click bypass a contradictory value-bearing field intent
+   ↓ does not use outcome or hints to accept readback from a field that contradicts fieldIntents
+   ↓ does not pretend a value hidden only in prose is an observed action-only completion
+   ↓ does not complete an action-only goal after a rejected effect merely because revision advanced and JEV says done
+   ↓ does not complete an action-only goal after a not-observed effect merely because revision advanced and JEV says done
+   ↓ does not complete a plain click when no observable postcondition can be generated
+   ↓ completes a stateful click only after its expected effect is visible in a fresh observation
+   ↓ asks action and applicability together without a goal-state precondition
+   ↓ dispatches uniquely bound intents in stable plan order without calling JEV
+   ↓ dispatches the next unique plan intent despite unrelated custom-combobox clicks
+   ↓ does not mechanically dispatch an intent that matches multiple custom-combobox targets
+   ↓ keeps duplicate exact owned options distinct and out of the mechanical fast path
+   ↓ does not hide a duplicate exact option beyond the current JEV candidate page
+   ↓ reads a prefilled earlier intent from the background before dispatching one exact portal option
+   ↓ keeps the A-only intent fast path behind Action Gate authorization
+   ↓ does not use the intent fast path for dispatch shape B
+   ↓ keeps feasibility when distinct intents target the same sent control
+   ↓ keeps A and B on identical dispatch evidence while changing only the question shape
+   ↓ B fan-out questions are independent and only the selected operation target is consumed
+   ↓ B dispatches the selected click target for a readonly dropdown opener
+   ↓ B dispatches the selected click target for a owned menu item
+   ↓ B rejects a close target probability and records shape, questions, input tokens and latency
+   ↓ adopts the selected complete action when choices are close but applicability is independently strong
+   ↓ does not dispatch when low applicability confidence
+   ↓ does not dispatch when applicability denied
+   ↓ does not dispatch when applicability missing
+   ↓ does not use applicability for a different candidate to authorize the selected action
+   ↓ classifies low dispatch confidence without handing execution to ReAct
+   ↓ classifies material and missing-surface stops for their own recovery loops
+   ↓ bounds repeated missing-surface observation requests and resets when evidence changes
+   ↓ routes a plan gap by its source instead of asking the user
+   ↓ routes a generated_value gap by its source instead of asking the user
+   ↓ routes a page_evidence gap by its source instead of asking the user
+   ↓ keeps user-fact question choices when asking the user
+   ↓ reconciles sent-unknown before retrying and only redispatches when the effect is absent
+   ↓ reobserves a stale material dispatch before allowing a fresh request
+   ↓ offers only intent-coupled target-value actions instead of a field-value cross product
+   ↓ offers explicit intent actions for prefilled native fields without including unrelated fields
+   ↓ couples a portal option to its readonly owner, prepared value, and observable readback
+   ↓ opens one relevant hierarchical option branch before selecting the exact prepared leaf
+   ↓ uses JEV for a relevant owned menu branch when the live protocol has no expanded state
+   ↓ accepts an exact owned menu leaf from the final segment of a fresh hierarchical owner value
+   ↓ accepts an exact owned menu leaf from a fresh exact owner value
+   ↓ completes a single-intent goal in the same fresh hierarchical readback turn
+   ↓ does not accept a plain suffix as hierarchical exact-leaf readback
+   ↓ gates a hierarchical branch and its later exact leaf as different semantic actions
+   ↓ does not bind an owned hierarchical option when optionFor matches duplicate control ids
+   ↓ asks JEV to choose among multiple relevant hierarchical branches only
+   ↓ does not navigate an unrelated expandable hierarchical branch
+   ↓ keeps an exact active portal option attached to its journal-bound form control
+   ↓ rebinds a dynamic form by stable owner instance before ambiguous mutable text fallbacks
+   ↓ never rebinds object evidence across documents (instance=undefined)
+   ↓ never rebinds object evidence across documents (instance=stable-owner-instance)
+   ↓ does not treat a reused owner instance as the previously bound logical object
+   ↓ does not let a generic container label validate a reused object owner
+   ↓ does not rebind anchor 20 from a longer token in a reused owner
+   ↓ does not rebind anchor US from a longer token in a reused owner
+   ↓ replays objectRef with the same punctuation-insensitive semantics used to record it
+   ↓ does not bind a multi-field goal to one top-level readonly combobox
+   ↓ keeps background bound fields out when an inner bound surface is active
+   ↓ offers same-name field alternatives to JEV without authorizing an ambiguous write
+   ↓ does not complete a goal from the right value on the wrong object
+   ↓ completes a field-state goal when one unique prefilled field belongs to an unlabeled top-level form
+   ↓ does not complete an explicit object-state goal from matching field values alone
+   ↓ does not treat an editable semantic form as saved object-state evidence when Save is outside it
+   ↓ does not complete a new object by closing its editor onto a unchanged matching summary
+   ↓ does not complete a new object by closing its editor onto a remounted matching summary
+   ↓ does not complete a new object by closing its editor onto a label-changed matching summary
+   ↓ does not complete a new object by closing its editor onto a stale-retry matching summary
+   ↓ accepts all exact content values after a verified fresh object-state click without requiring objectRef text
+   ↓ does not treat 'a longer numeric token' as an exact post-action content value
+   ↓ does not treat 'an action label containing the value' as an exact post-action content value
+   ↓ does not treat 'a leading-decimal suffix' as an exact post-action content value
+   ↓ does not treat 'punctuation embedded in a date' as an exact post-action content value
+   ↓ does not complete object state from a localized value in the wrong object
+   ↓ does not complete intent readback from the only structural scope when objectRef does not match
+   ↓ treats a structural owner control label as object identity during field readback
+   ↓ does not complete from page content that has the value but not the requested object
+   ↓ requires a newer SDK observation before accepting post-action completion evidence
+   ↓ reuses a semantic intent binding after reorder with the latest handle but rebinds after remount
+   ↓ keeps the action request compact without dropping live candidates
+   ↓ keeps internal DOM identities and readback fingerprints out of JEV action input
+   ↓ does not offer a text value as an action for a numeric input
+   ↓ replans a missing numeric value into a field-compatible action
+   ↓ does not write a category or amount into a native date field
+   ↓ accepts exact field readback for a field-state goal even when unrelated buttons remain
+   ↓ limits a dialog action Choice to its own live controls instead of crossing values with background fields
+   ↓ uses one goal-only plan while JEV chooses dynamic open, fill, save and second-create actions
+   ↓ returns an authorization preparation decision before dispatching a gated dynamic action
+   ↓ defers an action-only consent gap to the live action gate instead of asking twice
+   ↓ does not bind a multi-value object to the first scalar field that was filled
+   ↓ reobserves once before routing a persistently uncertain action Gate judgment to one-action authorization
+   ↓ lets ordinary first-time value entry bypass the semantic gate
+   ↓ lets JEV choose a coupled prepared value without offering it to an unrelated writable field
+   ↓ uses field intents to compile two distinct values into their unique matching fields
+   ↓ uses a unique static multi-value summary as completion evidence before advancing the next goal
+   ↓ uses one unique structural object scope as completion evidence before a separate confirmation goal
+   ↓ completes a value-free transition goal from a satisfied SDK click readback
+   ↓ does not treat a visible click target label as completed data-value evidence
+   ↓ does not treat an unselected native option as completion evidence
+   ↓ asks the semantic gate whether an unobserved repeated action should retry
+   ↓ pages more than 255 live candidates without truncating the action space or exceeding a JEV question limit
+   ↓ projects only current-goal evidence and preserves a relevant tail action without fixed-prefix paging
+   ↓ expands from a misleading relevance hit into the remaining deduplicated candidates until a tail action is found
+   ↓ keeps an independent completed goal when a versioned patch changes only a later goal
+   ↓ clears only the changed goal missing-binding evidence after a versioned patch
+   ↓ clears a stored object binding when a stable goal id changes object
+   ↓ clears observation blockers when full PLAN changes a stable goal id
+   ↓ uses the PLAN tool for a local material gap and preserves unrelated completed goals
+   ↓ does not advance material version for a no-op PLAN patch
+   ↓ uses journal object evidence to update only the previously bound object after same-name rows reorder
+   ↓ records a completed goal object binding from current observable values
+   ↓ records the uniquely selected writable object before its value action is dispatched
+   ↓ binds the observed owner after a partial readback without requiring future values
+   ↓ refuses to guess when stored object anchors match more than one current object
+   ↓ stops an unchanged repeated missing object binding after one reobservation
+   ↓ rejects JEV completion when the new observation shows the wrong object or stale value
+   ↓ accepts a field goal completion when its labeled target has the prepared value on a fresh revision
+   ↓ accepts current live evidence when a goal was satisfied before the controller dispatched it
+   ↓ prepares once, batches independent exact values, then rebinds a dependent field on the new snapshot
+   ↓ uses the observed native option value, never its display label
+   ↓ waits locally during loading before planning or inference
+   ↓ falls back safely for malformed
+   ↓ falls back safely for api
+   ↓ falls back safely for none
+   ↓ falls back safely for overwrite
+   ↓ falls back safely for restricted
+   ↓ rejects conflicting field assignments without sending a partial batch
+   ↓ detects a repeated ineffective click despite new snapshot ids
+   ↓ preserves cancellation rather than converting it into fallback
+   ↓ requires task text before preparing a plan
+   ↓ does not invent navigation when a field cannot be matched
+   ↓ falls back instead of overwriting a differing native select default
+   ↓ does not request an unused global navigation answer during independent fills
+   ↓ requires independent row identity for duplicate named fields
+   ↓ does not promote an unobserved attempted write to completion
+   ↓ delegates terminal verification after exact readback without another Jev call
+   ↓ does not carry completed prerequisites into a new document where they are absent
+   ↓ keeps direct criteria truthful and refuses an oversized many-question request
+   ↓ rejects duplicate native option values even when the first option is disabled=false
+   ↓ rejects duplicate native option values even when the first option is disabled=true
+   ↓ recovers from an oversized scope when a bounded form appears
+   ↓ fills ready slots despite unrelated unresolved facts
+   ↓ does not call Jev again for revision-only changes after no match
+   ↓ prepares an explicit bounded operation before navigation
+   ↓ persists semantic plan across controller recreation and fresh handles
+   ↓ merges updated facts without removing unaffected slots
+   ↓ opens circuit after two service failures, probes once and disables on failed probe
+   ↓ does not count provider input-too-large responses toward the availability circuit
+   ↓ classifies injected malformed responses without opening the availability circuit
+   ↓ allows planning for legitimate changed facts beyond four session calls
+   ↓ permits one plan repair then stops unchanged invalid facts
+   ↓ does not use unrelated field value changes as recovery evidence
+   ↓ keeps provider configuration failures disabled across controller recreation
+   ↓ rejects raw provider reason codes from diagnostics
+   ↓ does not reset a recovery attempt when unrelated elements reorder IDs
+   ↓ bounds repeated stale retries instead of resetting all prevention budgets
+   ↓ keeps an unsuccessful action in local recovery even when sibling candidates change
+   ↓ allows a cancelled in-flight choice to retry after resume without discarding plan
+   ↓ resumes before an aborted provider settles and preserves the resumed attempt against late cleanup
+   ↓ adopts an independent high-confidence field while deferring another and its dependencies
+   ↓ never navigates when field mapping is low confidence
+   ↓ reports exact plan bytes and never calls an oversized provider request
+   ↓ reports exact request bytes and never calls an oversized provider request
+   ↓ chooses one complete structural scope before mapping locally on oversized pages
+   ↓ does not recurse or drop ambiguity when structural partition is ambiguous
+   ↓ does not recurse or drop ambiguity when structural partition is still-large
+   ↓ refuses a high-confidence assignment that conflicts with a deferred selected target
+   ↓ does not re-expand shared ancestors in either planner or final request
+   ↓ blocks cross-scope duplicate identity even when structural selection is confident
+   ↓ refuses structural narrowing when any actionable candidate is outside every scope
+   ↓ does not retry unchanged structural selection after a no-match
+   ↓ reuses a chosen structural scope while confirming readback and unlocking dependent fields
+   ↓ reports factual providerCalled on projection fallback routes
+   ↓ reports factual providerCalled on confidence fallback routes
+   ↓ reports factual providerCalled on timeout fallback routes
+   ↓ atomic: maps text and readonly dropdown together, then uses cached bindings and owned options on fresh observations
+   ↓ atomic: a changed dropdown value is not expected-value completion
+   ↓ atomic: treats owned treeitem choices as staged option candidates
+   ↓ atomic: treats owned menuitemcheckbox choices as staged option candidates
+   ↓ atomic: navigation must be an explicit operation and cannot be encoded as a field value
+   ↓ atomic: rejects unknown value references, duplicate operation ids and dependency cycles before matching
+   ↓ atomic: tells the planner that staged visibility and final verification are controller work, not unresolved task work
+   ↓ atomic: reports the operation and rule for invalid planner output 'VALUE_REF_REQUIRED'
+   ↓ atomic: reports the operation and rule for invalid planner output 'UNSUPPORTED_OPERATION'
+   ↓ atomic: requires changed relevant evidence after local recovery and permits one bounded reentry
+   ↓ atomic: refuses semantically identical controls even when distinct DOM instances exist
+   ↓ atomic: duplicate owned exact options never become a deterministic unique match
+   ↓ atomic: native completion revalidates option identity instead of trusting an unchanged stored value
+   ↓ atomic: task recovery cap survives controller recreation and changed user facts
+   ↓ atomic: A to B to A recovery does not replay either blocker
+   ↓ atomic: plan update can change one fact without losing its dependent existing operation
+   ↓ atomic: explicit section navigation completes only after its specified structural postcondition appears
+   ↓ atomic: preserves authorization and takeover stop reasons across next observations
+   ↓ atomic: recognizes a recovered unbound exact readback and resumes independent matching after candidate disambiguation
+   ↓ atomic: a repaired dropdown continues through open, owned option and readback without another recovery
+   ↓ atomic: exposes decision origins and per-question adoption, deferral and expected readback evidence
+   ↓ atomic: fills text and three independent dropdowns continuously without charging inactive owner scopes as failures
+   ↓ atomic: keeps an opened bound dropdown local when its owned options are missing
+   ↓ atomic: batches independent same-state judgments and classifies their execution stage
+   ↓ atomic: recovers the failed operation before dispatching a cached sibling binding ("rejected")
+   ↓ atomic: recovers the failed operation before dispatching a cached sibling binding ({"status":"succeeded","effect":"not-observed"})
+   ↓ atomic: recovery targets the remaining blocked operation after another question verifies an existing value
+   ↓ rejects revision-only patches with paraphrased gap undefined and does not retry A to B to A
+   ↓ rejects revision-only patches with paraphrased gap Please confirm the generated amount and does not retry A to B to A
+   ↓ allows a fifth legitimate material revision without a session-wide planning cap
+   ↓ asks an unresolved task-level question even after all existing field goals read back correctly
+   ↓ applies an answered global gap without mistaking it for an empty patch
+   ↓ repairs a dangling patch reference with typed issues before applying any material
+   ↓ rejects a late patch when a newer user answer has arrived
+   ↓ asks an independent user question when another goal remains low confidence
+   ↓ keeps dispatch management metadata out of the final provider request without losing diagnostics
+   ↓ does not complete ownerless equal-value fields and still permits a next action
+   ↓ projects current owned values and actual recent results while advancing another intent
+   ↓ does not send desired state as fact when readback is contradicted or unbound: false
+   ↓ does not send desired state as fact when readback is contradicted or unbound: missing
+   ↓ does not send desired state as fact when readback is contradicted or unbound: remounted
+   ↓ does not claim a different object is satisfied merely because its values match
+   ↓ drops obsolete recent actions on a user value patch instead of treating them as current progress
+   ↓ projects newly observed controls only from a current successful action: new
+   ↓ projects newly observed controls only from a current successful action: existing
+   ↓ projects newly observed controls only from a current successful action: missing-instance
+   ↓ projects newly observed controls only from a current successful action: failed
+   ↓ projects newly observed controls only from a current successful action: not-observed
+   ↓ projects newly observed controls only from a current successful action: no-receipt
+   ↓ projects newly observed controls only from a current successful action: other-document
+   ↓ projects newly observed controls only from a current successful action: patched
+   ↓ does not turn a successful receipt into completed progress when the page rejected input
+   ↓ discards an in-flight choice after a user patch rather than dispatching an obsolete value
+   ↓ discards stale none before it can advance a new material candidate cursor
+   ↓ discards stale error before it can advance a new material candidate cursor
+   ↓ keeps progress unknown for multiple matching owners while permitting evidence gathering
+   ↓ computes projection bytes without mutating an existing request summary
+   ↓ shares current candidate facts across dispatch questions without changing choices or host resolution
+   ↓ lets JEV refuse a uniquely bound input under a goal constraint in shape A
+   ↓ lets JEV refuse a uniquely bound input under a goal constraint in shape B
+   ↓ rechecks constraints on a previously dispatched binding in shape A
+   ↓ rechecks constraints on a previously dispatched binding in shape B
+   ↓ projects replacement constraints after patch and rejects a late old decision
+   ↓ invalidates only affected object bindings when constraints change without a value change
+   ↓ does not count a constraint provenance-only patch as semantic recovery
+   ↓ checks constrained completion against observed owner evidence: yes
+   ↓ checks constrained completion against observed owner evidence: no
+   ↓ checks constrained completion against observed owner evidence: low
+   ↓ clears old scope bindings when a full PLAN replaces constraints
+   ↓ does not complete constrained readback after stale
+   ↓ does not complete constrained readback after timeout
+   ↓ preserves ambiguous field candidates for JEV and does not replace button names with row context
+   ↓ includes current sibling state in constrained completion evidence
+   ↓ a single remaining ambiguous field still requires JEV in shape A
+   ↓ a single remaining ambiguous field still requires JEV in shape B
+   ↓ uses live actions to obtain page evidence and completes after readback (gap goals [ 'g-first' ])
+   ↓ uses live actions to obtain page evidence and completes after readback (gap goals [])
+   ✓ continues an independent ready goal while a page-evidence goal is unavailable (empty) 16ms
+   ✓ continues an independent ready goal while a page-evidence goal is unavailable (refused-A) 2ms
+   ✓ continues an independent ready goal while a page-evidence goal is unavailable (refused-B) 2ms
+   × continues an independent ready goal while a page-evidence goal is unavailable (missing-owner) 11ms
+     → expected { kind: 'need_patch', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > continues an independent ready goal while a page-evidence goal is unavailable (missing-owner)
+AssertionError: expected { kind: 'need_patch', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "actions": [
+-     {
+-       "action": {
+-         "type": "input",
+-         "value": "Acme",
+-       },
+-     },
+-   ],
+-   "kind": "actions",
++   "kind": "need_patch",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:5194:58
+    5192|         ...(!scenario.startsWith('refused') ? [] : [{ tagName: 'button…
+    5193|     ];
+    5194|     expect(await controller.next(page(1, elements('')))).toMatchObject…
+       |                                                          ^
+    5195|         kind: 'actions', actions: [{ action: { type: 'input', value: '…
+    5196|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed | 258 skipped (262)
+   Start at  17:00:29
+   Duration  713ms (transform 186ms, setup 0ms, collect 421ms, tests 32ms, environment 0ms, prepare 41ms)
+

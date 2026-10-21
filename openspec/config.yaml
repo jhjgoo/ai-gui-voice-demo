@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  使用简体中文；保留 OpenSpec 英文结构标题与 SHALL/MUST。
+  项目是 TypeScript 页面操作 Agent：Node AgentCore + 同 document IIFE/Shadow DOM SDK + WebSocket。
+  先读 openspec/README.md、project-context.md、roadmap.md 和相关 specs，再读 active change。
+  开发流程遵循 openspec/project-context.md 的 SDD development workflow；默认按阶段使用 Superpowers、Ponytail、ask-matt、test-privateer，无须用户重复引用，不另建平行计划。
+  OpenSpec 生命周期按该文档 OpenSpec routing 使用已安装的 explore/propose/update-change/apply-change/sync-specs/archive-change 技能；技能入口不等于同名 CLI 子命令，先读取 status/instructions。
+  现有能力与采纳合同在 specs；已知实现出入和证据层级在 project-context/migration，不将合同视为验收通过。
+  SDK 只观察、机械执行、读回；智能推理、业务决策在 agent-core。禁止按业务词/case/trace编执行分支。
+  scripted 保持确定性；agent 保持原 ReAct/prompt；jev 专用 PLAN备值+自治Dispatch。Gate独立可开关，非Dispatch。
+  普通Agent可使用独立Gate，不使用JEV PLAN/Dispatch；不得用隐式ReAct接管掩盖JEV失败。
+  复用 PageActionIndex、controller、journal、ModelObserver 和现有测试，不新增工作流平台。TaskMaterial保留旧会话/证据兼容；新JEV PLAN局部任务协议以active change为准，不强制模型继续输出旧三表。
+  保留 M、I、JEV-S、JEV-R、TCON 编号。旧 docs/superpowers 文档原路径保留，不按checkbox重写完成状态。
+  唯一测试上下文是 testing/TCO.md；其历史状态须结合后续验证报告，不能以单测替代真实模型/业务验收。
+  代码发现优先 codebase-memory-mcp；索引不足/过期再读源码。工作区已有改动，禁止覆盖/清理。
+
+rules:
+  proposal:
+    - 写明用户问题、业务价值、来源路径、非目标及既有里程碑映射，不将未验证假设写成既成收益。
+  specs:
+    - Requirement可由独立观察判定；Scenario包含WHEN/THEN；新增与修改相对现有capability，不凭空声明已实现。
+    - 覆盖正常邻例、失败/未知、模式隔离和对象归属；SDK成功或模型done不是业务oracle。
+  design:
+    - 指明复用入口、状态所有权、失败处理、版本兼容、撤回与待验证问题；业务样例只进测试。
+  tasks:
+    - 每个任务对应Requirement/Scenario与原TCON，写依赖和可运行验证；未执行不能勾选。
+    - 写明修改入口、输入输出或状态变化、独立完成条件与证据位置；研究任务和确定实施任务分开，真实任务未闭合须保持未完成。
+    - 真实模型、完整页面任务和真实业务分别记录配置、所有尝试、独立oracle、结果及费用未知。
+
+operations:
+  apply:
+    guidance:
+      - 先核对现有工作区实现及source/prompt/schema/SDK/config身份，再按任务执行；保留既有用户改动。
+  archive:
+    guidance:
+      - 文档齐全或openspec validate通过不等于产品验收；先对账实际实现及对应证据，保留未完任务。

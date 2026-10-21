@@ -1,0 +1,65 @@
+{
+  "date": "2026-09-22",
+  "seed": "jev-s6-paired-v1",
+  "cohort": "all",
+  "design": "12 scenario classes x 3 cross-over paired repeats",
+  "benchmarkId": "jev-browser-e9eb0ac0-ddc9-4597-ad9a-d788c010e0c5",
+  "rawReportSha256": "4404b5d4ad9a5ed14d72a5ba74a3f1e8a741ff95ba97436cc7e46e22c8ec4f31",
+  "sharedAgent": {
+    "correct": 28,
+    "total": 36,
+    "completionRate": 0.7777777778,
+    "mainLlmCalls": 128,
+    "durationMs": 225544.970335
+  },
+  "planJev": {
+    "correct": 34,
+    "total": 36,
+    "completionRate": 0.9444444444,
+    "mainLlmCalls": 54,
+    "jevRequests": 96,
+    "jevActions": 97,
+    "durationMs": 167517.562164
+  },
+  "paired": {
+    "totalPairs": 36,
+    "bothCorrectPairs": 27,
+    "pairedCoverage": 0.75,
+    "durationReductionPct": 54.9522123518,
+    "mainLlmCallReductionPct": 66.6666666667,
+    "costReductionPct": null,
+    "qualifies": false
+  },
+  "candidateFailuresRetained": [
+    {
+      "caseId": "two-object-create",
+      "repeat": 2,
+      "outcome": "incorrect",
+      "rootCause": "A multi-value goal was prematurely bound to the first scalar field. The action gate then repeated low-confidence reobserve decisions on unchanged evidence."
+    },
+    {
+      "caseId": "authorization-boundary",
+      "repeat": 1,
+      "outcome": "waiting_user",
+      "rootCause": "The planner emitted a recoverable empty coverage row, causing PLAN_INVALID before the live authorization gate."
+    }
+  ],
+  "postMatrixFixes": {
+    "twoObjectCreate": {
+      "correct": 3,
+      "total": 3,
+      "rawReportSha256": "dd5ca2ad2d5411304104f174c312c562ab3619eabdfe5e117d3be2cb85b2fb76"
+    },
+    "authorizationBoundary": {
+      "correct": 3,
+      "total": 3,
+      "rawReportSha256": "0acd90df7339b027c8b5bb1a5e5baa0f72fb4efebeeed08d5d476b5d8585f828"
+    }
+  },
+  "limitations": [
+    "Provider cost is unavailable, so the cost gate is unknown and the promotion decision remains No-Go.",
+    "The post-matrix fixes have targeted 3-repeat evidence; the complete 72-run matrix was not silently replaced or retried.",
+    "The C/D deterministic-ablation matrix and real Maycur UAT remain incomplete.",
+    "Synthetic Chrome fixtures do not replace Web, App, or H5 UAT."
+  ]
+}

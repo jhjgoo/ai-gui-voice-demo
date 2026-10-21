@@ -1,0 +1,54 @@
+--- before-agent-tests.ts
++++ tests/jev-agent.test.ts
+@@ -193,7 +193,7 @@
+   await expect(jevEvaluatorFor({ kind: 'timeout' })(request)).rejects.toMatchObject({ reasonCode: 'PROVIDER_TIMEOUT' })
+ })
+ 
+-function startForm(mode: 'agent' | 'jev', evaluate: JevEvaluator, required = false, options: { largeFirst?: boolean; noEffect?: boolean; failFirstEffect?: boolean; pauseOnResult?: boolean; plainCompletion?: boolean; wrongValue?: boolean; resultEffect?: 'satisfied' | 'not-applicable'; delayedReadback?: boolean; recoverName?: boolean; freshRecoveryAlias?: boolean; extraRecoveryAction?: boolean; recoverOutside?: true | 'batch' | 'effect'; materialPlan?: boolean; ambiguousName?: boolean; initialNavigation?: boolean; uncertainFirst?: 'effect-happened' | 'effect-absent'; dropFirstResultAfterEffect?: boolean; maxSteps?: number; model?: FakeToolCallingModel; thinking?: boolean } = {}) {
++function startForm(mode: 'agent' | 'jev', evaluate: JevEvaluator, required = false, options: { largeFirst?: boolean; noEffect?: boolean; failFirstEffect?: boolean; pauseOnResult?: boolean; plainCompletion?: boolean; wrongValue?: boolean; resultEffect?: 'satisfied' | 'not-applicable'; delayedReadback?: boolean; recoverName?: boolean; freshRecoveryAlias?: boolean; extraRecoveryAction?: boolean; recoverOutside?: true | 'batch' | 'effect'; materialPlan?: boolean; ambiguousName?: boolean; initialNavigation?: boolean; uncertainFirst?: 'effect-happened' | 'effect-absent'; dropFirstResultAfterEffect?: boolean; maxSteps?: number; model?: FakeToolCallingModel; thinking?: boolean; taskInput?: string } = {}) {
+   const values = ['', '', '']
+   let revision = 0
+   let observations = 0
+@@ -280,7 +280,7 @@
+         } } })
+       if (options.pauseOnResult) core.suspendRuntimeTask(task)
+     })
+-  }, { mode, model: 'deepseek-v4-flash', thinking: options.thinking ?? false }, 'Fill Name Alice, Amount 001.2300 and City Paris', (text, execution) => { activities.push(text); if (execution) snapshots.push(execution) })
++  }, { mode, model: 'deepseek-v4-flash', thinking: options.thinking ?? false }, options.taskInput ?? 'Fill Name Alice, Amount 001.2300 and City Paris', (text, execution) => { activities.push(text); if (execution) snapshots.push(execution) })
+   task = { taskId: 'form-task', context }
+   return { core, context, task, events, activities, values, model, snapshots, executeRequests }
+ }
+@@ -1053,3 +1053,33 @@
+   expect(form.values).toEqual(['Alice', '001.2300', 'Paris'])
+   expect(form.context.outcome).toBe('ready_for_submit')
+ })
++
++
++it.each([false, true])('reconciles the last lost receipt while preserving required-field guards (required=%s)', async required => {
++  const material = { ...materialPlan, request: 'Fill Name Alice', values: [materialPlan.values[0]!],
++    goals: [materialPlan.goals[0]!], coverage: [{ requirement: 'Fill Name Alice', goalIds: ['name'], gapIds: [] }] }
++  const model = new FakeToolCallingModel({ toolCalls: [[{ id: 'plan', name: 'fill_plan', args: material }]] })
++  const form = startForm('jev', materialEvaluator(), required, {
++    materialPlan: true, dropFirstResultAfterEffect: true, model, taskInput: material.request,
++  })
++  await form.core.run(form.context)
++  expect(form.values).toEqual(['Alice', '', ''])
++  expect(form.executeRequests).toHaveLength(1)
++  expect(form.context.lastActionStatus).toBe('uncertain')
++  expect(form.context.jevState?.unresolvedActions.size).toBe(0)
++  if (required) {
++    expect(form.context.waitingForUser).toBe(true)
++    expect(form.events.some(event => event.type === 'task.ready_for_submit')).toBe(false)
++  } else expect(form.context.outcome).toBe('ready_for_submit')
++})
++
++it('does not let an ordinary Agent finish claim bypass an unknown action receipt', async () => {
++  const model = new FakeToolCallingModel({ toolCalls: [[{ id: 'finish', name: 'finish_task',
++    args: { kind: 'ready_for_submit', message: 'Claimed done' } }]] })
++  const form = startForm('agent', materialEvaluator(), false, { model })
++  form.context.lastActionStatus = 'uncertain'
++  await form.core.run(form.context)
++  expect(form.context.waitingForUser).toBe(true)
++  expect(form.events.some(event => event.type === 'task.ready_for_submit')).toBe(false)
++  expect(form.context.lastActionStatus).toBe('uncertain')
++})

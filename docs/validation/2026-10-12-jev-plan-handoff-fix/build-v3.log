@@ -1,0 +1,12 @@
+
+> build
+> tsc --noEmit && vite build && vite build --mode iife && VERIFY_BUILD_OUTPUT=1 vitest run tests/build-output.test.ts
+
+tests/jev-local-plan.test.ts(345,18): error TS2352: Conversion of type 'ZodObject<{ tasks: ZodArray<ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodArray<ZodString>; }, $strict>>; }, $strict>' to type 'ZodObject<{ tasks: ZodArray<ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodOptional<ZodArray<ZodString>>; }, $strict>>; }, $strict>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Type '{ tasks: ZodArray<ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodArray<ZodString>; }, $strict>>; }' is not comparable to type '{ tasks: ZodArray<ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodOptional<ZodArray<ZodString>>; }, $strict>>; }'.
+    Types of property 'tasks' are incompatible.
+      Type 'ZodArray<ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodArray<ZodString>; }, $strict>>' is not comparable to type 'ZodArray<ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodOptional<ZodArray<ZodString>>; }, $strict>>'.
+        Type 'ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodArray<ZodString>; }, $strict>' is not comparable to type 'ZodObject<{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodOptional<ZodArray<ZodString>>; }, $strict>'.
+          Type '{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodArray<ZodString>; }' is not comparable to type '{ target: ZodString; intent: ZodString; value: ZodOptional<ZodString>; constraints: ZodOptional<ZodArray<ZodString>>; }'.
+            The types returned by 'constraints.unwrap()' are incompatible between these types.
+              Type 'ZodString' is missing the following properties from type 'ZodArray<ZodString>': element, unwrap

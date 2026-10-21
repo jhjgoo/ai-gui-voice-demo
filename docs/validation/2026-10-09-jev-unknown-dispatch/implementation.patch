@@ -1,0 +1,204 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -216,16 +216,17 @@
+     lowConfidenceEvidence?: Set<string>;
+     patchAttempts?: Set<string>;
+     materialAttempts: Set<string>;
++    unresolvedActions: Map<string, string>;
+     goalEvidence: Map<string, string>;
+     materialCursors: Map<string, number>;
+     objectSummaryHistory: Map<string, boolean>;
+-    goalDispatches: Map<string, { documentId: string; pageRevision: number; actionType?: string; intentId?: string; valueRef?: string; valueRevision?: number; expectedValue?: string; targetIdentity: string; semanticTargetIdentity?: string; objectIdentity?: string; expectedEffect?: GoalExpectedEffect; targetLabel?: string; resultStatus?: string; effect?: string; semanticActionKey?: string; observedInstanceIds?: Set<string> }>;
++    goalDispatches: Map<string, { documentId: string; pageRevision: number; actionType?: string; intentId?: string; valueRef?: string; valueRevision?: number; expectedValue?: string; targetIdentity: string; semanticTargetIdentity?: string; objectIdentity?: string; expectedEffect?: GoalExpectedEffect; targetLabel?: string; resultStatus?: string; effect?: string; semanticActionKey?: string; replayKeys?: string[]; observedInstanceIds?: Set<string> }>;
+     intentBindings: Map<string, IntentBinding>;
+     gateDeferrals: Map<string, string>;
+     executionDisabled?: boolean;
+     executionDisabledReason?: string;
+ };
+-export const createJevControllerState = (): JevControllerState => ({ factsVersion: 0, planVersion: 0, planFactsVersion: -1, plannerCalls: 0, callsByFacts: new Map(), completed: new Set(), bindings: new Map(), attempts: new Set(), selectedScopes: new Map(), failures: new Map(), phase: 'fast', providerFailures: 0, cooldownUntil: 0, probeUsed: false, knownRequired: new Set(), recoveryOperations: new Set(), recoveryCount: 0, recoveryReentries: new Set(), blockedEvidence: new Map(), resolvedGaps: new Set(), materialAttempts: new Set(), goalEvidence: new Map(), materialCursors: new Map(), goalDispatches: new Map(), objectSummaryHistory: new Map(), intentBindings: new Map(), gateDeferrals: new Map() });
++export const createJevControllerState = (): JevControllerState => ({ factsVersion: 0, planVersion: 0, planFactsVersion: -1, plannerCalls: 0, callsByFacts: new Map(), completed: new Set(), bindings: new Map(), attempts: new Set(), selectedScopes: new Map(), failures: new Map(), phase: 'fast', providerFailures: 0, cooldownUntil: 0, probeUsed: false, knownRequired: new Set(), recoveryOperations: new Set(), recoveryCount: 0, recoveryReentries: new Set(), blockedEvidence: new Map(), resolvedGaps: new Set(), materialAttempts: new Set(), unresolvedActions: new Map(), goalEvidence: new Map(), materialCursors: new Map(), goalDispatches: new Map(), objectSummaryHistory: new Map(), intentBindings: new Map(), gateDeferrals: new Map() });
+ export type JevDecisionMetadata = {
+     decisionStage?: 'applicability' | 'rank_applicable' | 'operation' | 'target';
+     taskRevision?: number;
+@@ -337,6 +338,7 @@
+         this.state = options.state ?? createJevControllerState();
+         this.state.resolvedGaps ??= new Set();
+         this.state.materialAttempts ??= new Set();
++        this.state.unresolvedActions ??= new Map();
+         this.state.goalEvidence ??= new Map();
+         this.state.materialCursors ??= new Map();
+         this.state.goalDispatches ??= new Map();
+@@ -593,7 +595,11 @@
+         const effect = typeof result === 'string' ? undefined : result.effect;
+         const goalId = this.lastFailureKey;
+         const dispatch = goalId ? this.state.goalDispatches.get(goalId) : undefined;
+-        if (goalId && dispatch) this.state.goalDispatches.set(goalId, { ...dispatch, resultStatus: status, effect });
++        if (goalId && dispatch) {
++            this.state.goalDispatches.set(goalId, { ...dispatch, resultStatus: status, effect });
++            if (status === 'uncertain')
++                for (const key of dispatch.replayKeys ?? []) this.state.unresolvedActions.set(key, goalId);
++        }
+         const failed = ['stale', 'failed', 'rejected', 'uncertain', 'partial'].includes(status) || (typeof result !== 'string' && result.effect === 'not-observed');
+         if (failed && this.lastFailureKey) {
+             this.state.phase = 'recovering';
+@@ -1422,6 +1428,28 @@
+         const actionKey = jevFingerprint([semanticActionKey, observation.page.documentId, observation.page.pageRevision, candidate.action]);
+         const repeated = this.state.materialAttempts.has(semanticActionKey);
+         const actionType = candidate.action.action.type;
++        const ancestry: PageElement[] = [];
++        let ancestor: PageElement | undefined = candidate.element;
++        while (ancestor && !ancestry.includes(ancestor)) {
++            ancestry.push(ancestor);
++            const parentId: string | undefined = ancestor.parentHandle?.elementId;
++            ancestor = parentId ? allElements.find(element => element.handle.elementId === parentId) : undefined;
++        }
++        const owners = ancestry.slice(1).filter(element => this.structuralOwner(element, allElements) === element);
++        const command = [goal.id, actionType, candidate.expectedValue ?? candidate.value,
++            candidate.action.action.type === 'pressKey' ? candidate.action.action.key : undefined];
++        // Keep physical identity while mounted; use the full named ownership chain after remount.
++        // Dynamic row text and readback values are evidence, not command identity.
++        const replayKeys = [jevFingerprint(['semantic', command, targetLabel,
++            candidate.element.role ?? candidate.element.tagName,
++            owners.map(element => [element.control?.label?.trim() || element.accessibleName?.trim(), element.role ?? element.tagName])])];
++        if (candidate.element.instanceId && owners.every(element => element.instanceId))
++            replayKeys.push(jevFingerprint(['instance', observation.page.documentId, command,
++                candidate.element.instanceId, owners.map(element => element.instanceId)]));
++        if (replayKeys.some(key => this.state.unresolvedActions.has(key))) return this.boundedObservation(
++            goal.id, 'RESULT_UNKNOWN', `目标 ${goal.id} 的同一动作仍未确认执行结果，需要先观察对账`,
++            observation, allElements, 'RESULT_UNKNOWN',
++        );
+         const needsSemanticGate = repeated || Boolean(candidate.element.requiresUserAuthorization)
+             || actionType === 'click' || actionType === 'pressKey';
+         if (this.options.actionGate && needsSemanticGate) {
+@@ -1500,7 +1528,7 @@
+             objectIdentity: candidate.objectIdentity,
+             expectedEffect: candidate.expectedEffect ?? candidate.action.action.expectedEffect,
+             targetLabel,
+-            semanticActionKey,
++            semanticActionKey, replayKeys,
+             observedInstanceIds: allElements.every(element => element.instanceId)
+                 ? new Set(allElements.map(element => element.instanceId!)) : undefined,
+         });
+@@ -1813,6 +1841,8 @@
+                         : transitionedSummary.length === 1 ? transitionedSummary[0]!.owner : undefined;
+                 this.recordObjectBinding(goal, material, allElements, bindingEvidence);
+                 this.completed.add(goal.id);
++                for (const [key, pendingGoal] of this.state.unresolvedActions)
++                    if (pendingGoal === goal.id) this.state.unresolvedActions.delete(key);
+                 this.state.materialCursors.delete(goal.id);
+                 this.state.goalEvidence.set(goal.id, jevFingerprint([material.version, goal.id, observation.page.documentId, observation.page.pageRevision, 'deterministic_readback']));
+                 this.diagnostic('jev.material.goal_completed', undefined, { goalId: goal.id, materialVersion: material.version, decisionOrigin: 'code' });
+@@ -1833,6 +1863,16 @@
+                         goal.id, 'RESULT_UNKNOWN', `目标 ${goal.id} 的派发结果未知，需要重新观察后核对`,
+                         observation, allElements, 'RESULT_UNKNOWN',
+                     );
++                    const concreteReadback = (previousDispatch.expectedEffect?.kind === 'value' || previousDispatch.expectedEffect?.kind === 'state')
++                        && previousDispatch.semanticTargetIdentity && previousDispatch.objectIdentity
++                        && actionIndex.targetByIdentity(previousDispatch.semanticTargetIdentity, previousDispatch.objectIdentity);
++                    if (concreteReadback)
++                        for (const key of previousDispatch.replayKeys ?? []) this.state.unresolvedActions.delete(key);
++                    if (expectedEffectReadback === false && !concreteReadback)
++                        return this.boundedObservation(
++                            goal.id, 'RESULT_UNKNOWN', `目标 ${goal.id} 尚无具体的执行结果，不能据此断定动作未执行`,
++                            observation, allElements, 'RESULT_UNKNOWN',
++                        );
+                     if (expectedEffectReadback === false) {
+                         if (previousDispatch.semanticActionKey) this.state.materialAttempts.delete(previousDispatch.semanticActionKey);
+                         this.state.goalDispatches.delete(goal.id);
+--- before/src/server/agent.ts
++++ after/src/server/agent.ts
+@@ -2143,7 +2143,8 @@
+           operationId: decisionOperationId, targetAlias: actions[0] ? targetAliasFor(actions[0]) : undefined,
+           status: result.status, readbackId: result.observation?.page.observationId,
+           attempted: results.length, sent, confirmed,
+-          businessReadback: confirmed > 0 && confirmed === sent ? 'satisfied' : sent > confirmed ? 'pending' : 'not_sent',
++          businessReadback: results.some(r => r.status === 'uncertain') ? 'unknown'
++            : confirmed > 0 && confirmed === sent ? 'satisfied' : sent > confirmed ? 'pending' : 'not_sent',
+         } })
+         if (decisionSource === 'jev' && result.status === 'uncertain') return { keepActiveOnUncertain: true }
+       }
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -1088,6 +1088,66 @@
+     absent.noteActionResult({ status: 'uncertain', effect: 'not-observed' });
+     expect(await absent.next(page(2, [{ accessibleName: 'Region', value: '' }]))).toMatchObject({ kind: 'actions' });
+ });
++
++it.each(['changed', 'unchanged', 'next-action', 'remounted', 'intervening', 'retry-remounted', 'other-owner', 'owner-readback-changed', 'different-ancestor', 'target-label-changed', 'remounted-owner'] as const)(
++    'does not replay an unresolved structural action after %s readback', async variant => {
++        const state = createJevControllerState();
++        state.material = validateTaskMaterial({ version: 1, request: 'Start a new entry', values: [],
++            goals: [{ id: 'entry', outcome: 'A new entry is created', objectRef: 'new entry',
++                dependsOn: [], valueRefs: [], hints: [], completion: 'object_state' }],
++            gaps: [], coverage: [{ requirement: 'Create one entry', goalIds: ['entry'], gapIds: [] }],
++        });
++        state.taskInput = state.material.request; state.planFactsVersion = 0;
++        let controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++            evaluate: async request => result(request, () => 'c0'),
++        });
++        const before = page(1, [{ instanceId: 'create', tagName: 'button', accessibleName: 'Create entry', availableActions: ['click'] }]);
++        if (['other-owner', 'owner-readback-changed', 'different-ancestor', 'remounted-owner'].includes(variant)) {
++            before.elements[0]!.parentHandle = { ...before.elements[0]!.handle, elementId: 'owner' };
++            before.elements.push({ handle: before.elements[0]!.parentHandle, tagName: 'form', role: 'form', accessibleName: 'Workspace A', availableActions: [] });
++        }
++        if (['owner-readback-changed', 'different-ancestor', 'remounted-owner'].includes(variant)) {
++            const section = { ...before.elements[0]!.handle, elementId: 'section' };
++            before.elements.push({ handle: section, instanceId: 'section-a', parentHandle: before.elements[0]!.parentHandle,
++                tagName: 'section', accessibleName: 'Details', rowContext: 'Items 0', availableActions: [] });
++            before.elements[0]!.parentHandle = section;
++        }
++        before.content = 'Entries: 0';
++        expect((await controller.next(before)).kind).toBe('actions');
++        controller.noteActionResult({ status: 'uncertain' });
++        if (variant === 'retry-remounted') {
++            state.retryRequested = true;
++            controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.taskInput,
++                evaluate: async request => result(request, () => 'c0') });
++        }
++        if (variant === 'intervening') {
++            const between = page(2, [{ instanceId: 'edit', tagName: 'button', accessibleName: 'Edit details', availableActions: ['click'] }]);
++            between.content = 'Entries: 1';
++            expect((await controller.next(between)).kind).toBe('actions');
++            controller.noteActionResult({ status: 'succeeded', effect: 'not-observed' });
++        }
++        const after = page(3, [{ instanceId: variant === 'next-action' ? 'edit' : variant.includes('remounted') ? 'new-create' : 'create', tagName: 'button',
++            accessibleName: variant === 'next-action' ? 'Edit details' : variant === 'target-label-changed' ? 'Create another entry' : 'Create entry', availableActions: ['click'] }]);
++        if (['other-owner', 'owner-readback-changed', 'different-ancestor', 'remounted-owner'].includes(variant)) {
++            after.elements[0]!.parentHandle = { ...after.elements[0]!.handle, elementId: 'owner' };
++            after.elements.push({ handle: after.elements[0]!.parentHandle, tagName: 'form', role: 'form', accessibleName: ['owner-readback-changed', 'remounted-owner'].includes(variant) ? 'Workspace A' : 'Workspace B', availableActions: [] });
++        }
++        if (['owner-readback-changed', 'different-ancestor', 'remounted-owner'].includes(variant)) {
++            const section = { ...after.elements[0]!.handle, elementId: 'section' };
++            after.elements.push({ handle: section, instanceId: ['different-ancestor', 'remounted-owner'].includes(variant) ? 'section-b' : 'section-a',
++                parentHandle: after.elements[0]!.parentHandle, tagName: 'section', accessibleName: 'Details', rowContext: 'Items 1', availableActions: [] });
++            after.elements[0]!.parentHandle = section;
++        }
++        after.content = variant === 'unchanged' ? before.content : 'Entries: 1 updated';
++        const decision = await controller.next(after);
++        if (variant === 'next-action' || variant === 'other-owner' || variant === 'different-ancestor') {
++            expect(decision).toMatchObject({ kind: 'actions', actions: [{ action: { type: 'click' } }] });
++        } else {
++            expect(decision).toMatchObject({ kind: 'need_patch', reasonCode: 'RESULT_UNKNOWN', stop: { kind: 'need_observation' } });
++        }
++        expect(state.completed.has('entry')).toBe(false);
++    },
++);
+ 
+ it('reobserves a stale material dispatch before allowing a fresh request', async () => {
+     const material: TaskMaterial = {
+--- before/tests/jev-agent.test.ts
++++ after/tests/jev-agent.test.ts
+@@ -321,9 +321,13 @@
+ })
+ 
+ it('treats a lost execution acknowledgement as sent-unknown and reconciles the page effect', async () => {
++  const recorded = vi.spyOn(ModelObserver.prototype, 'recordEvent')
+   const form = startForm('jev', materialEvaluator(), false, { materialPlan: true, dropFirstResultAfterEffect: true })
+ 
+   await form.core.run(form.context)
++  expect(recorded.mock.calls.map(([event]) => event)).toContainEqual(expect.objectContaining({
++    event: 'execution.result', details: expect.objectContaining({ status: 'uncertain', businessReadback: 'unknown' }),
++  }))
+ 
+   expect(form.values).toEqual(['Alice', '001.2300', 'Paris'])
+   expect(form.context.outcome).toBe('ready_for_submit')

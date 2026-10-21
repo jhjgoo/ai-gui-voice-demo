@@ -1,0 +1,7 @@
+
+> build
+> tsc --noEmit && vite build && vite build --mode iife && VERIFY_BUILD_OUTPUT=1 vitest run tests/build-output.test.ts
+
+tests/e2e/jev-observation.spec.ts(556,101): error TS2322: Type '(request: JevRequest) => Promise<{ model: string; answers: { [k: string]: { type: string; choice: string; confidence: number; probabilities: { [k: string]: number; }; }; }; }>' is not assignable to type '(request: JevRequest, signal?: AbortSignal | undefined, metadata?: JevDecisionMetadata | undefined) => Promise<JevResponse>'.
+  Type 'Promise<{ model: string; answers: { [k: string]: { type: string; choice: string; confidence: number; probabilities: { [k: string]: number; }; }; }; }>' is not assignable to type 'Promise<JevResponse>'.
+    Property 'usage' is missing in type '{ model: string; answers: { [k: string]: { type: string; choice: string; confidence: number; probabilities: { [k: string]: number; }; }; }; }' but required in type 'JevResponse'.

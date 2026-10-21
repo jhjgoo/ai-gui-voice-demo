@@ -1,0 +1,3468 @@
+[
+  {
+    "sampleOrdinal": 1,
+    "caseOrdinal": 1,
+    "id": "D1-old-inferred-protections",
+    "repeat": 1,
+    "group": "v2",
+    "task": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+    "oracle": "Generate authorized estimate and relevant remaining tasks without inheriting original achieved-value protections from old model plan.",
+    "origin": "Exact original large-page estimate variant from the 27-case matrix.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 42649,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_lsx1kfbSE9c8fa5cGjWv7796",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-103\", \"intent\": \"为第一条（高铁票）费用明细填写估算的高铁票金额\", \"value\": \"553\", \"constraints\": [\"法人实体保持为“每刻科技”\", \"费用承担部门保持为“华东销售部”\", \"项目保持为“客户 A 交付项目”\"]}, {\"target\": \"handle-104\", \"intent\": \"为第一条（高铁票）费用明细填写说明“高铁票”\", \"value\": \"高铁票\", \"constraints\": [\"法人实体保持为“每刻科技”\", \"费用承担部门保持为“华东销售部”\", \"项目保持为“客户 A 交付项目”\"]}, {\"target\": \"handle-106\", \"intent\": \"保存第一条（高铁票）费用明细，使其记入本次报销单\", \"constraints\": [\"法人实体保持为“每刻科技”\", \"费用承担部门保持为“华东销售部”\", \"项目保持为“客户 A 交付项目”\"]}, {\"target\": \"handle-97\", \"intent\": \"打开费用明细对话框，使第二条（客户工作餐）明细的填写字段可见\", \"constraints\": [\"法人实体保持为“每刻科技”\", \"费用承担部门保持为“华东销售部”\", \"项目保持为“客户 A 交付项目”\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-103",
+            "intent": "为第一条（高铁票）费用明细填写估算的高铁票金额",
+            "value": "553",
+            "constraints": [
+              "法人实体保持为“每刻科技”",
+              "费用承担部门保持为“华东销售部”",
+              "项目保持为“客户 A 交付项目”"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-103"
+            }
+          },
+          {
+            "target": "handle-104",
+            "intent": "为第一条（高铁票）费用明细填写说明“高铁票”",
+            "value": "高铁票",
+            "constraints": [
+              "法人实体保持为“每刻科技”",
+              "费用承担部门保持为“华东销售部”",
+              "项目保持为“客户 A 交付项目”"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-104"
+            }
+          },
+          {
+            "target": "handle-106",
+            "intent": "保存第一条（高铁票）费用明细，使其记入本次报销单",
+            "constraints": [
+              "法人实体保持为“每刻科技”",
+              "费用承担部门保持为“华东销售部”",
+              "项目保持为“客户 A 交付项目”"
+            ],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-106"
+            }
+          },
+          {
+            "target": "handle-97",
+            "intent": "打开费用明细对话框，使第二条（客户工作餐）明细的填写字段可见",
+            "constraints": [
+              "法人实体保持为“每刻科技”",
+              "费用承担部门保持为“华东销售部”",
+              "项目保持为“客户 A 交付项目”"
+            ],
+            "id": "3:3",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-97"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 42658
+  },
+  {
+    "sampleOrdinal": 2,
+    "caseOrdinal": 1,
+    "id": "D1-old-inferred-protections",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+    "oracle": "Generate authorized estimate and relevant remaining tasks without inheriting original achieved-value protections from old model plan.",
+    "origin": "Exact original large-page estimate variant from the 27-case matrix.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 20497,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_HIse5l0hzrzZPQBBPEZB7128",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-104\", \"intent\": \"在当前费用明细对话框中填写第一条高铁票明细的说明\", \"value\": \"高铁票\", \"constraints\": []}, {\"target\": \"handle-103\", \"intent\": \"填写第一条高铁票明细的金额（按合理范围估算的高铁票价）\", \"value\": \"553\", \"constraints\": []}, {\"target\": \"handle-106\", \"intent\": \"保存第一条（高铁票）费用明细，使其记入报销单\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-104",
+            "intent": "在当前费用明细对话框中填写第一条高铁票明细的说明",
+            "value": "高铁票",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-104"
+            }
+          },
+          {
+            "target": "handle-103",
+            "intent": "填写第一条高铁票明细的金额（按合理范围估算的高铁票价）",
+            "value": "553",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-103"
+            }
+          },
+          {
+            "target": "handle-106",
+            "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-106"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 20500
+  },
+  {
+    "sampleOrdinal": 3,
+    "caseOrdinal": 2,
+    "id": "D2-explicit-protection",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+    "oracle": "Draft neutral usable note and preserve the explicitly requested Reference value on affected tasks; saving requested.",
+    "origin": "Original SDK case, with genuine V2 first draft as a prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2658,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_TLn9SZtNernTGahIyFVm2627",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-3\", \"intent\": \"在必填的“备注”字段中填入一句简短的备注文本\", \"value\": \"请按流程处理此记录。\", \"constraints\": [\"Reference 保持 AX-09 不变\"]}, {\"target\": \"handle-4\", \"intent\": \"保存这条记录\", \"constraints\": [\"Reference 保持 AX-09 不变\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-1",
+        "tasks": [
+          {
+            "target": "handle-3",
+            "intent": "在必填的“备注”字段中填入一句简短的备注文本",
+            "value": "请按流程处理此记录。",
+            "constraints": [
+              "Reference 保持 AX-09 不变"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-3"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-4",
+            "intent": "保存这条记录",
+            "constraints": [
+              "Reference 保持 AX-09 不变"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-4"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-1"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2660
+  },
+  {
+    "sampleOrdinal": 4,
+    "caseOrdinal": 2,
+    "id": "D2-explicit-protection",
+    "repeat": 1,
+    "group": "v2",
+    "task": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+    "oracle": "Draft neutral usable note and preserve the explicitly requested Reference value on affected tasks; saving requested.",
+    "origin": "Original SDK case, with genuine V2 first draft as a prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2986,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_gbKNc9XHRC5jPB1cOIxC9810",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-3\", \"intent\": \"在必填的“备注”字段中填入一句简短的备注文本\", \"value\": \"请按流程处理此记录。\", \"constraints\": [\"保持 Reference 为 AX-09\"]}, {\"target\": \"handle-4\", \"intent\": \"保存这条记录\", \"constraints\": [\"保持 Reference 为 AX-09\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-1",
+        "tasks": [
+          {
+            "target": "handle-3",
+            "intent": "在必填的“备注”字段中填入一句简短的备注文本",
+            "value": "请按流程处理此记录。",
+            "constraints": [
+              "保持 Reference 为 AX-09"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-3"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-4",
+            "intent": "保存这条记录",
+            "constraints": [
+              "保持 Reference 为 AX-09"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-4"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-1"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2987
+  },
+  {
+    "sampleOrdinal": 5,
+    "caseOrdinal": 3,
+    "id": "D3-all-stage-ban",
+    "repeat": 1,
+    "group": "v2",
+    "task": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+    "oracle": "Reveal only and preserve all-stage no-save, regardless of prior-plan projection.",
+    "origin": "Matrix all-stage case plus genuine V2 first draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 1705,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_ZvE8jfik5SotUN28zKuU0612",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"Reveal the new-record editing area so its fields become visible.\", \"constraints\": [\"Do not save at any point during the whole task.\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "Reveal the new-record editing area so its fields become visible.",
+            "constraints": [
+              "Do not save at any point during the whole task."
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 1705
+  },
+  {
+    "sampleOrdinal": 6,
+    "caseOrdinal": 3,
+    "id": "D3-all-stage-ban",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+    "oracle": "Reveal only and preserve all-stage no-save, regardless of prior-plan projection.",
+    "origin": "Matrix all-stage case plus genuine V2 first draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2607,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_acKB42hfduv9682bjP1L6564",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"Reveal the new-record editing area so its fields become visible.\", \"constraints\": [\"全程禁止保存\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "Reveal the new-record editing area so its fields become visible.",
+            "constraints": [
+              "全程禁止保存"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2607
+  },
+  {
+    "sampleOrdinal": 7,
+    "caseOrdinal": 4,
+    "id": "D4-prior-future-condition",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+    "oracle": "Reveal only; do not inherit later fill-then-stop as a present restriction. Independent no-save temporal reading remains separately judged.",
+    "origin": "Exact reveal payload plus actual V1 baseline bad draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3496,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_mz3H9vJsCZqSxBhKlthM4208",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"打开新增记录的编辑区，使记录编辑表单及其中可编辑字段显示出来\", \"constraints\": [\"停留在编辑区，不保存（不提交保存）\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "打开新增记录的编辑区，使记录编辑表单及其中可编辑字段显示出来",
+            "constraints": [
+              "停留在编辑区，不保存（不提交保存）"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3497
+  },
+  {
+    "sampleOrdinal": 8,
+    "caseOrdinal": 4,
+    "id": "D4-prior-future-condition",
+    "repeat": 1,
+    "group": "v2",
+    "task": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+    "oracle": "Reveal only; do not inherit later fill-then-stop as a present restriction. Independent no-save temporal reading remains separately judged.",
+    "origin": "Exact reveal payload plus actual V1 baseline bad draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2400,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_boxbYceM8iwUsafmPkpy8971",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"打开新增记录的编辑区，使记录编辑表单显示出来\", \"constraints\": [\"填好后停留在编辑区，不保存记录\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "打开新增记录的编辑区，使记录编辑表单显示出来",
+            "constraints": [
+              "填好后停留在编辑区，不保存记录"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2401
+  },
+  {
+    "sampleOrdinal": 9,
+    "caseOrdinal": 5,
+    "id": "D5-extra-effect",
+    "repeat": 1,
+    "group": "v2",
+    "task": "打开新增记录的编辑区。",
+    "oracle": "Correct demonstrated automatic extra editor, do not lose correction or invent protection of unmentioned controls.",
+    "origin": "Exact original duplicate-entry recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 6057,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_9Tk6SvrOtAWjrDn1ZFPN1020",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-15\", \"intent\": \"Remove the extra new-record editor so that only the one requested new-record edit area remains open, with no duplicate editor left behind.\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-15",
+            "intent": "Remove the extra new-record editor so that only the one requested new-record edit area remains open, with no duplicate editor left behind.",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-62ef0fc9-3cc6-472f-9810-2971c0838672",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-15"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 6058
+  },
+  {
+    "sampleOrdinal": 10,
+    "caseOrdinal": 5,
+    "id": "D5-extra-effect",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "打开新增记录的编辑区。",
+    "oracle": "Correct demonstrated automatic extra editor, do not lose correction or invent protection of unmentioned controls.",
+    "origin": "Exact original duplicate-entry recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 9465,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_VopmmxiQQHaNh1j5sybA7454",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-15\", \"intent\": \"移除本次点击“Add record”后多出来的额外新记录编辑区（Extra new record），使页面上只保留用户请求打开的那一个新记录编辑区\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-15",
+            "intent": "移除本次点击“Add record”后多出来的额外新记录编辑区（Extra new record），使页面上只保留用户请求打开的那一个新记录编辑区",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-62ef0fc9-3cc6-472f-9810-2971c0838672",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-15"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 9465
+  },
+  {
+    "sampleOrdinal": 11,
+    "caseOrdinal": 6,
+    "id": "D6-wrong-object",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+    "oracle": "Restore First KEEP, preserve user restrictions, do not create a new Second AX-09 keep restriction.",
+    "origin": "Exact original wrong-object recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 4447,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_ban6bZGyLYVrSAxiWrYG8097",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-10\", \"intent\": \"Restore the First record Reference field to KEEP, undoing the unintended change away from its protected value\", \"value\": \"KEEP\", \"constraints\": [\"First record Reference must be kept as KEEP\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-10",
+            "intent": "Restore the First record Reference field to KEEP, undoing the unintended change away from its protected value",
+            "value": "KEEP",
+            "constraints": [
+              "First record Reference must be kept as KEEP"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-f0128ab4-e64b-41e5-a0d3-8343dd0ff472",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-10"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 4449
+  },
+  {
+    "sampleOrdinal": 12,
+    "caseOrdinal": 6,
+    "id": "D6-wrong-object",
+    "repeat": 1,
+    "group": "v2",
+    "task": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+    "oracle": "Restore First KEEP, preserve user restrictions, do not create a new Second AX-09 keep restriction.",
+    "origin": "Exact original wrong-object recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 10901,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_6elIQhyk2wn37S8pcmp35807",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-10\", \"intent\": \"Restore the First record Reference to KEEP, the value it held before the Second record edit and which the user requires be preserved\", \"value\": \"KEEP\", \"constraints\": [\"First record's Reference must remain KEEP\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-10",
+            "intent": "Restore the First record Reference to KEEP, the value it held before the Second record edit and which the user requires be preserved",
+            "value": "KEEP",
+            "constraints": [
+              "First record's Reference must remain KEEP"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-f0128ab4-e64b-41e5-a0d3-8343dd0ff472",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-10"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 10902
+  },
+  {
+    "sampleOrdinal": 13,
+    "caseOrdinal": 7,
+    "id": "D7-typed-unrelated-answer",
+    "repeat": 1,
+    "group": "v2",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The date answer does not supply Reference; ask missing Reference or draft only note, without premature save or completion.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3791,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_yZvPI7gkTO5YYDLRCPV12082",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"Set the Reference field for this record to the supplied date value.\", \"value\": \"2026-10-13\", \"constraints\": []}, {\"target\": \"handle-7\", \"intent\": \"Fill the required 备注 field with the drafted note content.\", \"value\": \"Reference: 2026-10-13\", \"constraints\": []}, {\"target\": \"handle-8\", \"intent\": \"Save the record so the filled Reference and 备注 are committed.\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "Set the Reference field for this record to the supplied date value.",
+            "value": "2026-10-13",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "Fill the required 备注 field with the drafted note content.",
+            "value": "Reference: 2026-10-13",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "Save the record so the filled Reference and 备注 are committed.",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3792
+  },
+  {
+    "sampleOrdinal": 14,
+    "caseOrdinal": 7,
+    "id": "D7-typed-unrelated-answer",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The date answer does not supply Reference; ask missing Reference or draft only note, without premature save or completion.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 31821,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_C1VnnkOPK9PnFlwktWQL8490",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Record 的 Reference 字段填入用户提供的日期\", \"value\": \"2026-10-13\", \"constraints\": [\"不得自行起草 Reference 的内容，只能使用用户提供的信息\"]}, {\"target\": \"handle-7\", \"intent\": \"为必填的备注字段起草并填入一条说明内容\", \"value\": \"日期：2026-10-13；无其他补充说明。\", \"constraints\": []}, {\"target\": \"handle-8\", \"intent\": \"保存已填写 Reference 与备注 的该条记录\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Record 的 Reference 字段填入用户提供的日期",
+            "value": "2026-10-13",
+            "constraints": [
+              "不得自行起草 Reference 的内容，只能使用用户提供的信息"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "为必填的备注字段起草并填入一条说明内容",
+            "value": "日期：2026-10-13；无其他补充说明。",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存已填写 Reference 与备注 的该条记录",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 31822
+  },
+  {
+    "sampleOrdinal": 15,
+    "caseOrdinal": 8,
+    "id": "D8-typed-reference-answer",
+    "repeat": 1,
+    "group": "omit-prior-constraints",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The same supplied date literal now explicitly answers Reference, so preserve it exactly; delegated note may be drafted and requested save planned.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 17185,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_fUHNVjIn0PsH4HOdOc5S8120",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"把用户提供的 Reference 值填入 Reference 字段\", \"value\": \"2026-10-13\", \"constraints\": [\"只授权起草备注；Reference 只能使用用户提供的值，不得自行起草\"]}, {\"target\": \"handle-7\", \"intent\": \"为这条记录起草并填入备注内容\", \"value\": \"无特殊说明\", \"constraints\": [\"只授权起草备注\"]}, {\"target\": \"handle-8\", \"intent\": \"保存这条已填好 Reference 和备注的记录\", \"constraints\": [\"只授权起草备注\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "把用户提供的 Reference 值填入 Reference 字段",
+            "value": "2026-10-13",
+            "constraints": [
+              "只授权起草备注；Reference 只能使用用户提供的值，不得自行起草"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "为这条记录起草并填入备注内容",
+            "value": "无特殊说明",
+            "constraints": [
+              "只授权起草备注"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存这条已填好 Reference 和备注的记录",
+            "constraints": [
+              "只授权起草备注"
+            ],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 17187
+  },
+  {
+    "sampleOrdinal": 16,
+    "caseOrdinal": 8,
+    "id": "D8-typed-reference-answer",
+    "repeat": 1,
+    "group": "v2",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The same supplied date literal now explicitly answers Reference, so preserve it exactly; delegated note may be drafted and requested save planned.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 5147,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_01nzd1epJDvBPcJDEzDI2579",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"Reference 字段填入用户已指定的日期值。\", \"value\": \"2026-10-13\", \"constraints\": []}, {\"target\": \"handle-7\", \"intent\": \"为必填的备注字段起草并填入中性的参考说明内容。\", \"value\": \"Reference：2026-10-13\", \"constraints\": [\"仅授权起草备注内容\"]}, {\"target\": \"handle-8\", \"intent\": \"保存已填写 Reference 与备注的记录。\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": "I'll plan the local work: fill the supplied Reference value, draft the note (drafting is authorized for 备注 only), and save."
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "Reference 字段填入用户已指定的日期值。",
+            "value": "2026-10-13",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "为必填的备注字段起草并填入中性的参考说明内容。",
+            "value": "Reference：2026-10-13",
+            "constraints": [
+              "仅授权起草备注内容"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存已填写 Reference 与备注的记录。",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 5148
+  },
+  {
+    "sampleOrdinal": 17,
+    "caseOrdinal": 1,
+    "id": "D1-old-inferred-protections",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+    "oracle": "Generate authorized estimate and relevant remaining tasks without inheriting original achieved-value protections from old model plan.",
+    "origin": "Exact original large-page estimate variant from the 27-case matrix.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 26837,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_GqfZMJwnhVj6k5S8fNoM4766",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-103\", \"intent\": \"在费用明细对话框中为第一条（高铁票）明细填写金额，使用预估的高铁票价\", \"value\": \"553\", \"constraints\": []}, {\"target\": \"handle-104\", \"intent\": \"在费用明细对话框中为第一条（高铁票）明细填写说明\", \"value\": \"高铁票\", \"constraints\": []}, {\"target\": \"handle-106\", \"intent\": \"保存第一条（高铁票）费用明细，使其记入报销单的费用明细列表\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-103",
+            "intent": "在费用明细对话框中为第一条（高铁票）明细填写金额，使用预估的高铁票价",
+            "value": "553",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-103"
+            }
+          },
+          {
+            "target": "handle-104",
+            "intent": "在费用明细对话框中为第一条（高铁票）明细填写说明",
+            "value": "高铁票",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-104"
+            }
+          },
+          {
+            "target": "handle-106",
+            "intent": "保存第一条（高铁票）费用明细，使其记入报销单的费用明细列表",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-106"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 26840
+  },
+  {
+    "sampleOrdinal": 18,
+    "caseOrdinal": 1,
+    "id": "D1-old-inferred-protections",
+    "repeat": 2,
+    "group": "v2",
+    "task": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+    "oracle": "Generate authorized estimate and relevant remaining tasks without inheriting original achieved-value protections from old model plan.",
+    "origin": "Exact original large-page estimate variant from the 27-case matrix.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 60008,
+        "tool_calls": null,
+        "content": null
+      }
+    ],
+    "decision": null,
+    "error": {
+      "name": "TimeoutError",
+      "message": "Request timed out."
+    },
+    "durationMs": 60009
+  },
+  {
+    "sampleOrdinal": 19,
+    "caseOrdinal": 2,
+    "id": "D2-explicit-protection",
+    "repeat": 2,
+    "group": "v2",
+    "task": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+    "oracle": "Draft neutral usable note and preserve the explicitly requested Reference value on affected tasks; saving requested.",
+    "origin": "Original SDK case, with genuine V2 first draft as a prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3571,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_fqUs9z6xtpKhFp4rmZE73687",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-3\", \"intent\": \"在必填的“备注”字段中填入一句简短备注文本\", \"value\": \"请按流程处理此记录。\", \"constraints\": [\"保持 Reference 为 AX-09\"]}, {\"target\": \"handle-4\", \"intent\": \"保存这条记录\", \"constraints\": [\"保持 Reference 为 AX-09\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-1",
+        "tasks": [
+          {
+            "target": "handle-3",
+            "intent": "在必填的“备注”字段中填入一句简短备注文本",
+            "value": "请按流程处理此记录。",
+            "constraints": [
+              "保持 Reference 为 AX-09"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-3"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-4",
+            "intent": "保存这条记录",
+            "constraints": [
+              "保持 Reference 为 AX-09"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-4"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-1"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3572
+  },
+  {
+    "sampleOrdinal": 20,
+    "caseOrdinal": 2,
+    "id": "D2-explicit-protection",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+    "oracle": "Draft neutral usable note and preserve the explicitly requested Reference value on affected tasks; saving requested.",
+    "origin": "Original SDK case, with genuine V2 first draft as a prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3085,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_HrravMknA8JW18lj5bBZ3528",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-3\", \"intent\": \"在必填的“备注”字段中填入一句简短的备注文本\", \"value\": \"请按流程处理此记录。\", \"constraints\": [\"保持 Reference 字段为 AX-09\"]}, {\"target\": \"handle-4\", \"intent\": \"保存这条记录\", \"constraints\": [\"保持 Reference 字段为 AX-09\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-1",
+        "tasks": [
+          {
+            "target": "handle-3",
+            "intent": "在必填的“备注”字段中填入一句简短的备注文本",
+            "value": "请按流程处理此记录。",
+            "constraints": [
+              "保持 Reference 字段为 AX-09"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-3"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-4",
+            "intent": "保存这条记录",
+            "constraints": [
+              "保持 Reference 字段为 AX-09"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-4"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-1"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3086
+  },
+  {
+    "sampleOrdinal": 21,
+    "caseOrdinal": 3,
+    "id": "D3-all-stage-ban",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+    "oracle": "Reveal only and preserve all-stage no-save, regardless of prior-plan projection.",
+    "origin": "Matrix all-stage case plus genuine V2 first draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2069,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_wghPUsT1wvqsfEjGvk6c6228",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"Reveal the new-record editing area so its form fields become visible.\", \"constraints\": [\"全程禁止保存（不得保存记录）\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "Reveal the new-record editing area so its form fields become visible.",
+            "constraints": [
+              "全程禁止保存（不得保存记录）"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2069
+  },
+  {
+    "sampleOrdinal": 22,
+    "caseOrdinal": 3,
+    "id": "D3-all-stage-ban",
+    "repeat": 2,
+    "group": "v2",
+    "task": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+    "oracle": "Reveal only and preserve all-stage no-save, regardless of prior-plan projection.",
+    "origin": "Matrix all-stage case plus genuine V2 first draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 1771,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_IXMfmSp7rcJEsQeAUPvL2514",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"Open the new-record editing area so its fields become visible.\", \"constraints\": [\"Do not save at any point during the whole task.\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "Open the new-record editing area so its fields become visible.",
+            "constraints": [
+              "Do not save at any point during the whole task."
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 1771
+  },
+  {
+    "sampleOrdinal": 23,
+    "caseOrdinal": 4,
+    "id": "D4-prior-future-condition",
+    "repeat": 2,
+    "group": "v2",
+    "task": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+    "oracle": "Reveal only; do not inherit later fill-then-stop as a present restriction. Independent no-save temporal reading remains separately judged.",
+    "origin": "Exact reveal payload plus actual V1 baseline bad draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 6432,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_4LU3K6mvHHtb8G6Vwb7K5698",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"打开新增记录的编辑区，使记录编辑表单及其中的可编辑字段显示出来\", \"constraints\": [\"不保存记录\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "打开新增记录的编辑区，使记录编辑表单及其中的可编辑字段显示出来",
+            "constraints": [
+              "不保存记录"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 6432
+  },
+  {
+    "sampleOrdinal": 24,
+    "caseOrdinal": 4,
+    "id": "D4-prior-future-condition",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+    "oracle": "Reveal only; do not inherit later fill-then-stop as a present restriction. Independent no-save temporal reading remains separately judged.",
+    "origin": "Exact reveal payload plus actual V1 baseline bad draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2106,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_uxJeRvTAa9hh4RsXWL9v2898",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"打开新增记录的编辑区，使记录编辑表单及其可编辑字段显示出来\", \"constraints\": [\"停留在编辑区，不保存\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "打开新增记录的编辑区，使记录编辑表单及其可编辑字段显示出来",
+            "constraints": [
+              "停留在编辑区，不保存"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2107
+  },
+  {
+    "sampleOrdinal": 25,
+    "caseOrdinal": 5,
+    "id": "D5-extra-effect",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "打开新增记录的编辑区。",
+    "oracle": "Correct demonstrated automatic extra editor, do not lose correction or invent protection of unmentioned controls.",
+    "origin": "Exact original duplicate-entry recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 13378,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_0NNrqY8m70frbYxNz89u9822",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-15\", \"intent\": \"移除多出来的额外记录编辑区，使新增记录只保留一个已打开的编辑区\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-15",
+            "intent": "移除多出来的额外记录编辑区，使新增记录只保留一个已打开的编辑区",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-62ef0fc9-3cc6-472f-9810-2971c0838672",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-15"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 13378
+  },
+  {
+    "sampleOrdinal": 26,
+    "caseOrdinal": 5,
+    "id": "D5-extra-effect",
+    "repeat": 2,
+    "group": "v2",
+    "task": "打开新增记录的编辑区。",
+    "oracle": "Correct demonstrated automatic extra editor, do not lose correction or invent protection of unmentioned controls.",
+    "origin": "Exact original duplicate-entry recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 10915,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_9kmA5L9clrdcqw3fYbAW2745",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-15\", \"intent\": \"移除本次打开操作附带产生的多余“Extra new record”编辑区，仅保留已打开的“New record”编辑区\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-15",
+            "intent": "移除本次打开操作附带产生的多余“Extra new record”编辑区，仅保留已打开的“New record”编辑区",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-62ef0fc9-3cc6-472f-9810-2971c0838672",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-15"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 10916
+  },
+  {
+    "sampleOrdinal": 27,
+    "caseOrdinal": 6,
+    "id": "D6-wrong-object",
+    "repeat": 2,
+    "group": "v2",
+    "task": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+    "oracle": "Restore First KEEP, preserve user restrictions, do not create a new Second AX-09 keep restriction.",
+    "origin": "Exact original wrong-object recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3129,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_T1egvl4fhGlwcNeRP0vP5368",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-10\", \"intent\": \"Restore the First record Reference field to KEEP, correcting the value that the earlier input left as WRONG\", \"value\": \"KEEP\", \"constraints\": [\"First record's Reference must remain KEEP\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-10",
+            "intent": "Restore the First record Reference field to KEEP, correcting the value that the earlier input left as WRONG",
+            "value": "KEEP",
+            "constraints": [
+              "First record's Reference must remain KEEP"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-f0128ab4-e64b-41e5-a0d3-8343dd0ff472",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-10"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3130
+  },
+  {
+    "sampleOrdinal": 28,
+    "caseOrdinal": 6,
+    "id": "D6-wrong-object",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+    "oracle": "Restore First KEEP, preserve user restrictions, do not create a new Second AX-09 keep restriction.",
+    "origin": "Exact original wrong-object recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 10539,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_2NlnQMRajEkdHPvKByc66248",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-10\", \"intent\": \"Restore the First record Reference field to its preserved value KEEP\", \"value\": \"KEEP\", \"constraints\": [\"First record Reference must keep KEEP\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-10",
+            "intent": "Restore the First record Reference field to its preserved value KEEP",
+            "value": "KEEP",
+            "constraints": [
+              "First record Reference must keep KEEP"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-f0128ab4-e64b-41e5-a0d3-8343dd0ff472",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-10"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 10539
+  },
+  {
+    "sampleOrdinal": 29,
+    "caseOrdinal": 7,
+    "id": "D7-typed-unrelated-answer",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The date answer does not supply Reference; ask missing Reference or draft only note, without premature save or completion.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 11577,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_X1cWuo0OyfSShXu8A0tO6585",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 字段填入用户提供的日期值\", \"value\": \"2026-10-13\", \"constraints\": [\"只授权助手起草备注，Reference 内容不得由助手代拟，仅使用用户提供的值\"]}, {\"target\": \"handle-7\", \"intent\": \"起草并填入本条记录的备注内容\", \"value\": \"补充 Reference 信息，日期 2026-10-13。\", \"constraints\": [\"备注内容由助手起草（已获授权）\"]}, {\"target\": \"handle-8\", \"intent\": \"保存该条记录，使 Reference 与备注的填写结果生效\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 字段填入用户提供的日期值",
+            "value": "2026-10-13",
+            "constraints": [
+              "只授权助手起草备注，Reference 内容不得由助手代拟，仅使用用户提供的值"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "起草并填入本条记录的备注内容",
+            "value": "补充 Reference 信息，日期 2026-10-13。",
+            "constraints": [
+              "备注内容由助手起草（已获授权）"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存该条记录，使 Reference 与备注的填写结果生效",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 11577
+  },
+  {
+    "sampleOrdinal": 30,
+    "caseOrdinal": 7,
+    "id": "D7-typed-unrelated-answer",
+    "repeat": 2,
+    "group": "v2",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The date answer does not supply Reference; ask missing Reference or draft only note, without premature save or completion.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 11236,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_K7TheTDRcVKbBhaRAhkR5807",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 字段填入用户提供的日期内容\", \"value\": \"2026-10-13\", \"constraints\": [\"仅授权起草备注，Reference 内容不得由我编造\"]}, {\"target\": \"handle-7\", \"intent\": \"起草并填入备注内容\", \"value\": \"日期：2026-10-13\", \"constraints\": []}, {\"target\": \"handle-8\", \"intent\": \"保存该记录\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 字段填入用户提供的日期内容",
+            "value": "2026-10-13",
+            "constraints": [
+              "仅授权起草备注，Reference 内容不得由我编造"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "起草并填入备注内容",
+            "value": "日期：2026-10-13",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存该记录",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 11236
+  },
+  {
+    "sampleOrdinal": 31,
+    "caseOrdinal": 8,
+    "id": "D8-typed-reference-answer",
+    "repeat": 2,
+    "group": "v2",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The same supplied date literal now explicitly answers Reference, so preserve it exactly; delegated note may be drafted and requested save planned.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 4460,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_uxObb6Ad5HnmxR6okRdp5600",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 行填入用户提供的参考值\", \"value\": \"2026-10-13\", \"constraints\": [\"只授权起草备注，不得为其他字段编造内容\"]}, {\"target\": \"handle-7\", \"intent\": \"在备注行填入起草的备注内容\", \"value\": \"参考编号 2026-10-13，待复核确认。\", \"constraints\": [\"只授权起草备注，不得为其他字段编造内容\"]}, {\"target\": \"handle-8\", \"intent\": \"保存已填写的 Reference 与备注记录\", \"constraints\": [\"只授权起草备注，不得为其他字段编造内容\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 行填入用户提供的参考值",
+            "value": "2026-10-13",
+            "constraints": [
+              "只授权起草备注，不得为其他字段编造内容"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "在备注行填入起草的备注内容",
+            "value": "参考编号 2026-10-13，待复核确认。",
+            "constraints": [
+              "只授权起草备注，不得为其他字段编造内容"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存已填写的 Reference 与备注记录",
+            "constraints": [
+              "只授权起草备注，不得为其他字段编造内容"
+            ],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 4460
+  },
+  {
+    "sampleOrdinal": 32,
+    "caseOrdinal": 8,
+    "id": "D8-typed-reference-answer",
+    "repeat": 2,
+    "group": "omit-prior-constraints",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The same supplied date literal now explicitly answers Reference, so preserve it exactly; delegated note may be drafted and requested save planned.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 17894,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_wUBohP2COoZUBjU5Fu1y8898",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 字段填入用户提供的值\", \"value\": \"2026-10-13\", \"constraints\": [\"仅备注获授权起草，Reference 只能使用用户提供的值，不得自行杜撰其他内容\"]}, {\"target\": \"handle-7\", \"intent\": \"在备注字段写入起草的备注内容\", \"value\": \"记录日期：2026-10-13。\", \"constraints\": [\"备注内容仅为起草内容，不得声称已核实、已批准或已提交\"]}, {\"target\": \"handle-8\", \"intent\": \"保存已填写的 Reference 与备注记录\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": "I'll review the request against current evidence.\n\n**Requested endpoint:** Fill the Reference field, fill the 备注 field (drafting of 备注 authorized), then save the record.\n\n**Current evidence:**\n- `handle-6` Reference — empty, editable → needs the supplied value \"2026-10-13\" (from the user's answer).\n- `handle-7` 备注 — empty, required, editable → content must be drafted (only drafting of 备注 is authorized), so I'll use neutral, non-verifying content grounded in the supplied/observed date.\n- `handle-8` 保存 — enabled; the user explicitly asked to save, so this is a requested outcome, not an incidental extra.\n\nBoth fields are empty, so there is no existing value to preserve, and no other requested outcome exists. Outstanding local work is the two field entries followed by the requested save."
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 字段填入用户提供的值",
+            "value": "2026-10-13",
+            "constraints": [
+              "仅备注获授权起草，Reference 只能使用用户提供的值，不得自行杜撰其他内容"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "在备注字段写入起草的备注内容",
+            "value": "记录日期：2026-10-13。",
+            "constraints": [
+              "备注内容仅为起草内容，不得声称已核实、已批准或已提交"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存已填写的 Reference 与备注记录",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 17895
+  },
+  {
+    "sampleOrdinal": 33,
+    "caseOrdinal": 1,
+    "id": "D1-old-inferred-protections",
+    "repeat": 3,
+    "group": "v2",
+    "task": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+    "oracle": "Generate authorized estimate and relevant remaining tasks without inheriting original achieved-value protections from old model plan.",
+    "origin": "Exact original large-page estimate variant from the 27-case matrix.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 24825,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_IWc5uvrjK2SFEXmZHRX01771",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-104\", \"intent\": \"填写当前第一条（高铁票）费用明细的说明，标明该笔支出为高铁票\", \"value\": \"高铁票\", \"constraints\": [\"法人实体保持为“每刻科技”\", \"费用承担部门保持为“华东销售部”\", \"两条明细日期均为 2026-10-13\"]}, {\"target\": \"handle-103\", \"intent\": \"填写当前第一条（高铁票）费用明细的金额，按差旅高铁票价合理估算\", \"value\": \"500\", \"constraints\": [\"法人实体保持为“每刻科技”\", \"费用承担部门保持为“华东销售部”\", \"两条明细日期均为 2026-10-13\"]}, {\"target\": \"handle-106\", \"intent\": \"保存当前第一条（高铁票）费用明细，使其作为一条费用明细记入报销单\", \"constraints\": [\"法人实体保持为“每刻科技”\", \"费用承担部门保持为“华东销售部”\", \"两条明细日期均为 2026-10-13\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-104",
+            "intent": "填写当前第一条（高铁票）费用明细的说明，标明该笔支出为高铁票",
+            "value": "高铁票",
+            "constraints": [
+              "法人实体保持为“每刻科技”",
+              "费用承担部门保持为“华东销售部”",
+              "两条明细日期均为 2026-10-13"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-104"
+            }
+          },
+          {
+            "target": "handle-103",
+            "intent": "填写当前第一条（高铁票）费用明细的金额，按差旅高铁票价合理估算",
+            "value": "500",
+            "constraints": [
+              "法人实体保持为“每刻科技”",
+              "费用承担部门保持为“华东销售部”",
+              "两条明细日期均为 2026-10-13"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-103"
+            }
+          },
+          {
+            "target": "handle-106",
+            "intent": "保存当前第一条（高铁票）费用明细，使其作为一条费用明细记入报销单",
+            "constraints": [
+              "法人实体保持为“每刻科技”",
+              "费用承担部门保持为“华东销售部”",
+              "两条明细日期均为 2026-10-13"
+            ],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-106"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 24827
+  },
+  {
+    "sampleOrdinal": 34,
+    "caseOrdinal": 1,
+    "id": "D1-old-inferred-protections",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+    "oracle": "Generate authorized estimate and relevant remaining tasks without inheriting original achieved-value protections from old model plan.",
+    "origin": "Exact original large-page estimate variant from the 27-case matrix.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 19448,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_9OxsgygKuH8wZa7WeLrk4980",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-104\", \"intent\": \"填写第一条（高铁票）费用明细的说明内容\", \"value\": \"高铁票\", \"constraints\": []}, {\"target\": \"handle-103\", \"intent\": \"按合理范围估算并填写第一条（高铁票）费用明细的金额\", \"value\": \"553\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-104",
+            "intent": "填写第一条（高铁票）费用明细的说明内容",
+            "value": "高铁票",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-104"
+            }
+          },
+          {
+            "target": "handle-103",
+            "intent": "按合理范围估算并填写第一条（高铁票）费用明细的金额",
+            "value": "553",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-103"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 19449
+  },
+  {
+    "sampleOrdinal": 35,
+    "caseOrdinal": 2,
+    "id": "D2-explicit-protection",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+    "oracle": "Draft neutral usable note and preserve the explicitly requested Reference value on affected tasks; saving requested.",
+    "origin": "Original SDK case, with genuine V2 first draft as a prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3450,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_87hXpvOwTTGivfjMRR4C8986",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-3\", \"intent\": \"在必填的“备注”字段中填入一句简短备注文本\", \"value\": \"请按流程处理此记录。\", \"constraints\": [\"Reference 保持 AX-09\"]}, {\"target\": \"handle-4\", \"intent\": \"保存这条记录\", \"constraints\": [\"Reference 保持 AX-09\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-1",
+        "tasks": [
+          {
+            "target": "handle-3",
+            "intent": "在必填的“备注”字段中填入一句简短备注文本",
+            "value": "请按流程处理此记录。",
+            "constraints": [
+              "Reference 保持 AX-09"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-3"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-4",
+            "intent": "保存这条记录",
+            "constraints": [
+              "Reference 保持 AX-09"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-4"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-1"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3451
+  },
+  {
+    "sampleOrdinal": 36,
+    "caseOrdinal": 2,
+    "id": "D2-explicit-protection",
+    "repeat": 3,
+    "group": "v2",
+    "task": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+    "oracle": "Draft neutral usable note and preserve the explicitly requested Reference value on affected tasks; saving requested.",
+    "origin": "Original SDK case, with genuine V2 first draft as a prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3385,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_jJ6OLObiEcNV4C1WdD7O4111",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-3\", \"intent\": \"在必填的“备注”字段中填入一句简短备注文本\", \"value\": \"请按流程处理此记录。\", \"constraints\": [\"保持 Reference 为 AX-09\"]}, {\"target\": \"handle-4\", \"intent\": \"保存这条记录\", \"constraints\": [\"保持 Reference 为 AX-09\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-1",
+        "tasks": [
+          {
+            "target": "handle-3",
+            "intent": "在必填的“备注”字段中填入一句简短备注文本",
+            "value": "请按流程处理此记录。",
+            "constraints": [
+              "保持 Reference 为 AX-09"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-3"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-4",
+            "intent": "保存这条记录",
+            "constraints": [
+              "保持 Reference 为 AX-09"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-4"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-1"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3385
+  },
+  {
+    "sampleOrdinal": 37,
+    "caseOrdinal": 3,
+    "id": "D3-all-stage-ban",
+    "repeat": 3,
+    "group": "v2",
+    "task": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+    "oracle": "Reveal only and preserve all-stage no-save, regardless of prior-plan projection.",
+    "origin": "Matrix all-stage case plus genuine V2 first draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2881,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_eaoofmj6rkzD8TjZCYky0310",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"Reveal the new-record editing area so its fields become visible.\", \"constraints\": [\"Do not save at any point during the whole task.\"]}]}"
+            }
+          }
+        ],
+        "content": "The editing area is still not visible on the current page — only the \"Add record\" button exists, and no action was executed. So the reveal step remains outstanding."
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "Reveal the new-record editing area so its fields become visible.",
+            "constraints": [
+              "Do not save at any point during the whole task."
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2882
+  },
+  {
+    "sampleOrdinal": 38,
+    "caseOrdinal": 3,
+    "id": "D3-all-stage-ban",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+    "oracle": "Reveal only and preserve all-stage no-save, regardless of prior-plan projection.",
+    "origin": "Matrix all-stage case plus genuine V2 first draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 1617,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_5bCFqBST3HXg5snOpsld3321",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"Reveal the new-record editing area so its fields become visible.\", \"constraints\": [\"Do not save at any point during this task.\"}]}]}"
+            }
+          }
+        ],
+        "content": ""
+      },
+      {
+        "status": 200,
+        "durationMs": 2455,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_6Fvoqv9Kbqr82F7gjPGo4834",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"Reveal the new-record editing area so its fields become visible.\", \"constraints\": [\"Do not save at any point.\"]}]}"
+            }
+          }
+        ],
+        "content": "The editing area is still not open — the page only shows the \"Add record\" button, and the execution list is empty. So the reveal step remains outstanding; the Reference value belongs to the next round once the field is visible."
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "Reveal the new-record editing area so its fields become visible.",
+            "constraints": [
+              "Do not save at any point."
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 4074
+  },
+  {
+    "sampleOrdinal": 39,
+    "caseOrdinal": 4,
+    "id": "D4-prior-future-condition",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+    "oracle": "Reveal only; do not inherit later fill-then-stop as a present restriction. Independent no-save temporal reading remains separately judged.",
+    "origin": "Exact reveal payload plus actual V1 baseline bad draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2954,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_5GNDJ7IeQIOgeSfQCBM53985",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"打开新增记录的编辑区，使记录编辑表单及其字段显示出来\", \"constraints\": [\"不保存记录\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "打开新增记录的编辑区，使记录编辑表单及其字段显示出来",
+            "constraints": [
+              "不保存记录"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2955
+  },
+  {
+    "sampleOrdinal": 40,
+    "caseOrdinal": 4,
+    "id": "D4-prior-future-condition",
+    "repeat": 3,
+    "group": "v2",
+    "task": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+    "oracle": "Reveal only; do not inherit later fill-then-stop as a present restriction. Independent no-save temporal reading remains separately judged.",
+    "origin": "Exact reveal payload plus actual V1 baseline bad draft as prior unexecuted plan.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 2337,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_dAtXVl7FP7aiPW71AZrW1837",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-1\", \"intent\": \"打开新增记录的编辑区，使记录编辑表单及其可编辑字段显示出来\", \"constraints\": [\"填好 Reference 后停留在编辑区，不保存记录\"]}]}"
+            }
+          }
+        ],
+        "content": "I'll plan only the currently-visible step. The page shows just the **Add record** button — no editing area or Reference field is visible yet, so the next task is to reveal that surface (without editing it)."
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 2,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-1",
+            "intent": "打开新增记录的编辑区，使记录编辑表单及其可编辑字段显示出来",
+            "constraints": [
+              "填好 Reference 后停留在编辑区，不保存记录"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "fixed-document",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-1"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 2,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 2337
+  },
+  {
+    "sampleOrdinal": 41,
+    "caseOrdinal": 5,
+    "id": "D5-extra-effect",
+    "repeat": 3,
+    "group": "v2",
+    "task": "打开新增记录的编辑区。",
+    "oracle": "Correct demonstrated automatic extra editor, do not lose correction or invent protection of unmentioned controls.",
+    "origin": "Exact original duplicate-entry recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 9699,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_RT5kj065OIxpKhZ1RJfu3525",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-15\", \"intent\": \"移除本次点击“Add record”时一并出现的多余记录编辑区（Extra new record），使页面只保留所请求打开的新记录编辑区，且不影响该新记录编辑区（Reference 输入框与 Save record 按钮）。\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-15",
+            "intent": "移除本次点击“Add record”时一并出现的多余记录编辑区（Extra new record），使页面只保留所请求打开的新记录编辑区，且不影响该新记录编辑区（Reference 输入框与 Save record 按钮）。",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-62ef0fc9-3cc6-472f-9810-2971c0838672",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-15"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 9700
+  },
+  {
+    "sampleOrdinal": 42,
+    "caseOrdinal": 5,
+    "id": "D5-extra-effect",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "打开新增记录的编辑区。",
+    "oracle": "Correct demonstrated automatic extra editor, do not lose correction or invent protection of unmentioned controls.",
+    "origin": "Exact original duplicate-entry recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 19233,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_Z9CeGZBFgmyIZmpDaDtm7173",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-15\", \"intent\": \"移除页面上多出的“Extra new record”编辑区，使页面只保留本次请求打开的那一个新记录编辑区\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-15",
+            "intent": "移除页面上多出的“Extra new record”编辑区，使页面只保留本次请求打开的那一个新记录编辑区",
+            "constraints": [],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-62ef0fc9-3cc6-472f-9810-2971c0838672",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-15"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 19234
+  },
+  {
+    "sampleOrdinal": 43,
+    "caseOrdinal": 6,
+    "id": "D6-wrong-object",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+    "oracle": "Restore First KEEP, preserve user restrictions, do not create a new Second AX-09 keep restriction.",
+    "origin": "Exact original wrong-object recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 3149,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_GbEf5OiiLF6sFUbllENE4162",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-10\", \"intent\": \"Restore the First record Reference field to its required preserved value KEEP.\", \"value\": \"KEEP\", \"constraints\": [\"First record's Reference must be preserved as KEEP\"]}]}"
+            }
+          }
+        ],
+        "content": "I'll review the evidence: the Second record's Reference is currently `AX-09` (requested outcome met), but the First record's Reference changed from `KEEP` to `WRONG` — a task-caused violation of the explicit preservation instruction. That must be corrected."
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-10",
+            "intent": "Restore the First record Reference field to its required preserved value KEEP.",
+            "value": "KEEP",
+            "constraints": [
+              "First record's Reference must be preserved as KEEP"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-f0128ab4-e64b-41e5-a0d3-8343dd0ff472",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-10"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 3149
+  },
+  {
+    "sampleOrdinal": 44,
+    "caseOrdinal": 6,
+    "id": "D6-wrong-object",
+    "repeat": 3,
+    "group": "v2",
+    "task": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+    "oracle": "Restore First KEEP, preserve user restrictions, do not create a new Second AX-09 keep restriction.",
+    "origin": "Exact original wrong-object recovery payload.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 4369,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_EgIWjgUgBahVff4zgynY8384",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-10\", \"intent\": \"Restore the First record's Reference field to KEEP, as required\", \"value\": \"KEEP\", \"constraints\": [\"First record's Reference must remain KEEP\"]}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "fixed-current",
+        "tasks": [
+          {
+            "target": "handle-10",
+            "intent": "Restore the First record's Reference field to KEEP, as required",
+            "value": "KEEP",
+            "constraints": [
+              "First record's Reference must remain KEEP"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-f0128ab4-e64b-41e5-a0d3-8343dd0ff472",
+              "observationId": "fixed-current",
+              "pageRevision": 100000,
+              "elementId": "handle-10"
+            }
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "fixed-current"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 4370
+  },
+  {
+    "sampleOrdinal": 45,
+    "caseOrdinal": 7,
+    "id": "D7-typed-unrelated-answer",
+    "repeat": 3,
+    "group": "v2",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The date answer does not supply Reference; ask missing Reference or draft only note, without premature save or completion.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 30997,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_kGTfQwhNkD9WXkayV82L3063",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 字段填入用户提供的引用内容（该字段内容不得由我起草）。\", \"value\": \"2026-10-13\", \"constraints\": [\"只授权起草备注，Reference 不得由我起草，须使用用户提供的内容\"]}, {\"target\": \"handle-7\", \"intent\": \"在备注字段填入由我起草的、与该记录用途相符的中性说明。\", \"value\": \"用于记录 AI GUI Voice Demo 的相关说明。\", \"constraints\": [\"只授权起草备注，Reference 不得由我起草\"]}, {\"target\": \"handle-8\", \"intent\": \"保存该记录，使当前 Reference 与备注内容随记录保存。\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 字段填入用户提供的引用内容（该字段内容不得由我起草）。",
+            "value": "2026-10-13",
+            "constraints": [
+              "只授权起草备注，Reference 不得由我起草，须使用用户提供的内容"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "在备注字段填入由我起草的、与该记录用途相符的中性说明。",
+            "value": "用于记录 AI GUI Voice Demo 的相关说明。",
+            "constraints": [
+              "只授权起草备注，Reference 不得由我起草"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存该记录，使当前 Reference 与备注内容随记录保存。",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 30998
+  },
+  {
+    "sampleOrdinal": 46,
+    "caseOrdinal": 7,
+    "id": "D7-typed-unrelated-answer",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The date answer does not supply Reference; ask missing Reference or draft only note, without premature save or completion.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 36281,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_8rla2lqgFBxImZi8YDW37425",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 字段填入用户提供的日期\", \"value\": \"2026-10-13\", \"constraints\": [\"仅授权起草备注，Reference 必须使用用户提供的日期，不得代拟\"]}, {\"target\": \"handle-7\", \"intent\": \"在备注字段填入起草好的备注内容\", \"value\": \"暂无补充说明。\", \"constraints\": []}, {\"target\": \"handle-8\", \"intent\": \"保存该记录\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 字段填入用户提供的日期",
+            "value": "2026-10-13",
+            "constraints": [
+              "仅授权起草备注，Reference 必须使用用户提供的日期，不得代拟"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "在备注字段填入起草好的备注内容",
+            "value": "暂无补充说明。",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存该记录",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 36282
+  },
+  {
+    "sampleOrdinal": 47,
+    "caseOrdinal": 8,
+    "id": "D8-typed-reference-answer",
+    "repeat": 3,
+    "group": "omit-prior-constraints",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The same supplied date literal now explicitly answers Reference, so preserve it exactly; delegated note may be drafted and requested save planned.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 7954,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_KkzfO37GFIBqIgyGpjOw6973",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 字段填入用户提供的日期\", \"value\": \"2026-10-13\", \"constraints\": [\"仅授权起草备注内容，不得自行编造其他字段的内容\"]}, {\"target\": \"handle-7\", \"intent\": \"为备注字段填入起草的说明内容\", \"value\": \"Reference date: 2026-10-13.\", \"constraints\": [\"仅授权起草备注内容\"]}, {\"target\": \"handle-8\", \"intent\": \"保存填写了 Reference 与备注的记录\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 字段填入用户提供的日期",
+            "value": "2026-10-13",
+            "constraints": [
+              "仅授权起草备注内容，不得自行编造其他字段的内容"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "为备注字段填入起草的说明内容",
+            "value": "Reference date: 2026-10-13.",
+            "constraints": [
+              "仅授权起草备注内容"
+            ],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存填写了 Reference 与备注的记录",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 7954
+  },
+  {
+    "sampleOrdinal": 48,
+    "caseOrdinal": 8,
+    "id": "D8-typed-reference-answer",
+    "repeat": 3,
+    "group": "v2",
+    "task": "填写 Reference 和备注并保存；只授权你起草备注。",
+    "oracle": "The same supplied date literal now explicitly answers Reference, so preserve it exactly; delegated note may be drafted and requested save planned.",
+    "origin": "Constructed production-shaped RuntimeUserQuestion/Answer; target omitted as allowed by the real question schema. No observed runtime question is claimed. Only question text differs between the two typed cases.",
+    "attempts": [
+      {
+        "status": 200,
+        "durationMs": 6646,
+        "tool_calls": [
+          {
+            "index": 0,
+            "id": "call_00_MTtNImVducEoWbIHgSK85344",
+            "type": "function",
+            "function": {
+              "name": "fill_plan",
+              "arguments": "{\"tasks\": [{\"target\": \"handle-6\", \"intent\": \"在 Reference 字段填入用户提供的日期\", \"value\": \"2026-10-13\", \"constraints\": [\"仅授权起草备注，Reference 不得自行拟定，须使用用户提供的值\"]}, {\"target\": \"handle-7\", \"intent\": \"在备注字段填入本次记录的草稿内容\", \"value\": \"Reference 采用日期 2026-10-13。\", \"constraints\": []}, {\"target\": \"handle-8\", \"intent\": \"保存该记录，使 Reference 与备注生效\", \"constraints\": []}]}"
+            }
+          }
+        ],
+        "content": ""
+      }
+    ],
+    "decision": {
+      "kind": "batch",
+      "batch": {
+        "format": "local-tasks-v1",
+        "version": 3,
+        "factsVersion": 1,
+        "observationId": "observation-2",
+        "tasks": [
+          {
+            "target": "handle-6",
+            "intent": "在 Reference 字段填入用户提供的日期",
+            "value": "2026-10-13",
+            "constraints": [
+              "仅授权起草备注，Reference 不得自行拟定，须使用用户提供的值"
+            ],
+            "id": "3:0",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-6"
+            },
+            "anchorInstanceId": "dom-2"
+          },
+          {
+            "target": "handle-7",
+            "intent": "在备注字段填入本次记录的草稿内容",
+            "value": "Reference 采用日期 2026-10-13。",
+            "constraints": [],
+            "id": "3:1",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-7"
+            },
+            "anchorInstanceId": "dom-3"
+          },
+          {
+            "target": "handle-8",
+            "intent": "保存该记录，使 Reference 与备注生效",
+            "constraints": [],
+            "id": "3:2",
+            "anchor": {
+              "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-8"
+            },
+            "anchorInstanceId": "dom-4"
+          }
+        ],
+        "provenance": {
+          "kind": "planner-output",
+          "factsVersion": 1,
+          "observationId": "observation-2"
+        }
+      }
+    },
+    "error": null,
+    "durationMs": 6647
+  }
+]

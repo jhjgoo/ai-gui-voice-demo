@@ -1,0 +1,35 @@
+{
+  "date": "2026-09-22",
+  "seed": "jev-s6-heldout-v1",
+  "cohort": "heldout",
+  "arm": "plan-jev",
+  "beforeFix": {
+    "benchmarkId": "jev-browser-bf761d08-b1a7-4706-97b2-6fc1d35d63a9",
+    "correct": 2,
+    "total": 3,
+    "rawReportSha256": "e8559112b36225d4cb78c4c91d3ddfe018e7d6ff204a0cb17fe626e6f9c1811f",
+    "failure": "Unselected native select choices were treated as completion evidence."
+  },
+  "afterFix": {
+    "benchmarkId": "jev-browser-e34f1c94-facd-414c-8b40-a6c8d10f4c01",
+    "correct": 3,
+    "total": 3,
+    "durationMs": 9514.41829,
+    "mainLlmCalls": 4,
+    "jevRequests": 1,
+    "jevActions": 7,
+    "llmRecoverCalls": 1,
+    "jevFallbacks": 1,
+    "rawReportSha256": "7aa686557c41afc98fa028d3efccc884d29fb06a15d9659dbf91c70c0065ced6"
+  },
+  "cases": [
+    { "id": "native-date-input", "correct": true, "note": "One JEV request timed out at the configured 2-second default and used one LLM recovery." },
+    { "id": "missing-value-amendment", "correct": true, "note": "The user amendment was applied and no LLM recovery was used." },
+    { "id": "synonym-and-mixed-controls", "correct": true, "note": "The independent oracle verified the synonym-matched entity plus input/select same-label values." }
+  ],
+  "limitations": [
+    "This is one candidate-arm run per held-out scenario, not a paired 3-repeat promotion matrix.",
+    "Provider cost remains unknown.",
+    "Synthetic Chrome fixtures do not replace Maycur UAT."
+  ]
+}

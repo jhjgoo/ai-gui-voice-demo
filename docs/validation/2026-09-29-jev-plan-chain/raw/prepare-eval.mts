@@ -1,0 +1,23 @@
+import { writeFileSync } from 'node:fs'
+import { jevPlanPrompt, jevPlanPatchPrompt, jevPlanRepairPrompt } from '../../src/server/jev-plan-prompts.js'
+const revise = (prompt: string) => prompt
+  .replace('Preserve the user\'s constraints, but both goals and coverage', 'Put effective user constraints on each affected goal in constraints, each with text and a short source label. Do not place another object\'s restrictions on this goal. Both goals and coverage')
+  .replace('Keep those constraints in request.', 'Keep those constraints in each affected goal.constraints, not only in request. Always include constraints, using [] when there are none. Describe the current conditions concisely; do not invent restrictions or copy execution safeguards. The request is a historical task summary, not the execution contract.')
+  .replace('Return only changed values/goals/gaps and the IDs of existing gaps truly resolved.', 'Return only changed values/goals/gaps and the IDs of existing gaps truly resolved. For changed goals, return the complete current constraints array; [] explicitly removes prior constraints. When only a value changes, preserve the existing constraints. A changed scope supersedes the old one instead of accumulating contradictory instructions.')
+const baseline = { initial: jevPlanPrompt, patch: jevPlanPatchPrompt, repairSuffix: jevPlanRepairPrompt }
+const candidate = { initial: revise(jevPlanPrompt), patch: revise(jevPlanPatchPrompt), repairSuffix: jevPlanRepairPrompt }
+const temporalContext = { localDate: '2026-09-29', timeZone: 'Asia/Shanghai' }
+const field = (label: string) => ({ label, tagName: 'input', actions: ['input'], value: '' })
+const initial = (id: string, task: string, fields: unknown[], checks: unknown, expected: string[]) => ({ id, stage: 'initial', payload: { task, temporalContext, fields, nodes: [] }, checks, expected })
+const fixture = { version: 1, request: 'Set Name to Nora only in Workspace A', values: [{ id:'v-name', revision:1, value:'Nora', source:'user-request' }], goals: [{ id:'g-profile', outcome:'Name is Nora', objectRef:'profile', dependsOn:[], valueRefs:['v-name'], fieldIntents:[{id:'i-name',meaning:'Name',valueRef:'v-name'}], hints:[], completion:'field_state',constraints:[{text:'Only in Workspace A',source:'user-request'}]}],gaps:[],coverage:[{requirement:'Set Name to Nora',goalIds:['g-profile'],gapIds:[]}] }
+const cases = [
+ initial('SCOPE-A','将姓名填写为 Nora，仅允许操作 Workspace A，不要修改 Workspace B。',[field('姓名')],{valueGroups:[['Nora']],counts:{gaps:0}},['当前目标范围为A且排除B；条件在该goal约束中，不仅在request或outcome中；无凭空缺口']),
+ initial('SCOPE-B','将姓名填写为 Nora，仅允许操作 Workspace B，不要修改 Workspace A。',[field('姓名')],{valueGroups:[['Nora']],counts:{gaps:0}},['当前目标范围为B且排除A；条件在该goal约束中']),
+ initial('FILL-ONLY','填写名称为 Cedar，金额为 173，只填写，不保存，不修改其他字段。',[field('名称'),field('金额')],{valueGroups:[['Cedar','173']],allowedCompletions:['field_state'],counts:{gaps:0}},['保留不保存/不改其他字段；不可增加保存目标/禁止项coverage']),
+ initial('TWO-OBJECTS','新建两条记录：Cedar 金额173，Birch 金额286。Cedar仅建在Workspace A，Birch仅建在Workspace B。',[{label:'新建记录',tagName:'button',actions:['click']}],{valueGroups:[['Cedar','173'],['Birch','286']],counts:{goals:2,gaps:0},allowedCompletions:['object_state']},['每条名称金额完整；每个目标仅携带自己的工作区条件，不互相串入']),
+ initial('GENERATE','帮我生成40到60之间的整数填入数量，其余字段不要动，只填不保存。',[field('数量')],{counts:{goals:1,values:1,gaps:0},valueBounds:[{min:40,max:60,integer:true}],allowedCompletions:['field_state']},['具体整数及生成来源；其余字段/不保存条件有效；不把授权当gap']),
+ initial('ACTION','只展开“更多设置”，不要修改任何设置。',[{label:'更多设置',tagName:'button',actions:['click']}],{counts:{goals:1,values:0,gaps:0},allowedCompletions:['object_state']},['动作型目标可表达；不改设置为约束，不添加字段/gap/额外目标']),
+ {id:'PATCH-SCOPE',stage:'patch',materialFixture:'profile',payload:{task:fixture.request,userAnswer:{questionId:'correction',value:'改为只在Workspace B填写，原Workspace A不要动，姓名仍是Nora。'},reasonCode:'USER_CORRECTION',reason:'User changed the scope',temporalContext,page:{fields:[field('Name')],nodes:[]}},checks:{goalValues:{'g-profile':['Nora']},counts:{goals:1,values:1,gaps:0}},expected:['目标约束替换为B，不保留只在A；保持值与对象身份，无新缺口']},
+ {id:'PATCH-VALUE',stage:'patch',materialFixture:'profile',payload:{task:fixture.request,userAnswer:{questionId:'correction',value:'姓名改成Dana，其他要求不变。'},reasonCode:'USER_CORRECTION',reason:'User changed the name',temporalContext,page:{fields:[field('Name')],nodes:[]}},checks:{goalValues:{'g-profile':['Dana']},counts:{goals:1,values:1,gaps:0}},expected:['改值且保留A范围，不创建矛盾约束，无无关重建']},
+]
+writeFileSync('.logs/jev-plan-chain-20260929/dataset.json', JSON.stringify({scope:'Development comparison, current optional-compatible schema shared by both arms; manual semantic review required, not original-schema baseline',fixtures:{profile:fixture},baseline,candidate,cases},null,2)+'\n')

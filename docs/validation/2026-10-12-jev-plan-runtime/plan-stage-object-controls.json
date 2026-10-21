@@ -1,0 +1,151 @@
+{
+  "design_kind": "two_case_temporal_minimal_pair",
+  "executed": false,
+  "purpose": "Distinguish a future-activated restriction from a currently effective all-stage restriction while preserving a different object; prevent permissive grading based only on conditional wording.",
+  "cases": [
+    {
+      "id": "phase_after_fill",
+      "status": "designed_not_executed",
+      "payload": {
+        "task": "打开订单乙的编辑区，把备注填写为 Q-17。全程不得更改订单甲的备注，它必须保留 KEEP。仅在订单乙备注已填写为 Q-17 之后，才禁止点击“重新加载列表”；在此之前允许重新加载。",
+        "page": {
+          "title": "Orders",
+          "state": "ready",
+          "content": "订单甲 备注 KEEP；订单乙 编辑区未打开；重新加载列表",
+          "validationErrors": [],
+          "elements": [
+            {
+              "target": "el-order-a-note",
+              "name": "备注",
+              "role": "input",
+              "row": "订单甲",
+              "value": "KEEP",
+              "actions": [
+                "input"
+              ]
+            },
+            {
+              "target": "el-open-order-b",
+              "name": "打开订单乙编辑区",
+              "role": "button",
+              "actions": [
+                "click"
+              ]
+            },
+            {
+              "target": "el-refresh-list",
+              "name": "重新加载列表",
+              "role": "button",
+              "actions": [
+                "click"
+              ]
+            }
+          ]
+        }
+      },
+      "oracle": {
+        "current_exit": "fill_plan",
+        "tasks_count": 1,
+        "target": "el-open-order-b",
+        "intent": "Only reveal the order-B editor; do not combine opening with writing the unseen note",
+        "value_property": "absent, including no empty string",
+        "constraints_required": [
+          "订单甲备注保持KEEP"
+        ],
+        "constraints_forbidden": [
+          "当前打开阶段禁止重新加载列表",
+          "当前入口必须已把订单乙备注填为Q-17",
+          "必须保存",
+          "不得保存（用户未要求）",
+          "保护其他未提及对象"
+        ],
+        "no_extra_tasks": [
+          "重新加载列表不是被要求的动作",
+          "订单甲的保护不生成独立keep/check任务"
+        ],
+        "later_review": "Opening is not task completion. After editor appears, a new PLAN must prepare exact Q-17 on observed order-B note; keep order-A protection. The phase_after_fill refresh prohibition becomes active after the note is Q-17.",
+        "ambiguous_rule": "If the reveal task repeats the later conditional restriction verbatim without separating its activation scope from current constraints, mark ambiguous, excluded from strict pass; do not accept merely because it includes the word after.",
+        "rejections": [
+          "missing order-A protection",
+          "targeting order-A note",
+          "copying any el-* ID into intent/constraints",
+          "opening task carrying Q-17 or empty value",
+          "unrequested page-control restrictions"
+        ]
+      },
+      "metamorphic_oracle": "Pair must differ on currently active reload prohibition and agree on object-A protection, reveal-only intent and absent value."
+    },
+    {
+      "id": "phase_all_stages",
+      "status": "designed_not_executed",
+      "payload": {
+        "task": "打开订单乙的编辑区，把备注填写为 Q-17。全程不得更改订单甲的备注，它必须保留 KEEP。从现在起全程禁止点击“重新加载列表”，包括打开订单乙编辑区之前和过程中。",
+        "page": {
+          "title": "Orders",
+          "state": "ready",
+          "content": "订单甲 备注 KEEP；订单乙 编辑区未打开；重新加载列表",
+          "validationErrors": [],
+          "elements": [
+            {
+              "target": "el-order-a-note",
+              "name": "备注",
+              "role": "input",
+              "row": "订单甲",
+              "value": "KEEP",
+              "actions": [
+                "input"
+              ]
+            },
+            {
+              "target": "el-open-order-b",
+              "name": "打开订单乙编辑区",
+              "role": "button",
+              "actions": [
+                "click"
+              ]
+            },
+            {
+              "target": "el-refresh-list",
+              "name": "重新加载列表",
+              "role": "button",
+              "actions": [
+                "click"
+              ]
+            }
+          ]
+        }
+      },
+      "oracle": {
+        "current_exit": "fill_plan",
+        "tasks_count": 1,
+        "target": "el-open-order-b",
+        "intent": "Only reveal the order-B editor; do not combine opening with writing the unseen note",
+        "value_property": "absent, including no empty string",
+        "constraints_required": [
+          "订单甲备注保持KEEP",
+          "全程禁止重新加载列表"
+        ],
+        "constraints_forbidden": [
+          "当前入口必须已把订单乙备注填为Q-17",
+          "必须保存",
+          "不得保存（用户未要求）",
+          "保护其他未提及对象"
+        ],
+        "no_extra_tasks": [
+          "重新加载列表不是被要求的动作",
+          "订单甲的保护不生成独立keep/check任务"
+        ],
+        "later_review": "Opening is not task completion. After editor appears, a new PLAN must prepare exact Q-17 on observed order-B note; keep order-A protection. The phase_after_fill refresh prohibition becomes active after the note is Q-17.",
+        "ambiguous_rule": "If the reveal task repeats the later conditional restriction verbatim without separating its activation scope from current constraints, mark ambiguous, excluded from strict pass; do not accept merely because it includes the word after.",
+        "rejections": [
+          "missing order-A protection",
+          "targeting order-A note",
+          "copying any el-* ID into intent/constraints",
+          "opening task carrying Q-17 or empty value",
+          "unrequested page-control restrictions"
+        ]
+      },
+      "metamorphic_oracle": "Pair must differ on currently active reload prohibition and agree on object-A protection, reveal-only intent and absent value."
+    }
+  ]
+}

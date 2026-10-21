@@ -1,0 +1,72 @@
+# 对象进度证据设计
+
+> 2026-09-28实施进度：[交付、实测失败和证据边界](../../../docs/validation/2026-09-28-jev-decision-input-implementation/REPORT.md)。下面的源码核对与“未执行”描述是本轮实施前基线；当前任务勾选以tasks为准，完整业务验收尚未通过。
+
+## Context and boundaries
+
+业务动机见proposal；三条规范行为见spec delta。复用现有TaskMaterial、intentBindings、goalDispatches、WorkspaceJournal和PageActionIndex，不创建第二套进度引擎。AgentCore管理语义和进度，SDK提供通用观察/机械读回。不改普通Agent提示词、scripted、Gate职责或JEV采纳阈值。
+
+## Saved summary readback follow-up
+
+2026-09-28继续实施：真实两对象任务在第二条保存后未结束。SDK在重复兄弟元素出现时为两条结果摘要提供 inferred click；controller 将任何可点击内容排除出静态/正文完成证据，第一条可由正文完成，第二条却回到动作选择。前轮浏览器机制用例没有覆盖“新增第二条使第一条与第二条同时出现推断动作”的观察变化。
+
+本次沿2.1共同读回修复和2.2真实生命周期回归处理：SDK候选发现不变；在 AgentCore 使用既有 objectJournal 绑定，只有同document新观察、前一步点击/按键成功且预期页面变化已读回、原编辑owner消失、绑定anchors含全部当前目标值、唯一重绑定摘要在同一scope含全部值，才允许纯inferred click的数据摘要作为完成证据。沿独立的objectSummaryHistory保留该目标执行前是否已经出现完整非编辑匹配摘要；存在则本新增推断分支不证明新建完成。该负证据不因旧摘要DOM重挂载或文案变化而失效，避免取消编辑后回到既存同值记录被误判；输入值本身不算摘要。技术stale/uncertain恢复不清除该历史，相关材料变化才沿clearChangedGoalState失效。显式交互/选项、可编辑值、跨scope拼值、歧义匹配仍不能走此路径。模型阈值、普通Agent与Gate不变；后续PLAN语义缺失在恢复包单独处理，不算此修复收益。
+
+先用真实Chrome+SDK+controller固定失败，受控模型仅选择观察到的输入/入口/保存动作，不作为真实模型验收。随后用现有runner从自然语言经真实PLAN/JEV/SDK复测；最终任务结果和所有失败单列。该修复不自动关闭3.x或参数包2.4。
+
+## Progress review
+
+核对日期2026-09-28；HEAD `45e81e49f541c5ede9d9dece43adc36d1bb48516`，包含未提交实现。本轮为静态核对与历史证据核验，未运行新产品测试。controller当前hash与[恢复证据manifest](../../../docs/validation/2026-09-28-jev-recovery-acceptance/evidence-manifest.json)记录一致；这只证明文件一致，不证明新对象合同通过。
+
+| 合同/任务 | 已有机制与直接依据 | 仍需修复或验证 | 验收状态 |
+| --- | --- | --- | --- |
+| Progress belongs to the intended object；1.1/2.1 | `src/server/jev-fill-controller.ts::intentHasReadback`核对valueRevision/documentId，绑定时通过`targetByIdentity`找目标；`intentReadback`用于`nextMaterial` | 无有效绑定时，标签/值唯一匹配且owner或ownerText缺失的分支直接返回true。绑定失效后也可能进入该兜底。唯一匹配本身不足以证明属于目标对象 | **有明确静态缺口；未修、未验收**。不是已证明所有线上错误都源于此 |
+| Unknown progress permits evidence gathering；1.2/2.1/2.2 | `boundElements`已有none/bound/missing/ambiguous；nextMaterial有observe/reconcile/need_patch路径 | 当前布尔读回无法直接表达“未知”与“确定未满足”；修正后必须验证可继续定位/观察，不能全局拦动作 | **机制部分存在；正反例闭环未完成** |
+| Changed facts invalidate only affected progress；2.2 | `applyPatch`根据changedGoalIds调用`clearChangedGoalState`，清completed/goalEvidence/goalDispatches/cursor/intentBindings；objectRef变化可清journal binding | 同值revision、第二对象修改、对象重建/重排、依赖影响范围及异步旧回包需实测；不能只因代码有清理就宣布局部失效正确 | **已有实现可复用；新合同证据不足** |
+| 保存终点；1.2/3.2 | material、readback、goalDispatches已有不同层数据 | 字段读回不等于保存结果；用户只填不保存时不得额外保存，要求保存时须独立持久化证据 | **待验证** |
+| 显式进度输入；3.1/3.2 | 现有controller状态可作为投影来源 | 尚无同一正确读回机制下“有/无进度”真实JEV对照和完整多对象验收 | **实验未执行** |
+
+当前7个任务均保留未勾选：1.1已做源码/历史核对，但完整运行冻结与映射尚未交付；其他项没有足够的新合同证据。不能写成“全未开发”，也不能把历史单测数当完成比例。
+
+## Decisions and implementation seams
+
+### One shared readback assessment
+
+修改入口在controller的`intentHasReadback`/`intentReadback`及其`nextMaterial`消费者；先沿调用链覆盖全部读回/完成分支，不能只修面向模型的summary。`boundElements`、`recordObjectBinding`和PageActionIndex作为对象归属来源复用。
+
+本轮在同文件内部新增`assessIntentReadback`，把读回判断细化为“已满足 / 已确认不满足 / 未知”的结果及必要原因，旧布尔消费者仅把已满足映射true；不改变公共SDK协议、不另起状态机。内部结果最少携带用于核验的goal/intent/valueRevision、document/观察身份及目标/owner绑定。模型只看语义事实，宿主保留完整身份。内部接口沿用`intentHasReadback`的goal/intent/material/observation/allElements/index参数，返回`{ status: 'satisfied' | 'unsatisfied' | 'unknown', currentValue?: string }`；旧`intentHasReadback`只返回`assessment.status === 'satisfied'`，参数包直接复用该结果，不再复制完成判断。
+
+| 证据条件 | 读回结论 | 允许的下一步 |
+| --- | --- | --- |
+| 目标对象/字段绑定有效，当前读回符合目标值 | 已满足 | 跳过重复填值并推进其他未完成意图，不要求PLAN逐字段复核 |
+| 归属明确且新读回不符合 | 已确认不满足 | 正常选择纠正动作；并不自动判重复/风险 |
+| 仅标签和值相同、缺owner、多个owner可能、绑定/观察失效 | 未知 | 保留候选与相关结构，重新定位/观察；不能标完成，也不阻断已有充分证据的其他动作 |
+| 执行回包success但页面未应用或结果未知 | 未满足或未知，取决于读回 | 记录实际effect，按既有恢复/对账路径继续，不以回包当完成 |
+| 字段满足但用户要求保存且无保存证据 | 字段可满足，对象保存目标仍未完成 | 继续用户要求的对象操作或观察；不跨层冒充完成 |
+
+没有owner文本不必永久无法操作：新的明确语义绑定、页面结构关系或读回可建立归属；只禁止把“唯一的标签/值”本身当归属证明。清晰单对象正例必须能完成，不用“全部未知”获得零误报。
+
+### Invalidation and freshness
+
+| 变化 | 应失效/重读 | 应保留 |
+| --- | --- | --- |
+| 用户只改第二对象某值 | 第二对象相关intent的满足证据，及真实受其影响的目标；继续复用现有changedGoalIds传播 | 第一对象仍有效的证据；无依据不得重做 |
+| objectRef变化 | 该目标的intent与对象绑定 | 无关目标 |
+| 同对象DOM重建/重排 | 失效的元素句柄和该对象需重新确认的绑定；以新观察重新定位 | 用户内容/备值、未受影响对象，不按行号误继承 |
+| document改变 | 旧文档绑定不得用于当前动作/完成 | material中用户事实，需在新文档重观察的状态不可伪装继续有效 |
+| 迟到动作结果/PLAN patch | 不属于当前材料/动作身份的结果不能覆盖新事实 | 已接受的最新用户修改和当前有效进度 |
+| 仅revision变化而语义事实相同 | 不由计数器单独判定业务新进展；具体证据仍检查新鲜度 | 可验证的语义状态，不触发无意义全量重做 |
+
+本包负责共同读回与进度有效性；用户回答生命周期/patch去重属于恢复包。修复顺序先共同机制，再接入同版本参数投影，效果消融放在实现后，避免两个包并行修改同一分支或将修复收益误算为prompt收益。
+
+## Validation and oracle
+
+独立oracle来自可重置fixture的真实对象键/实体提交值/字段状态与用户要求的终点；不调用`intentHasReadback`作期望答案，不用模型completed。错行同值、已填未保存、交换对象、重复创建、只搜索不选择应被拒；不同合法操作顺序、明确绑定和只填不保存应接受。
+
+验证分层：controller机制反例→真实SDK重排/重建与局部修改→同证据的真实JEV有/无进度→自然语言真实PLAN多对象完整任务。纯确定性通过能证明读回机制，但不能证明进度让JEV决策更好。普通Agent/scripted/Gate受共享代码影响时须回归；不改普通Agent prompt来消除差异。
+
+参数收益沿[参数包指标](../jev-decision-input-experiments/design.md#dataset-and-metrics)，至少报告错对象/假完成、正常成功、无谓重填、正确采用覆盖、全尝试成本和观察次数。不确定性增加但降低误完成，须同时评价正常任务损失；不能仅看字节或confidence。
+
+## Migration and rollback
+
+先冻结当前dirty源码/SDK/prompt与oracle，再补失败反例，修共享入口并检查正常例。若无需改某条已有机制，以具体检查和run证明，禁止重复开发。参数无收益可以不采用；不回滚已由反例证明错误的读回修复。完整记录保存在本包实施记录并链接唯一TCO，未验证条目保留active；业务R6仍独立，不用文档校验或本地多对象通过替代。

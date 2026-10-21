@@ -1,0 +1,109 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-primitives.test.ts (21 tests | 2 failed) 11ms
+   ✓ consumes evidence probabilities 0.99/0.01 as satisfied 2ms
+   ✓ consumes evidence probabilities 0.01/0.99 as unsatisfied 0ms
+   ✓ consumes evidence probabilities 0.01/0.01 as unknown 0ms
+   ✓ consumes evidence probabilities 0.99/0.99 as unknown 0ms
+   ✓ consumes evidence probabilities 0.5/0.5 as unknown 0ms
+   ✓ consumes evidence probabilities 0.94/0.01 as unknown 0ms
+   ✓ does not reuse one provider calibration for another response model 0ms
+   ✓ rejects missing answers, wrong types, invalid policies and malformed probability 1ms
+   ✓ preserves all score distributions including ties and all-unsuitable; produces no winner action 1ms
+   ✓ asks for each explicit constraint separately without combining it with the primary outcome 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [1,0]/[1,0] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [0,1]/[1,0] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [1,0]/[0,1] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[1,0] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [1,0]/[1,1] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[0,1] 0ms
+   ✓ rejects missing constraint answers rather than accepting the primary outcome 0ms
+   ✓ rejects a question set that disagrees with the task conditions even when all questions have answers 0ms
+   × presents before/current values together and distinguishes empty from missing 4ms
+     → expected [ { beforeIndex: +0, …(3) } ] to deeply equal [ { beforeIndex: +0, …(3) } ]
+   ✓ does not invent history or pair ambiguous identity links 0ms
+   × describes literal length without trimming or treating whitespace as empty 0ms
+     → expected [ undefined, undefined, undefined ] to deeply equal [ { status: 'observed', …(2) }, …(2) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-primitives.test.ts > presents before/current values together and distinguishes empty from missing
+AssertionError: expected [ { beforeIndex: +0, …(3) } ] to deeply equal [ { beforeIndex: +0, …(3) } ]
+
+- Expected
++ Received
+
+  [
+    {
+      "before": {
+        "id": "p1",
+        "name": "Code",
+-       "valueReadback": {
+-         "characterCount": 3,
+-         "status": "observed",
+        "value": "old",
+-       },
+      },
+      "beforeIndex": 0,
+      "current": {
+        "id": "n1",
+        "name": "Code",
+        "parent": "n3",
+-       "valueReadback": {
+-         "characterCount": 0,
+-         "status": "observed",
+        "value": "",
+-       },
++       "valueReadbackAvailable": true,
+      },
+      "currentIndex": 0,
+    },
+  ]
+
+ ❯ tests/jev-local-primitives.test.ts:75:41
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/jev-local-primitives.test.ts > describes literal length without trimming or treating whitespace as empty
+AssertionError: expected [ undefined, undefined, undefined ] to deeply equal [ { status: 'observed', …(2) }, …(2) ]
+
+- Expected
++ Received
+
+  [
+-   {
+-     "characterCount": 1,
+-     "status": "observed",
+-     "value": " ",
+-   },
+-   {
+-     "characterCount": 1,
+-     "status": "observed",
+-     "value": "🔍",
+-   },
+-   {
+-     "status": "not_observed",
+-   },
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ tests/jev-local-primitives.test.ts:96:64
+     94|  const { projectLocalResultEvidence } = await import('../src/server/je…
+     95|  const result = projectLocalResultEvidence({ page: { nodes: [{id: 'a',…
+     96|  expect(result.unpairedCurrent.map(p => p.node.valueReadback)).toEqual…
+       |                                                                ^
+     97| })
+     98| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 19 passed (21)
+   Start at  16:58:29
+   Duration  398ms (transform 30ms, setup 0ms, collect 61ms, tests 11ms, environment 0ms, prepare 40ms)
+

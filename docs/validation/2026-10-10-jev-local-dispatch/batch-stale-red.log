@@ -1,0 +1,41 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (12 tests | 1 failed) 10ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when compare_candidates was selected 0ms
+   ✓ does not build or query action arguments when verify_result was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ does not continue into parameters on a low-confidence route 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   × rejects a route from a replaced batch even when facts and page are unchanged 2ms
+     → Invalid Jev choice
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > rejects a route from a replaced batch even when facts and page are unchanged
+Error: Invalid Jev choice
+ ❯ validateJevResponse src/server/jev-client.ts:86:23
+     84|             const criteria = question.criteria ?? {};
+     85|             if (!sameKeys(criteria, answer.probabilities) || !Object.h…
+     86|                 throw new Error('Invalid Jev choice');
+       |                       ^
+     87|             const probabilities = Object.values(answer.probabilities);
+     88|             if (Math.abs(probabilities.reduce((sum, value) => sum + va…
+ ❯ ask src/server/jev-local-dispatch.ts:76:20
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:107:21
+ ❯ tests/jev-local-dispatch.test.ts:87:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  18:04:10
+   Duration  601ms (transform 57ms, setup 0ms, collect 328ms, tests 10ms, environment 0ms, prepare 46ms)
+

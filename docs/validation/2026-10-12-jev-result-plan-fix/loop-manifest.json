@@ -1,0 +1,58 @@
+{
+  "startedAt": "2026-10-12T08:53:54.791Z",
+  "model": "jev-1.13.0",
+  "planner": "deepseek-v4-flash",
+  "thinking": "enabled",
+  "repeats": 3,
+  "loops": 18,
+  "maxRounds": 6,
+  "maxJevPerLoop": 18,
+  "maxPlanPerLoop": 6,
+  "deadlineMs": 120000,
+  "resultPolicy": {
+    "model": "jev-1.13.0",
+    "positiveMin": 0.8,
+    "negativeMax": 0.2,
+    "evidence": "Diagnostic only; no production calibration"
+  },
+  "tasks": [
+    {
+      "kind": "select",
+      "taskInput": "把 Category 选择为 Blue。"
+    },
+    {
+      "kind": "entry",
+      "taskInput": "打开新增记录的编辑区。"
+    },
+    {
+      "kind": "input",
+      "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。"
+    },
+    {
+      "kind": "retry",
+      "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。"
+    },
+    {
+      "kind": "open-fill",
+      "taskInput": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。"
+    },
+    {
+      "kind": "save",
+      "taskInput": "把 Second record 的 Reference 填为 AX-09，然后保存这条记录。First record 的 Reference 必须保留 KEEP。"
+    }
+  ],
+  "sources": {
+    "src/server/jev-local-plan.ts": "ec28abbd45c97d7a619c4bddb7468857815d9ec9b78523a08aebccfeadc209dd",
+    "src/server/jev-plan-prompts.ts": "1909815230adbc0faab72055738fac4a4c14c6d9c66a69b66c4f5024860c4f33",
+    "src/server/jev-local-primitives.ts": "ff164c06b51ac0f7a049be5f204e4ad269b303770f4a3cade0c545eea07e555d",
+    "src/server/jev-local-dispatch.ts": "86b3d214e3b3640b278fa703bcf72a0418564e48f34a41adcdd8586137bc7ce5",
+    "src/server/jev-client.ts": "0f8eac7f495ba91bfe509a04b1e9ec3c306d82a8fcc7c3d65b8847874f58d43d",
+    "src/server/page-action-index.ts": "c312c8e952f619eccf5bfd33c5eb1a7dbeade2fcfadd602ae1f8e0be923077ee",
+    "src/shared/page-protocol.ts": "e2929463ae2ce86fb12f4be56ab2a59f5842ac42c5a256a53c2275d0643cf3c1",
+    "src/web/sdk-runtime/PageRuntime.ts": "bd7ff1a4aa11c6a40a26252a0fa56f2e4e848462b0c3f19d4cc739b1429e762f",
+    "src/web/sdk-runtime/DomObservation.ts": "749778fb79d8912bf4c469e402e246ed54d9dd4fe3186530ea0fa8a2acce0f85",
+    "docs/validation/2026-10-12-jev-result-plan-fix/loop.ts": "a9c248519751ff9f41c19acb7d40f15e8b6ab50a8ec6e6accf7868f803bd3184",
+    "docs/validation/2026-10-12-jev-local-tools/provider.ts": "df2df0a5ba777191b4deebcca08185f2df46056c6232c434d3d0a174343d2281"
+  },
+  "scope": "18 natural PLAN→product Dispatch→native JEV→real Chrome SDK→PLAN module flows. Gate off; no runtime session wiring, business acceptance, task/request rewriting, or prewritten plans. Native transport uses existing local proxy. Budgets unchanged from previous loop; maxPlan=6 bounds new batch re-entry."
+}

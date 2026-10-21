@@ -1,0 +1,44 @@
+[WebServer] (node:51492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:51521) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:51532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:51568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:51569) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:51571) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/page-runtime.spec.ts:267:1 › does not advertise input solely from an ARIA widget role (575ms)
+(node:51626) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [chrome] › tests/e2e/page-runtime.spec.ts:296:1 › preserves executable input for native and contenteditable ARIA widgets (716ms)
+
+
+  1) [chrome] › tests/e2e/page-runtime.spec.ts:267:1 › does not advertise input solely from an ARIA widget role 
+
+    Error: Select only
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected value: not "input"
+    Received array:     ["click", "focus", "input"]
+
+      285 |     const element = result.before.elements.find(element => element.accessibleName === name)
+      286 |     expect(element, name).toBeDefined()
+    > 287 |     expect(element!.availableActions, name).not.toContain('input')
+          |                                                 ^
+      288 |   }
+      289 |   for (const name of ['Select only', 'Container choice', 'Readonly choice']) {
+      290 |     expect(result.before.elements.find(element => element.accessibleName === name)!.availableActions).toContain('click')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/page-runtime.spec.ts:287:49
+
+    Error Context: test-results/page-runtime-does-not-adve-da2d1-ly-from-an-ARIA-widget-role-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/page-runtime.spec.ts:267:1 › does not advertise input solely from an ARIA widget role 
+  1 passed (4.4s)

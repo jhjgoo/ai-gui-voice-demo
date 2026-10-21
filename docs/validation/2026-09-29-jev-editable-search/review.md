@@ -1,0 +1,7 @@
+# 独立增量审查
+
+审查范围为本轮before与工作区controller/浏览器测试差异；未使用整个dirty HEAD diff。审查者editable_search_review只读执行受控复现，没有付费调用。
+
+首次发现：P1选项派发时提前清除pending，failed/not-observed仍可complete；P2同值查询且收起时展开候选被删除，NO_CANDIDATE。两项均修复。复核failed/stale/uncertain/rejected均不误完成；成功但弹层仍打开/未选择不误完成；成功新观察collapsed或所属option selected可完成；同值pending可重新展开。
+
+审查者未跑完整浏览器套件。自由输入组合框待验证；collapsed是UI代理证据，不能等同所有宿主实体ID提交，独立真实实体oracle仍必要。

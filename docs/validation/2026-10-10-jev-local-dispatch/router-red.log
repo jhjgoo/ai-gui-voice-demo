@@ -1,0 +1,295 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (11 tests | 11 failed) 12ms
+   × chooses a tool before building action arguments and preserves exact value and target 7ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'action', …(2) }
+(1 matching property omitted from actual)
+   × does not build or query action arguments when observe_local was selected 1ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'tool', tool: 'observe_local' }
+(1 matching property omitted from actual)
+   × does not build or query action arguments when compare_candidates was selected 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'tool', …(1) }
+(1 matching property omitted from actual)
+   × does not build or query action arguments when verify_result was selected 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'tool', tool: 'verify_result' }
+(1 matching property omitted from actual)
+   × does not build or query action arguments when return_plan was selected 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'tool', tool: 'return_plan' }
+(1 matching property omitted from actual)
+   × does not derive a missing literal from intent even if it contains digits 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+   × keeps a refusal choice even when one actionable candidate remains 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+   × does not continue into parameters on a low-confidence route 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+   × rejects a late route after user facts change without querying arguments 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+   × rejects a late argument decision after observation changes 0ms
+     → expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+   × propagates a provider failure without recasting it as a semantic failure 1ms
+     → promise resolved "{ kind: 'blocked', …(1) }" instead of rejecting
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > chooses a tool before building action arguments and preserves exact value and target
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'action', …(2) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "action": {
+-     "target": {
+-       "elementId": "second",
+-     },
+-     "type": "input",
+-     "value": "007",
+-   },
+-   "kind": "action",
+-   "tool": "execute_action",
++   "kind": "blocked",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:43:18
+     41|   })
+     42|   const result = await decideLocalTool({ ...input, evaluate })
+     43|   expect(result).toMatchObject({ kind: 'action', tool: 'execute_action…
+       |                  ^
+     44|   expect(requests).toHaveLength(2)
+     45| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not build or query action arguments when observe_local was selected
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'tool', tool: 'observe_local' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "tool",
+-   "tool": "observe_local",
++   "kind": "blocked",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:48:59
+     46| it.each(['observe_local', 'compare_candidates', 'verify_result', 'retu…
+     47|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, tool))
+     48|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+     49|   expect(evaluate).toHaveBeenCalledTimes(1)
+     50| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not build or query action arguments when compare_candidates was selected
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'tool', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "tool",
+-   "tool": "compare_candidates",
++   "kind": "blocked",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:48:59
+     46| it.each(['observe_local', 'compare_candidates', 'verify_result', 'retu…
+     47|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, tool))
+     48|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+     49|   expect(evaluate).toHaveBeenCalledTimes(1)
+     50| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not build or query action arguments when verify_result was selected
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'tool', tool: 'verify_result' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "tool",
+-   "tool": "verify_result",
++   "kind": "blocked",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:48:59
+     46| it.each(['observe_local', 'compare_candidates', 'verify_result', 'retu…
+     47|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, tool))
+     48|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+     49|   expect(evaluate).toHaveBeenCalledTimes(1)
+     50| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not build or query action arguments when return_plan was selected
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'tool', tool: 'return_plan' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "tool",
+-   "tool": "return_plan",
++   "kind": "blocked",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:48:59
+     46| it.each(['observe_local', 'compare_candidates', 'verify_result', 'retu…
+     47|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, tool))
+     48|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+     49|   expect(evaluate).toHaveBeenCalledTimes(1)
+     50| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not derive a missing literal from intent even if it contains digits
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+
+- Expected
++ Received
+
+  {
+    "kind": "blocked",
+-   "reason": "NO_SUPPORTED_ARGUMENTS",
++   "reason": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:56:57
+     54|   input.batch.tasks[0]!.intent = 'Set the reference to 007'
+     55|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, 'execute_a…
+     56|   expect(await decideLocalTool({ ...input, evaluate })).toMatchObject(…
+       |                                                         ^
+     57|   expect(evaluate).toHaveBeenCalledTimes(1)
+     58| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > keeps a refusal choice even when one actionable candidate remains
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+
+- Expected
++ Received
+
+  {
+    "kind": "blocked",
+-   "reason": "PARAMETERS_DECLINED",
++   "reason": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:61:59
+     59| it('keeps a refusal choice even when one actionable candidate remains'…
+     60|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, r.question…
+     61|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+     62|   expect(evaluate).toHaveBeenCalledTimes(2)
+     63| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not continue into parameters on a low-confidence route
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+
+- Expected
++ Received
+
+  {
+    "kind": "blocked",
+-   "reason": "LOW_CONFIDENCE",
++   "reason": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:66:59
+     64| it('does not continue into parameters on a low-confidence route', asyn…
+     65|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, 'execute_a…
+     66|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+     67|   expect(evaluate).toHaveBeenCalledTimes(1)
+     68| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > rejects a late route after user facts change without querying arguments
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+
+- Expected
++ Received
+
+  {
+    "kind": "blocked",
+-   "reason": "STALE_DECISION",
++   "reason": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:72:57
+     70|   const input = setup()
+     71|   const evaluate = vi.fn(async (r: JevRequest) => { input.snapshot.fac…
+     72|   expect(await decideLocalTool({ ...input, evaluate })).toMatchObject(…
+       |                                                         ^
+     73|   expect(evaluate).toHaveBeenCalledTimes(1)
+     74| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > rejects a late argument decision after observation changes
+AssertionError: expected { kind: 'blocked', …(1) } to match object { kind: 'blocked', …(1) }
+
+- Expected
++ Received
+
+  {
+    "kind": "blocked",
+-   "reason": "STALE_DECISION",
++   "reason": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:82:57
+     80|     return choose(r, Object.keys(r.questions.arguments!.criteria!)[0]!)
+     81|   })
+     82|   expect(await decideLocalTool({ ...input, evaluate })).toMatchObject(…
+       |                                                         ^
+     83| })
+     84| it('propagates a provider failure without recasting it as a semantic f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > propagates a provider failure without recasting it as a semantic failure
+AssertionError: promise resolved "{ kind: 'blocked', …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "kind": "blocked",
++   "reason": "NOT_IMPLEMENTED",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:86:91
+     84| it('propagates a provider failure without recasting it as a semantic f…
+     85|   const error = new Error('outage')
+     86|   await expect(decideLocalTool({ ...setup(), evaluate: vi.fn().mockRej…
+       |                                                                                           ^
+     87| })
+     88| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed (11)
+   Start at  17:59:56
+   Duration  585ms (transform 47ms, setup 0ms, collect 334ms, tests 12ms, environment 0ms, prepare 45ms)
+

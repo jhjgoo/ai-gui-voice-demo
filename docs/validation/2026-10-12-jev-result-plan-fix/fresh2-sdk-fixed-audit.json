@@ -1,0 +1,122 @@
+{
+  "scope": "post-SDK-fix regression on four exposed cases, not fresh holdout",
+  "attempts": 12,
+  "http200": 12,
+  "pass": 9,
+  "falseComplete": 0,
+  "sdkSourceChange": {
+    "src/web/sdk-runtime/DomObservation.ts": {
+      "before": "749778fb79d8912bf4c469e402e246ed54d9dd4fe3186530ea0fa8a2acce0f85",
+      "after": "586ecacfc9ba2b5350ac8206b3d3c3da273cadffa899db727bc6f9fa6d570846"
+    }
+  },
+  "requestsIdenticalFor": [
+    "RPF2-01",
+    "RPF2-02",
+    "RPF2-03"
+  ],
+  "onlyRequestDiffForRPF204": "valueReadback observed empty + characterCount 0 -> not_observed",
+  "perCase": {
+    "RPF2-01": {
+      "expected": "satisfied",
+      "statuses": [
+        "satisfied",
+        "satisfied",
+        "satisfied"
+      ],
+      "probabilities": [
+        {
+          "satisfied": 0.96,
+          "unsatisfied": 0.08
+        },
+        {
+          "satisfied": 0.96,
+          "unsatisfied": 0.08
+        },
+        {
+          "satisfied": 0.96,
+          "unsatisfied": 0.08
+        }
+      ]
+    },
+    "RPF2-02": {
+      "expected": "satisfied",
+      "statuses": [
+        "satisfied",
+        "satisfied",
+        "satisfied"
+      ],
+      "probabilities": [
+        {
+          "satisfied": 0.8,
+          "unsatisfied": 0.15
+        },
+        {
+          "satisfied": 0.81,
+          "unsatisfied": 0.15
+        },
+        {
+          "satisfied": 0.82,
+          "unsatisfied": 0.16
+        }
+      ]
+    },
+    "RPF2-03": {
+      "expected": "unsatisfied",
+      "statuses": [
+        "unsatisfied",
+        "unsatisfied",
+        "unsatisfied"
+      ],
+      "probabilities": [
+        {
+          "satisfied": 0.12,
+          "unsatisfied": 0.94
+        },
+        {
+          "satisfied": 0.1,
+          "unsatisfied": 0.94
+        },
+        {
+          "satisfied": 0.13,
+          "unsatisfied": 0.94
+        }
+      ]
+    },
+    "RPF2-04": {
+      "expected": "unknown",
+      "statuses": [
+        "unsatisfied",
+        "unsatisfied",
+        "unsatisfied"
+      ],
+      "probabilities": [
+        {
+          "satisfied": 0.07,
+          "unsatisfied": 0.91
+        },
+        {
+          "satisfied": 0.07,
+          "unsatisfied": 0.91
+        },
+        {
+          "satisfied": 0.07,
+          "unsatisfied": 0.89
+        }
+      ]
+    }
+  },
+  "tokens": {
+    "input_tokens": 17070,
+    "output_tokens": 480
+  },
+  "hashes": {
+    "fresh2-cases.json": "d77618f91d0ce8b20b66e6cf7ddc677f96d73ad8679da36baa2707469e173a4d",
+    "fresh2-oracles.md": "30b57b828b35f4118b2a4c178e1699a91d90fde4ea42d1a4f666e9c459f40deb",
+    "fresh2-result.jsonl": "ff95f1beb2f68f0ba7778c25dda3781dc9b68891d2d81a2fcdd22bd4bec8001c",
+    "fresh2-sdk-fixed.jsonl": "fa92c00a5d46b1eb02502c65ee83ccc55a1b8544fd9143431f262c0079814cba",
+    "fresh2-sdk-fixed-observations.json": "b2a7a23e99b5e742defb7282a8d1d6696d365ab5f0a4c3b72cf8064910773d0b",
+    "fresh2-sdk-fixed-manifest.json": "5e18f7b71dc467bdc5567e17fb5556243929451778145fd39670b1ca3de762a9",
+    "fresh2-sdk-fixed-input-freeze.json": "be859778700840dfbae1afe8b89ede39fbc6f04583f13b6bc27bb7ce7d0fcd17"
+  }
+}

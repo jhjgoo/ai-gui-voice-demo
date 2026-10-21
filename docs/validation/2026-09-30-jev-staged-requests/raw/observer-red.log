@@ -1,0 +1,74 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+stderr | tests/model-observer.test.ts
+New LangChain packages are available that more efficiently handle tool calling.
+
+Please upgrade your packages to versions that set message tool calls. e.g., `pnpm install @langchain/anthropic`, pnpm install @langchain/openai`, etc.
+
+{"at":"2026-09-29T12:26:43.851Z","level":"error","event":"langfuse.ingestion.failed","failureCode":"observability unavailable"}
+{"at":"2026-09-29T12:26:43.856Z","level":"error","event":"langfuse.ingestion.failed","failureCode":"observability unavailable"}
+ ❯ tests/model-observer.test.ts (37 tests | 1 failed) 192ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (n0) 30ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (e12) 4ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (s0) 4ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (private-supplier) 3ms
+   ✓ streams children without a root, then finishes the run exactly once with its full lifetime and IO 6ms
+   ✓ flush finalizes an empty run once with an explicit unavailable summary instead of invented IO 1ms
+   ✓ publishes readable projection/route IO and protects local and remote business content (capture=false) 5ms
+   ✓ publishes readable projection/route IO and protects local and remote business content (capture=true) 5ms
+   ✓ keeps safe per-question JEV selection evidence in summary mode without business text 4ms
+   ✓ uses the actual terminal outcome failed for root status 1ms
+   ✓ uses the actual terminal outcome waiting_user for root status 0ms
+   ✓ uses the actual terminal outcome stopped for root status 0ms
+   ✓ preserves captured Jev request/response JSON and unknown usage without inventing zero token counts 2ms
+   ✓ publishes one named JEV gate generation with its decision input and output 3ms
+   × separates gate, goal-status and action JEV calls by their question contracts 14ms
+     → expected 'jev' to be 'jev_dispatch_status' // Object.is equality
+   ✓ keeps JEV lifecycle diagnostics locally but shows one generation node remotely 32ms
+   ✓ serializes one completed generation per JEV request id with question and projection metadata 2ms
+   ✓ merges execution lifecycle events into one compact tool node 1ms
+   ✓ flushes one pending execution node when no later semantic readback arrives 4ms
+   ✓ uses readable warnings for rejected decisions without flagging successful routing (LOW_CONFIDENCE) 1ms
+   ✓ uses readable warnings for rejected decisions without flagging successful routing (SCOPE_TOO_LARGE) 0ms
+   ✓ uses readable warnings for rejected decisions without flagging successful routing (accepted) 0ms
+   ✓ persists a model call summary and sends optional Langfuse generation data 11ms
+   ✓ preserves raw malformed decision evidence needed to record an invalid_json failure 2ms
+   ✓ records failure diagnostics while capturing raw arguments only when enabled 4ms
+   ✓ uses a stable generation id for the same trace and call index 8ms
+   ✓ persists run correlation on calls and records routing events without consuming call indices 3ms
+   ✓ names jev_plan generations jev.plan and maps known token usage 1ms
+   ✓ names jev generations jev.decide and maps known token usage 0ms
+   ✓ names llm_recover generations llm.recover and maps known token usage 0ms
+   ✓ names llm_verify generations llm.verify and maps known token usage 0ms
+   ✓ names agent generations llm.agent and maps known token usage 0ms
+   ✓ names compaction generations llm.compaction and maps known token usage 0ms
+   ✓ sends routing events as non-generation observations with distinct span ids 1ms
+   ✓ flush waits for pending Langfuse ingestion and absorbs observability failures 8ms
+   ✓ aborts stalled ingestion and lets flush finish within its configured deadline 20ms
+   ✓ exports PLAN issue paths and recovery direction without exposing draft values in summary mode 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/model-observer.test.ts > separates gate, goal-status and action JEV calls by their question contracts
+AssertionError: expected 'jev' to be 'jev_dispatch_status' // Object.is equality
+
+Expected: "jev_dispatch_status"
+Received: "jev"
+
+ ❯ tests/model-observer.test.ts:222:64
+    220|   expect(jevObservationPurpose({ repeat_judgment: {}, risk_judgment: {…
+    221|   expect(jevObservationPurpose({ goal_state: {} })).toBe('jev_dispatch…
+    222|   expect(jevObservationPurpose({ readback_matches_goal: {} })).toBe('j…
+       |                                                                ^
+    223|   expect(jevObservationPurpose({ feasible_c0: {}, feasible_c1: {} })).…
+    224|   expect(jevObservationPurpose({ operation_capability: {} })).toBe('je…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 36 passed (37)
+   Start at  20:26:37
+   Duration  6.89s (transform 841ms, setup 0ms, collect 1.78s, tests 192ms, environment 0ms, prepare 1.15s)
+

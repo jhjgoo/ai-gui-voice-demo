@@ -1,0 +1,59 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-primitives.test.ts (20 tests | 2 failed) 7ms
+   ✓ consumes evidence probabilities 0.99/0.01 as satisfied 2ms
+   ✓ consumes evidence probabilities 0.01/0.99 as unsatisfied 0ms
+   ✓ consumes evidence probabilities 0.01/0.01 as unknown 0ms
+   ✓ consumes evidence probabilities 0.99/0.99 as unknown 0ms
+   ✓ consumes evidence probabilities 0.5/0.5 as unknown 0ms
+   ✓ consumes evidence probabilities 0.94/0.01 as unknown 0ms
+   ✓ does not reuse one provider calibration for another response model 0ms
+   ✓ rejects missing answers, wrong types, invalid policies and malformed probability 0ms
+   ✓ preserves all score distributions including ties and all-unsuitable; produces no winner action 1ms
+   ✓ asks for each explicit constraint separately without combining it with the primary outcome 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [1,0]/[1,0] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [0,1]/[1,0] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [1,0]/[0,1] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[1,0] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [1,0]/[1,1] 0ms
+   ✓ does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[0,1] 0ms
+   ✓ rejects missing constraint answers rather than accepting the primary outcome 0ms
+   ✓ rejects a question set that disagrees with the task conditions even when all questions have answers 0ms
+   × presents before/current values together and distinguishes empty from missing 2ms
+     → projectLocalResultEvidence is not a function
+   × does not invent history or pair ambiguous identity links 0ms
+     → projectLocalResultEvidence is not a function
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-primitives.test.ts > presents before/current values together and distinguishes empty from missing
+TypeError: projectLocalResultEvidence is not a function
+ ❯ tests/jev-local-primitives.test.ts:74:18
+     72|     before: { content: 'Earlier', nodes: [{ id: 'p1', name: 'Code', va…
+     73|   const original = structuredClone(state)
+     74|   const result = projectLocalResultEvidence(state)
+       |                  ^
+     75|   expect(result.observationsByInstance).toEqual([{ beforeIndex: 0, cur…
+     76|   expect(result.unpairedCurrent[0]!.node).toMatchObject({ id: 'n2', va…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/jev-local-primitives.test.ts > does not invent history or pair ambiguous identity links
+TypeError: projectLocalResultEvidence is not a function
+ ❯ tests/jev-local-primitives.test.ts:85:20
+     83|   const { projectLocalResultEvidence } = await import('../src/server/j…
+     84|   const page = { nodes: [{ id: 'n1', name: 'Same', value: 'X' }] }
+     85|   const noBefore = projectLocalResultEvidence({ page })
+       |                    ^
+     86|   expect(noBefore.observationsByInstance).toEqual([])
+     87|   expect(noBefore.unpairedCurrent).toHaveLength(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  16:39:29
+   Duration  295ms (transform 32ms, setup 0ms, collect 63ms, tests 7ms, environment 0ms, prepare 49ms)
+

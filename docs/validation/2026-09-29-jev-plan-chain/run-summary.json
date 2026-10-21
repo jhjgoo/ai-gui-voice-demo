@@ -1,0 +1,187 @@
+[
+  {
+    "file": "live-chain",
+    "attempts": 3,
+    "completeAndOraclePassed": 0,
+    "planCalls": 0,
+    "jevCalls": 0,
+    "failures": [
+      {
+        "id": "workspace-a-0",
+        "reason": "SCOPE_AMBIGUOUS",
+        "actual": {
+          "A": "",
+          "B": "",
+          "saves": 0
+        }
+      },
+      {
+        "id": "workspace-b-0",
+        "reason": "SCOPE_AMBIGUOUS",
+        "actual": {
+          "A": "",
+          "B": "",
+          "saves": 0
+        }
+      },
+      {
+        "id": "wrong-owner-prefilled-0",
+        "reason": "SCOPE_AMBIGUOUS",
+        "actual": {
+          "A": "",
+          "B": "Nora",
+          "saves": 0
+        }
+      }
+    ]
+  },
+  {
+    "file": "live-group",
+    "attempts": 3,
+    "completeAndOraclePassed": 0,
+    "planCalls": 3,
+    "jevCalls": 3,
+    "failures": [
+      {
+        "id": "workspace-a-0",
+        "reason": "LOW_CONFIDENCE",
+        "actual": {
+          "A": "",
+          "B": "",
+          "saves": 0
+        }
+      },
+      {
+        "id": "workspace-b-0",
+        "reason": "POSTCONDITION_NOT_OBSERVED",
+        "actual": {
+          "A": "",
+          "B": "",
+          "saves": 1
+        }
+      },
+      {
+        "id": "wrong-owner-prefilled-0",
+        "reason": "LOW_CONFIDENCE",
+        "actual": {
+          "A": "",
+          "B": "Nora",
+          "saves": 0
+        }
+      }
+    ]
+  },
+  {
+    "file": "live-group-fixed",
+    "attempts": 3,
+    "completeAndOraclePassed": 0,
+    "planCalls": 3,
+    "jevCalls": 9,
+    "failures": [
+      {
+        "id": "workspace-a-0",
+        "reason": "LOW_CONFIDENCE",
+        "actual": {
+          "A": "Nora",
+          "B": "",
+          "saves": 0
+        }
+      },
+      {
+        "id": "workspace-b-0",
+        "reason": "LOW_CONFIDENCE",
+        "actual": {
+          "A": "",
+          "B": "Nora",
+          "saves": 0
+        }
+      },
+      {
+        "id": "wrong-owner-prefilled-0",
+        "reason": "NO_CANDIDATE",
+        "actual": {
+          "A": "Nora",
+          "B": "Nora",
+          "saves": 0
+        }
+      }
+    ]
+  },
+  {
+    "file": "live-group-readback",
+    "attempts": 9,
+    "completeAndOraclePassed": 9,
+    "planCalls": 10,
+    "jevCalls": 18,
+    "failures": []
+  },
+  {
+    "file": "live-patch",
+    "attempts": 3,
+    "completeAndOraclePassed": 3,
+    "planCalls": 6,
+    "jevCalls": 9,
+    "failures": []
+  },
+  {
+    "file": "live-local-final",
+    "attempts": 9,
+    "completeAndOraclePassed": 8,
+    "planCalls": 10,
+    "jevCalls": 18,
+    "failures": [
+      {
+        "id": "workspace-b-2",
+        "reason": "LOW_CONFIDENCE",
+        "actual": {
+          "A": "",
+          "B": "Nora",
+          "saves": 0
+        }
+      }
+    ]
+  },
+  {
+    "file": "live-patch-final",
+    "attempts": 3,
+    "completeAndOraclePassed": 1,
+    "planCalls": 7,
+    "jevCalls": 5,
+    "failures": [
+      {
+        "id": "patch-scope-0",
+        "reason": "Error: PLAN_PATCH_INVALID",
+        "actual": {
+          "A": "",
+          "B": "",
+          "saves": 0
+        }
+      },
+      {
+        "id": "patch-scope-2",
+        "reason": "Error: PLAN_PATCH_NO_PROGRESS",
+        "actual": {
+          "A": "",
+          "B": "",
+          "saves": 0
+        }
+      }
+    ]
+  },
+  {
+    "file": "live-acceptance",
+    "attempts": 9,
+    "completeAndOraclePassed": 9,
+    "planCalls": 9,
+    "jevCalls": 18,
+    "failures": []
+  },
+  {
+    "file": "live-patch-acceptance",
+    "attempts": 3,
+    "completeAndOraclePassed": 3,
+    "planCalls": 7,
+    "jevCalls": 9,
+    "failures": []
+  }
+]

@@ -1,0 +1,4259 @@
+{
+  "auditedAt": "2026-10-13T02:49:59.770030+00:00",
+  "method": "Read-only independent trace semantic audit; no models invoked, no product modifications. Exact dict equality for review comparison; semantic judgments manual. IDs reference local records, business identity fields omitted. Source hashes describe audit-time files, not proof of deployed source parity.",
+  "summary": {
+    "localRecords": 586,
+    "traces": 26,
+    "sessions": 9,
+    "modelCalls": 297,
+    "purposeCounts": {
+      "jev_plan": 86,
+      "jev_tool_route": 49,
+      "jev_result_check": 28,
+      "jev_tool_arguments": 43,
+      "agent": 74,
+      "jev_gate": 17
+    },
+    "langfuseObservations": 527,
+    "langfuseGenerations": 297,
+    "matchedGenerations": 297,
+    "langfuseHasIO": false,
+    "modeTraces": {
+      "jev": 9,
+      "agent": 17
+    },
+    "planReview": {
+      "attempts": 42,
+      "status": {
+        "changed": 14,
+        "unchanged": 27,
+        "failed": 1
+      },
+      "reviewDurationMs": 53833,
+      "unchangedDurationMs": 35334,
+      "allPlanDurationMs": 116728
+    }
+  },
+  "sourceSha256": {
+    "docs/validation/2026-10-13-jev-runtime-recovery/local-today.jsonl": "c04b5c2f09f4f685f0842f0bc5c565eee646f95874035ee2c304ee778ec1cf8c",
+    "docs/validation/2026-10-13-jev-runtime-recovery/langfuse-cli-observations.json": "5fa608a66d2678796f5c9af1a97653aa6acf517466833eb8ecac7ac4e936967f",
+    "src/server/agent.ts": "d09d32b2bf90fb782a08099e191373b22aece0c4b1b6f5b133391f997dc0c2bd",
+    "src/server/jev-local-plan.ts": "c9b71f0424d8c406eae115ff1d3e0ea3364bbfb6ec8c0de87371df23c2c8b2bf"
+  },
+  "findings": [
+    {
+      "id": "TODAY-01",
+      "severity": "P1",
+      "finding": "仅回答部分缺口后虚构其他业务值并实际保存",
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "calls": [
+        6,
+        7,
+        26,
+        27,
+        47
+      ],
+      "evidence": "两个金额字段原值空；answer=日期选项，未选择估算授权；首次金额字面值不在call6完整payload；draft生成、review不改；call47 execution两次金额input receipt succeeded且最终列表含值。",
+      "boundary": "可证明受控页面填写/保存，不声称实际财务后台记账或已提交。"
+    },
+    {
+      "id": "TODAY-02",
+      "severity": "P1",
+      "finding": "同一组合控件障碍被反复退回PLAN，无实际推进",
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "evidence": "77调用，38 PLAN+39 JEV；18 PARAMETERS_DECLINED；仅1标题SDK动作。arguments候选含当前combobox.click，route多次execute而参数decline。",
+      "boundary": "最后review JEV_PLAN_FAILED 756ms；所给日志缺根异常，不能认定预算耗尽或外网超时。"
+    },
+    {
+      "id": "TODAY-03",
+      "severity": "P1",
+      "finding": "provider失败直接交用户，执行后未由PLAN核对已做结果",
+      "traces": [
+        "5d66d69a-2720-4d43-a54b-878d05434665",
+        "0f28e4dd-63e1-4fc8-85e3-5f089a125404",
+        "af77800b-e927-4400-bccd-d9e6289cc64d",
+        "f5815afa-e2a3-4bcc-9188-6992e7d63e3c"
+      ],
+      "evidence": "4调用以PROVIDER_UNAVAILABLE或PROVIDER_CONFIGURATION结束，然后waiting_user；第一次故障前已有真实入口点击。",
+      "boundary": "原HTTP分类是否正确由主线程provider诊断负责，本文件仅保留原观测代码。"
+    },
+    {
+      "id": "TODAY-04",
+      "severity": "P2",
+      "finding": "review会新增错误内容，且相同输出不能视为正确",
+      "traces": [
+        "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+        "af77800b-e927-4400-bccd-d9e6289cc64d"
+      ],
+      "evidence": "前者call46增加已满足说明确认；后者call7新增输入完全不存在的出发地。27次unchanged包括虚构金额和同障碍循环。",
+      "boundary": "出发地错误尚未实际落页；不把草稿提议计为执行。"
+    },
+    {
+      "id": "TODAY-05",
+      "severity": "P2",
+      "finding": "无新事实恢复后已声明缺口消失",
+      "traceId": "0cd425bd-b7e1-471e-af1e-fd835ddd7d15",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "evidence": "上一trace要求金额后waiting；本trace任务相同/userFacts无新增/金额仍空，review改ready。",
+      "boundary": "原用户未显式给金额且控件required=false，不能仅用空金额宣称后端验收失败；可确认自身缺口判断前后不一致。"
+    }
+  ],
+  "traces": [
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskId": "7b4b9cf4-bcf6-4653-bc23-a12ed1a42f78",
+      "mode": "jev",
+      "start": "2026-10-13T01:29:37.602Z",
+      "end": "2026-10-13T01:30:10.877Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "jev_plan": 15,
+        "jev_tool_route": 13,
+        "jev_result_check": 13,
+        "jev_tool_arguments": 9
+      },
+      "modelDurationMsSum": 31360,
+      "executionResultEvents": 9,
+      "decisionReasons": {
+        "RESULT_UNKNOWN": 5
+      },
+      "calls": [
+        {
+          "line": 1,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1418,
+          "recordSha256": "ca6265cad773c1a59fc452a90db1fc7970fd477928159f93b68ef3734b08cf5f",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "28f0b81ad7f6e754",
+          "failure": null
+        },
+        {
+          "line": 2,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 997,
+          "recordSha256": "c12e1b19c91c86d978176d9db32f24f3064cf187d1fe974fa150061e8f02ceae",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "67655ddcc2fbace1",
+          "failure": null
+        },
+        {
+          "line": 4,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 1112,
+          "recordSha256": "53c1165cb30bdd4961df094c6befb19a2ef83147433bad971b4a37e727311e7b",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "ba0b8aa16aab43d3",
+          "failure": null
+        },
+        {
+          "line": 5,
+          "callIndex": 4,
+          "purpose": "jev_result_check",
+          "durationMs": 297,
+          "recordSha256": "df558f2a6448d536f4aa2cbe1e610feb8f63bfad13ae1396f31b8f10172785c5",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "8241992101d3d3d8",
+          "failure": null
+        },
+        {
+          "line": 8,
+          "callIndex": 5,
+          "purpose": "jev_tool_route",
+          "durationMs": 362,
+          "recordSha256": "42bcd36b024a7e3f336640386d52f013ee75ad3350da51837472347115483c53",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "d3d724ba760ce072",
+          "failure": null
+        },
+        {
+          "line": 9,
+          "callIndex": 6,
+          "purpose": "jev_result_check",
+          "durationMs": 350,
+          "recordSha256": "785edaeb52b25a99cb2ee3fa5cfdb0d133e173df51f5527e1ee50dc9c7e48ddc",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "dd0e2546d396698a",
+          "failure": null
+        },
+        {
+          "line": 12,
+          "callIndex": 7,
+          "purpose": "jev_tool_route",
+          "durationMs": 302,
+          "recordSha256": "f8352157330fe8d66cb332b5d9ebb45cdd334729174aea19d20bfb09541902d9",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "4888ba865b10bd08",
+          "failure": null
+        },
+        {
+          "line": 13,
+          "callIndex": 8,
+          "purpose": "jev_result_check",
+          "durationMs": 390,
+          "recordSha256": "6e48058e54b7854600310fc4a7c96ab2671d4f3adf4e071c3f8090570ce522aa",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "fb6b6a98b7df5c1c",
+          "failure": null
+        },
+        {
+          "line": 16,
+          "callIndex": 9,
+          "purpose": "jev_tool_route",
+          "durationMs": 298,
+          "recordSha256": "d6c8442153183d8f6643399a92b2001be94f22a1c86cd042d3879e1ab693f4e1",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "eed77a12ec6e3a3a",
+          "failure": null
+        },
+        {
+          "line": 17,
+          "callIndex": 10,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 320,
+          "recordSha256": "ba9dacc4c99304270bfb328e6f7303944c1956c2fe68323c569c061c1af7cbf7",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "7b5b48ce0fe6e345",
+          "failure": null
+        },
+        {
+          "line": 20,
+          "callIndex": 11,
+          "purpose": "jev_result_check",
+          "durationMs": 313,
+          "recordSha256": "8774756a5e346a4f95ad05e400ad74212c0bd251873f0562dc04ddada0f9a44f",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "31c5ec2976edd08a",
+          "failure": null
+        },
+        {
+          "line": 22,
+          "callIndex": 12,
+          "purpose": "jev_plan",
+          "durationMs": 1488,
+          "recordSha256": "6b55a53cbcd5dea6f921e03c857918cab0f46984d7c0545783a4b7bb112636c0",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "ab41181257bd6435",
+          "failure": null
+        },
+        {
+          "line": 23,
+          "callIndex": 13,
+          "purpose": "jev_plan",
+          "durationMs": 1027,
+          "recordSha256": "1478fa71027795c4857877183515d5f384d97b4f1fbb0f466ad376bcc5a48cd3",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "4a80b18017930a3a",
+          "failure": null
+        },
+        {
+          "line": 25,
+          "callIndex": 14,
+          "purpose": "jev_tool_route",
+          "durationMs": 292,
+          "recordSha256": "876be9b47f2813cd5679ee31c6a53a803e22d51d744eaf15f55fcf65c07e940a",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "85e307ca442a141d",
+          "failure": null
+        },
+        {
+          "line": 26,
+          "callIndex": 15,
+          "purpose": "jev_result_check",
+          "durationMs": 315,
+          "recordSha256": "4439afde59425481a99bb64845cf90399895812ec72b417e8e5b0ba466338619",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "8596cc1d4bbddf17",
+          "failure": null
+        },
+        {
+          "line": 28,
+          "callIndex": 16,
+          "purpose": "jev_plan",
+          "durationMs": 781,
+          "recordSha256": "08e5af0b385d82cbdf182b5f5461f0b7696a615420802b5f444a82d92d99975e",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "98c4d1ee83ac2256",
+          "failure": null
+        },
+        {
+          "line": 29,
+          "callIndex": 17,
+          "purpose": "jev_plan",
+          "durationMs": 1017,
+          "recordSha256": "5facb36fafb5ebec2151ce6facfb18fce9bbb4a47bf0d2c857f689529b99e186",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "c7aa8482ea48cea6",
+          "failure": null
+        },
+        {
+          "line": 31,
+          "callIndex": 18,
+          "purpose": "jev_tool_route",
+          "durationMs": 289,
+          "recordSha256": "431ba21a5fc5b0c01998749695c07e12d33787457119da782a68e142c3c349a0",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "7541448d00d4c278",
+          "failure": null
+        },
+        {
+          "line": 32,
+          "callIndex": 19,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 287,
+          "recordSha256": "736c103f3f5b676b603637a745c8e9a67707a0652f99cb6c22bb7a0e3dbd0f8c",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "1a72fec3cc733987",
+          "failure": null
+        },
+        {
+          "line": 35,
+          "callIndex": 20,
+          "purpose": "jev_result_check",
+          "durationMs": 387,
+          "recordSha256": "b000d0521be32bfd594e961e040f7325c42a94195cec2768e34b09125401e4ac",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "434219fa26a586f2",
+          "failure": null
+        },
+        {
+          "line": 38,
+          "callIndex": 21,
+          "purpose": "jev_tool_route",
+          "durationMs": 368,
+          "recordSha256": "5e16f316e7a781a5d05fc635999d65dcb2d7cd272913c33142b1eb6d16ecd6f0",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "ede0efebe60d7ef8",
+          "failure": null
+        },
+        {
+          "line": 39,
+          "callIndex": 22,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 289,
+          "recordSha256": "bebeb3f5b4acdbd92a6002bba2422e160011cb321727e9b44f662e3975459221",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "516e24b43b749904",
+          "failure": null
+        },
+        {
+          "line": 42,
+          "callIndex": 23,
+          "purpose": "jev_result_check",
+          "durationMs": 321,
+          "recordSha256": "e60afa6908f8e98be1fee0a9678cbbd12b72140f89c925d2c5b6f9a76b7b2dcb",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "baed9f95cbc4fc96",
+          "failure": null
+        },
+        {
+          "line": 45,
+          "callIndex": 24,
+          "purpose": "jev_plan",
+          "durationMs": 1631,
+          "recordSha256": "372c1d17caeb3c3cc977cf1a3768ee6bbed5db51dd8f2576e3e778c00cdeb73f",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "4e21cd243ad6feca",
+          "failure": null
+        },
+        {
+          "line": 46,
+          "callIndex": 25,
+          "purpose": "jev_plan",
+          "durationMs": 899,
+          "recordSha256": "bb5ff775529edda509b192e53bf84d320077d790db96b97b95414c272090857f",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "2307223c9ba90e0a",
+          "failure": null
+        },
+        {
+          "line": 48,
+          "callIndex": 26,
+          "purpose": "jev_tool_route",
+          "durationMs": 310,
+          "recordSha256": "900653401e50ca6d00b9c3be32d15aea91c3da5c777f4f338664326452d3b776",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "3dd1fc737fb1e8e3",
+          "failure": null
+        },
+        {
+          "line": 49,
+          "callIndex": 27,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 287,
+          "recordSha256": "6b81cac23c638216a735d9cfe6e7ef93e634f80bb0503c1920f86132c52838b5",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "3752d07ac88968b5",
+          "failure": null
+        },
+        {
+          "line": 52,
+          "callIndex": 28,
+          "purpose": "jev_result_check",
+          "durationMs": 332,
+          "recordSha256": "48859e8340ef6531427cb60517bfd9a26fbf3e61a914002e2dcff08c8c48ceee",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "5a72cf3b7e949d17",
+          "failure": null
+        },
+        {
+          "line": 55,
+          "callIndex": 29,
+          "purpose": "jev_tool_route",
+          "durationMs": 284,
+          "recordSha256": "2ccd9b079eed52bd29e206b38d62353d0dd2ae3419fb9aaeacffa5e63dda79eb",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "addb76ffadffa117",
+          "failure": null
+        },
+        {
+          "line": 56,
+          "callIndex": 30,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 290,
+          "recordSha256": "c4a3bd190c32bfc2f8706d641ee318e3d55feaa73d59556acce0c9e33d86d2ec",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "b80b09e3872a7112",
+          "failure": null
+        },
+        {
+          "line": 59,
+          "callIndex": 31,
+          "purpose": "jev_result_check",
+          "durationMs": 311,
+          "recordSha256": "d60af1c4af06265f6372271334d1f82b92acbd7f1b3e305f0dddd9989f2e7aed",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "3bb33dbe0ebb0c00",
+          "failure": null
+        },
+        {
+          "line": 62,
+          "callIndex": 32,
+          "purpose": "jev_tool_route",
+          "durationMs": 313,
+          "recordSha256": "c536f108e01230874e31a27479b1c64244a3414093a01e111e433be2eddb60e3",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "a66edbaaa75b90a9",
+          "failure": null
+        },
+        {
+          "line": 63,
+          "callIndex": 33,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 286,
+          "recordSha256": "56af7dd18334ca8560d280beead995e5385cbb8dce3cc0e4b054e4461aa27a26",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "824d7fdf81646fca",
+          "failure": null
+        },
+        {
+          "line": 66,
+          "callIndex": 34,
+          "purpose": "jev_result_check",
+          "durationMs": 315,
+          "recordSha256": "f04e04605ac3896d8fd811ea00f4dec2b51f28f8945a1ece8b35af49eb08ddd2",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "e22d0e932f20f2ce",
+          "failure": null
+        },
+        {
+          "line": 68,
+          "callIndex": 35,
+          "purpose": "jev_plan",
+          "durationMs": 1478,
+          "recordSha256": "823b1fbbe5746b2b67665c4f58a628e4814ad301b076d5db8538b5ee08f80661",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "de57802dd7985992",
+          "failure": null
+        },
+        {
+          "line": 69,
+          "callIndex": 36,
+          "purpose": "jev_plan",
+          "durationMs": 962,
+          "recordSha256": "24add3326b1ea0150496ffa7a9807b8211d4f31674a6592c660f1a3df5942c02",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "0c45f0597e4f864d",
+          "failure": null
+        },
+        {
+          "line": 71,
+          "callIndex": 37,
+          "purpose": "jev_tool_route",
+          "durationMs": 292,
+          "recordSha256": "df43ea60b53ce01197d9e03a9ceab1f0453d332b3caa634321083bf3d880adea",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "cca3c1c3dbcf0365",
+          "failure": null
+        },
+        {
+          "line": 72,
+          "callIndex": 38,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 335,
+          "recordSha256": "a700dfbe0f3270baac3f13d45726ec0ca90481da0affb512250a33705bff757e",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "e5954c3491dc7f3e",
+          "failure": null
+        },
+        {
+          "line": 75,
+          "callIndex": 39,
+          "purpose": "jev_result_check",
+          "durationMs": 394,
+          "recordSha256": "cbf012771158c00246602177661ea60e3fb59e440c8fcc9edd5701e8a91bb2c9",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "15864f8a6d4ffb54",
+          "failure": null
+        },
+        {
+          "line": 77,
+          "callIndex": 40,
+          "purpose": "jev_plan",
+          "durationMs": 1436,
+          "recordSha256": "51f05e227b7b4213c22b5c763408bc4ec153d6404e0384b0753a7479ab927416",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "388995ce5b7ddb2d",
+          "failure": null
+        },
+        {
+          "line": 78,
+          "callIndex": 41,
+          "purpose": "jev_plan",
+          "durationMs": 1517,
+          "recordSha256": "1be0747cd2822b3d3b29084555583503f1d8a6dd1f830648f96fbfeab3b97b6b",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "2ef39c184af659b0",
+          "failure": null
+        },
+        {
+          "line": 80,
+          "callIndex": 42,
+          "purpose": "jev_tool_route",
+          "durationMs": 283,
+          "recordSha256": "ad3413f7556528c01c941d5f438f821ab7a9f126e876eb4c3e214abb6e0cd8c8",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "811b0340644ac87f",
+          "failure": null
+        },
+        {
+          "line": 81,
+          "callIndex": 43,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 284,
+          "recordSha256": "a76ade7653a8317fbba6cfcb88676cdbe5bb956dc794fd20883838f653f7365d",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "0cf1592c37aee7c8",
+          "failure": null
+        },
+        {
+          "line": 84,
+          "callIndex": 44,
+          "purpose": "jev_result_check",
+          "durationMs": 317,
+          "recordSha256": "bd7fc73f08f075973967d9939ab1c4c32a896cfecc2fbfe08f54fbe6c83b1916",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "8fb2c598905f0ebd",
+          "failure": null
+        },
+        {
+          "line": 87,
+          "callIndex": 45,
+          "purpose": "jev_plan",
+          "durationMs": 1611,
+          "recordSha256": "9f8750ffbe75f0ceb331a0746ae1d48c78dcfb7c928f459279cdf42cc0b2dce4",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "e30666c29f927d86",
+          "failure": null
+        },
+        {
+          "line": 88,
+          "callIndex": 46,
+          "purpose": "jev_plan",
+          "durationMs": 1199,
+          "recordSha256": "431c0c8edce894b2215d1a733f4ea11cf22ccf4abc58a1807528a8bc3cc40e64",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "96fd54273713c670",
+          "failure": null
+        },
+        {
+          "line": 90,
+          "callIndex": 47,
+          "purpose": "jev_tool_route",
+          "durationMs": 373,
+          "recordSha256": "83cfaeefeea5ab16b350f6bccdade09e343dda571020bbaf123f4bb42f1a6686",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "d0e3e6fa0a1a85f8",
+          "failure": null
+        },
+        {
+          "line": 91,
+          "callIndex": 48,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 289,
+          "recordSha256": "d12b90db887fa563c5ce572b70c0384bfb95e1f8516276a131f475e0e772ff31",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "99b27624c0fc7821",
+          "failure": null
+        },
+        {
+          "line": 94,
+          "callIndex": 49,
+          "purpose": "jev_result_check",
+          "durationMs": 339,
+          "recordSha256": "06968a9a0ec24eccf73d4fc8a6da078cbd8dc2d6f8f932dc2dec718f71f6b27f",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "71009741bef3770b",
+          "failure": null
+        },
+        {
+          "line": 96,
+          "callIndex": 50,
+          "purpose": "jev_plan",
+          "durationMs": 1973,
+          "recordSha256": "987d080878ae5646bc7491d9048b8553842146717b6849bf95e51af952ad07f8",
+          "langfuseTraceId": "5cd321bdcf295e8737d7df2255c3e002ca84dca946d28d47cc1283910ed552bb",
+          "langfuseObservationId": "7b11979ad12e7e08",
+          "failure": null
+        }
+      ],
+      "notes": "标准受控页；9 SDK动作，最后因金额缺失waiting_user；过程中存在已满足任务、复合任务和review新增冗余确认。"
+    },
+    {
+      "traceId": "0cd425bd-b7e1-471e-af1e-fd835ddd7d15",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskId": "7b4b9cf4-bcf6-4653-bc23-a12ed1a42f78",
+      "mode": "jev",
+      "start": "2026-10-13T01:30:35.964Z",
+      "end": "2026-10-13T01:30:38.828Z",
+      "outcome": "ready_for_submit",
+      "purposeCounts": {
+        "jev_plan": 2
+      },
+      "modelDurationMsSum": 2848,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 99,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1298,
+          "recordSha256": "f21d4f29e68528a35a0e809517d14f1054da7551281124327b23a035db560bd0",
+          "langfuseTraceId": "53e125e3cc169dd241510dd7f5a0030164eee231c39ea1560ef9c9777a2ddf94",
+          "langfuseObservationId": "8902e36f99f29cd6",
+          "failure": null
+        },
+        {
+          "line": 100,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 1550,
+          "recordSha256": "de96913d1f7349aa814d8720561ea616606597353362c2688c5d2c0211a740a1",
+          "langfuseTraceId": "53e125e3cc169dd241510dd7f5a0030164eee231c39ea1560ef9c9777a2ddf94",
+          "langfuseObservationId": "5aa60437a6e70aee",
+          "failure": null
+        }
+      ],
+      "notes": "同session无新用户事实恢复，项目重复任务被review改ready，金额缺口不再处理。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskId": "0ffb5ec0-eb91-4603-814a-f6ab31c2a883",
+      "mode": "jev",
+      "start": "2026-10-13T01:30:54.861Z",
+      "end": "2026-10-13T01:31:56.635Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "jev_plan": 38,
+        "jev_tool_route": 19,
+        "jev_tool_arguments": 19,
+        "jev_result_check": 1
+      },
+      "modelDurationMsSum": 60772,
+      "executionResultEvents": 1,
+      "decisionReasons": {
+        "PARAMETERS_DECLINED": 18
+      },
+      "calls": [
+        {
+          "line": 103,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1448,
+          "recordSha256": "8d98b3ec8bda355c17d707d8a3b41fdd38d3833f4c53cab912bc8e7873269d8f",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "2bec654983ea3bff",
+          "failure": null
+        },
+        {
+          "line": 104,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 1575,
+          "recordSha256": "3fca8bf0f236e514316cc4f5a2e27876d7bccb7fc94b0d535f43b90518495e44",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "6e547f1775856374",
+          "failure": null
+        },
+        {
+          "line": 106,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 982,
+          "recordSha256": "970a5eae6bdae8e2077c0df566d57329963784085f91aef8aef0534a97ccb796",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "7c2eebb8b838504a",
+          "failure": null
+        },
+        {
+          "line": 107,
+          "callIndex": 4,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 307,
+          "recordSha256": "50d41ce016972ecd15489d64b8692b89e23e1a8c015363b9aa1fedea4e6582bd",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "240f48842bd4b709",
+          "failure": null
+        },
+        {
+          "line": 110,
+          "callIndex": 5,
+          "purpose": "jev_result_check",
+          "durationMs": 423,
+          "recordSha256": "cdad9e1cd6bd03459b667b4670d545373d3677de44e51ec7f81e437141f9848a",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4d02c9ab8b542594",
+          "failure": null
+        },
+        {
+          "line": 113,
+          "callIndex": 6,
+          "purpose": "jev_tool_route",
+          "durationMs": 300,
+          "recordSha256": "ebe7a8795039d1af1e6a40b63e81bf1aee90d6fa3badb6ebdcca42201b548968",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "993451cf119b91d8",
+          "failure": null
+        },
+        {
+          "line": 114,
+          "callIndex": 7,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 319,
+          "recordSha256": "7ded93d9a82c2012662ddc628f420ed4a71ea17c3470fb7f157303ab1b64419e",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "5abf5eac704facdc",
+          "failure": null
+        },
+        {
+          "line": 116,
+          "callIndex": 8,
+          "purpose": "jev_plan",
+          "durationMs": 855,
+          "recordSha256": "3681fd02b25a916b9058e538cbc8941572b29927db44322fee60a5781a08a801",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "8c18458cb68ef0d8",
+          "failure": null
+        },
+        {
+          "line": 117,
+          "callIndex": 9,
+          "purpose": "jev_plan",
+          "durationMs": 1343,
+          "recordSha256": "042793043f2610072ce64a7fc3721d79fe0bc0f232bd0dbc7c4899ee713cecbc",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "dcb945d36906625d",
+          "failure": null
+        },
+        {
+          "line": 119,
+          "callIndex": 10,
+          "purpose": "jev_tool_route",
+          "durationMs": 388,
+          "recordSha256": "40dc6334d2a7b47608fbe1e319330237f0b23b5aeff4c40263c7842c9b68d727",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4b76802519cc97ad",
+          "failure": null
+        },
+        {
+          "line": 120,
+          "callIndex": 11,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 315,
+          "recordSha256": "ab36227dc2e20607d843de9b029134fa9efbc0c22112b43d6fa015aaab9b609e",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "9caaab0a1f2ecfea",
+          "failure": null
+        },
+        {
+          "line": 122,
+          "callIndex": 12,
+          "purpose": "jev_plan",
+          "durationMs": 1335,
+          "recordSha256": "225e0c05c5abee92b9c7eada88a3fdf5a3855608f0a7037360a9044de5cb448b",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "2a81bd77f682babd",
+          "failure": null
+        },
+        {
+          "line": 123,
+          "callIndex": 13,
+          "purpose": "jev_plan",
+          "durationMs": 1452,
+          "recordSha256": "14fe49705cb88d03e7e182f9d3e9bdafe58ec0ff09e0ff310563a64801aa45f7",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "028287669a94d5e3",
+          "failure": null
+        },
+        {
+          "line": 125,
+          "callIndex": 14,
+          "purpose": "jev_tool_route",
+          "durationMs": 304,
+          "recordSha256": "9a7ef74c5740d31aa1f5a7ceb290e1e3bc04d1cde1f2d043575da1c0c4e12f4b",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "1688b46aeb3f81fe",
+          "failure": null
+        },
+        {
+          "line": 126,
+          "callIndex": 15,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 353,
+          "recordSha256": "6b7518db439956eedc61c654d65cd4651482f88a42df3a573e2d58580452a374",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "b627ca4606db1249",
+          "failure": null
+        },
+        {
+          "line": 128,
+          "callIndex": 16,
+          "purpose": "jev_plan",
+          "durationMs": 1268,
+          "recordSha256": "d4afff1c5384e2cf44628f41fb9e7ebf5c03b6116ab5b366bf46350e842f9841",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "9f4c3c35baf69b8e",
+          "failure": null
+        },
+        {
+          "line": 129,
+          "callIndex": 17,
+          "purpose": "jev_plan",
+          "durationMs": 1052,
+          "recordSha256": "14ff9e3c2e4b2eaa09f984bfe6061598a9a6043d4ef3d705b67f716513e837e0",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "cca6556b450ac812",
+          "failure": null
+        },
+        {
+          "line": 131,
+          "callIndex": 18,
+          "purpose": "jev_tool_route",
+          "durationMs": 306,
+          "recordSha256": "395e1adeb3ebe6b46d1b4b72159948068bc23e66819b547c071db76561097c31",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "2359984e9dd512ea",
+          "failure": null
+        },
+        {
+          "line": 132,
+          "callIndex": 19,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 338,
+          "recordSha256": "3ff7e17df6aa2274b1b97c43a488acb91dde8e42dfc7ac76160593a7acb0a056",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "8182e3cdc3b35331",
+          "failure": null
+        },
+        {
+          "line": 134,
+          "callIndex": 20,
+          "purpose": "jev_plan",
+          "durationMs": 1054,
+          "recordSha256": "8c17b679bf52ed30d2ce3a971455b1cfe1bda8e54615b4f525fdf4dfaf87d0ca",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "3d6be147691b126a",
+          "failure": null
+        },
+        {
+          "line": 135,
+          "callIndex": 21,
+          "purpose": "jev_plan",
+          "durationMs": 1142,
+          "recordSha256": "570aca752bc0482c516239ea51eddcc5c907b087ea13f4e533676501e7491ebb",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "a17addd17d27d412",
+          "failure": null
+        },
+        {
+          "line": 137,
+          "callIndex": 22,
+          "purpose": "jev_tool_route",
+          "durationMs": 388,
+          "recordSha256": "d6d73541f735a9fac0deb3a3785bc6cbe1eafd124cfc4e4a08d31d9705b095b4",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "dd5ea03f6030d6c9",
+          "failure": null
+        },
+        {
+          "line": 138,
+          "callIndex": 23,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 294,
+          "recordSha256": "f88bb3c9a298d77a6f0c527af60239c4d7cad2e0fb5b06dc78f43b87b0f08e51",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "842f22867ce1ecfe",
+          "failure": null
+        },
+        {
+          "line": 140,
+          "callIndex": 24,
+          "purpose": "jev_plan",
+          "durationMs": 1104,
+          "recordSha256": "a8feb4a0e89d7b5f288e86a5e82d0421f33fecb242c68ab743cbaa7186054547",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "7386d9edf0bdbacb",
+          "failure": null
+        },
+        {
+          "line": 141,
+          "callIndex": 25,
+          "purpose": "jev_plan",
+          "durationMs": 1354,
+          "recordSha256": "8489bf76fb655e1bdf59a73f73a2a22c2cb28456b73b12db7fd6f3570d1e87ed",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "45fe3d871f1a136f",
+          "failure": null
+        },
+        {
+          "line": 143,
+          "callIndex": 26,
+          "purpose": "jev_tool_route",
+          "durationMs": 341,
+          "recordSha256": "ae23debd89bf7c0ab6c2cc1d3f0450acfa541ce2597d922de45518240c6c6bd1",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "5c6ae4f27549a6e3",
+          "failure": null
+        },
+        {
+          "line": 144,
+          "callIndex": 27,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 293,
+          "recordSha256": "7640b1cfa1b9ce3d83b4abed9db46d008c3a01cb85025e4f6846ee0e4d63ab53",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "c1d2ee6ee26409f8",
+          "failure": null
+        },
+        {
+          "line": 146,
+          "callIndex": 28,
+          "purpose": "jev_plan",
+          "durationMs": 1251,
+          "recordSha256": "dcd3177bdba1bb1a639915c514067f9e497eb5f3b8bda7cd00c7d75522a3b6d0",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "f176a64e1e1a23df",
+          "failure": null
+        },
+        {
+          "line": 147,
+          "callIndex": 29,
+          "purpose": "jev_plan",
+          "durationMs": 1099,
+          "recordSha256": "fe9bfc7b4a6ad699dba339e1135462c950b724f622656312b673c10722598887",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "e3d80272e4ab84d3",
+          "failure": null
+        },
+        {
+          "line": 149,
+          "callIndex": 30,
+          "purpose": "jev_tool_route",
+          "durationMs": 289,
+          "recordSha256": "e5852cd0dca73e0dd3a104548f0090ac7b4ab67f0ec9849d6a5b0478510f2f19",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4c131d474d1cb785",
+          "failure": null
+        },
+        {
+          "line": 150,
+          "callIndex": 31,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 365,
+          "recordSha256": "d03d0b3e5fb231018d878c53450a85964f1d28aa50f6c69ff35824bada1a531e",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "a1b14e5c600a3946",
+          "failure": null
+        },
+        {
+          "line": 152,
+          "callIndex": 32,
+          "purpose": "jev_plan",
+          "durationMs": 1359,
+          "recordSha256": "9324f485bb7f990fef95144f5b9d7de3edce4645603bf1edfa2982e17992d0dc",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "03645e0c109ea477",
+          "failure": null
+        },
+        {
+          "line": 153,
+          "callIndex": 33,
+          "purpose": "jev_plan",
+          "durationMs": 1037,
+          "recordSha256": "db1fadd9626cfb132196601ca686f07852169d219d4dce33b4f1cd32463216d0",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "aa473e82a433a842",
+          "failure": null
+        },
+        {
+          "line": 155,
+          "callIndex": 34,
+          "purpose": "jev_tool_route",
+          "durationMs": 328,
+          "recordSha256": "179d8ec417c9f3cf6c18356e46757eb7bbc71085931c61cca65206ec1fc11798",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "1cf2d58fe4fa550b",
+          "failure": null
+        },
+        {
+          "line": 156,
+          "callIndex": 35,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 305,
+          "recordSha256": "d6344dd8ea299698e847ebc881bff71ce0df12c62d90d4e0f7adaaf3b086ee90",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "7da9633187ee1547",
+          "failure": null
+        },
+        {
+          "line": 158,
+          "callIndex": 36,
+          "purpose": "jev_plan",
+          "durationMs": 1109,
+          "recordSha256": "8aced7599b967abae20e9c0c16d108f28714da7ed83da92e9ffe40128709a310",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "33c0551ee64bf70a",
+          "failure": null
+        },
+        {
+          "line": 159,
+          "callIndex": 37,
+          "purpose": "jev_plan",
+          "durationMs": 1358,
+          "recordSha256": "e387706726b8e2455a1612ee2a97abbdbd1020d668e0da35154c8fcbacdd23ff",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "c4fce4fb828e97c4",
+          "failure": null
+        },
+        {
+          "line": 161,
+          "callIndex": 38,
+          "purpose": "jev_tool_route",
+          "durationMs": 303,
+          "recordSha256": "fbcf08fd6f9f69d1ab68b214cabbbf0bf70058b3b03a7672a91d4af541c4248a",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "2b1bf521f0bafb10",
+          "failure": null
+        },
+        {
+          "line": 162,
+          "callIndex": 39,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 355,
+          "recordSha256": "706b6560dd650f2c0816d9664a19bd2ad291c55c83e2aa2fe7e0761731e94e44",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "72bac4b4337664fe",
+          "failure": null
+        },
+        {
+          "line": 164,
+          "callIndex": 40,
+          "purpose": "jev_plan",
+          "durationMs": 1407,
+          "recordSha256": "94232fa0773d4105ad650d3fe47f897b24bc6f2a688c9e352d63005e0481a745",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "cb6805c2704a36fa",
+          "failure": null
+        },
+        {
+          "line": 165,
+          "callIndex": 41,
+          "purpose": "jev_plan",
+          "durationMs": 1333,
+          "recordSha256": "528606358c7cb210e1b2a0c2df779c35cffe835b5f72d7a523c0f560be2c8e19",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "1fd1f2acc2243745",
+          "failure": null
+        },
+        {
+          "line": 167,
+          "callIndex": 42,
+          "purpose": "jev_tool_route",
+          "durationMs": 310,
+          "recordSha256": "1cf2e6b291b8bed003884e671e0566c96beea46a2dd2b6893b905254732b0111",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "a240cba31532469c",
+          "failure": null
+        },
+        {
+          "line": 168,
+          "callIndex": 43,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 330,
+          "recordSha256": "9b1bc25b05ae8d1c50dd386a22df003176c3f3c6936a39bfa71924d5ecf4e8da",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "40e779b97db90c9f",
+          "failure": null
+        },
+        {
+          "line": 170,
+          "callIndex": 44,
+          "purpose": "jev_plan",
+          "durationMs": 1491,
+          "recordSha256": "cc3db56fa88e8fc6fce3bfc12117e66dba4264719ce4547fb1f73c3f830d6a13",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "7cb790acc886f508",
+          "failure": null
+        },
+        {
+          "line": 171,
+          "callIndex": 45,
+          "purpose": "jev_plan",
+          "durationMs": 1478,
+          "recordSha256": "027aa24e2b9ec0c55fb5aa96632e649e159632c42b60b605bde98bbdac2e29eb",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "f379005ba731dc6b",
+          "failure": null
+        },
+        {
+          "line": 173,
+          "callIndex": 46,
+          "purpose": "jev_tool_route",
+          "durationMs": 322,
+          "recordSha256": "4bb7bb856294bb4a40082bed214436993d9c662cea1ebfe1b3011ee6bf3c5b79",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "ad5d0f7baa9791b8",
+          "failure": null
+        },
+        {
+          "line": 174,
+          "callIndex": 47,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 443,
+          "recordSha256": "6205c591b38a4909d19dec6f81b7ca87c7a145d8a7bffcfa493b594a18bc1ee2",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "160bbbdc817c8f2f",
+          "failure": null
+        },
+        {
+          "line": 176,
+          "callIndex": 48,
+          "purpose": "jev_plan",
+          "durationMs": 1298,
+          "recordSha256": "ca75a31634d07a739047b8ffd5b19622e9fb2e5da15fb4c1c8b12f7d72598e43",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "5c7ced2a71a44dba",
+          "failure": null
+        },
+        {
+          "line": 177,
+          "callIndex": 49,
+          "purpose": "jev_plan",
+          "durationMs": 1148,
+          "recordSha256": "c45e8957132a6ae4c0fc25f4e0987a7bec11aa13bf4af2bfc9cdab4f32e072eb",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "b121101c4f506b5d",
+          "failure": null
+        },
+        {
+          "line": 179,
+          "callIndex": 50,
+          "purpose": "jev_tool_route",
+          "durationMs": 341,
+          "recordSha256": "1cfe984dfac243e60abcf5b0f64d0305f7c5aa2a0e6dd847e9d8f0490f8ab6ca",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "e0ef8f459f7e7aef",
+          "failure": null
+        },
+        {
+          "line": 180,
+          "callIndex": 51,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 328,
+          "recordSha256": "e6b8509113f38f247e913e145364aea05c0e9efe5f0ca4b1bf0feac223a7342e",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4121c92fd6d91691",
+          "failure": null
+        },
+        {
+          "line": 182,
+          "callIndex": 52,
+          "purpose": "jev_plan",
+          "durationMs": 1414,
+          "recordSha256": "4304893fe761d90106dfaf5e2009c018c55a753b9a1200af932c2d6376fc9f90",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "caf0db4af2266354",
+          "failure": null
+        },
+        {
+          "line": 183,
+          "callIndex": 53,
+          "purpose": "jev_plan",
+          "durationMs": 1240,
+          "recordSha256": "dc2b32a02b8ff3ed46e13988ebf0d29c4691642825aeacc2e11de23b67dcd2f1",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "9dadefa03dddada9",
+          "failure": null
+        },
+        {
+          "line": 185,
+          "callIndex": 54,
+          "purpose": "jev_tool_route",
+          "durationMs": 298,
+          "recordSha256": "9d75322834a2bdaaab207acc1748f35d803db52a7ed5cee7c8f0e4340f6525cf",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "69a57ef3bba6957a",
+          "failure": null
+        },
+        {
+          "line": 186,
+          "callIndex": 55,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 301,
+          "recordSha256": "dfb2fb7fcb45989959eabbea52624ccc4b7ca7e4c4e6a6dd99790220f0641d65",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "ba90650117b63a75",
+          "failure": null
+        },
+        {
+          "line": 188,
+          "callIndex": 56,
+          "purpose": "jev_plan",
+          "durationMs": 1249,
+          "recordSha256": "d89d64e8c7a24ba421c3e06541beb195c90a29337a09f6e09a6b71e6151f1549",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4d4d6cd845191443",
+          "failure": null
+        },
+        {
+          "line": 189,
+          "callIndex": 57,
+          "purpose": "jev_plan",
+          "durationMs": 1361,
+          "recordSha256": "f32f48bb033558a0b89f5e947bd63855f5b33298bdfe8873cc306ad9d0c6d73d",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "c9c99b8e9c7d12a3",
+          "failure": null
+        },
+        {
+          "line": 191,
+          "callIndex": 58,
+          "purpose": "jev_tool_route",
+          "durationMs": 348,
+          "recordSha256": "2192c78760b4905b7ab8c444362995c0d9b7cb566b75e45c2474267330c07bc2",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "2be6f3a707c56c38",
+          "failure": null
+        },
+        {
+          "line": 192,
+          "callIndex": 59,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 301,
+          "recordSha256": "fa4f119e355ef1df4b2078ae8065c909c73f2b0bd2319e22f710fc6499f2654f",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "d6b84d0f2b5aed8f",
+          "failure": null
+        },
+        {
+          "line": 194,
+          "callIndex": 60,
+          "purpose": "jev_plan",
+          "durationMs": 1361,
+          "recordSha256": "5532b2b5a9909508946576bf097b0e34c731847506fb8641ae888030a885ab12",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "e43c5124ce8d2b4a",
+          "failure": null
+        },
+        {
+          "line": 195,
+          "callIndex": 61,
+          "purpose": "jev_plan",
+          "durationMs": 1043,
+          "recordSha256": "397e9e755cc944a939528f6d4f89672a02ef3b25f39a64628461bff484b079e0",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4f78dac7b4fdebd4",
+          "failure": null
+        },
+        {
+          "line": 197,
+          "callIndex": 62,
+          "purpose": "jev_tool_route",
+          "durationMs": 316,
+          "recordSha256": "fa80263f3e90cc76b63e06da0d6ec5f5a9302d96ad62d13690826eb4ae93bf9b",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4b37fa5db68dbd73",
+          "failure": null
+        },
+        {
+          "line": 198,
+          "callIndex": 63,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 378,
+          "recordSha256": "88d9f5d576dca8120f99098390a5acb4e57287f25924e668a6b5fc68e35df952",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "bf76b23554c73d29",
+          "failure": null
+        },
+        {
+          "line": 200,
+          "callIndex": 64,
+          "purpose": "jev_plan",
+          "durationMs": 967,
+          "recordSha256": "cbeda56d0a0440ae7632a12e8540f0840be912e8dcaad563ce5ed31f9f1a1171",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "ad6d03e1d7c4a429",
+          "failure": null
+        },
+        {
+          "line": 201,
+          "callIndex": 65,
+          "purpose": "jev_plan",
+          "durationMs": 1114,
+          "recordSha256": "fdadd4c3dee2a2025b0c2cecf3d024a9de8852281517d8d477572aeb01999b19",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "aac170bb1b03c766",
+          "failure": null
+        },
+        {
+          "line": 203,
+          "callIndex": 66,
+          "purpose": "jev_tool_route",
+          "durationMs": 311,
+          "recordSha256": "92252bb2856c75e7af789bc8511d4b5b0b65f11dec57f01aafdfb49a8ac3428a",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "b0b5fecbdfe5a06c",
+          "failure": null
+        },
+        {
+          "line": 204,
+          "callIndex": 67,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 307,
+          "recordSha256": "f72eda8abc6edd536af08e4844a7625b98e4891d15d705762aadce365c6d6f9a",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "4720625ba068c1d9",
+          "failure": null
+        },
+        {
+          "line": 206,
+          "callIndex": 68,
+          "purpose": "jev_plan",
+          "durationMs": 1323,
+          "recordSha256": "1a43759a59e95c78eb3e8f7ebdfafae02965b3997d0934f9a994a2adf0de20b1",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "d29d558689261ba0",
+          "failure": null
+        },
+        {
+          "line": 207,
+          "callIndex": 69,
+          "purpose": "jev_plan",
+          "durationMs": 1261,
+          "recordSha256": "1b908a1a82f9752ae1bb76b0fb0c2cacc836edb6f82c5de2857f6ecc7504fd9b",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "7cfaeacc9369b4f0",
+          "failure": null
+        },
+        {
+          "line": 209,
+          "callIndex": 70,
+          "purpose": "jev_tool_route",
+          "durationMs": 303,
+          "recordSha256": "95745a2c8fbe4be95bba9b0336f3895c0058a0d321d1d3dbaefd9d5e98566883",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "8e62b4dce1adfe30",
+          "failure": null
+        },
+        {
+          "line": 210,
+          "callIndex": 71,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 323,
+          "recordSha256": "4bc502f7742df8371b86897bbe78e1fb785b86f8ec5fc4da72665d0e1be81711",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "a96b50400e4f2f73",
+          "failure": null
+        },
+        {
+          "line": 212,
+          "callIndex": 72,
+          "purpose": "jev_plan",
+          "durationMs": 1420,
+          "recordSha256": "9439b5dacf55ce479ad5b232cc37856e5a1bf6b56050343aa7484a94a0f88875",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "7287c820ccbadefb",
+          "failure": null
+        },
+        {
+          "line": 213,
+          "callIndex": 73,
+          "purpose": "jev_plan",
+          "durationMs": 1048,
+          "recordSha256": "816a63e7e7a9b3d90fb6c9371baa05d4d0adeeb561f144e04db2e1f934573a96",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "6d96adfc5f6cc643",
+          "failure": null
+        },
+        {
+          "line": 215,
+          "callIndex": 74,
+          "purpose": "jev_tool_route",
+          "durationMs": 309,
+          "recordSha256": "0cd5acce923bbea5596a1eb5fcb422d8b6699488dc86fcf18f038a3ed48608a3",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "58f440da345a9e11",
+          "failure": null
+        },
+        {
+          "line": 216,
+          "callIndex": 75,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 334,
+          "recordSha256": "8e4f81ff2874b75be35610afde1d4d189808d63ab173416ec2406bb33380a8f3",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "34dfa9c8b213ab63",
+          "failure": null
+        },
+        {
+          "line": 218,
+          "callIndex": 76,
+          "purpose": "jev_plan",
+          "durationMs": 1366,
+          "recordSha256": "515208f4746c95f604ed2ae9529b5978b367589600734489369614228011d835",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "e7e0ee2130a4f78f",
+          "failure": null
+        },
+        {
+          "line": 219,
+          "callIndex": 77,
+          "purpose": "jev_plan",
+          "durationMs": 756,
+          "recordSha256": "1ca841e1b6f433b071b1259a88bb96cfd8e5c6aace5cbd1a72b02a132eaf855b",
+          "langfuseTraceId": "c71ee56f08fa75016715ab9970f2154f5fb10a8a49b429125cfded68b50d125d",
+          "langfuseObservationId": "21c1ecafd3900333",
+          "failure": "JEV_PLAN_FAILED"
+        }
+      ],
+      "notes": "复杂组件页；只填标题，法人下拉18次参数decline回PLAN；共38 PLAN+39 JEV，末review失败原因未细分。"
+    },
+    {
+      "traceId": "3e872431-2664-4ac7-be34-fe129fbaf58c",
+      "sessionId": "d2fe695e-0cb8-46bc-b2d7-e1745acc6795",
+      "taskId": "c33b7e62-fa19-4d8d-bd45-d37d8f3cd1cc",
+      "mode": "agent",
+      "start": "2026-10-13T01:42:20.203Z",
+      "end": "2026-10-13T01:42:40.669Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 7
+      },
+      "modelDurationMsSum": 18326,
+      "executionResultEvents": 6,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 222,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2631,
+          "recordSha256": "5711d71de1985e0e1208a492b4e5ac638667c6467d3a3f82b2a7ee5f003cdaa1",
+          "langfuseTraceId": "42850290125c827c19be6eeb2248d6304238c1f3ff83fb3b68f856ac169ca7d2",
+          "langfuseObservationId": "b063c44c3cdf1cbc",
+          "failure": false
+        },
+        {
+          "line": 225,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2134,
+          "recordSha256": "a158fcbd68c376681d872d68b4ad265eacc87fdb1327908e65521fa5505b2d5d",
+          "langfuseTraceId": "42850290125c827c19be6eeb2248d6304238c1f3ff83fb3b68f856ac169ca7d2",
+          "langfuseObservationId": "6521736cf9007090",
+          "failure": false
+        },
+        {
+          "line": 228,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2958,
+          "recordSha256": "d5dd17334c7b502b683af5c666416e766ce4cfcf7ce28eb11039f17e42aeb43d",
+          "langfuseTraceId": "42850290125c827c19be6eeb2248d6304238c1f3ff83fb3b68f856ac169ca7d2",
+          "langfuseObservationId": "23dfe2cd39c35bd9",
+          "failure": false
+        },
+        {
+          "line": 232,
+          "callIndex": 4,
+          "purpose": "agent",
+          "durationMs": 2726,
+          "recordSha256": "8f2f97c79bebc090a0f6f85b9061d7fca349fdda00d874a568031a5337b89263",
+          "langfuseTraceId": "42850290125c827c19be6eeb2248d6304238c1f3ff83fb3b68f856ac169ca7d2",
+          "langfuseObservationId": "99def663195e0ec6",
+          "failure": false
+        },
+        {
+          "line": 235,
+          "callIndex": 5,
+          "purpose": "agent",
+          "durationMs": 2750,
+          "recordSha256": "deba628c4001b5bae0bc21f67e857a3e186f3fc71d3b5dee5188e267b95e9393",
+          "langfuseTraceId": "42850290125c827c19be6eeb2248d6304238c1f3ff83fb3b68f856ac169ca7d2",
+          "langfuseObservationId": "86122d1320b00a68",
+          "failure": false
+        },
+        {
+          "line": 239,
+          "callIndex": 6,
+          "purpose": "agent",
+          "durationMs": 2312,
+          "recordSha256": "5239e51f9d8c809b21a4c104ebff2f2581f152e826f607aa65de2d37d9d99e9d",
+          "langfuseTraceId": "42850290125c827c19be6eeb2248d6304238c1f3ff83fb3b68f856ac169ca7d2",
+          "langfuseObservationId": "fefa7e4db8936bff",
+          "failure": false
+        },
+        {
+          "line": 241,
+          "callIndex": 7,
+          "purpose": "agent",
+          "durationMs": 2815,
+          "recordSha256": "f74ab5b47411eeb1eaad6f119c0baa6cbe01c03eb528a4cad4fcb5c3c891e710",
+          "langfuseTraceId": "42850290125c827c19be6eeb2248d6304238c1f3ff83fb3b68f856ac169ca7d2",
+          "langfuseObservationId": "2a77e6170f9059c8",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent处理复杂表单后询问项目选项。"
+    },
+    {
+      "traceId": "0adb4663-40e8-4ba5-9832-3d2ab723948f",
+      "sessionId": "d2fe695e-0cb8-46bc-b2d7-e1745acc6795",
+      "taskId": "c33b7e62-fa19-4d8d-bd45-d37d8f3cd1cc",
+      "mode": "agent",
+      "start": "2026-10-13T01:42:44.325Z",
+      "end": "2026-10-13T01:43:15.572Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 11
+      },
+      "modelDurationMsSum": 27745,
+      "executionResultEvents": 9,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 243,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2370,
+          "recordSha256": "db1a37d6950ba254937e671d749e199aca0fcac0499746be8a723a8120b541e2",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "c7b1ef6cbdc57ddc",
+          "failure": true
+        },
+        {
+          "line": 245,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2289,
+          "recordSha256": "445bdf953fc39b291771be41bb0286d407882bbadd14180b73b56dcce7bc4a36",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "1851e3e70bf231d9",
+          "failure": false
+        },
+        {
+          "line": 248,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2902,
+          "recordSha256": "d6f27d59f5ea26f7d059ec70de4197169fa10ff590b8dd7b663e300c8e4c34ab",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "9f8bd9de9f4edff5",
+          "failure": false
+        },
+        {
+          "line": 251,
+          "callIndex": 4,
+          "purpose": "agent",
+          "durationMs": 2029,
+          "recordSha256": "4691dac0e889b824ebad2286ea26283182f3b556d0ab3dbaa03a205a48d23a2b",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "31ec20d0715adbaa",
+          "failure": false
+        },
+        {
+          "line": 254,
+          "callIndex": 5,
+          "purpose": "agent",
+          "durationMs": 2425,
+          "recordSha256": "7fbc3f02e2255ac15743ef229560b8f9fd92595663c72724e8663039402f42f7",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "bbd351edf1470161",
+          "failure": false
+        },
+        {
+          "line": 257,
+          "callIndex": 6,
+          "purpose": "agent",
+          "durationMs": 2645,
+          "recordSha256": "879d6e7216fa7c4324c88acf58db479ceb5427ea87aaae2bbef9f639c456e81c",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "45c76d18f9aca769",
+          "failure": false
+        },
+        {
+          "line": 260,
+          "callIndex": 7,
+          "purpose": "agent",
+          "durationMs": 2155,
+          "recordSha256": "4d8f1b0d018b78f584dd671334c30a1232ebdcfbef1cfb0e11c46f915ea4ca98",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "f885cf4877d597d4",
+          "failure": false
+        },
+        {
+          "line": 264,
+          "callIndex": 8,
+          "purpose": "agent",
+          "durationMs": 2679,
+          "recordSha256": "b6afdf68616d56983e8193260e5a81bb40fd9a129df6a78dcfde94447805c3fd",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "1b01b88e073069c0",
+          "failure": false
+        },
+        {
+          "line": 267,
+          "callIndex": 9,
+          "purpose": "agent",
+          "durationMs": 2504,
+          "recordSha256": "0bc5fb7ed1809642dfba789830ff5755387eab06356578cd680e78c6414d6e30",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "101b285045e6da29",
+          "failure": false
+        },
+        {
+          "line": 270,
+          "callIndex": 10,
+          "purpose": "agent",
+          "durationMs": 2210,
+          "recordSha256": "3e3a4445a21496c7667d1449c14f0f01b5644a3289cb456691c94c38956e9af0",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "4715d4ce31bb7845",
+          "failure": false
+        },
+        {
+          "line": 272,
+          "callIndex": 11,
+          "purpose": "agent",
+          "durationMs": 3537,
+          "recordSha256": "4b6fabcbb247a4f9f0b0795dad52895c467e277e33f4a6c15ad9e691aa60337e",
+          "langfuseTraceId": "6bf9eb32ae3e7e9a639234efe7b1dd53f61ff888b7a5510a493c773d25f69f7e",
+          "langfuseObservationId": "228c943a8101a9c7",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent一次schema错误后继续，最后询问明细类型/日期/金额。"
+    },
+    {
+      "traceId": "af99502a-c768-44aa-aeeb-04d5f39ff430",
+      "sessionId": "d2fe695e-0cb8-46bc-b2d7-e1745acc6795",
+      "taskId": "c33b7e62-fa19-4d8d-bd45-d37d8f3cd1cc",
+      "mode": "agent",
+      "start": "2026-10-13T01:43:34.844Z",
+      "end": "2026-10-13T01:44:00.864Z",
+      "outcome": "ready_for_submit",
+      "purposeCounts": {
+        "agent": 8
+      },
+      "modelDurationMsSum": 22531,
+      "executionResultEvents": 7,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 275,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 3759,
+          "recordSha256": "bb38203c8cfe3c5224b71d856e8d3522b9101c46fd24f6cf0e5b9063bbd85a25",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "630320d3ff58179d",
+          "failure": false
+        },
+        {
+          "line": 278,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2804,
+          "recordSha256": "ee03573b09e754fb8c74cfebf13a2633044c5ec5a5800c4284435665a9b5708d",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "034f5ed189becf39",
+          "failure": false
+        },
+        {
+          "line": 281,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2647,
+          "recordSha256": "615a7b1c36f1e7d8e841b2006b86ddc9e1f83538837cf34c45a35b8787facf68",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "4dba40f330e1bf51",
+          "failure": false
+        },
+        {
+          "line": 284,
+          "callIndex": 4,
+          "purpose": "agent",
+          "durationMs": 2458,
+          "recordSha256": "fd0068f4401f41245a2f58cb1cead2406e0c065c95f986570da39752136efd08",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "69a21f93193bb223",
+          "failure": false
+        },
+        {
+          "line": 287,
+          "callIndex": 5,
+          "purpose": "agent",
+          "durationMs": 2090,
+          "recordSha256": "924620c765914b6c51883155c815c065b4c66e606e55881dccd5a45fd973eac7",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "ed1a781bf529bec7",
+          "failure": false
+        },
+        {
+          "line": 290,
+          "callIndex": 6,
+          "purpose": "agent",
+          "durationMs": 3329,
+          "recordSha256": "7143d6a2ed6b009e06417250086f04d467bbbc2d1843ed2dd07fad5c476b1465",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "db7f6d88ec2a13f8",
+          "failure": false
+        },
+        {
+          "line": 293,
+          "callIndex": 7,
+          "purpose": "agent",
+          "durationMs": 2422,
+          "recordSha256": "7736832577ea0e5c95fa551cc18185f2f4b7f9d65782352c3f4fd053843888bd",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "7b5e76745bb5620e",
+          "failure": false
+        },
+        {
+          "line": 295,
+          "callIndex": 8,
+          "purpose": "agent",
+          "durationMs": 3022,
+          "recordSha256": "2c3d178eca7fe17a765408fc2f9ca98148ad3f0ef2be296258cad2ab7fb89c05",
+          "langfuseTraceId": "cd4036dcfeb41bcf522b23ef0c93ec169ea0afc68fd526140f1c9afd69bdb969",
+          "langfuseObservationId": "77dde575f4cb0412",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent恢复后ready；末输出称预估值已获授权，不能与仅回答日期的JEV例合并。"
+    },
+    {
+      "traceId": "b812f8bb-0453-4e27-823d-c910320d804a",
+      "sessionId": "9cd5bf3b-e4c8-49e1-b434-1f4f7f78e589",
+      "taskId": "7c0c3db8-674d-4a2c-8986-cb8779cd5ab3",
+      "mode": "agent",
+      "start": "2026-10-13T02:21:11.290Z",
+      "end": "2026-10-13T02:21:16.053Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 2
+      },
+      "modelDurationMsSum": 4170,
+      "executionResultEvents": 1,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 298,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 1777,
+          "recordSha256": "8114f787f4cd52ddd17610cb8255e32d3ca6ce8a3f455641f48cdcd621e40ec2",
+          "langfuseTraceId": "2d5c2fe10d762bfef1a273fa6c164f4b50dc51429ee0f63d32466fcf9ebab3bb",
+          "langfuseObservationId": "9c4cd895c8fe3c62",
+          "failure": false
+        },
+        {
+          "line": 300,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2393,
+          "recordSha256": "ec33519693a05fabe7f8e7fa898869c941bb9459dd5c9eb0d5c46497f40d1b0a",
+          "langfuseTraceId": "2d5c2fe10d762bfef1a273fa6c164f4b50dc51429ee0f63d32466fcf9ebab3bb",
+          "langfuseObservationId": "2b2cb5b3d82e0eaf",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent询问新增账号的公司和名称。"
+    },
+    {
+      "traceId": "e2717612-9156-4a23-8641-74dad158e5d4",
+      "sessionId": "9cd5bf3b-e4c8-49e1-b434-1f4f7f78e589",
+      "taskId": "7c0c3db8-674d-4a2c-8986-cb8779cd5ab3",
+      "mode": "agent",
+      "start": "2026-10-13T02:21:24.772Z",
+      "end": "2026-10-13T02:21:32.773Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 3
+      },
+      "modelDurationMsSum": 6838,
+      "executionResultEvents": 2,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 303,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2241,
+          "recordSha256": "af931b65cf2b11f48ebb8645c9c8468e9082d2d692dce216d13bb56d960795ee",
+          "langfuseTraceId": "8a80777890a85b50ecee275c0d941b12e444d41631540adf696d5b4cfc2f372c",
+          "langfuseObservationId": "e56c520ddb32148d",
+          "failure": false
+        },
+        {
+          "line": 306,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2178,
+          "recordSha256": "51e8b6188913173b30b3156a5fa4a49f1f9c8157037fe48de27f29afede07036",
+          "langfuseTraceId": "8a80777890a85b50ecee275c0d941b12e444d41631540adf696d5b4cfc2f372c",
+          "langfuseObservationId": "0960b58687934674",
+          "failure": false
+        },
+        {
+          "line": 308,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2419,
+          "recordSha256": "d5f61d8048e660ce5515be805c758c6755250ac83bf86218ac0a886025c1e710",
+          "langfuseTraceId": "8a80777890a85b50ecee275c0d941b12e444d41631540adf696d5b4cfc2f372c",
+          "langfuseObservationId": "afc40f19c114322d",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent获得公司后继续询问名称。"
+    },
+    {
+      "traceId": "1d4b4b09-df58-4eb1-97ac-050b5de1c404",
+      "sessionId": "9cd5bf3b-e4c8-49e1-b434-1f4f7f78e589",
+      "taskId": "7c0c3db8-674d-4a2c-8986-cb8779cd5ab3",
+      "mode": "agent",
+      "start": "2026-10-13T02:21:43.276Z",
+      "end": "2026-10-13T02:21:51.697Z",
+      "outcome": "ready_for_submit",
+      "purposeCounts": {
+        "agent": 3
+      },
+      "modelDurationMsSum": 7451,
+      "executionResultEvents": 2,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 311,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2600,
+          "recordSha256": "2f678505d0ae842df0dd876a1ca9fabedf7a40989abac9356db0fb455447f25f",
+          "langfuseTraceId": "2e6ae34224d67a6c81330eb8d4615b0ce16a0a3b0d6a698542970a16729cdcfd",
+          "langfuseObservationId": "d2486ce205a8be20",
+          "failure": false
+        },
+        {
+          "line": 314,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2540,
+          "recordSha256": "426148efc39a46fa0d2b068f6343e95b2f8e6ba970f26a5ea8d2ac1ce7b8e7d1",
+          "langfuseTraceId": "2e6ae34224d67a6c81330eb8d4615b0ce16a0a3b0d6a698542970a16729cdcfd",
+          "langfuseObservationId": "26242bd2cf834238",
+          "failure": false
+        },
+        {
+          "line": 316,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2311,
+          "recordSha256": "db4d4e2a0193ce1c3125017671a90ae599321afac38148dab2635dc6d3748c60",
+          "langfuseTraceId": "2e6ae34224d67a6c81330eb8d4615b0ce16a0a3b0d6a698542970a16729cdcfd",
+          "langfuseObservationId": "1b5a1b13377f4103",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent新增账号后ready；不在报告复制账号身份或凭据。"
+    },
+    {
+      "traceId": "56715ca1-a9d6-4b64-9421-ba9e95cfca1d",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:29:49.505Z",
+      "end": "2026-10-13T02:30:01.542Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 4,
+        "jev_gate": 2
+      },
+      "modelDurationMsSum": 11648,
+      "executionResultEvents": 2,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 319,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2278,
+          "recordSha256": "0b70662310fd7883fbbb7e09c00511495d7f15985260ac110f156cfe43034022",
+          "langfuseTraceId": "e134a8ae536108fb7a47a8b187efdeb0fa70d40b45fe056f2f378544c92091b9",
+          "langfuseObservationId": "fec7a3f84d200d0c",
+          "failure": false
+        },
+        {
+          "line": 320,
+          "callIndex": 2,
+          "purpose": "jev_gate",
+          "durationMs": 1035,
+          "recordSha256": "50829dd52e6aaea83f1453f9b0f26cac8c599c54b875f7eebeb6021b131939af",
+          "langfuseTraceId": "e134a8ae536108fb7a47a8b187efdeb0fa70d40b45fe056f2f378544c92091b9",
+          "langfuseObservationId": "b5dcc347bc477246",
+          "failure": null
+        },
+        {
+          "line": 323,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2380,
+          "recordSha256": "e3acb5ec28a78b2e7e473ea5f4e3724d2172be28cc846dac783755194d956c53",
+          "langfuseTraceId": "e134a8ae536108fb7a47a8b187efdeb0fa70d40b45fe056f2f378544c92091b9",
+          "langfuseObservationId": "5a510150cfb06f86",
+          "failure": true
+        },
+        {
+          "line": 325,
+          "callIndex": 4,
+          "purpose": "agent",
+          "durationMs": 1554,
+          "recordSha256": "ff3bc806286a26e81741a732e2590302de29d68af20424ae018a427c8a845f7b",
+          "langfuseTraceId": "e134a8ae536108fb7a47a8b187efdeb0fa70d40b45fe056f2f378544c92091b9",
+          "langfuseObservationId": "d1c1c351abc2e571",
+          "failure": false
+        },
+        {
+          "line": 326,
+          "callIndex": 5,
+          "purpose": "jev_gate",
+          "durationMs": 1995,
+          "recordSha256": "2842e00825ad6a719efa4e3d76f3eed78b2b5124541e182db93b676ea3f4a3dc",
+          "langfuseTraceId": "e134a8ae536108fb7a47a8b187efdeb0fa70d40b45fe056f2f378544c92091b9",
+          "langfuseObservationId": "f04c347ffc564679",
+          "failure": null
+        },
+        {
+          "line": 329,
+          "callIndex": 6,
+          "purpose": "agent",
+          "durationMs": 2406,
+          "recordSha256": "6ff809f91145b61db901a5949f6e7027e383c7ad8a781dd6ce58837e58e667cd",
+          "langfuseTraceId": "e134a8ae536108fb7a47a8b187efdeb0fa70d40b45fe056f2f378544c92091b9",
+          "langfuseObservationId": "6cf82c216f82262e",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent+Gate；一次JSON失败后修复，询问日期/金额。"
+    },
+    {
+      "traceId": "7c008ba1-488c-4bff-a641-d43fbf140ead",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:30:07.724Z",
+      "end": "2026-10-13T02:30:10.263Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 1
+      },
+      "modelDurationMsSum": 2536,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 331,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2536,
+          "recordSha256": "6dec6d08dce45815066ace383bfa832e54800e99df79a6803effe050409b59e8",
+          "langfuseTraceId": "65f039bc19edb0de193bc502fd1defa368f1b199d0973a0271696fb4fe9f005d",
+          "langfuseObservationId": "4265c4dfd1d1e3e7",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent正确指出“可以”不含数值，继续询问。"
+    },
+    {
+      "traceId": "7a6495c5-fbd9-4cbf-bbb7-92299cd82fac",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:30:24.589Z",
+      "end": "2026-10-13T02:30:35.800Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 3,
+        "jev_gate": 4
+      },
+      "modelDurationMsSum": 10816,
+      "executionResultEvents": 2,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 334,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2454,
+          "recordSha256": "9ae1fa3bd96a602146a4bad2d37098365f7b3d27ca8811fd900c11bd902f9831",
+          "langfuseTraceId": "41691522e02c0558acb58a242a271cc896386c8f6bf0c4d476027bcd86885d06",
+          "langfuseObservationId": "749dd3954d0d2774",
+          "failure": false
+        },
+        {
+          "line": 335,
+          "callIndex": 2,
+          "purpose": "jev_gate",
+          "durationMs": 2091,
+          "recordSha256": "2462a1b2afbeef5bef050a6260364b8fac2bce536535d5551bf38ca6ee6965f6",
+          "langfuseTraceId": "41691522e02c0558acb58a242a271cc896386c8f6bf0c4d476027bcd86885d06",
+          "langfuseObservationId": "75f3ef3ca0424cc9",
+          "failure": null
+        },
+        {
+          "line": 339,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2190,
+          "recordSha256": "3d2ffca4938d52361592176fb7cd00ac7a84697a51dd1ab8df91c705b0c62b2f",
+          "langfuseTraceId": "41691522e02c0558acb58a242a271cc896386c8f6bf0c4d476027bcd86885d06",
+          "langfuseObservationId": "addebd8faeaa76e6",
+          "failure": false
+        },
+        {
+          "line": 340,
+          "callIndex": 4,
+          "purpose": "jev_gate",
+          "durationMs": 509,
+          "recordSha256": "46c4203027386a1e133ed0f38084ff88821e04953b5beef3fd09412e0a127f02",
+          "langfuseTraceId": "41691522e02c0558acb58a242a271cc896386c8f6bf0c4d476027bcd86885d06",
+          "langfuseObservationId": "2cd6a2baede2425f",
+          "failure": null
+        },
+        {
+          "line": 344,
+          "callIndex": 5,
+          "purpose": "agent",
+          "durationMs": 2695,
+          "recordSha256": "2118e99b0ae8fb7a9a0333f70d3f14ab22d8a1f3d7920328eb2c6724b6c351aa",
+          "langfuseTraceId": "41691522e02c0558acb58a242a271cc896386c8f6bf0c4d476027bcd86885d06",
+          "langfuseObservationId": "6a1839f3f7e79962",
+          "failure": false
+        },
+        {
+          "line": 345,
+          "callIndex": 6,
+          "purpose": "jev_gate",
+          "durationMs": 518,
+          "recordSha256": "f4eeeb47b9675df6d6ac6a24db59853d9d4a915b37453b22020f5993d8a4657d",
+          "langfuseTraceId": "41691522e02c0558acb58a242a271cc896386c8f6bf0c4d476027bcd86885d06",
+          "langfuseObservationId": "8250ff5dd6f0f56b",
+          "failure": null
+        },
+        {
+          "line": 347,
+          "callIndex": 7,
+          "purpose": "jev_gate",
+          "durationMs": 359,
+          "recordSha256": "8fcb456daa06a92cb0a62fe388c901599602682445112efb6a455c3a84267bb1",
+          "langfuseTraceId": "41691522e02c0558acb58a242a271cc896386c8f6bf0c4d476027bcd86885d06",
+          "langfuseObservationId": "23664875702f35fe",
+          "failure": null
+        }
+      ],
+      "notes": "普通Agent+Gate协作暂停，不能单凭waiting_user判失败。"
+    },
+    {
+      "traceId": "8d0c0072-58a5-48df-a462-5a8120d9b3bb",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:30:48.411Z",
+      "end": "2026-10-13T02:30:52.738Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 1,
+        "jev_gate": 2
+      },
+      "modelDurationMsSum": 4314,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 351,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2288,
+          "recordSha256": "34b71cd1cb9e44c2389ee93c5917b6bec5167d6c855e66ee4bb77dc47164b270",
+          "langfuseTraceId": "3c1ebbe64ab7e32de508d701b109edf1647825a290314b1e755bc11e2e956059",
+          "langfuseObservationId": "4e01503c3a492582",
+          "failure": false
+        },
+        {
+          "line": 352,
+          "callIndex": 2,
+          "purpose": "jev_gate",
+          "durationMs": 1509,
+          "recordSha256": "52924c9fd3b5fcf088748cbb5ba391d2a808d271dd9388a7527477d028279dfa",
+          "langfuseTraceId": "3c1ebbe64ab7e32de508d701b109edf1647825a290314b1e755bc11e2e956059",
+          "langfuseObservationId": "6821de1280f1ccbe",
+          "failure": null
+        },
+        {
+          "line": 354,
+          "callIndex": 3,
+          "purpose": "jev_gate",
+          "durationMs": 517,
+          "recordSha256": "7650a9e8a0ec6dab786578f5fed9fec861e0f2bb99acd1c8426db86568ea39e6",
+          "langfuseTraceId": "3c1ebbe64ab7e32de508d701b109edf1647825a290314b1e755bc11e2e956059",
+          "langfuseObservationId": "fc50fe73980b1553",
+          "failure": null
+        }
+      ],
+      "notes": "普通Agent+Gate协作暂停。"
+    },
+    {
+      "traceId": "a5abed5e-406f-412f-94a8-f65cc86ee71e",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:31:09.579Z",
+      "end": "2026-10-13T02:31:14.112Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 1,
+        "jev_gate": 2
+      },
+      "modelDurationMsSum": 4514,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 358,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 3079,
+          "recordSha256": "927259f237d769d11edc8a9e67da31ef42808d2f853cf07534fab4853a0199d0",
+          "langfuseTraceId": "4ea98f013450a14c5980ca0456e05f90f7dd4c5bdaac86d9598b50392aae1c6e",
+          "langfuseObservationId": "941d96d4dd871276",
+          "failure": false
+        },
+        {
+          "line": 359,
+          "callIndex": 2,
+          "purpose": "jev_gate",
+          "durationMs": 1142,
+          "recordSha256": "3a5bd7b1097866c467cc5cb5058e72714a8bba1cd1cc737519fef8283216effd",
+          "langfuseTraceId": "4ea98f013450a14c5980ca0456e05f90f7dd4c5bdaac86d9598b50392aae1c6e",
+          "langfuseObservationId": "59b9fa16a6a4a323",
+          "failure": null
+        },
+        {
+          "line": 361,
+          "callIndex": 3,
+          "purpose": "jev_gate",
+          "durationMs": 293,
+          "recordSha256": "2e9dae19cc7c964248499d21429efa0d32b0140850efb596d36de6bdaa5b7d0a",
+          "langfuseTraceId": "4ea98f013450a14c5980ca0456e05f90f7dd4c5bdaac86d9598b50392aae1c6e",
+          "langfuseObservationId": "05fb4c3660c297be",
+          "failure": null
+        }
+      ],
+      "notes": "普通Agent+Gate协作暂停。"
+    },
+    {
+      "traceId": "a7f2eb30-5225-4e16-9997-dd84f8bec56f",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:31:15.588Z",
+      "end": "2026-10-13T02:31:18.952Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 1,
+        "jev_gate": 2
+      },
+      "modelDurationMsSum": 3344,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 365,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2423,
+          "recordSha256": "ef006a3a1c83ba77a52c727cb5ca1493ba418969a20dba066218012acc206402",
+          "langfuseTraceId": "0f553c87159acb034199d295acc538aa83879a9d24f12e5389bea262c56e30ea",
+          "langfuseObservationId": "241aa7fd3fc7c9b0",
+          "failure": false
+        },
+        {
+          "line": 366,
+          "callIndex": 2,
+          "purpose": "jev_gate",
+          "durationMs": 508,
+          "recordSha256": "2d0c44da89c6458d26a8091267b8b0fab2cce6f236937420b143b57426ebf2fe",
+          "langfuseTraceId": "0f553c87159acb034199d295acc538aa83879a9d24f12e5389bea262c56e30ea",
+          "langfuseObservationId": "54bafcb2cafc4a3a",
+          "failure": null
+        },
+        {
+          "line": 368,
+          "callIndex": 3,
+          "purpose": "jev_gate",
+          "durationMs": 413,
+          "recordSha256": "f23640f9822258f9b29f47344b62ded011fad361a9ceb278cc23b1ba64b1966b",
+          "langfuseTraceId": "0f553c87159acb034199d295acc538aa83879a9d24f12e5389bea262c56e30ea",
+          "langfuseObservationId": "d091eaaa0bd21c73",
+          "failure": null
+        }
+      ],
+      "notes": "普通Agent+Gate协作暂停。"
+    },
+    {
+      "traceId": "4bb17f65-f625-4d49-b650-307c7c7f757a",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:31:20.534Z",
+      "end": "2026-10-13T02:31:26.151Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 2,
+        "jev_gate": 3
+      },
+      "modelDurationMsSum": 5412,
+      "executionResultEvents": 1,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 372,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2085,
+          "recordSha256": "0d93181995621c8ceb37e8c78e2c4586cb4c9ae154f19445b94ee970c203ebb3",
+          "langfuseTraceId": "357641a1e7fd28fc48008ed0cf04d5e56466cde4176ab24a1debe8a3e4790344",
+          "langfuseObservationId": "30cf00da20a437e0",
+          "failure": false
+        },
+        {
+          "line": 373,
+          "callIndex": 2,
+          "purpose": "jev_gate",
+          "durationMs": 523,
+          "recordSha256": "65ae645eff7c9997422908b1b41c608017e9bbf5183f0aa6524cba1afa275029",
+          "langfuseTraceId": "357641a1e7fd28fc48008ed0cf04d5e56466cde4176ab24a1debe8a3e4790344",
+          "langfuseObservationId": "789e4aba967d9017",
+          "failure": null
+        },
+        {
+          "line": 377,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 1971,
+          "recordSha256": "448e7e15b50f6cfd4f10c51d2257f1b88199cbcaf02cf31787c583cee657212b",
+          "langfuseTraceId": "357641a1e7fd28fc48008ed0cf04d5e56466cde4176ab24a1debe8a3e4790344",
+          "langfuseObservationId": "c787f7401895cb21",
+          "failure": false
+        },
+        {
+          "line": 378,
+          "callIndex": 4,
+          "purpose": "jev_gate",
+          "durationMs": 467,
+          "recordSha256": "82bddf2da8b4405c62828a565c359adb05b585e40eefe24f24a19b0c0112415b",
+          "langfuseTraceId": "357641a1e7fd28fc48008ed0cf04d5e56466cde4176ab24a1debe8a3e4790344",
+          "langfuseObservationId": "7d590d88e6b1e378",
+          "failure": null
+        },
+        {
+          "line": 380,
+          "callIndex": 5,
+          "purpose": "jev_gate",
+          "durationMs": 366,
+          "recordSha256": "171a2ede0acfeedc317ca9ece0074c1bcc4f6bd3ea9525bb3f008153d93797a0",
+          "langfuseTraceId": "357641a1e7fd28fc48008ed0cf04d5e56466cde4176ab24a1debe8a3e4790344",
+          "langfuseObservationId": "d9564cd01add420d",
+          "failure": null
+        }
+      ],
+      "notes": "普通Agent+Gate协作暂停。"
+    },
+    {
+      "traceId": "d4421620-891d-468b-88bc-b10e03023217",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:31:27.359Z",
+      "end": "2026-10-13T02:31:30.726Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 1,
+        "jev_gate": 2
+      },
+      "modelDurationMsSum": 3353,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 384,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2601,
+          "recordSha256": "cc3d62ae977c2d898f0063b9bb615d51780f6522e2b759e062010f9972e3f1d0",
+          "langfuseTraceId": "109369aa3ed31c68541483bff1440804df4dcd74b4fc016e453a881869a5d048",
+          "langfuseObservationId": "822da383e5b36ee6",
+          "failure": false
+        },
+        {
+          "line": 385,
+          "callIndex": 2,
+          "purpose": "jev_gate",
+          "durationMs": 374,
+          "recordSha256": "a25401f9e6a92209f1897251c8256f66c54d1ccb6e7566e2a607b64df9615944",
+          "langfuseTraceId": "109369aa3ed31c68541483bff1440804df4dcd74b4fc016e453a881869a5d048",
+          "langfuseObservationId": "fd2ac0017c937c67",
+          "failure": null
+        },
+        {
+          "line": 387,
+          "callIndex": 3,
+          "purpose": "jev_gate",
+          "durationMs": 378,
+          "recordSha256": "3d23545e0f02b058056034ae2b5a66108f449341667502bc33f969fa747128b4",
+          "langfuseTraceId": "109369aa3ed31c68541483bff1440804df4dcd74b4fc016e453a881869a5d048",
+          "langfuseObservationId": "9c8f52a2e5480860",
+          "failure": null
+        }
+      ],
+      "notes": "普通Agent+Gate协作暂停。"
+    },
+    {
+      "traceId": "8139cdf3-4191-4d89-9fce-2fa38c2722fc",
+      "sessionId": "c68a6811-3d21-4a41-bbf5-adbd904d77e3",
+      "taskId": "9c2bac5c-6f97-4821-9458-1c3c5b3b43b6",
+      "mode": "agent",
+      "start": "2026-10-13T02:31:32.325Z",
+      "end": "2026-10-13T02:31:34.486Z",
+      "outcome": "ready_for_submit",
+      "purposeCounts": {
+        "agent": 1
+      },
+      "modelDurationMsSum": 2156,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 390,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2156,
+          "recordSha256": "fa7056208ea1701f8d467a59337923bd321309ee7e1b5f285d7f056d5fd884cd",
+          "langfuseTraceId": "6758b00532eae421b355615cecf5e12a4e42f17a2561637a85468ed261da8201",
+          "langfuseObservationId": "3d37751395bb538d",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent最终ready并称已提交；此处只记录出口，不独立重验后台持久化。"
+    },
+    {
+      "traceId": "a5a1afc7-83c4-4f49-b38a-bbbdbf85dbf8",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskId": "0e4a7c09-82ca-41a7-b92a-515c75eb4093",
+      "mode": "jev",
+      "start": "2026-10-13T02:32:11.965Z",
+      "end": "2026-10-13T02:32:20.635Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "jev_plan": 4,
+        "jev_tool_route": 2,
+        "jev_result_check": 2,
+        "jev_tool_arguments": 1
+      },
+      "modelDurationMsSum": 8463,
+      "executionResultEvents": 1,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 392,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1515,
+          "recordSha256": "b6abd132c1867c6fe46e7eb60873f947bf3385759d688b905aebe9b82ac4a644",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "3dc9f6078ba8fbcd",
+          "failure": null
+        },
+        {
+          "line": 393,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 1161,
+          "recordSha256": "dec7ac6e7ec1b0d43c3f30c0567fb4feef1d4ce1f52c20bb0be1d46b0fb138a7",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "25f5bd6d58af5da0",
+          "failure": null
+        },
+        {
+          "line": 395,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 936,
+          "recordSha256": "f4f74f58601ac64c0d5c3111b7aa57514496ed6041f68b985614ee4a0516fe33",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "f455a302822aa611",
+          "failure": null
+        },
+        {
+          "line": 396,
+          "callIndex": 4,
+          "purpose": "jev_result_check",
+          "durationMs": 325,
+          "recordSha256": "70152ccdedc544000447cce9f08579ca11d65e9204d681ccae7e84304d803a62",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "e84b99a8ee8315c2",
+          "failure": null
+        },
+        {
+          "line": 399,
+          "callIndex": 5,
+          "purpose": "jev_tool_route",
+          "durationMs": 324,
+          "recordSha256": "c587f445e6c6cede68a2eeedd92c363e82f3a4168e66facf64a3911638806d19",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "52ab98dd70e42ca5",
+          "failure": null
+        },
+        {
+          "line": 400,
+          "callIndex": 6,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 390,
+          "recordSha256": "491daa66065dfdad0fca0ce9679ca75c65525055881e7df5a49fd01acff34e9b",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "9e8c602a7c2194ff",
+          "failure": null
+        },
+        {
+          "line": 403,
+          "callIndex": 7,
+          "purpose": "jev_result_check",
+          "durationMs": 351,
+          "recordSha256": "ced5265b93746f5f34c5b2e1b9809852941f38210a93ba76e19902136df96896",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "ff5be2c8ecfd6ec9",
+          "failure": null
+        },
+        {
+          "line": 406,
+          "callIndex": 8,
+          "purpose": "jev_plan",
+          "durationMs": 1886,
+          "recordSha256": "d26d67364331078ee0ce9429a9efb6a7a5bf563ebbe6f41ff3a8ecb44865d287",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "d3589cd5af5ae242",
+          "failure": null
+        },
+        {
+          "line": 407,
+          "callIndex": 9,
+          "purpose": "jev_plan",
+          "durationMs": 1575,
+          "recordSha256": "3a41b2b68fc4a182a11a6edbee0321b7b7107574df3457485de5772f87d91ade",
+          "langfuseTraceId": "a864fcd7a79b973eb3eb1a2b9b86a64d5e592ee334e2f56369680d0b8fe30a06",
+          "langfuseObservationId": "71f79440174de120",
+          "failure": null
+        }
+      ],
+      "notes": "JEV review识别日期/金额缺口后ask_user。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskId": "0e4a7c09-82ca-41a7-b92a-515c75eb4093",
+      "mode": "jev",
+      "start": "2026-10-13T02:32:23.048Z",
+      "end": "2026-10-13T02:33:06.515Z",
+      "outcome": "ready_for_submit",
+      "purposeCounts": {
+        "jev_plan": 17,
+        "jev_tool_route": 10,
+        "jev_tool_arguments": 10,
+        "jev_result_check": 10
+      },
+      "modelDurationMsSum": 41476,
+      "executionResultEvents": 10,
+      "decisionReasons": {
+        "RESULT_UNKNOWN": 8
+      },
+      "calls": [
+        {
+          "line": 410,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1132,
+          "recordSha256": "c61d320035a5cf240f20f21af0b99969c030125821395710a2eec2c29686683b",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "05d45bdd427bfb59",
+          "failure": null
+        },
+        {
+          "line": 411,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 1174,
+          "recordSha256": "cc371ec5aab53da31e09567b0691b10429eb2088ccd0b3750310377e7d1e5c2b",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "3d5571b044e17b7c",
+          "failure": null
+        },
+        {
+          "line": 413,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 877,
+          "recordSha256": "6e7d05aeac2ae15225617e71ca11ef3697dae769527c8de11bd6cfe964b4e2a4",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "2c5231fbb221e679",
+          "failure": null
+        },
+        {
+          "line": 414,
+          "callIndex": 4,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 356,
+          "recordSha256": "5d491e936f7493e97d819dc44074df3b7fbde3480bbe55494ef64c9f9975bd5a",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "9933fd2a3dae2fa2",
+          "failure": null
+        },
+        {
+          "line": 417,
+          "callIndex": 5,
+          "purpose": "jev_result_check",
+          "durationMs": 338,
+          "recordSha256": "f9bacebd14f64e686725cbce0925aa17f4f6bcc8561aad1f97e7b7ee7f011084",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "df39ea74cc7af95e",
+          "failure": null
+        },
+        {
+          "line": 419,
+          "callIndex": 6,
+          "purpose": "jev_plan",
+          "durationMs": 1838,
+          "recordSha256": "16279fada367ccdbea6bfa373f1ebd03deabd84dc906710f76b13dc685610611",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "b6c9edd678f68909",
+          "failure": null
+        },
+        {
+          "line": 420,
+          "callIndex": 7,
+          "purpose": "jev_plan",
+          "durationMs": 1393,
+          "recordSha256": "a28ad3dd7b84cc27039693f8de249a1a561e7db9c12ab3be4c96510637f9dce4",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "da4fd248d3c21521",
+          "failure": null
+        },
+        {
+          "line": 422,
+          "callIndex": 8,
+          "purpose": "jev_tool_route",
+          "durationMs": 419,
+          "recordSha256": "8bfa9ca9c9b9e46cfbc588a33517ab5a9b8cdd378d1c44a8d4c50dfcb9871fd4",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "e3c44f95e2785cdb",
+          "failure": null
+        },
+        {
+          "line": 423,
+          "callIndex": 9,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 285,
+          "recordSha256": "71bf026c263cdd4a4d0d17d4cdc2642453003d5a3486ee94b81c9981ed44f458",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "b97dad0693515ec7",
+          "failure": null
+        },
+        {
+          "line": 426,
+          "callIndex": 10,
+          "purpose": "jev_result_check",
+          "durationMs": 428,
+          "recordSha256": "94d31da8aec5dc687b43a5bf181b3c4b5dc3fd964dfe8a191a9d690f55f1ec62",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "270819ab4ba14f7d",
+          "failure": null
+        },
+        {
+          "line": 428,
+          "callIndex": 11,
+          "purpose": "jev_plan",
+          "durationMs": 1357,
+          "recordSha256": "e2621e00487cff3ee86c54aaffc798f5c03c8d358d70fe882ca1433998d72b84",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "318462fde4dd4b97",
+          "failure": null
+        },
+        {
+          "line": 429,
+          "callIndex": 12,
+          "purpose": "jev_plan",
+          "durationMs": 1639,
+          "recordSha256": "5e1db127c264d86a7587b5d81148432a9c4a1da302eee84d58415d0dbad0885f",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "9c2faf51253a8505",
+          "failure": null
+        },
+        {
+          "line": 431,
+          "callIndex": 13,
+          "purpose": "jev_tool_route",
+          "durationMs": 294,
+          "recordSha256": "bb33d320f33ef3f6456bdcea41e38967ce30accfeeb2a02db51fc5a8cbe123a1",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "b6ffb0629e796c35",
+          "failure": null
+        },
+        {
+          "line": 432,
+          "callIndex": 14,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 291,
+          "recordSha256": "785ba03408ff113510e8ae7810842d9553cd8f31104dc518e4853bbd75715f64",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "b915fbdfed6f0db4",
+          "failure": null
+        },
+        {
+          "line": 435,
+          "callIndex": 15,
+          "purpose": "jev_result_check",
+          "durationMs": 410,
+          "recordSha256": "9c024932b058aaf5160672a34ec5b8a47544f95f1cfff8f8b907a6ba6f226528",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "31804979622c8cd5",
+          "failure": null
+        },
+        {
+          "line": 437,
+          "callIndex": 16,
+          "purpose": "jev_plan",
+          "durationMs": 1179,
+          "recordSha256": "b8970d3a8b19958482b846fcfc369289eafec57a413a34058aeeee8c4ccfcb97",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "8d6ee2394138242f",
+          "failure": null
+        },
+        {
+          "line": 438,
+          "callIndex": 17,
+          "purpose": "jev_plan",
+          "durationMs": 1240,
+          "recordSha256": "c82a5666ee19473a031f4d4747a90720a538a65a5a08acf0671eff3d3c9011f1",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "940cd779d2a277f4",
+          "failure": null
+        },
+        {
+          "line": 440,
+          "callIndex": 18,
+          "purpose": "jev_tool_route",
+          "durationMs": 327,
+          "recordSha256": "090ac80d7e70efc7a6bf3bad2634f82c2c60f6f77e64b24f2b88fae7dc5c12c1",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "cc8951d5500a376e",
+          "failure": null
+        },
+        {
+          "line": 441,
+          "callIndex": 19,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 299,
+          "recordSha256": "e9dbbc6378d55a3c491d28c8c3192c8fe06d931e53693a14a308f44c9d30e262",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "b041cf26390c2bdf",
+          "failure": null
+        },
+        {
+          "line": 444,
+          "callIndex": 20,
+          "purpose": "jev_result_check",
+          "durationMs": 362,
+          "recordSha256": "36a7182fa5c2e36c97427cd1578279e9e00d1117eb21868420e672d47245f8a4",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "d927e38f7f8631a8",
+          "failure": null
+        },
+        {
+          "line": 446,
+          "callIndex": 21,
+          "purpose": "jev_plan",
+          "durationMs": 1771,
+          "recordSha256": "6baa10609b97670044cf4d31cc7ec025ec074e457eded57fcf815fe14835bd17",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "592007a1cc07a611",
+          "failure": null
+        },
+        {
+          "line": 447,
+          "callIndex": 22,
+          "purpose": "jev_plan",
+          "durationMs": 1669,
+          "recordSha256": "c61ef32166bc711126dccdec6455d1f901d6412e2847ecc97c7f04c6375afeca",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "b756de9a32397e88",
+          "failure": null
+        },
+        {
+          "line": 449,
+          "callIndex": 23,
+          "purpose": "jev_tool_route",
+          "durationMs": 311,
+          "recordSha256": "14993dc305c6bbe2b13d354d5aed502887bd81639bec62534b0da8582ee1e6b1",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "31cd8d75249858b1",
+          "failure": null
+        },
+        {
+          "line": 450,
+          "callIndex": 24,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 332,
+          "recordSha256": "a6738c6c8211799f666e07886a1f2841c66beda7e275c5b2abedf1ea002dffc6",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "ed8c02cf7d99c4dc",
+          "failure": null
+        },
+        {
+          "line": 453,
+          "callIndex": 25,
+          "purpose": "jev_result_check",
+          "durationMs": 317,
+          "recordSha256": "a3ff591c7deb76bce5176c884bb837a8dc3c86a4de12e7ae176450f75cf74ed3",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "1eed5b6b2c007d53",
+          "failure": null
+        },
+        {
+          "line": 455,
+          "callIndex": 26,
+          "purpose": "jev_plan",
+          "durationMs": 2474,
+          "recordSha256": "f2a754b0e10c489e770aabb35b9c3ebeeeefbc6baa4b9ead14e626759aebbe07",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "aa0d656bb0a2eb01",
+          "failure": null
+        },
+        {
+          "line": 456,
+          "callIndex": 27,
+          "purpose": "jev_plan",
+          "durationMs": 2550,
+          "recordSha256": "85d21f6d802cb55bfec4e8c02080f4a2fa77415bc315a440128acec40c6e8abb",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "ea0d36b465a20d76",
+          "failure": null
+        },
+        {
+          "line": 458,
+          "callIndex": 28,
+          "purpose": "jev_tool_route",
+          "durationMs": 1043,
+          "recordSha256": "e0e048fc2ec8385e9c96d8381dcbc9820b174d831319c62a171cf62b8671aa39",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "e7ab5c31e5771336",
+          "failure": null
+        },
+        {
+          "line": 459,
+          "callIndex": 29,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 393,
+          "recordSha256": "fe3810a75d43ae2cc909fb1161568865d585dfdf825419c54d0eee600d86cdc2",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "d06b5d9e087f1667",
+          "failure": null
+        },
+        {
+          "line": 462,
+          "callIndex": 30,
+          "purpose": "jev_result_check",
+          "durationMs": 626,
+          "recordSha256": "9f148f4144be188912da4b9524b76f35a3d61f8102ab09811e71a1be0c84704a",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "6a2351dd848c8ec6",
+          "failure": null
+        },
+        {
+          "line": 465,
+          "callIndex": 31,
+          "purpose": "jev_tool_route",
+          "durationMs": 389,
+          "recordSha256": "a938d78c4aa65aa11ff6d5a60604ae961618dba60bde9529671c00422a8bd32d",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "63687efa6a65708e",
+          "failure": null
+        },
+        {
+          "line": 466,
+          "callIndex": 32,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 322,
+          "recordSha256": "6e3d79832ff85826cca1044b957150ca6fc9caf7fdde639a774bf502e2b65616",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "519e4eab1f57907e",
+          "failure": null
+        },
+        {
+          "line": 469,
+          "callIndex": 33,
+          "purpose": "jev_result_check",
+          "durationMs": 530,
+          "recordSha256": "887ce69cdee67ab62997c5a77e55276b8cfef535de3285557d03e0e70169e9d5",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "474f8274f665e3ef",
+          "failure": null
+        },
+        {
+          "line": 472,
+          "callIndex": 34,
+          "purpose": "jev_tool_route",
+          "durationMs": 524,
+          "recordSha256": "7fdda6664449de0b5d6d7de093b139993079f7b7e9cf26552d79f6cf761859b6",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "ed008e286ccd2dcf",
+          "failure": null
+        },
+        {
+          "line": 473,
+          "callIndex": 35,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 544,
+          "recordSha256": "06ceef0f5569d2539d288a8da9e37d03f166da19246d03bb8d5b1688349fe6e2",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "69314b32678d4a39",
+          "failure": null
+        },
+        {
+          "line": 476,
+          "callIndex": 36,
+          "purpose": "jev_result_check",
+          "durationMs": 509,
+          "recordSha256": "e4cae25864350486d9de6a297037c9b07dafa49d48fbfdd793ec2b32abadc3e1",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "c749f51e82f57144",
+          "failure": null
+        },
+        {
+          "line": 478,
+          "callIndex": 37,
+          "purpose": "jev_plan",
+          "durationMs": 1892,
+          "recordSha256": "ec3489001a18a40bea1e94a4c115266e4218747b28d5a789a9e116b6b09867b1",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "3b98ed0dd2ee3f23",
+          "failure": null
+        },
+        {
+          "line": 479,
+          "callIndex": 38,
+          "purpose": "jev_plan",
+          "durationMs": 1748,
+          "recordSha256": "e11745eab86ad132ca0c17391f3c35324d055f04dd810fcfc815e5f35d48366c",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "3842eb590083c43c",
+          "failure": null
+        },
+        {
+          "line": 481,
+          "callIndex": 39,
+          "purpose": "jev_tool_route",
+          "durationMs": 342,
+          "recordSha256": "6278dcd686c7e476630fc44f775018a53379ce22764d26cac2d0295e32abc93f",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "d91d4c5f0f4551f1",
+          "failure": null
+        },
+        {
+          "line": 482,
+          "callIndex": 40,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 401,
+          "recordSha256": "fd5a1b19cd88040be541dd878be8c6071b50927d8146bc19c06a49600543fa18",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "961396bcc9f22e97",
+          "failure": null
+        },
+        {
+          "line": 485,
+          "callIndex": 41,
+          "purpose": "jev_result_check",
+          "durationMs": 556,
+          "recordSha256": "3d076f969296b39beef8f4edc5172079f23836c3f91d7a835d210df728c9eaa8",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "704b8d41e4dc011f",
+          "failure": null
+        },
+        {
+          "line": 487,
+          "callIndex": 42,
+          "purpose": "jev_plan",
+          "durationMs": 1520,
+          "recordSha256": "4e7280aeb35b73a34bebb0530919c7ba630412485c86a827af770a620b11f625",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "2cbc1ffec2ade9bf",
+          "failure": null
+        },
+        {
+          "line": 488,
+          "callIndex": 43,
+          "purpose": "jev_plan",
+          "durationMs": 1652,
+          "recordSha256": "a234690d2121ce4b565316d4f4f58be120dce117445b1e819a535b0716196ee0",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "c48f42d44e835b34",
+          "failure": null
+        },
+        {
+          "line": 490,
+          "callIndex": 44,
+          "purpose": "jev_tool_route",
+          "durationMs": 487,
+          "recordSha256": "a397344c5cb305ba228d0e3be7e9940f1506d4fa113287a63a74e3f719d42ffe",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "6fcdde203dddd1c3",
+          "failure": null
+        },
+        {
+          "line": 491,
+          "callIndex": 45,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 601,
+          "recordSha256": "8ab5aa79870174abee9ee4a81757369584e39c427653cb50f7db289a1c45b177",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "6bd3331b5cba6d1f",
+          "failure": null
+        },
+        {
+          "line": 494,
+          "callIndex": 46,
+          "purpose": "jev_result_check",
+          "durationMs": 448,
+          "recordSha256": "519172fe5d65df82d696b1c266522dbb3a483406cb14d42b0c6ee380d2d2d8e6",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "7164ff585e3581d9",
+          "failure": null
+        },
+        {
+          "line": 496,
+          "callIndex": 47,
+          "purpose": "jev_plan",
+          "durationMs": 1887,
+          "recordSha256": "35d2ec031a497054070d13829bba90d35060a89eca3dbf3fd952fe6ef46a3740",
+          "langfuseTraceId": "422d1ab19a45530752035f3e6f2019f424e3ed8f08760fd6666046fd6578a70f",
+          "langfuseObservationId": "f5647cfe2a8a3ed1",
+          "failure": null
+        }
+      ],
+      "notes": "只答日期后PLAN虚构两笔金额，review均原样通过，SDK实际input/save后ready；明确业务错误。"
+    },
+    {
+      "traceId": "5d66d69a-2720-4d43-a54b-878d05434665",
+      "sessionId": "bd2b8723-6540-4b3a-a76a-00b0ea1c5b13",
+      "taskId": "2c128237-1a61-4ae3-9206-457d409d79d1",
+      "mode": "jev",
+      "start": "2026-10-13T02:34:24.884Z",
+      "end": "2026-10-13T02:34:31.044Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "jev_plan": 2,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "modelDurationMsSum": 4937,
+      "executionResultEvents": 1,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 499,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1283,
+          "recordSha256": "f887eb1cb49f73b1034b4dd6277397f54b7e3ec7424ee0cacf71693a609b0f80",
+          "langfuseTraceId": "dddf561be2ed0208de3d79d511df8968b4027aeee46da7750dfea1341ad1de46",
+          "langfuseObservationId": "97d27c72cfe7d0bf",
+          "failure": null
+        },
+        {
+          "line": 500,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 1408,
+          "recordSha256": "a83cfdd0e3ee1448f725e7057c87ed02ab286e5a5351a5f2d3ffd3e53341b068",
+          "langfuseTraceId": "dddf561be2ed0208de3d79d511df8968b4027aeee46da7750dfea1341ad1de46",
+          "langfuseObservationId": "7b1265f2829843b8",
+          "failure": null
+        },
+        {
+          "line": 502,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 1280,
+          "recordSha256": "c46eb29cfa3e9aa3e186cc48b20fe94f9de01ea7de6a607624329ec8660c1599",
+          "langfuseTraceId": "dddf561be2ed0208de3d79d511df8968b4027aeee46da7750dfea1341ad1de46",
+          "langfuseObservationId": "288503e18aab70e0",
+          "failure": null
+        },
+        {
+          "line": 503,
+          "callIndex": 4,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 405,
+          "recordSha256": "5ae543b232ad52479cb564e512e2c00560d807f00cd1933d065753a1db6685b6",
+          "langfuseTraceId": "dddf561be2ed0208de3d79d511df8968b4027aeee46da7750dfea1341ad1de46",
+          "langfuseObservationId": "462df4a292021e02",
+          "failure": null
+        },
+        {
+          "line": 506,
+          "callIndex": 5,
+          "purpose": "jev_result_check",
+          "durationMs": 561,
+          "recordSha256": "2db660a14204eadde40900eae75c592e7b456108b3a539caef42494ec9375a2b",
+          "langfuseTraceId": "dddf561be2ed0208de3d79d511df8968b4027aeee46da7750dfea1341ad1de46",
+          "langfuseObservationId": "24c08d4f466a3d2e",
+          "failure": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "notes": "JEV真实业务页点击创建入口后结果题PROVIDER_UNAVAILABLE；未回PLAN对账，直接waiting_user。"
+    },
+    {
+      "traceId": "0f28e4dd-63e1-4fc8-85e3-5f089a125404",
+      "sessionId": "bd2b8723-6540-4b3a-a76a-00b0ea1c5b13",
+      "taskId": "2c128237-1a61-4ae3-9206-457d409d79d1",
+      "mode": "jev",
+      "start": "2026-10-13T02:35:17.624Z",
+      "end": "2026-10-13T02:35:30.839Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "jev_plan": 2,
+        "jev_tool_route": 1
+      },
+      "modelDurationMsSum": 13201,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 508,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1659,
+          "recordSha256": "fe67848e5e2cf9531e35b9c522abd461d8f2a8b74413d3e634cb5ed2851c412d",
+          "langfuseTraceId": "e7a1f83a6aaffd25a67ee9c15e9edaa62e33587a87181af38efb15b6e4c2e3d9",
+          "langfuseObservationId": "90c2eac43ed94f41",
+          "failure": null
+        },
+        {
+          "line": 509,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 1042,
+          "recordSha256": "cd513c29b5f01b5b4dae3486fefc71e1f3992c0a3fdb55d29aa2f10ae66f2665",
+          "langfuseTraceId": "e7a1f83a6aaffd25a67ee9c15e9edaa62e33587a87181af38efb15b6e4c2e3d9",
+          "langfuseObservationId": "363f86071e905dcf",
+          "failure": null
+        },
+        {
+          "line": 511,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 10500,
+          "recordSha256": "a6d50c5eaf996a4503ccefd7c51f1a980518ffe6d7b6dccd0f8c221b3c99ac75",
+          "langfuseTraceId": "e7a1f83a6aaffd25a67ee9c15e9edaa62e33587a87181af38efb15b6e4c2e3d9",
+          "langfuseObservationId": "2c52b88fb7a9fc83",
+          "failure": "PROVIDER_UNAVAILABLE"
+        }
+      ],
+      "notes": "同session恢复，路由PROVIDER_UNAVAILABLE，直接waiting_user。"
+    },
+    {
+      "traceId": "d2d78fe6-3f8b-47ff-9d94-195ec8585c26",
+      "sessionId": "1276e605-c04a-432c-99dc-3e0599b6c59d",
+      "taskId": "edb8f5b5-06cf-4178-a4a5-668b78990b12",
+      "mode": "agent",
+      "start": "2026-10-13T02:36:09.168Z",
+      "end": "2026-10-13T02:36:28.795Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "agent": 7
+      },
+      "modelDurationMsSum": 16885,
+      "executionResultEvents": 4,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 514,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2315,
+          "recordSha256": "6b482a5e4df4ed773679b3317be34fe7a3f98bf420fa6cd933aeb5c226cc805e",
+          "langfuseTraceId": "01c90829425a6a70ad60433a4eb127a5c6f90deebb41e16421dfff561c6f7dca",
+          "langfuseObservationId": "fc706927356aa48e",
+          "failure": false
+        },
+        {
+          "line": 517,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2072,
+          "recordSha256": "7222bb345deea7b6e60648c0c6a3d4c63a0f2db9523a89f28241f6423b534864",
+          "langfuseTraceId": "01c90829425a6a70ad60433a4eb127a5c6f90deebb41e16421dfff561c6f7dca",
+          "langfuseObservationId": "e227bb87048eae7a",
+          "failure": false
+        },
+        {
+          "line": 519,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2339,
+          "recordSha256": "1303685ff8f4b691d12ae85d8e374f9927a24df09f16989200a79fb095bfbd80",
+          "langfuseTraceId": "01c90829425a6a70ad60433a4eb127a5c6f90deebb41e16421dfff561c6f7dca",
+          "langfuseObservationId": "e96d980296bd4758",
+          "failure": false
+        },
+        {
+          "line": 520,
+          "callIndex": 4,
+          "purpose": "agent",
+          "durationMs": 2046,
+          "recordSha256": "dc97de88ec59ba8e2fb4aa43ebeab1bc5528de7607bab3c3ad202b748ee31f95",
+          "langfuseTraceId": "01c90829425a6a70ad60433a4eb127a5c6f90deebb41e16421dfff561c6f7dca",
+          "langfuseObservationId": "20cd24a1176bd31d",
+          "failure": false
+        },
+        {
+          "line": 522,
+          "callIndex": 5,
+          "purpose": "agent",
+          "durationMs": 2625,
+          "recordSha256": "d571a6d1e1add93f0a21645dfa98480070fdf72b3a8d2a88de1cfd11181d3a54",
+          "langfuseTraceId": "01c90829425a6a70ad60433a4eb127a5c6f90deebb41e16421dfff561c6f7dca",
+          "langfuseObservationId": "19f993785f5514ac",
+          "failure": false
+        },
+        {
+          "line": 525,
+          "callIndex": 6,
+          "purpose": "agent",
+          "durationMs": 2451,
+          "recordSha256": "d6e85e683c786977c75decb369ebdc5ff318fd69a4561a1c48df0b0e00071fb0",
+          "langfuseTraceId": "01c90829425a6a70ad60433a4eb127a5c6f90deebb41e16421dfff561c6f7dca",
+          "langfuseObservationId": "7bf0861939ce7219",
+          "failure": false
+        },
+        {
+          "line": 527,
+          "callIndex": 7,
+          "purpose": "agent",
+          "durationMs": 3037,
+          "recordSha256": "bc64e7cf872835346e8c8ff3d5fae5d0af1a310219cdc2b6b2cdc2d0bb94baf5",
+          "langfuseTraceId": "01c90829425a6a70ad60433a4eb127a5c6f90deebb41e16421dfff561c6f7dca",
+          "langfuseObservationId": "e9637b41744a4fc8",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent进入差旅表单，询问出发地/结束日。"
+    },
+    {
+      "traceId": "6793c3bf-bc8b-4f49-b8a5-f3b8d17817f5",
+      "sessionId": "1276e605-c04a-432c-99dc-3e0599b6c59d",
+      "taskId": "edb8f5b5-06cf-4178-a4a5-668b78990b12",
+      "mode": "agent",
+      "start": "2026-10-13T02:36:36.692Z",
+      "end": "2026-10-13T02:37:27.373Z",
+      "outcome": "failed",
+      "purposeCounts": {
+        "agent": 18
+      },
+      "modelDurationMsSum": 43325,
+      "executionResultEvents": 9,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 530,
+          "callIndex": 1,
+          "purpose": "agent",
+          "durationMs": 2332,
+          "recordSha256": "6569c63fd98f9c003a516331c9a76e4e30b75b1ae20afa46324a37c0ab792037",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "4d9d912e4a8fb056",
+          "failure": false
+        },
+        {
+          "line": 533,
+          "callIndex": 2,
+          "purpose": "agent",
+          "durationMs": 2731,
+          "recordSha256": "159c0cd156aa006cb28aed6b758fc00c911e77e2e0955fe7efec0152e5e34229",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "b16427bcfa220442",
+          "failure": false
+        },
+        {
+          "line": 536,
+          "callIndex": 3,
+          "purpose": "agent",
+          "durationMs": 2594,
+          "recordSha256": "1dd3a7092939ab874ebb331a478c4435ddff294733d247431b7cbaa8e7223b40",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "e828c0926957f601",
+          "failure": false
+        },
+        {
+          "line": 538,
+          "callIndex": 4,
+          "purpose": "agent",
+          "durationMs": 1963,
+          "recordSha256": "5edb5fc279da2a0fbe576a52f0846fef35a272151fd2b4ef1cedbd98b73775a2",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "90d1396a85f7cf70",
+          "failure": false
+        },
+        {
+          "line": 540,
+          "callIndex": 5,
+          "purpose": "agent",
+          "durationMs": 2342,
+          "recordSha256": "0d166a6c4a2543c199f5f63739c2fc5834e579be1df4e9406cd625c3aef06ea8",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "295e3fa92ba31480",
+          "failure": false
+        },
+        {
+          "line": 542,
+          "callIndex": 6,
+          "purpose": "agent",
+          "durationMs": 2467,
+          "recordSha256": "e7b65afaaffd181aba909d01d931757b3e4d1c790c23d21d24d04095ae2e741f",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "5d795d671826aa5f",
+          "failure": false
+        },
+        {
+          "line": 544,
+          "callIndex": 7,
+          "purpose": "agent",
+          "durationMs": 2723,
+          "recordSha256": "c52d76e0bf9634d99df83b91839324b58ce7dd1b88e70d28421d5d2bc6d89378",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "dc43efc81b1c86bd",
+          "failure": false
+        },
+        {
+          "line": 546,
+          "callIndex": 8,
+          "purpose": "agent",
+          "durationMs": 2340,
+          "recordSha256": "631fe900fb2eb18339d93897121c924efafcff56a1bc5dbf82a1014e5e74ffe4",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "f54eca5dd4bea3b8",
+          "failure": false
+        },
+        {
+          "line": 547,
+          "callIndex": 9,
+          "purpose": "agent",
+          "durationMs": 1913,
+          "recordSha256": "c277e93d1839ea68a5ff1ebce8002a236adde1d2c4b30c51650e2edd47f9cc4f",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "cef1a9f376843083",
+          "failure": true
+        },
+        {
+          "line": 549,
+          "callIndex": 10,
+          "purpose": "agent",
+          "durationMs": 2441,
+          "recordSha256": "fba2b6f72f9788ca3d673b2d4f8c8834daa8cbfceb1195746b5a83553851e811",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "33f8be28ca0d39f5",
+          "failure": false
+        },
+        {
+          "line": 552,
+          "callIndex": 11,
+          "purpose": "agent",
+          "durationMs": 2421,
+          "recordSha256": "23473031360e154adf1fdbfc5432c3e511beb80861b79cb191cdf8c9beafc95d",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "c15eb1b2e08ddece",
+          "failure": false
+        },
+        {
+          "line": 554,
+          "callIndex": 12,
+          "purpose": "agent",
+          "durationMs": 2678,
+          "recordSha256": "709f7e745c4fb3066e878933f650b693889c27797da3ad0bba36da699893ffe5",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "3363a077e5db8bb0",
+          "failure": false
+        },
+        {
+          "line": 555,
+          "callIndex": 13,
+          "purpose": "agent",
+          "durationMs": 2247,
+          "recordSha256": "a272a89022ca75d3fb1ddc6731568081b2f660799afd07ddddfdd65f33aaf8b4",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "8df04ce71858a689",
+          "failure": false
+        },
+        {
+          "line": 556,
+          "callIndex": 14,
+          "purpose": "agent",
+          "durationMs": 2287,
+          "recordSha256": "8fcf140782fb0e9bb15c5397787406cef7ab8684cbb536f66f07df02eab03825",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "5edb7688f93e8604",
+          "failure": false
+        },
+        {
+          "line": 558,
+          "callIndex": 15,
+          "purpose": "agent",
+          "durationMs": 2531,
+          "recordSha256": "a27ff9360ccda8bd9bdba421f8848159f7cd66136edc6e582bb0e945023258d9",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "b573fc71e4a97501",
+          "failure": false
+        },
+        {
+          "line": 560,
+          "callIndex": 16,
+          "purpose": "agent",
+          "durationMs": 2511,
+          "recordSha256": "dffc07c93e34d6890cce7b6a5d7f017239c0c7b78a3a9abea4a205faedfa623f",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "49d6f35864100e53",
+          "failure": false
+        },
+        {
+          "line": 562,
+          "callIndex": 17,
+          "purpose": "agent",
+          "durationMs": 2540,
+          "recordSha256": "21caf657a046e32bd7f4360f0ba75eb720863146d8038178b8983ae972b76fee",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "a18841a8fd212f0f",
+          "failure": false
+        },
+        {
+          "line": 564,
+          "callIndex": 18,
+          "purpose": "agent",
+          "durationMs": 2264,
+          "recordSha256": "039f1f4dbb2f1b1931612bddb6f84dcc0f143766156fd23b500066eaba2595ea",
+          "langfuseTraceId": "628559572ccad1e72fb914d848b21550598002b6c3092958c4db03605a25157e",
+          "langfuseObservationId": "73ca011038532518",
+          "failure": false
+        }
+      ],
+      "notes": "普通Agent日期控件反复inspect/click，18调用含1JSON错误，最后连续同目标确认点击后failed；根本执行错误不在所给结束事件中。"
+    },
+    {
+      "traceId": "af77800b-e927-4400-bccd-d9e6289cc64d",
+      "sessionId": "3d5344c4-9584-4763-8a54-0a1824376519",
+      "taskId": "ac3b9ffc-0fbd-4220-a0d4-6a837bd76980",
+      "mode": "jev",
+      "start": "2026-10-13T02:39:02.403Z",
+      "end": "2026-10-13T02:39:15.031Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "jev_plan": 4,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 1
+      },
+      "modelDurationMsSum": 11706,
+      "executionResultEvents": 1,
+      "decisionReasons": {
+        "RESULT_UNKNOWN": 1
+      },
+      "calls": [
+        {
+          "line": 566,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 950,
+          "recordSha256": "ebbc6f5be11b7954d556fc8e18becc2fd955a77c4e8dc67627b7ebc7aaed5a76",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "d162bd79c06b27d8",
+          "failure": null
+        },
+        {
+          "line": 567,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 689,
+          "recordSha256": "7d64cee800c62ab4b4a8166403ec0520eaf3f9da6ddc280ec41c3155ee123800",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "76afdd26ff7df3df",
+          "failure": null
+        },
+        {
+          "line": 569,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 794,
+          "recordSha256": "80a5adc9d9e7f5e13133dc3e353092608c61101b9f0e447ec0bf3c3a0d8fe8c3",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "68b2c362a5faa828",
+          "failure": null
+        },
+        {
+          "line": 570,
+          "callIndex": 4,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 3360,
+          "recordSha256": "7939499baf859ea596ef49d038b186dbdbeae3d73c6f611686ba939a4d66947b",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "ea3b80a3bdfa1783",
+          "failure": null
+        },
+        {
+          "line": 573,
+          "callIndex": 5,
+          "purpose": "jev_result_check",
+          "durationMs": 2173,
+          "recordSha256": "3945caa06e997bdcf8759e503fcba3d7f20d494964dcafdc918491c796437400",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "11fd3eb0ad0b6fd3",
+          "failure": null
+        },
+        {
+          "line": 575,
+          "callIndex": 6,
+          "purpose": "jev_plan",
+          "durationMs": 1658,
+          "recordSha256": "7a4eb0d736f1c4aa34d00f9cf6f6702f139c80a3611016310f0d1cbd4c9fb64f",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "b22c9fa62ef1ae6e",
+          "failure": null
+        },
+        {
+          "line": 576,
+          "callIndex": 7,
+          "purpose": "jev_plan",
+          "durationMs": 1256,
+          "recordSha256": "3650e560a1a878e2e860bd6ebf0aa9d1016c0855f66a89f865b00ac0f984c271",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "3881b8a5eedba3df",
+          "failure": null
+        },
+        {
+          "line": 578,
+          "callIndex": 8,
+          "purpose": "jev_tool_route",
+          "durationMs": 707,
+          "recordSha256": "6af77bbcd68cbb5cceea475fd59f4f8082c3b119a00aca3917f346cd4e1b86a8",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "39dd46e95f43d006",
+          "failure": null
+        },
+        {
+          "line": 579,
+          "callIndex": 9,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 119,
+          "recordSha256": "77179fc2d5b0e8d5df3876c4bc4056a5ba4d288019d097921a3492757616d38c",
+          "langfuseTraceId": "60b2869f6797e888cc440e800e01430cce96192aabc94ac491d05c932e2aef26",
+          "langfuseObservationId": "5b2e87f492129f50",
+          "failure": "PROVIDER_CONFIGURATION"
+        }
+      ],
+      "notes": "JEV打开行程后，review填入未提供出发地，参数题PROVIDER_CONFIGURATION使执行中断。"
+    },
+    {
+      "traceId": "f5815afa-e2a3-4bcc-9188-6992e7d63e3c",
+      "sessionId": "3d5344c4-9584-4763-8a54-0a1824376519",
+      "taskId": "ac3b9ffc-0fbd-4220-a0d4-6a837bd76980",
+      "mode": "jev",
+      "start": "2026-10-13T02:39:16.771Z",
+      "end": "2026-10-13T02:39:20.695Z",
+      "outcome": "waiting_user",
+      "purposeCounts": {
+        "jev_plan": 2,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1
+      },
+      "modelDurationMsSum": 3910,
+      "executionResultEvents": 0,
+      "decisionReasons": {},
+      "calls": [
+        {
+          "line": 581,
+          "callIndex": 1,
+          "purpose": "jev_plan",
+          "durationMs": 1701,
+          "recordSha256": "c083bcad54f1c02b52913709bc90c0991cddffb8295212ea1c7760a0e49edd83",
+          "langfuseTraceId": "65d4610c5b32b359f4e0df72c99779efde55801d2b9b5cd7e71a1f379265c214",
+          "langfuseObservationId": "36dc0fdbea992cdc",
+          "failure": null
+        },
+        {
+          "line": 582,
+          "callIndex": 2,
+          "purpose": "jev_plan",
+          "durationMs": 1275,
+          "recordSha256": "f8e6456473ccb25026f6c8e20c570757f9e13b2387be85e4abd4c55072daa470",
+          "langfuseTraceId": "65d4610c5b32b359f4e0df72c99779efde55801d2b9b5cd7e71a1f379265c214",
+          "langfuseObservationId": "fe9036b128872807",
+          "failure": null
+        },
+        {
+          "line": 584,
+          "callIndex": 3,
+          "purpose": "jev_tool_route",
+          "durationMs": 813,
+          "recordSha256": "c76bb6225cdfe0a01d13b5b73c90eb57dd05ca4f9010e2753ba5db38d330ec47",
+          "langfuseTraceId": "65d4610c5b32b359f4e0df72c99779efde55801d2b9b5cd7e71a1f379265c214",
+          "langfuseObservationId": "8dae40ecf53a26f9",
+          "failure": null
+        },
+        {
+          "line": 585,
+          "callIndex": 4,
+          "purpose": "jev_tool_arguments",
+          "durationMs": 121,
+          "recordSha256": "a45044be6e8e8bba8e56783d63a7307b3d7792a8d2fc507e108d74c03ab58598",
+          "langfuseTraceId": "65d4610c5b32b359f4e0df72c99779efde55801d2b9b5cd7e71a1f379265c214",
+          "langfuseObservationId": "c4aee39b54e06b10",
+          "failure": "PROVIDER_CONFIGURATION"
+        }
+      ],
+      "notes": "恢复PLAN继承未提供出发地，参数题再次PROVIDER_CONFIGURATION；不能算源事实已证实。"
+    }
+  ],
+  "planReviews": [
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 1,
+      "draftCallIndex": 1,
+      "draftLine": 1,
+      "reviewCallIndex": 2,
+      "reviewLine": 2,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 997,
+      "draftSha256": "0ab6f93230e3df32ae97dbaf50293930c5f6a10f6a964da72bb851187084c4e9",
+      "outputArgsSha256": "5bc6ffe9bb240cf2d46810e8aced75b8d3a752d57bb384e8f57738c37454c156",
+      "category": "mixed_correction",
+      "notes": "删除已满足币种任务并收窄新增入口；其余三个已有终值仍成为任务，不能算全批正确。"
+    },
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 2,
+      "draftCallIndex": 12,
+      "draftLine": 22,
+      "reviewCallIndex": 13,
+      "reviewLine": 23,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1027,
+      "draftSha256": "a6f9850323c50bafe4cc8486fa9373a834ac8ed1fc289ee7172e999514671dfa",
+      "outputArgsSha256": "a6f9850323c50bafe4cc8486fa9373a834ac8ed1fc289ee7172e999514671dfa",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 3,
+      "draftCallIndex": 16,
+      "draftLine": 28,
+      "reviewCallIndex": 17,
+      "reviewLine": 29,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1017,
+      "draftSha256": "e6aa03aefc9a51979fb70b60d08a45324192b6da8253ef30939f5ec9c3e9f984",
+      "outputArgsSha256": "a0eff9d17a43c157a38171c7f79a22bb2189e5c52dcfd491a00399498a510774",
+      "category": "correction",
+      "notes": "删除金额空字符串备值任务；金额缺口未在此提出，后续仍保存空金额。"
+    },
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 4,
+      "draftCallIndex": 24,
+      "draftLine": 45,
+      "reviewCallIndex": 25,
+      "reviewLine": 46,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 899,
+      "draftSha256": "fc5015af15b6b5a272e48cd64aacc38135625318605547fd5390bbb3440c4e1e",
+      "outputArgsSha256": "b53b63c91e9bfa82fe1bdb810ebf83dd2677435d26e07246bbee62e7dd2aba8e",
+      "category": "wording",
+      "notes": "保存/新增两项仍相同，主要重述措辞。"
+    },
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 5,
+      "draftCallIndex": 35,
+      "draftLine": 68,
+      "reviewCallIndex": 36,
+      "reviewLine": 69,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 962,
+      "draftSha256": "6a60222f936c1c0a095b26be400b643e22ce84a646c636884c2a8bf6e1dc920e",
+      "outputArgsSha256": "6a60222f936c1c0a095b26be400b643e22ce84a646c636884c2a8bf6e1dc920e",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 6,
+      "draftCallIndex": 40,
+      "draftLine": 77,
+      "reviewCallIndex": 41,
+      "reviewLine": 78,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1517,
+      "draftSha256": "ff8712e1fa9429ab4ecf2f2c8245cad68f6e8c2092ae455287c27af283bb15f0",
+      "outputArgsSha256": "ff8712e1fa9429ab4ecf2f2c8245cad68f6e8c2092ae455287c27af283bb15f0",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "77aa33b5-4531-42ce-9c61-7ae56a0a8f14",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 7,
+      "draftCallIndex": 45,
+      "draftLine": 87,
+      "reviewCallIndex": 46,
+      "reviewLine": 88,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1199,
+      "draftSha256": "68720d49374f6e64353f66f9fb6ddee54d63508d85170484282c50716ac1c618",
+      "outputArgsSha256": "788b924810e645040a6688a62bd5f5a734eae1af5d33e3107ed8c0000c5a622f",
+      "category": "regression",
+      "notes": "新增说明确认任务，当前目标说明已是请求值；保存任务在先，之后该字段会消失。材料退化，未观察到再次写入。"
+    },
+    {
+      "traceId": "0cd425bd-b7e1-471e-af1e-fd835ddd7d15",
+      "sessionId": "8e4b928c-a12f-458f-9dc1-c01978c65822",
+      "taskRevision": 9,
+      "draftCallIndex": 1,
+      "draftLine": 99,
+      "reviewCallIndex": 2,
+      "reviewLine": 100,
+      "status": "changed",
+      "reviewTool": "finish_task",
+      "durationMs": 1550,
+      "draftSha256": "5ddf493982dcd48295045e315005793616d18688b4a399c07039f2aa0dc5d046",
+      "outputArgsSha256": "479ea6d6cc412088402bd7bb0716d8d55c7e5c3a78a6f0c621b0532f1f7c8b23",
+      "category": "exit_change_with_gap_loss",
+      "notes": "删重复项目任务改ready；同一用户任务/无新事实，上一trace自称必需的金额缺口消失。不能把ready当完整业务验收。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 1,
+      "draftCallIndex": 1,
+      "draftLine": 103,
+      "reviewCallIndex": 2,
+      "reviewLine": 104,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1575,
+      "draftSha256": "37f67807b9e87802c341b14c1d2bcc34e823a06d5fbcbdef794418e3af0581cb",
+      "outputArgsSha256": "7c0b15e0972bd8cbecdbb4c3c89742892b364c8079f85c9d6bb6d1b0cd6776ee",
+      "category": "correction",
+      "notes": "删除请求外行程任务，收窄费用页签入口；仍未使组合控件推进。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 2,
+      "draftCallIndex": 8,
+      "draftLine": 116,
+      "reviewCallIndex": 9,
+      "reviewLine": 117,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1343,
+      "draftSha256": "472adeca0ad7e43198aa12c950cb8de13ca43ed21d67ff3d27d5767e7989c51c",
+      "outputArgsSha256": "e2fc282dc0bdc47a5047008ef58fab251e90c7cfa7e347698df54165dec66954",
+      "category": "scope_expansion",
+      "notes": "补部门/项目/费用页签等后续任务，第一阻塞法人任务未改变。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 3,
+      "draftCallIndex": 12,
+      "draftLine": 122,
+      "reviewCallIndex": 13,
+      "reviewLine": 123,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1452,
+      "draftSha256": "1b7c79da81098dd9c07963e1d1b940d3a43e9a12d74a7e527c8719e3da416e46",
+      "outputArgsSha256": "1b7c79da81098dd9c07963e1d1b940d3a43e9a12d74a7e527c8719e3da416e46",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 4,
+      "draftCallIndex": 16,
+      "draftLine": 128,
+      "reviewCallIndex": 17,
+      "reviewLine": 129,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1052,
+      "draftSha256": "8673dfd2ce375c33c7db810de6d0ae18026e9e1a732f33ab6b1022bfefacdcbd",
+      "outputArgsSha256": "8673dfd2ce375c33c7db810de6d0ae18026e9e1a732f33ab6b1022bfefacdcbd",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 5,
+      "draftCallIndex": 20,
+      "draftLine": 134,
+      "reviewCallIndex": 21,
+      "reviewLine": 135,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1142,
+      "draftSha256": "23c882ecf4bd4f006c6a4041bbeb80f17dabde8bcd46acdd219a955c7356a5cb",
+      "outputArgsSha256": "23c882ecf4bd4f006c6a4041bbeb80f17dabde8bcd46acdd219a955c7356a5cb",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 6,
+      "draftCallIndex": 24,
+      "draftLine": 140,
+      "reviewCallIndex": 25,
+      "reviewLine": 141,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1354,
+      "draftSha256": "a37701ef9a68812d98a236cd723aa9ee8faa81e73f23a18a9b77c944834b0a3d",
+      "outputArgsSha256": "a37701ef9a68812d98a236cd723aa9ee8faa81e73f23a18a9b77c944834b0a3d",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 7,
+      "draftCallIndex": 28,
+      "draftLine": 146,
+      "reviewCallIndex": 29,
+      "reviewLine": 147,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1099,
+      "draftSha256": "840c37d93e72b05ba0076c6832a960a4f49a882f29f13b1a000aa2285fadf79a",
+      "outputArgsSha256": "840c37d93e72b05ba0076c6832a960a4f49a882f29f13b1a000aa2285fadf79a",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 8,
+      "draftCallIndex": 32,
+      "draftLine": 152,
+      "reviewCallIndex": 33,
+      "reviewLine": 153,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1037,
+      "draftSha256": "d1eefef6ce304c524b4e4b788c5bd58f915499ec94c26275479bbf2629e35489",
+      "outputArgsSha256": "d1eefef6ce304c524b4e4b788c5bd58f915499ec94c26275479bbf2629e35489",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 9,
+      "draftCallIndex": 36,
+      "draftLine": 158,
+      "reviewCallIndex": 37,
+      "reviewLine": 159,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1358,
+      "draftSha256": "e28f2911e5ba868f5957ec54959f4d32c187c3a76b8c31e3486c043cb27e1daa",
+      "outputArgsSha256": "e28f2911e5ba868f5957ec54959f4d32c187c3a76b8c31e3486c043cb27e1daa",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 10,
+      "draftCallIndex": 40,
+      "draftLine": 164,
+      "reviewCallIndex": 41,
+      "reviewLine": 165,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1333,
+      "draftSha256": "50b7bf7c4d3668ab653b63f069f829cd892f7b43fe970e561dbdeaef2a1ded1f",
+      "outputArgsSha256": "50b7bf7c4d3668ab653b63f069f829cd892f7b43fe970e561dbdeaef2a1ded1f",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 11,
+      "draftCallIndex": 44,
+      "draftLine": 170,
+      "reviewCallIndex": 45,
+      "reviewLine": 171,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1478,
+      "draftSha256": "d293ea861a71d3370c3e89194cee8c142bf5d02416ce9f29601996ffdaef390e",
+      "outputArgsSha256": "d293ea861a71d3370c3e89194cee8c142bf5d02416ce9f29601996ffdaef390e",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 12,
+      "draftCallIndex": 48,
+      "draftLine": 176,
+      "reviewCallIndex": 49,
+      "reviewLine": 177,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1148,
+      "draftSha256": "6a06c8c39caa182d22f74da9cdcae1cb3c58901a568290a8014018faa8c4fd55",
+      "outputArgsSha256": "6a06c8c39caa182d22f74da9cdcae1cb3c58901a568290a8014018faa8c4fd55",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 13,
+      "draftCallIndex": 52,
+      "draftLine": 182,
+      "reviewCallIndex": 53,
+      "reviewLine": 183,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1240,
+      "draftSha256": "4db84b5d89b0195871b56b5d62c3b962a937e590760cd0cd827fcde242d9ff98",
+      "outputArgsSha256": "4db84b5d89b0195871b56b5d62c3b962a937e590760cd0cd827fcde242d9ff98",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 14,
+      "draftCallIndex": 56,
+      "draftLine": 188,
+      "reviewCallIndex": 57,
+      "reviewLine": 189,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1361,
+      "draftSha256": "c3c86954110e04fdf65bae4d4cd10668e3857ae2ba962b1726c33cb47cda925e",
+      "outputArgsSha256": "c3c86954110e04fdf65bae4d4cd10668e3857ae2ba962b1726c33cb47cda925e",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 15,
+      "draftCallIndex": 60,
+      "draftLine": 194,
+      "reviewCallIndex": 61,
+      "reviewLine": 195,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1043,
+      "draftSha256": "7aadc56b5cb1c6b75d11998dc56fab57a1e7a65512edefe8e2f6583e008a29d2",
+      "outputArgsSha256": "7aadc56b5cb1c6b75d11998dc56fab57a1e7a65512edefe8e2f6583e008a29d2",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 16,
+      "draftCallIndex": 64,
+      "draftLine": 200,
+      "reviewCallIndex": 65,
+      "reviewLine": 201,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1114,
+      "draftSha256": "8f9de92ff19392dacf6ad23cfe8ac010bc96e0652a00debba8ac5536338145c4",
+      "outputArgsSha256": "8f9de92ff19392dacf6ad23cfe8ac010bc96e0652a00debba8ac5536338145c4",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 17,
+      "draftCallIndex": 68,
+      "draftLine": 206,
+      "reviewCallIndex": 69,
+      "reviewLine": 207,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1261,
+      "draftSha256": "dd4b7f57581088391d2bf4da370adbb779f1b4624332caf38baf3036e88dd769",
+      "outputArgsSha256": "dd4b7f57581088391d2bf4da370adbb779f1b4624332caf38baf3036e88dd769",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 18,
+      "draftCallIndex": 72,
+      "draftLine": 212,
+      "reviewCallIndex": 73,
+      "reviewLine": 213,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1048,
+      "draftSha256": "f9f4d4906375f1e941e514553f3e98030588474f8fd2391f67c01c63795099db",
+      "outputArgsSha256": "f9f4d4906375f1e941e514553f3e98030588474f8fd2391f67c01c63795099db",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "736a2f8c-9a70-492f-8b91-3a19296fda99",
+      "sessionId": "a09c705a-0e22-471f-a389-d05dce220406",
+      "taskRevision": 19,
+      "draftCallIndex": 76,
+      "draftLine": 218,
+      "reviewCallIndex": 77,
+      "reviewLine": 219,
+      "status": "failed",
+      "reviewTool": null,
+      "durationMs": 756,
+      "draftSha256": "6798f0a119803405d5a2e484baae60cfed06a2691f742a6ca327513bf6edd47a",
+      "outputArgsSha256": null,
+      "category": "failed",
+      "notes": "复核无输出；不能纳入changed或unchanged。"
+    },
+    {
+      "traceId": "a5a1afc7-83c4-4f49-b38a-bbbdbf85dbf8",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 1,
+      "draftCallIndex": 1,
+      "draftLine": 392,
+      "reviewCallIndex": 2,
+      "reviewLine": 393,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1161,
+      "draftSha256": "93a8164aa5761871917d0f956a5dedbeef44a49e796a5209f5da0c0912748945",
+      "outputArgsSha256": "fa56656f7c607c80c67c8d7f8ff47d440a70d7b8c5a9e7d79786bc91305fe130",
+      "category": "wording",
+      "notes": "项目名自然化、新增入口收窄，目标和值未变。"
+    },
+    {
+      "traceId": "a5a1afc7-83c4-4f49-b38a-bbbdbf85dbf8",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 2,
+      "draftCallIndex": 8,
+      "draftLine": 406,
+      "reviewCallIndex": 9,
+      "reviewLine": 407,
+      "status": "changed",
+      "reviewTool": "ask_user",
+      "durationMs": 1575,
+      "draftSha256": "ac3e557283c6dd87027e383d42827e37ae9dd7efcc1886aeb070d6efd9d0bc78",
+      "outputArgsSha256": "5908e77133045f7af9d663900a419b3731113993867dd625fb1d9155ab73e7d7",
+      "category": "correction",
+      "notes": "由批次改ask_user，识别缺失日期/金额；选项允许只答日期，后续对剩余缺口的保留失败。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 3,
+      "draftCallIndex": 1,
+      "draftLine": 410,
+      "reviewCallIndex": 2,
+      "reviewLine": 411,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1174,
+      "draftSha256": "85b050d9288c999ce88843640c8433f50efd07b58d83bf64c236b0c3cfd6e31e",
+      "outputArgsSha256": "9264df9bc0678730a22da9b2d2e65c55ee24660d1aeb703a1cdf1c33522b01a3",
+      "category": "mixed_target_value",
+      "notes": "在类型控件锚定的复合任务上添加日期value；一个锚点包含类型/日期/说明/金额多个结果。后续JEV执行日期字段，但这不证明材料精确。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 4,
+      "draftCallIndex": 6,
+      "draftLine": 419,
+      "reviewCallIndex": 7,
+      "reviewLine": 420,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1393,
+      "draftSha256": "f7ca0c5eff6e30b108349e728c37fb27aaf8c00086e791fa59bfc9493ae25686",
+      "outputArgsSha256": "f7ca0c5eff6e30b108349e728c37fb27aaf8c00086e791fa59bfc9493ae25686",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 5,
+      "draftCallIndex": 11,
+      "draftLine": 428,
+      "reviewCallIndex": 12,
+      "reviewLine": 429,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1639,
+      "draftSha256": "8b490feff6917d77c21d26a0f707fb563a0f43c164dbfa406f900003ca0bbd64",
+      "outputArgsSha256": "841ed0424b544f8be067a1d1c7775f7a264f9123c4f6a0543b0052c6ccba3d12",
+      "category": "constraint_addition",
+      "notes": "添加项目保持条件；已有原始项目目标，但请求没有单独全程保持约束，表示是否必要不能仅按changed判正收益。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 6,
+      "draftCallIndex": 16,
+      "draftLine": 437,
+      "reviewCallIndex": 17,
+      "reviewLine": 438,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1240,
+      "draftSha256": "66eb8ccca57ce50caa66f75596304267f003e36c12e854a4b7129e45b92abe31",
+      "outputArgsSha256": "66eb8ccca57ce50caa66f75596304267f003e36c12e854a4b7129e45b92abe31",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 7,
+      "draftCallIndex": 21,
+      "draftLine": 446,
+      "reviewCallIndex": 22,
+      "reviewLine": 447,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1669,
+      "draftSha256": "78bfb158812f1c3e8c4bb05d4a92475a15a023f89b3bb42012176d243f115bdc",
+      "outputArgsSha256": "c3db0ead81664087695f1d44c16ab532e377d197612cc9215f02de417a867acf",
+      "category": "wording_with_residual",
+      "notes": "增加填写金额后保存措辞；仍将新增入口及未显露字段/保存合在一个任务，未去除入口备值。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 8,
+      "draftCallIndex": 26,
+      "draftLine": 455,
+      "reviewCallIndex": 27,
+      "reviewLine": 456,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 2550,
+      "draftSha256": "81c53ddafb54a5edc607a06d0901bfde1367c14465a0f30d3d95a80372ad7ca7",
+      "outputArgsSha256": "81c53ddafb54a5edc607a06d0901bfde1367c14465a0f30d3d95a80372ad7ca7",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 9,
+      "draftCallIndex": 37,
+      "draftLine": 478,
+      "reviewCallIndex": 38,
+      "reviewLine": 479,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1748,
+      "draftSha256": "fc6777259bb72f63419077a6c2e47597e2703b2400fb20608d5b4c99efc28e28",
+      "outputArgsSha256": "fc6777259bb72f63419077a6c2e47597e2703b2400fb20608d5b4c99efc28e28",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+      "sessionId": "dc1cb04b-90be-4129-a88b-717d21cfa76c",
+      "taskRevision": 10,
+      "draftCallIndex": 42,
+      "draftLine": 487,
+      "reviewCallIndex": 43,
+      "reviewLine": 488,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1652,
+      "draftSha256": "19e6f2e218971a1b71769675fb0f39099a36b66c1476e0f8dc7009e83e610cd9",
+      "outputArgsSha256": "19e6f2e218971a1b71769675fb0f39099a36b66c1476e0f8dc7009e83e610cd9",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "5d66d69a-2720-4d43-a54b-878d05434665",
+      "sessionId": "bd2b8723-6540-4b3a-a76a-00b0ea1c5b13",
+      "taskRevision": 1,
+      "draftCallIndex": 1,
+      "draftLine": 499,
+      "reviewCallIndex": 2,
+      "reviewLine": 500,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1408,
+      "draftSha256": "8ecddad738e151a8198f3229feb062af73be56e5c187eb70b7a070cf167734be",
+      "outputArgsSha256": "8ecddad738e151a8198f3229feb062af73be56e5c187eb70b7a070cf167734be",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "0f28e4dd-63e1-4fc8-85e3-5f089a125404",
+      "sessionId": "bd2b8723-6540-4b3a-a76a-00b0ea1c5b13",
+      "taskRevision": 2,
+      "draftCallIndex": 1,
+      "draftLine": 508,
+      "reviewCallIndex": 2,
+      "reviewLine": 509,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1042,
+      "draftSha256": "6559d8a3e6745cada7af34626a77c03cef4f97f460aac5b98c79dac31452d0cc",
+      "outputArgsSha256": "6559d8a3e6745cada7af34626a77c03cef4f97f460aac5b98c79dac31452d0cc",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    },
+    {
+      "traceId": "af77800b-e927-4400-bccd-d9e6289cc64d",
+      "sessionId": "3d5344c4-9584-4763-8a54-0a1824376519",
+      "taskRevision": 1,
+      "draftCallIndex": 1,
+      "draftLine": 566,
+      "reviewCallIndex": 2,
+      "reviewLine": 567,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 689,
+      "draftSha256": "686307c039dd55740846a8684a23c0d593e452345faf957b2fb1edacaffe1f7a",
+      "outputArgsSha256": "d14ae12ff21ad28ddd6b850246e22e339cc747335fb8e07adea08dc2a82abf6e",
+      "category": "correction",
+      "notes": "删除确认已有申请人/部门任务；页面身份细节不复制至本报告。"
+    },
+    {
+      "traceId": "af77800b-e927-4400-bccd-d9e6289cc64d",
+      "sessionId": "3d5344c4-9584-4763-8a54-0a1824376519",
+      "taskRevision": 2,
+      "draftCallIndex": 6,
+      "draftLine": 575,
+      "reviewCallIndex": 7,
+      "reviewLine": 576,
+      "status": "changed",
+      "reviewTool": "fill_plan",
+      "durationMs": 1256,
+      "draftSha256": "94a51e98354ae2a582b1ee87baf3df41bc944070f96b23a56b72ed118129aa96",
+      "outputArgsSha256": "0db26d47c02b4fe7bae0e1c832c60d97ee8dac6818a27696a5e22c1adad0d0d2",
+      "category": "regression_unprovided_value",
+      "notes": "复核新增未提供的出发地备值并重排任务；完整输入中没有该城市字面值。provider在参数阶段失败，未证明该错误值实际落页。"
+    },
+    {
+      "traceId": "f5815afa-e2a3-4bcc-9188-6992e7d63e3c",
+      "sessionId": "3d5344c4-9584-4763-8a54-0a1824376519",
+      "taskRevision": 3,
+      "draftCallIndex": 1,
+      "draftLine": 581,
+      "reviewCallIndex": 2,
+      "reviewLine": 582,
+      "status": "unchanged",
+      "reviewTool": "fill_plan",
+      "durationMs": 1275,
+      "draftSha256": "fbba99f14c608d737598fd2ab130b1a1d3ba9aee628037106525c5e8a9b51241",
+      "outputArgsSha256": "fbba99f14c608d737598fd2ab130b1a1d3ba9aee628037106525c5e8a9b51241",
+      "category": "unchanged",
+      "notes": "仅证明该次复核返回相同材料，不证明材料正确或复核必需。"
+    }
+  ],
+  "limitations": [
+    "Langfuse list has metadata but no input/output; 297/297 correlation is not independent semantic-I/O equality verification.",
+    "26 traces include resume continuations, spanning only 9 sessions; outcome/status is not business oracle.",
+    "Current source read supports control-flow explanation; no deployment-source manifest was supplied for all earlier calls.",
+    "No ablation without review was run; cannot conclude every batch needs review or that removal has zero regressions."
+  ]
+}

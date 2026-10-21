@@ -1,0 +1,56 @@
+--- frozen-v3/src/server/agent.ts
++++ service-fault/src/server/agent.ts
+@@ -1748,9 +1748,10 @@
+     const calls = new Map<string, { startedAt: Date; callIndex: number; input: unknown; inputBytes: number; details: { localPlanPhase: string } }>()
+     const providerFailures = new Map<string, JevProviderError>()
+     const recoveredObstacles = new Set<string>()
++    const serviceFailureCodes = ['PROVIDER_TIMEOUT', 'PROVIDER_UNAVAILABLE', 'PROVIDER_RATE_LIMITED']
+     const progress = () => JSON.stringify({ page: localPageFactsFingerprint(snapshot()),
+       successfulExecutions: state.execution.filter(entry => entry.result.status === 'succeeded').length })
+-    let dispatchCall: { key: string; stage: string } | undefined
++    let dispatchCall: { key: string; stage: string; serviceKey: string } | undefined
+     const recordPlan = (id: string, result?: LLMResult) => {
+       const call = calls.get(id)
+       if (!call) return
+@@ -1777,9 +1778,12 @@
+       const scoreProvider = this.options.jevEvaluateScore ?? (this.options.jevEvaluate ? undefined : provider as JevPrimitiveEvaluator)
+       const evaluate = async (request: JevPrimitiveRequest, evaluator: JevPrimitiveEvaluator, stage?: LocalDispatchMetadata): Promise<JevResponse> => {
+         signal.throwIfAborted()
+-        dispatchCall = { key: JSON.stringify({ progress: progress(), request }), stage: stage?.decisionStage ?? 'tool_route' }
++        const currentProgress = progress(), decisionStage = stage?.decisionStage ?? 'tool_route'
++        const call = dispatchCall = { key: JSON.stringify({ progress: currentProgress, request }), stage: decisionStage,
++          serviceKey: JSON.stringify({ progress: currentProgress, stage: decisionStage,
++            model: context.runOptions.jevModel ?? process.env.JEV_MODEL ?? 'jev-1.13.0' }) }
+         const previousFailure = providerFailures.get(dispatchCall.key)
+-        if (previousFailure && !['PROVIDER_TIMEOUT', 'PROVIDER_UNAVAILABLE', 'PROVIDER_RATE_LIMITED'].includes(previousFailure.reasonCode)) throw previousFailure
++        if (previousFailure && !serviceFailureCodes.includes(previousFailure.reasonCode)) throw previousFailure
+         const startedAt = new Date(), callIndex = observer.nextCall()
+         metrics.jevCalls++; metrics.engine = 'jev'
+         this.activity(context, `JEV 正在处理 ${stage?.decisionStage ?? '局部决策'}`)
+@@ -1789,6 +1793,8 @@
+             ...(stage?.propositionId ? { capacityRecovery: true, propositionId: stage.propositionId } : {}) } }
+         try {
+           const response = await evaluator(request, signal)
++          for (const reason of serviceFailureCodes) recoveredObstacles.delete(JSON.stringify({ service: call.serviceKey, reason }))
++          providerFailures.delete(call.key)
+           observer.record({ ...base, model: response.model, endedAt: new Date().toISOString(), durationMs: Date.now() - startedAt.getTime(),
+             outputBytes: bytesFor(response), output: observer.observationIO({ answers: response.answers, application: 'pending_validation' }),
+             inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens, totalTokens: response.usage.input_tokens + response.usage.output_tokens })
+@@ -1847,13 +1853,14 @@
+         } catch (error) {
+           if (context.terminal || signal.aborted) return
+           if (!(error instanceof JevProviderError) || !dispatchCall) throw error
+-          const key = dispatchCall.key
++          const key = serviceFailureCodes.includes(error.reasonCode)
++            ? JSON.stringify({ service: dispatchCall.serviceKey, reason: error.reasonCode }) : dispatchCall.key
+           if (recoveredObstacles.has(key)) {
+-            this.waitForUser(context, `JEV 同一请求在重新规划后仍无法继续：${error.reasonCode}；已保留当前进度，请稍后继续或修改任务`)
++            this.waitForUser(context, `JEV 在相同页面进度下重新规划后仍无法继续：${error.reasonCode}；已保留当前进度，请稍后继续或修改任务`)
+             return
+           }
+           recoveredObstacles.add(key)
+-          providerFailures.set(key, error)
++          providerFailures.set(dispatchCall.key, error)
+           state.previousBatch = batch; state.batch = undefined; state.recentResult = undefined
+           state.dispatchFeedback = { taskId: task.id, reason: error.reasonCode, stage: dispatchCall.stage,
+             executed: state.execution.some(entry => entry.factsVersion === state.factsVersion), providerDetails: error.details }

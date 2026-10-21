@@ -1,0 +1,86 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ✓ tests/jev-local-primitives.test.ts (17 tests) 5ms
+ ❯ tests/jev-local-dispatch.test.ts (24 tests | 3 failed) 14ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   × runs independent Noul result propositions only after verification is selected 3ms
+     → Invalid Jev answer keys
+   ✓ does not execute the highest scored candidate and preserves current target mapping 1ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ does not continue into parameters on a low-confidence route 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+   ✓ preserves portal option ownership when identical labels belong to different controls 0ms
+   ✓ rejects late compare_candidates answers after facts change 0ms
+   ✓ rejects late verify_result answers after facts change 0ms
+   ✓ reports missing compare_candidates configuration without faking a primitive call 0ms
+   ✓ reports missing verify_result configuration without faking a primitive call 0ms
+   × keeps observed values outside the anchor region when checking cross-object constraints 0ms
+     → Invalid Jev answer keys
+   ✓ provides actual static readback to the router after a tool result 0ms
+   ✓ resolves a rotating execution handle through the SDK instance, without label matching 0ms
+   ✓ does not rebind a recreated same-label control through an old handle or row 0ms
+   ✓ projects an unambiguous native selected label without treating a combobox query as selection 0ms
+   ✓ distinguishes existing static results before any tool has run 0ms
+   × distinguishes preservation histories with identical current fields and text 0ms
+     → Invalid Jev answer keys
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > runs independent Noul result propositions only after verification is selected
+Error: Invalid Jev answer keys
+ ❯ validateJevResponse src/server/jev-client.ts:64:15
+     62|     const result = parsed.data;
+     63|     if (!sameKeys(request.questions, result.answers))
+     64|         throw new Error('Invalid Jev answer keys');
+       |               ^
+     65|     for (const [key, question] of Object.entries(request.questions)) {
+     66|         const answer = result.answers[key]!;
+ ❯ evaluate src/server/jev-local-dispatch.ts:101:20
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:145:22
+ ❯ tests/jev-local-dispatch.test.ts:63:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > keeps observed values outside the anchor region when checking cross-object constraints
+Error: Invalid Jev answer keys
+ ❯ validateJevResponse src/server/jev-client.ts:64:15
+     62|     const result = parsed.data;
+     63|     if (!sameKeys(request.questions, result.answers))
+     64|         throw new Error('Invalid Jev answer keys');
+       |               ^
+     65|     for (const [key, question] of Object.entries(request.questions)) {
+     66|         const answer = result.answers[key]!;
+ ❯ evaluate src/server/jev-local-dispatch.ts:101:20
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:145:22
+ ❯ tests/jev-local-dispatch.test.ts:171:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > distinguishes preservation histories with identical current fields and text
+Error: Invalid Jev answer keys
+ ❯ validateJevResponse src/server/jev-client.ts:64:15
+     62|     const result = parsed.data;
+     63|     if (!sameKeys(request.questions, result.answers))
+     64|         throw new Error('Invalid Jev answer keys');
+       |               ^
+     65|     for (const [key, question] of Object.entries(request.questions)) {
+     66|         const answer = result.answers[key]!;
+ ❯ evaluate src/server/jev-local-dispatch.ts:101:20
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:145:22
+ ❯ tests/jev-local-dispatch.test.ts:256:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 38 passed (41)
+   Start at  19:52:02
+   Duration  575ms (transform 73ms, setup 0ms, collect 386ms, tests 20ms, environment 0ms, prepare 65ms)
+

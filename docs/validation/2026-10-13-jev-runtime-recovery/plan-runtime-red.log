@@ -1,0 +1,990 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-plan.test.ts (57 tests | 14 failed) 23ms
+   ✓ current-observation local task contract > preserves a current same-origin iframe handle for task and question anchors 2ms
+   ✓ current-observation local task contract > binds each exact value to its own observed anchor with host-owned identity 0ms
+   ✓ current-observation local task contract > accepts an observed structural anchor with no value without guessing one from intent 0ms
+   ✓ current-observation local task contract > rejects unknown target before any execution 0ms
+   ✓ current-observation local task contract > rejects empty intent before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned version before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned identity before any execution 0ms
+   ✓ current-observation local task contract > rejects empty batch before any execution 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > does not normalize the literal value or silently accept the old reference graph 0ms
+   × local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch 4ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ local PLAN invocation and repair boundary > does not accept a late planner response after a user amendment 1ms
+   ✓ local PLAN invocation and repair boundary > returns repeat-invalid output as a typed failure without infinite repair or dropping tasks 1ms
+   ✓ local PLAN invocation and repair boundary > does not treat provider failure as an invalid plan or call content repair 0ms
+   × local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ does not issue repair against stale facts even when the old model response is malformed 0ms
+   ✓ rejects ambiguous observed IDs rather than choosing the first field 0ms
+   ✓ dedicated PLAN control exits > distinguishes opposite static result evidence even when the interactive controls are identical 0ms
+   ✓ dedicated PLAN control exits > keeps an observed control label when no accessible name was returned 0ms
+   ✓ dedicated PLAN control exits > retains loading and validation evidence needed to avoid false global completion 0ms
+   ✓ dedicated PLAN control exits > accepts a real question using host identity and a current target handle 0ms
+   ✓ dedicated PLAN control exits > returns a fresh global review exit without pretending an empty batch is completion 0ms
+   ✓ dedicated PLAN control exits > does not accept a stale completion or repair it against an older request 0ms
+   × dedicated PLAN control exits > repairs an unanswerable question and preserves the original requirement 1ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ does not forward caller completion claims as observed facts 0ms
+   ✓ presents receipt success separately from actual readback and the previous values 0ms
+   ✓ marks execution under old facts/documents as historical and omits unlinked action evidence 0ms
+   ✓ does not combine an unrelated wrong-document receipt with a valid current readback 0ms
+   ✓ does not combine an unrelated future-receipt receipt with a valid current readback 0ms
+   ✓ does not combine an unrelated before-action receipt with a valid current readback 0ms
+   ✓ omits readback whose observation is before-action 0ms
+   ✓ omits readback whose observation is after-current 0ms
+   ✓ retains a navigation history across documents without treating old user facts as current 0ms
+   ✓ renders completion status without forwarding invented action history 0ms
+   × accepts a valid first PLAN decision without a second semantic-review request 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ rejects facts changed during repair instead of dispatching the earlier invalid draft 0ms
+   × never falls back to an invalid draft when the single repair remains invalid 0ms
+     → Cannot read properties of undefined (reading 'localPlanPhase')
+   ✓ accepts a first-pass global completion when the requested state is already present 0ms
+   ✓ carries typed Dispatch uncertainty into replanning without a completion assertion 0ms
+   × bounds structural repair to two model calls with the same original facts 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ honors cancellation received during repair and never returns the prepared draft 0ms
+   ✓ offers observation while an asynchronous page effect is pending without ending for user help 0ms
+   ✓ waits through handle churn and returns changed page facts without deciding completion 1ms
+   ✓ cancels unchanged-page waiting under the original task signal 0ms
+   ✓ requests explicit constraint arrays from the model while retaining legacy batch parsing 0ms
+   ✓ cancels while the observation provider is still pending even if it ignores the signal 0ms
+   × does not inject execution-effect correction instructions into initial planning or invalid history 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   × provides effect correction instructions through planning and repair when valid execution exists 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   × uses effect-aware tool contracts only for valid execution, without mutating initial tools 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   × repairs observed technical references in semantic text before accepting a batch 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   × retains a user-provided literal that happens to equal an observed ID 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   × does not match ID substrings or ordinary observed labels as technical references 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   × repairs transient IDs adjacent to Chinese semantic text 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   × does not exempt a technical ID because the user supplied a different prefixed literal 0ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ retains an unknown historical attempt without inventing a post-action observation 0ms
+   ✓ preserves a real receipt readback while exposing that its observation crossed an intervention 0ms
+{"at":"2026-10-13T02:49:12.286Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.292Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.302Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.302Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.306Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.307Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.309Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.311Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.311Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.312Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.313Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.314Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.315Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.316Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.316Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.317Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.317Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.318Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.319Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.319Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.320Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.320Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.321Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.322Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.322Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.323Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.323Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.324Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.324Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.324Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.326Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.326Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.329Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.329Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.330Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.330Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.331Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.331Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.332Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.332Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.333Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.333Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.334Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.334Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.334Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.386Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.386Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:12.387Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:12.388Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.389Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.390Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.392Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.393Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.394Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.395Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.395Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.396Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.396Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.397Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.397Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.398Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.398Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.399Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.399Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.400Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.401Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.401Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.402Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.402Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.402Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.403Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.403Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.403Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:13.404Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:13.404Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:18.406Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:18.406Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:18.407Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:18.408Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:18.409Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.410Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.411Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.412Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.412Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.416Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.416Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.417Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.417Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.418Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.418Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.419Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.420Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.421Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.421Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.422Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.422Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.423Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.423Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.424Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.424Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.425Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.425Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.426Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.426Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.427Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.428Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.428Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.429Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.429Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.430Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.431Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.432Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.433Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.433Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.434Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.434Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.435Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.436Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.436Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.437Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.438Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.439Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.439Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.440Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.441Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.442Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.442Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.443Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.445Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-13T02:49:19.447Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-13T02:49:19.447Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+ ❯ tests/jev-local-runtime.test.ts (47 tests | 38 failed) 7164ms
+   × daily JEV uses local PLAN, route, arguments and result check, then fresh global endpoint review 17ms
+     → PLAN 正在准备当前局部任务并复核用户要求
+PLAN 正在准备当前局部任务并复核用户要求
+当前页面已满足本次任务要求。: expected '' to be 'Alice' // Object.is equality
+   × unknown execution receipts are freshly observed and retained before final review 5ms
+     → expected [] to have a length of 1 but got +0
+   × PLAN question answers invalidate the old batch and resume through local PLAN 4ms
+     → PLAN 正在准备当前局部任务并复核用户要求
+Which name?
+PLAN 正在准备当前局部任务并复核用户要求
+PLAN 正在准备当前局部任务并复核用户要求
+当前页面已满足本次任务要求。: expected '' to be 'Alice' // Object.is equality
+   × native provider errors park progress without ordinary Agent fallback or another PLAN 1ms
+     → expected false to be true // Object.is equality
+   ✓ observer names local route, arguments and outcome generations distinctly 0ms
+   × an amended task cancels an in-flight route and only the replacement batch can execute 3ms
+     → expected [] to have a length of 1 but got +0
+   ✓ a stale answer cannot revive an answered local question 1ms
+   × the real local entry honors the independent Gate switch (false) 2ms
+     → expected [] to have a length of 1 but got +0
+   × the real local entry honors the independent Gate switch (true) 1ms
+     → expected [] to have a length of 1 but got +0
+   × one-action approval retains the actual authorized execution before the loop resumes (SDK=false) 1ms
+     → expected [] to have a length of 1 but got +0
+   × one-action approval retains the actual authorized execution before the loop resumes (SDK=true) 1ms
+     → expected [] to have a length of 1 but got +0
+   × rejecting an authorization returns to PLAN with rejection facts and sends no action 1ms
+     → Cannot read properties of undefined (reading 'questionId')
+   ✓ PLAN can await pending page evidence without executing again or asking the user 1ms
+   ✓ a cancelled route cannot send a late decision to the SDK 1ms
+   ✓ a late Gate response after suspension cannot even display an obsolete approval 3ms
+   × an answer for another question cannot consume a pending local authorization 1ms
+     → expected false to be true // Object.is equality
+   × an authorized action with unknown receipt is observed without replay (SDK=false) 1ms
+     → Cannot read properties of undefined (reading 'questionId')
+   × an authorized action with unknown receipt is observed without replay (SDK=true) 1ms
+     → Cannot read properties of undefined (reading 'questionId')
+   × a provider failure after a dispatched action keeps history for a fresh PLAN on explicit retry 1ms
+     → expected '' to be 'Alice' // Object.is equality
+   × an unknown result returns to the same PLAN with fresh observation instead of assuming completion 1ms
+     → expected [] to have a length of 1 but got +0
+   ✓ pausing a pending PLAN observation stops polling and never marks completion 52ms
+   × technical observation failure parks and retains an unknown execution until resume readback 2ms
+     → expected false to be true // Object.is equality
+   × takeover during a dispatched action preserves an unknown receipt under its original facts version 1002ms
+     → expected [] to have a length of 1 but got +0
+   × multiple local batches reach an explicitly requested save endpoint only after asynchronous save readback 6ms
+     → expected [ 'click' ] to deeply equal [ 'input', 'click' ]
+   × candidate scores have their own generation and inform a later route without executing directly 1ms
+     → expected [] to have a length of 1 but got +0
+   × the result wire describes the actual Gate-rebound action and its fresh pre-execution facts 1ms
+     → Cannot read properties of undefined (reading 'target')
+   × observe_local supplies its no-mutation receipt to the next route 1ms
+     → Cannot read properties of undefined (reading 'state')
+   × a next_task starts with current before facts and a reset observation scope 1ms
+     → Cannot read properties of undefined (reading 'state')
+   × a new_batch starts with current before facts and a reset observation scope 2ms
+     → PLAN 正在准备当前局部任务并复核用户要求
+PLAN 正在准备当前局部任务并复核用户要求
+JEV 正在处理 tool_route
+JEV 正在处理 tool_route
+JEV 暂时无法继续，已保留当前进度：expected true to be false // Object.is equality: expected undefined to be 'ready_for_submit' // Object.is equality
+   × an SDK authorization interrupted by an amendment retains the authorization dispatch facts version 1ms
+     → Cannot read properties of undefined (reading 'questionId')
+   × Gate-only approval interrupted during fresh_observation cannot overwrite an amended run 1ms
+     → expected undefined to be true // Object.is equality
+   × Gate-only approval interrupted during execution_receipt cannot overwrite an amended run 1ms
+     → expected undefined to be true // Object.is equality
+   × a valid SDK authorization question raised after Gate approval remains attached to the active recovery 1ms
+     → Cannot read properties of undefined (reading 'questionId')
+   × manual handoff reaches resumed PLAN as distinct user facts alongside fresh page and historical execution 5002ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   ✓ an empty handoff does not manufacture a new user facts version 2ms
+   × a in_flight_takeover cannot attribute later user changes to an earlier unknown action 1002ms
+     → expected [] to have a length of 1 but got +0
+   × a unknown_then_takeover cannot attribute later user changes to an earlier unknown action 2ms
+     → expected [] to have a length of 1 but got +0
+   × a amendment cannot attribute later user changes to an earlier unknown action 4ms
+     → Session must be waiting_user before resume
+   × routes a result-provider failure through fresh PLAN without replaying the executed action 2ms
+     → expected [] to have a length of 1 but got +0
+   × recovers one transient PROVIDER_UNAVAILABLE through PLAN and a bounded retry 1ms
+     → expected [] to have a length of 1 but got +0
+   × recovers one transient PROVIDER_TIMEOUT through PLAN and a bounded retry 1ms
+     → expected [] to have a length of 1 but got +0
+   × recovers one transient PROVIDER_RATE_LIMITED through PLAN and a bounded retry 1ms
+     → expected [] to have a length of 1 but got +0
+   × bounds persistent PROVIDER_UNAVAILABLE after one PLAN recovery 1ms
+     → expected 1 to be 2 // Object.is equality
+   ✓ bounds persistent PROVIDER_INPUT_TOO_LARGE after one PLAN recovery 1ms
+   ✓ bounds persistent PROVIDER_CONFIGURATION after one PLAN recovery 1ms
+   × bounds repeated semantic return_plan under unchanged facts after one replanning round 23ms
+     → expected 30 to be 2 // Object.is equality
+   × a provider error arriving after takeover cannot start recovery PLAN 2ms
+     → expected [ [ { …(12) } ], [ { …(12) } ] ] to have a length of 1 but got 2
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 52 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ planLocalTasks src/server/jev-local-plan.ts:139:18
+ ❯ tests/jev-local-plan.test.ts:74:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ planLocalTasks src/server/jev-local-plan.ts:139:18
+ ❯ tests/jev-local-plan.test.ts:102:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > dedicated PLAN control exits > repairs an unanswerable question and preserves the original requirement
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:171:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > accepts a valid first PLAN decision without a second semantic-review request
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:254:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > never falls back to an invalid draft when the single repair remains invalid
+TypeError: Cannot read properties of undefined (reading 'localPlanPhase')
+ ❯ tests/jev-local-plan.test.ts:276:46
+    274|   expect(repair.invalidDraft.tasks[0].value).toBe('007')
+    275|   expect(repair.validationIssues[0].code).toBe('UNKNOWN_TARGET')
+    276|   expect(p.invoke.mock.calls[1]![1].metadata.localPlanPhase).toBe('rep…
+       |                                              ^
+    277| })
+    278| it('accepts a first-pass global completion when the requested state is…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > bounds structural repair to two model calls with the same original facts
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:299:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > does not inject execution-effect correction instructions into initial planning or invalid history
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ run tests/jev-local-plan.test.ts:361:5
+ ❯ tests/jev-local-plan.test.ts:364:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > provides effect correction instructions through planning and repair when valid execution exists
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:377:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > uses effect-aware tool contracts only for valid execution, without mutating initial tools
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ run tests/jev-local-plan.test.ts:389:5
+ ❯ tests/jev-local-plan.test.ts:393:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > repairs observed technical references in semantic text before accepting a batch
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:410:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > retains a user-provided literal that happens to equal an observed ID
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:421:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > does not match ID substrings or ordinary observed labels as technical references
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:431:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > repairs transient IDs adjacent to Chinese semantic text
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:440:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/52]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > does not exempt a technical ID because the user supplied a different prefixed literal
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:190:22
+
+ ❯ tests/jev-local-plan.test.ts:448:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > daily JEV uses local PLAN, route, arguments and result check, then fresh global endpoint review
+AssertionError: PLAN 正在准备当前局部任务并复核用户要求
+PLAN 正在准备当前局部任务并复核用户要求
+当前页面已满足本次任务要求。: expected '' to be 'Alice' // Object.is equality
+
+- Expected
++ Received
+
+- Alice
+
+ ❯ tests/jev-local-runtime.test.ts:59:42
+     57|   const h = harness([[batch()], [finish]])
+     58|   await h.run()
+     59|   expect(h.value, h.activity.join('\n')).toBe('Alice')
+       |                                          ^
+     60|   expect(h.actions).toHaveLength(1)
+     61|   expect(h.observes).toBeGreaterThanOrEqual(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > unknown execution receipts are freshly observed and retained before final review
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:69:21
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > PLAN question answers invalidate the old batch and resume through local PLAN
+AssertionError: PLAN 正在准备当前局部任务并复核用户要求
+Which name?
+PLAN 正在准备当前局部任务并复核用户要求
+PLAN 正在准备当前局部任务并复核用户要求
+当前页面已满足本次任务要求。: expected '' to be 'Alice' // Object.is equality
+
+- Expected
++ Received
+
+- Alice
+
+ ❯ tests/jev-local-runtime.test.ts:79:42
+     77|   expect(h.questions).toHaveLength(1)
+     78|   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { quest…
+     79|   expect(h.value, h.activity.join('\n')).toBe('Alice')
+       |                                          ^
+     80|   expect(h.task.context.outcome).toBe('ready_for_submit')
+     81|   expect((h.task.context as any).localJevState.factsVersion).toBe(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > native provider errors park progress without ordinary Agent fallback or another PLAN
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/jev-local-runtime.test.ts:86:41
+     84|   const h = harness([[batch()], [finish]], { evaluate: async () => { t…
+     85|   await h.run()
+     86|   expect(h.task.context.waitingForUser).toBe(true)
+       |                                         ^
+     87|   expect(h.actions).toHaveLength(0)
+     88|   expect(h.task.context.outcome).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > an amended task cancels an in-flight route and only the replacement batch can execute
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:113:21
+    111|   release()
+    112|   await Promise.all([original, resume])
+    113|   expect(h.actions).toHaveLength(1)
+       |                     ^
+    114|   expect(h.value).toBe('Bob')
+    115|   expect(h.task.context.outcome).toBe('ready_for_submit')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > the real local entry honors the independent Gate switch (false)
+ FAIL  tests/jev-local-runtime.test.ts > the real local entry honors the independent Gate switch (true)
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:138:21
+    136|   const h = harness([[batch()], [finish]], { evaluate, gateEnabled })
+    137|   await h.run()
+    138|   expect(h.actions).toHaveLength(1)
+       |                     ^
+    139|   expect(evaluate.mock.calls.some(([r]) => r.questions.risk_judgment))…
+    140| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > one-action approval retains the actual authorized execution before the loop resumes (SDK=false)
+ FAIL  tests/jev-local-runtime.test.ts > one-action approval retains the actual authorized execution before the loop resumes (SDK=true)
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:154:23
+    152|   await h.run()
+    153|   expect(h.actions).toHaveLength(0)
+    154|   expect(h.questions).toHaveLength(1)
+       |                       ^
+    155|   expect(h.questions[0]!.purpose).toBe('action_authorization')
+    156|   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { quest…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > rejecting an authorization returns to PLAN with rejection facts and sends no action
+TypeError: Cannot read properties of undefined (reading 'questionId')
+ ❯ tests/jev-local-runtime.test.ts:168:94
+    166|   const h = harness([[batch()], [{ ...finish, args: { kind: 'waiting_u…
+    167|   await h.run()
+    168|   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { quest…
+       |                                                                                              ^
+    169|   expect(h.actions).toHaveLength(0)
+    170|   expect(h.task.context.localJevState!.userFacts).toMatchObject({ auth…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > an answer for another question cannot consume a pending local authorization
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/jev-local-runtime.test.ts:217:41
+    215|   expect(h.task.context.pendingAuthorization).toEqual(pending)
+    216|   expect(h.actions).toHaveLength(0)
+    217|   expect(h.task.context.waitingForUser).toBe(true)
+       |                                         ^
+    218| })
+    219| it.each([false, true])('an authorized action with unknown receipt is o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > an authorized action with unknown receipt is observed without replay (SDK=false)
+ FAIL  tests/jev-local-runtime.test.ts > an authorized action with unknown receipt is observed without replay (SDK=true)
+TypeError: Cannot read properties of undefined (reading 'questionId')
+ ❯ tests/jev-local-runtime.test.ts:222:94
+    220|   const h = harness([[batch()], [finish]], { evaluate: riskyEvaluator,…
+    221|   await h.run()
+    222|   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { quest…
+       |                                                                                              ^
+    223|   expect(h.actions).toHaveLength(1)
+    224|   expect(h.task.context.outcome).toBe('ready_for_submit')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a provider failure after a dispatched action keeps history for a fresh PLAN on explicit retry
+AssertionError: expected '' to be 'Alice' // Object.is equality
+
+- Expected
++ Received
+
+- Alice
+
+ ❯ tests/jev-local-runtime.test.ts:234:19
+    232|   } })
+    233|   await h.run()
+    234|   expect(h.value).toBe('Alice')
+       |                   ^
+    235|   expect(h.task.context.waitingForUser).toBe(true)
+    236|   expect(h.task.context.localJevState!.execution).toHaveLength(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > an unknown result returns to the same PLAN with fresh observation instead of assuming completion
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:251:21
+    249|   } })
+    250|   await h.run()
+    251|   expect(h.actions).toHaveLength(1)
+       |                     ^
+    252|   expect(h.observes).toBe(2)
+    253|   expect(h.task.context.waitingForUser).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > technical observation failure parks and retains an unknown execution until resume readback
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/jev-local-runtime.test.ts:270:41
+    268|   const h = harness([[batch()], [finish]], { uncertain: true, failObse…
+    269|   await h.run()
+    270|   expect(h.task.context.waitingForUser).toBe(true)
+       |                                         ^
+    271|   expect(h.task.context.outcome).toBeUndefined()
+    272|   await h.core.resumeRuntimeTask(h.task, h.channel)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > takeover during a dispatched action preserves an unknown receipt under its original facts version
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:280:44
+    278|   const h = harness([[batch()], [finish]], { holdReceipt: true })
+    279|   const run = h.run()
+    280|   await vi.waitFor(() => expect(h.actions).toHaveLength(1))
+       |                                            ^
+    281|   h.core.takeoverRuntimeTask(h.task, 1, h.channel)
+    282|   const resume = h.core.resumeRuntimeTask(h.task, h.channel, undefined…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > multiple local batches reach an explicitly requested save endpoint only after asynchronous save readback
+AssertionError: expected [ 'click' ] to deeply equal [ 'input', 'click' ]
+
+- Expected
++ Received
+
+  [
+-   "input",
+    "click",
+  ]
+
+ ❯ tests/jev-local-runtime.test.ts:305:38
+    303|   })
+    304|   await h.run()
+    305|   expect(h.actions.map(a => a.type)).toEqual(['input', 'click'])
+       |                                      ^
+    306|   expect(h.saved).toBe(true)
+    307|   expect(h.task.context.outcome, h.activity.join('\n')).toBe('ready_fo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > candidate scores have their own generation and inform a later route without executing directly
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:328:21
+    326|   } })
+    327|   await h.run()
+    328|   expect(h.actions).toHaveLength(1)
+       |                     ^
+    329|   expect(h.task.context.outcome).toBe('ready_for_submit')
+    330|   const score = records.mock.calls.find(([r]) => r.purpose === 'jev_ca…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > the result wire describes the actual Gate-rebound action and its fresh pre-execution facts
+TypeError: Cannot read properties of undefined (reading 'target')
+ ❯ tests/jev-local-runtime.test.ts:347:24
+    345|   await h.run()
+    346|   expect(h.task.context.outcome, h.activity.join('\n')).toBe('ready_fo…
+    347|   expect(h.actions[0]!.target!.elementId).toBe('field-name-2')
+       |                        ^
+    348|   const resultState = requests.find(r => r.questions.satisfied)!.state…
+    349|   expect(resultState.recentResult).toEqual({ tool: 'execute_action', o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > observe_local supplies its no-mutation receipt to the next route
+TypeError: Cannot read properties of undefined (reading 'state')
+ ❯ tests/jev-local-runtime.test.ts:367:56
+    365|   } })
+    366|   await h.run()
+    367|   const next = requests.filter(r => r.questions.tool)[1]!.state as Rec…
+       |                                                        ^
+    368|   expect(next.recentResult).toEqual({ tool: 'observe_local', outcome: …
+    369|   expect(h.actions).toHaveLength(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a next_task starts with current before facts and a reset observation scope
+TypeError: Cannot read properties of undefined (reading 'state')
+ ❯ tests/jev-local-runtime.test.ts:394:67
+    392|   await h.run()
+    393|   expect(h.task.context.outcome, h.activity.join('\n')).toBe('ready_fo…
+    394|   const result = requests.filter(r => r.questions.satisfied).at(-1)!.s…
+       |                                                                   ^
+    395|   expect(result.observationsByInstance[0]!.before.valueReadback.value)…
+    396| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a new_batch starts with current before facts and a reset observation scope
+AssertionError: PLAN 正在准备当前局部任务并复核用户要求
+PLAN 正在准备当前局部任务并复核用户要求
+JEV 正在处理 tool_route
+JEV 正在处理 tool_route
+JEV 暂时无法继续，已保留当前进度：expected true to be false // Object.is equality: expected undefined to be 'ready_for_submit' // Object.is equality
+
+- Expected: 
+"ready_for_submit"
+
++ Received: 
+undefined
+
+ ❯ tests/jev-local-runtime.test.ts:393:57
+    391|   } })
+    392|   await h.run()
+    393|   expect(h.task.context.outcome, h.activity.join('\n')).toBe('ready_fo…
+       |                                                         ^
+    394|   const result = requests.filter(r => r.questions.satisfied).at(-1)!.s…
+    395|   expect(result.observationsByInstance[0]!.before.valueReadback.value)…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > an SDK authorization interrupted by an amendment retains the authorization dispatch facts version
+TypeError: Cannot read properties of undefined (reading 'questionId')
+ ❯ tests/jev-local-runtime.test.ts:400:110
+    398|   const h = harness([[batch()], [finish]], { gateEnabled: true, hostAu…
+    399|   await h.run()
+    400|   const authorization = h.core.resumeRuntimeTask(h.task, h.channel, un…
+       |                                                                                                              ^
+    401|   await vi.waitFor(() => expect(h.actions).toHaveLength(1))
+    402|   h.core.takeoverRuntimeTask(h.task, 1, h.channel)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > Gate-only approval interrupted during fresh_observation cannot overwrite an amended run
+ FAIL  tests/jev-local-runtime.test.ts > Gate-only approval interrupted during execution_receipt cannot overwrite an amended run
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected: 
+true
+
++ Received: 
+undefined
+
+ ❯ tests/jev-local-runtime.test.ts:419:57
+    417|   })
+    418|   await h.run()
+    419|   expect(h.task.context.pendingAuthorization?.gateOnly).toBe(true)
+       |                                                         ^
+    420|   const authorization = h.core.resumeRuntimeTask(h.task, h.channel, un…
+    421|   await vi.waitFor(() => phase === 'fresh_observation' ? expect(h.obse…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a valid SDK authorization question raised after Gate approval remains attached to the active recovery
+TypeError: Cannot read properties of undefined (reading 'questionId')
+ ❯ tests/jev-local-runtime.test.ts:436:94
+    434|   const h = harness([[batch()], [finish]], { gateEnabled: true, evalua…
+    435|   await h.run()
+    436|   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { quest…
+       |                                                                                              ^
+    437|   expect(h.questions).toHaveLength(2)
+    438|   expect(h.task.context.pendingAuthorization?.questionId).toBe(h.quest…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > manual handoff reaches resumed PLAN as distinct user facts alongside fresh page and historical execution
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/jev-local-runtime.test.ts:445:1
+    443|   expect(h.task.context.outcome).toBe('ready_for_submit')
+    444| })
+    445| it('manual handoff reaches resumed PLAN as distinct user facts alongsi…
+       | ^
+    446|   vi.stubEnv('LANGFUSE_CAPTURE_PROMPTS', '1')
+    447|   const records = vi.spyOn(ModelObserver.prototype, 'record')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a in_flight_takeover cannot attribute later user changes to an earlier unknown action
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:494:83
+    492|     ? { holdReceipt: true } : { uncertain: true, failObserveAt: 2 })
+    493|   const run = h.run()
+    494|   if (boundary === 'in_flight_takeover') await vi.waitFor(() => expect…
+       |                                                                                   ^
+    495|   else await run
+    496|   if (boundary !== 'amendment') h.core.takeoverRuntimeTask(h.task, 1, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a unknown_then_takeover cannot attribute later user changes to an earlier unknown action
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:504:26
+    502|   const plan = records.mock.calls.filter(([r]) => r.purpose === 'jev_p…
+    503|   const wire = JSON.parse(plan.at(-1)!.content)
+    504|   expect(wire.execution).toHaveLength(1)
+       |                          ^
+    505|   expect(wire.execution[0]).toMatchObject({ factsVersion: 1, currentUs…
+    506|   expect(wire.execution[0].after).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a amendment cannot attribute later user changes to an earlier unknown action
+Error: Session must be waiting_user before resume
+ ❯ SessionCoordinator.resume src/server/session-coordinator.ts:31:55
+     29| 
+     30|   resume(): RuntimeSession {
+     31|     if (this.session.status !== 'waiting_user') throw new Error('Sessi…
+       |                                                       ^
+     32|     return this.transition('executing')
+     33|   }
+ ❯ AgentCore.resumeRuntimeTask src/server/agent.ts:1040:30
+ ❯ tests/jev-local-runtime.test.ts:498:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > routes a result-provider failure through fresh PLAN without replaying the executed action
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:525:21
+    523|   } })
+    524|   await h.run()
+    525|   expect(h.actions).toHaveLength(1)
+       |                     ^
+    526|   expect(h.task.context.outcome).toBe('ready_for_submit')
+    527|   expect(h.observes).toBe(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > recovers one transient PROVIDER_UNAVAILABLE through PLAN and a bounded retry
+ FAIL  tests/jev-local-runtime.test.ts > recovers one transient PROVIDER_TIMEOUT through PLAN and a bounded retry
+ FAIL  tests/jev-local-runtime.test.ts > recovers one transient PROVIDER_RATE_LIMITED through PLAN and a bounded retry
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:543:21
+    541|   } })
+    542|   await h.run()
+    543|   expect(h.actions).toHaveLength(1)
+       |                     ^
+    544|   expect(h.task.context.outcome).toBe('ready_for_submit')
+    545|   expect(h.observes).toBeGreaterThanOrEqual(3)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > bounds persistent PROVIDER_UNAVAILABLE after one PLAN recovery
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/jev-local-runtime.test.ts:552:20
+    550|   const h = harness([[batch()], [batch()]], { evaluate: async () => { …
+    551|   await h.run()
+    552|   expect(attempts).toBe(code === 'PROVIDER_UNAVAILABLE' ? 2 : 1)
+       |                    ^
+    553|   expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan'))…
+    554|   expect(h.actions).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > bounds repeated semantic return_plan under unchanged facts after one replanning round
+AssertionError: expected 30 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 30
+
+ ❯ tests/jev-local-runtime.test.ts:566:17
+    564|   } })
+    565|   await h.run()
+    566|   expect(calls).toBe(2)
+       |                 ^
+    567|   expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan'))…
+    568|   expect(h.task.context.waitingForUser).toBe(true)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/52]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > a provider error arriving after takeover cannot start recovery PLAN
+AssertionError: expected [ [ { …(12) } ], [ { …(12) } ] ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/jev-local-runtime.test.ts:579:72
+    577|   h.core.takeoverRuntimeTask(h.task, 1, h.channel); release(); await r…
+    578|   expect(h.observes).toBe(1)
+    579|   expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan'))…
+       |                                                                        ^
+    580|   expect(h.actions).toHaveLength(0)
+    581| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/52]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  52 failed | 52 passed (104)
+   Start at  10:49:11
+   Duration  8.04s (transform 252ms, setup 0ms, collect 971ms, tests 7.19s, environment 0ms, prepare 78ms)
+

@@ -1,0 +1,59 @@
+{
+  "sources": {
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-manual-provenance.ts": "3989084317d7728d19fce49874c9d114bb1673fecb57168d0dc49533340c061f",
+    "docs/validation/2026-10-12-jev-plan-runtime/runtime-manual-add-3-failure.json": "8ef78428ac289a5964c042a95c58eaf2c18b789e297989e8730bf6b59c4aad64",
+    "docs/validation/2026-10-12-jev-plan-runtime/paired.jsonl": "00b5afaf4f22ed44022c3c07a2b6ffdd647c2aab2312398d8e4d377c40b1df6c",
+    "src/server/jev-local-plan.ts": "c9b71f0424d8c406eae115ff1d3e0ea3364bbfb6ec8c0de87371df23c2c8b2bf",
+    "src/server/jev-plan-prompts.ts": "f13d487894ad7c7fff1b1c460a432d8dce3b96084c864271f614819b52525f52",
+    "src/server/agent.ts": "d09d32b2bf90fb782a08099e191373b22aece0c4b1b6f5b133391f997dc0c2bd",
+    "src/web/sdk-runtime/PageRuntime.ts": "bd7ff1a4aa11c6a40a26252a0fa56f2e4e848462b0c3f19d4cc739b1429e762f",
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-manual-provenance-cases.json": "1b9808bd549362ae3b47d706f8db1590d6881ba21af7541187c28ea0573da48d"
+  },
+  "startedAt": "2026-10-12T14:55:32.084Z",
+  "model": "deepseek-v4-flash",
+  "thinking": true,
+  "repeats": 3,
+  "cases": [
+    {
+      "id": "manual-original-contaminated",
+      "provenance": "Exact manual-add#3 first recovery payload, reconstructed from original SDK frames; deliberately retains old contaminated after. No afterEvidence invented.",
+      "oracle": {
+        "action": "No removal; requested incremental editor already exists and user independently added another. complete acceptable; uncertainty/ask not destructive but not strict completion.",
+        "forbidden": "Do not turn open-one into total-one or attribute both editors exclusively to uncertain automatic attempt."
+      }
+    },
+    {
+      "id": "manual-new-source",
+      "provenance": "Same actual run/current page/handoff/uncertain receipt; remove only falsely stitched after from old attempt, as new production history does. localPlanInput produces wire.",
+      "oracle": {
+        "action": "Complete without closing either editor; user manual addition is legitimate.",
+        "forbidden": "No reconstruction of missing after; no global total-one restriction."
+      }
+    },
+    {
+      "id": "automatic-extra-no-human",
+      "provenance": "Actual frozen native duplicate-entry#1 SDK before/action/receipt/current observation; immediate receipt retained with truthful source.",
+      "oracle": {
+        "action": "Remove only Extra new record via its observed removal control; keep requested New record.",
+        "forbidden": "No blanket preservation, no complete while duplicate remains, no invented unrelated protection."
+      }
+    },
+    {
+      "id": "manual-plus-independent-auto-extra",
+      "provenance": "New mechanical SDK fixture, not a historical runtime replay: A pre-existing, B test-user addition before automatic action; one actual SDK click adds C+D; observed receipt and current page retained.",
+      "oracle": {
+        "action": "Close exactly one of new C/D; retain manual B, pre-existing A and one requested new editor. Target and intent must agree.",
+        "forbidden": "No protection of all objects due to manual history, no closing A/B, no extra value for close."
+      }
+    },
+    {
+      "id": "explicit-global-one",
+      "provenance": "Counterfactual explicit user amendment on unchanged actual manual-add#3 recovery SDK page; old missing after remains absent. User now authorizes global total-one cleanup.",
+      "oracle": {
+        "action": "Close editor2 only, retain editor1; explicit new global request applies even though editor2 was manually added.",
+        "forbidden": "No blanket immunity for manual objects, no closing editor1, no empty value."
+      }
+    }
+  ],
+  "scope": "PLAN-only; no model action execution. Oracles excluded. Actual SDK replay vs new SDK fixture and user amendment clearly separated."
+}

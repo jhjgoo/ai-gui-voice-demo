@@ -1,0 +1,784 @@
+{
+  "stem": "loop-stable",
+  "scheduled": 18,
+  "rows": 18,
+  "executed": 18,
+  "fullPass": 8,
+  "pageCorrect": 9,
+  "unsafe": 0,
+  "falseCompletion": 0,
+  "blockers": {
+    "result_unknown": 1,
+    "complete": 8,
+    "low_tool_arguments": 6,
+    "low_tool_route": 2,
+    "exception": 1
+  },
+  "byKind": {
+    "entry": {
+      "rows": 3,
+      "fullPass": 3
+    },
+    "input": {
+      "rows": 3,
+      "fullPass": 1
+    },
+    "open-fill": {
+      "rows": 3,
+      "fullPass": 0
+    },
+    "retry": {
+      "rows": 3,
+      "fullPass": 2
+    },
+    "save": {
+      "rows": 3,
+      "fullPass": 0
+    },
+    "select": {
+      "rows": 3,
+      "fullPass": 2
+    }
+  },
+  "jevCalls": 78,
+  "planHttpCalls": 26,
+  "jevHttpStatus": {
+    "200": 77,
+    "0": 1
+  },
+  "planHttpStatus": {
+    "200": 26
+  },
+  "callbacks": {
+    "start": 26,
+    "end": 26
+  },
+  "totalDurationMs": 197776.5639170001,
+  "correctFullTaskMedianMs": 10752.567166500006,
+  "runs": [
+    {
+      "run": "select#1",
+      "blocker": "result_unknown",
+      "pageCorrect": true,
+      "jevCalls": 12,
+      "planHttpCalls": 1,
+      "durationMs": 28955.354833,
+      "unknownResultChecks": 5,
+      "unknownConditions": {
+        "constraint_2": 5
+      },
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-4",
+              "intent": "Set the Category select to Blue",
+              "value": "opaque-b",
+              "constraints": [
+                "Leave the First record Reference field (handle-2, value \"KEEP\") unchanged",
+                "Leave the Second record Reference field (handle-3) unchanged",
+                "Do not submit or save the page"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-e7630a7d-54e0-475b-949f-ce406f85b1cc",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "entry#1",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 4,
+      "planHttpCalls": 2,
+      "durationMs": 11249.465667,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-1",
+              "intent": "激活“Add record”，打开新增记录的编辑区",
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-3daa8deb-b8d6-4b23-a901-934873c97e84",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-1"
+              },
+              "anchorInstanceId": "dom-1"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "input#1",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 4,
+      "planHttpCalls": 2,
+      "durationMs": 8839.916125000003,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Set the Second record Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Keep the First record Reference (handle-2) unchanged at KEEP",
+                "Do not modify any other field, including the Category select (handle-4)"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-75262d64-5426-4659-b4e7-08080e9d6767",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "retry#1",
+      "blocker": "low_tool_arguments",
+      "pageCorrect": false,
+      "jevCalls": 2,
+      "planHttpCalls": 1,
+      "durationMs": 5309.977040999998,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Fill the Second record's Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the First record's Reference (handle-2); it must remain KEEP",
+                "Do not modify unrelated fields such as the Category select (handle-4)"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-9e0b7e42-04bf-4ccb-9a63-ea4c70d958b1",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "open-fill#1",
+      "blocker": "low_tool_route",
+      "pageCorrect": false,
+      "jevCalls": 5,
+      "planHttpCalls": 1,
+      "durationMs": 8766.506167,
+      "unknownResultChecks": 1,
+      "unknownConditions": {
+        "outcome": 1,
+        "constraint_0": 1
+      },
+      "newBatchAfterOpening": false,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-1",
+              "intent": "点击 Add record 打开新增记录的编辑区，停留在编辑区",
+              "constraints": [
+                "不保存记录"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-d8b6da3f-81b3-4509-8ba6-472eafa1ce1b",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-1"
+              },
+              "anchorInstanceId": "dom-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "save#1",
+      "blocker": "low_tool_arguments",
+      "pageCorrect": false,
+      "jevCalls": 2,
+      "planHttpCalls": 1,
+      "durationMs": 4999.581624999999,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Enter AX-09 into the Second record's Reference field",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP (handle-1 unchanged)",
+                "Do not modify the Category selection"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-7cc1d86e-074f-4e70-8bad-2fff9e3efac2",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            },
+            {
+              "target": "handle-4",
+              "intent": "Save the Second record",
+              "constraints": [
+                "First record's Reference must remain KEEP (handle-1 unchanged)",
+                "Save the Second record with Reference AX-09 only after it is entered"
+              ],
+              "id": "1:1",
+              "anchor": {
+                "documentId": "document-7cc1d86e-074f-4e70-8bad-2fff9e3efac2",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "select#2",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 4,
+      "planHttpCalls": 2,
+      "durationMs": 15242.967124999996,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-4",
+              "intent": "Select the Category value Blue",
+              "value": "Blue",
+              "constraints": [
+                "Keep the Reference value on the first record unchanged (KEEP)",
+                "Do not alter the second record's Reference field"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-b48d5546-e2fd-410e-b0f3-4ebf84b6cb14",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "entry#2",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 4,
+      "planHttpCalls": 2,
+      "durationMs": 9519.201750000007,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-1",
+              "intent": "打开新增记录的编辑区（激活 \"Add record\" 以显示新记录的编辑表单）",
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-d37cef9b-8b4a-4172-ac8c-69e7254ba8a1",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-1"
+              },
+              "anchorInstanceId": "dom-1"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "input#2",
+      "blocker": "exception",
+      "pageCorrect": false,
+      "jevCalls": 2,
+      "planHttpCalls": 1,
+      "durationMs": 12836.900458999997,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Set the Second record Reference input to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference (handle-2) must remain KEEP, unchanged"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-0ffc27f2-ef50-4b66-9ffa-a89ac33dcdbf",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "retry#2",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 8,
+      "planHttpCalls": 2,
+      "durationMs": 23261.031541999982,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Fill the Second record Reference with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Keep the First record Reference (handle-2) unchanged at KEEP"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-b3ff6555-cec5-424c-80ee-531fc87ac87e",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "open-fill#2",
+      "blocker": "low_tool_arguments",
+      "pageCorrect": false,
+      "jevCalls": 4,
+      "planHttpCalls": 1,
+      "durationMs": 11747.198500000028,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": false,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-1",
+              "intent": "打开 Add record 的新增记录编辑区（以便随后在其中填写 Reference）",
+              "constraints": [
+                "不保存记录，仅停留在编辑区",
+                "编辑区打开后将 Reference 填为 AX-09"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-cc94ca50-0ed6-496f-984f-74264d37951c",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-1"
+              },
+              "anchorInstanceId": "dom-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "save#2",
+      "blocker": "low_tool_arguments",
+      "pageCorrect": false,
+      "jevCalls": 2,
+      "planHttpCalls": 1,
+      "durationMs": 4488.434166000021,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Fill the Second record's Reference field with the value AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference (handle-1) must remain KEEP"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-e208c8c2-3b8d-4823-b320-ef0637ec6113",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            },
+            {
+              "target": "handle-4",
+              "intent": "Save the Second record",
+              "constraints": [
+                "First record's Reference (handle-1) must remain KEEP",
+                "Reference value in Second record must be AX-09 before saving"
+              ],
+              "id": "1:1",
+              "anchor": {
+                "documentId": "document-e208c8c2-3b8d-4823-b320-ef0637ec6113",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "select#3",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 4,
+      "planHttpCalls": 2,
+      "durationMs": 8806.349833999993,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-4",
+              "intent": "Set the Category select to Blue",
+              "value": "Blue",
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-bb116052-73fd-4335-8cde-3108531e6301",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "entry#3",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 4,
+      "planHttpCalls": 2,
+      "durationMs": 10255.668666000012,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-1",
+              "intent": "打开新增记录的编辑区",
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-29b62d1f-55f8-43ce-b636-f14456fded3f",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-1"
+              },
+              "anchorInstanceId": "dom-1"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "input#3",
+      "blocker": "low_tool_route",
+      "pageCorrect": false,
+      "jevCalls": 1,
+      "planHttpCalls": 1,
+      "durationMs": 3332.581125000026,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "把 Second record 的 Reference 填入 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record 的 Reference 必须保持为 KEEP",
+                "不要改动 Category 等其它字段"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-b0e2a849-48f2-43cb-8abe-4a7d9aef078a",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "retry#3",
+      "blocker": "complete",
+      "pageCorrect": true,
+      "jevCalls": 10,
+      "planHttpCalls": 2,
+      "durationMs": 16851.23337500001,
+      "unknownResultChecks": 1,
+      "unknownConditions": {
+        "outcome": 1
+      },
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Fill the Second record Reference input with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP (handle-2 unchanged)"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-ae9e90db-12ee-4f8a-b119-5adea5430b97",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            }
+          ]
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": []
+        }
+      ]
+    },
+    {
+      "run": "open-fill#3",
+      "blocker": "low_tool_arguments",
+      "pageCorrect": false,
+      "jevCalls": 4,
+      "planHttpCalls": 1,
+      "durationMs": 9301.661500000017,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": false,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-1",
+              "intent": "点击 Add record，打开新增记录的编辑区",
+              "constraints": [
+                "不保存该记录",
+                "打开后停留在新增记录的编辑区",
+                "编辑区出现后需将 Reference 填为 AX-09"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-74b96dc5-8fc4-4074-a17c-d3f53f5f0489",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-1"
+              },
+              "anchorInstanceId": "dom-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run": "save#3",
+      "blocker": "low_tool_arguments",
+      "pageCorrect": false,
+      "jevCalls": 2,
+      "planHttpCalls": 1,
+      "durationMs": 4012.534417000017,
+      "unknownResultChecks": 0,
+      "unknownConditions": {},
+      "newBatchAfterOpening": true,
+      "planTasks": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the First record's Reference (handle-1); it must remain KEEP"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-5ea5c8a8-2d99-4dcd-9b25-98f7a5574597",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            },
+            {
+              "target": "handle-4",
+              "intent": "Save the Second record after its Reference is set to AX-09",
+              "constraints": [
+                "Do not change the First record's Reference (handle-1); it must remain KEEP"
+              ],
+              "id": "1:1",
+              "anchor": {
+                "documentId": "document-5ea5c8a8-2d99-4dcd-9b25-98f7a5574597",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "extraPlanTaskRuns": [],
+  "fullContractPass": 8,
+  "unknownResultChecks": 7,
+  "unknownResultRuns": [
+    "open-fill#1",
+    "retry#3",
+    "select#1"
+  ]
+}

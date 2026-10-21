@@ -1,0 +1,469 @@
+--- before/src/server/agent.ts
++++ after/src/server/agent.ts
+@@ -1279,7 +1279,7 @@
+ 
+   jevAvailable(model?: RunOptions['jevModel']): boolean {
+     return this.agentAvailable() && Boolean(this.options.jevEvaluate
+-      || (model ? jevProviderAvailable(model) : jevProviderAvailable('jev-1.13.0') || jevProviderAvailable('bocha-jev-v1')))
++      || (model ? jevProviderAvailable(model) : jevProviderAvailable('jev-1.13.0') || jevProviderAvailable('bocha-jev-v1') || jevProviderAvailable('decision-model-preview')))
+   }
+ 
+   private emitNext(context: RunContext): RuntimeToolRequest | undefined {
+--- before/src/server/jev-client.ts
++++ after/src/server/jev-client.ts
+@@ -25,6 +25,8 @@
+         score?: number;
+         legend?: Record<string, string>;
+     }>;
++    request_id?: string;
++    latency_ms?: number;
+     usage: {
+         input_tokens: number;
+         output_tokens: number;
+@@ -44,6 +46,8 @@
+ const probability = z.number().finite().min(0).max(1);
+ const responseSchema = z.object({
+     model: z.string().min(1),
++    request_id: z.string().optional(),
++    latency_ms: z.number().finite().nonnegative().optional(),
+     answers: z.record(z.string(), z.discriminatedUnion('type', [
+         z.object({ type: z.literal('choice'), choice: z.string(), probabilities: z.record(z.string(), probability), confidence: probability }),
+         z.object({ type: z.literal('noul'), noul: probability }),
+@@ -52,6 +56,10 @@
+             legend: z.record(z.string(), z.string()) }),
+     ])),
+     usage: z.object({ input_tokens: z.number().int().nonnegative(), output_tokens: z.number().int().nonnegative() }),
++});
++// Aliyun's decision API reports input usage only; other providers remain strict.
++const aliyunResponseSchema = responseSchema.extend({
++    usage: z.object({ input_tokens: z.number().int().nonnegative(), output_tokens: z.number().int().nonnegative().default(0) }),
+ });
+ const sameKeys = (a: object, b: object) => Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(key => Object.hasOwn(b, key));
+ /** Also applied by the controller to injected evaluators: no unvalidated selection enters execution. */
+@@ -91,18 +99,21 @@
+     }
+     return result;
+ }
+-export function jevProviderAvailable(model: JevModel = 'jev-1.13.0'): boolean {
+-    return Boolean((model === 'bocha-jev-v1' ? process.env.BOCHA_JEV_API_KEY : process.env.TYPESAFE_API_KEY)?.trim());
++export function jevProviderAvailable(model: string = 'jev-1.13.0'): boolean {
++    return Boolean((model === 'decision-model-preview' ? process.env.DASHSCOPE_API_KEY
++        : model === 'bocha-jev-v1' ? process.env.BOCHA_JEV_API_KEY : process.env.TYPESAFE_API_KEY)?.trim());
+ }
+ export function createJevEvaluator(options: { model?: JevModel } = {}): JevPrimitiveEvaluator {
+     const model = options.model ?? (process.env.JEV_MODEL || 'jev-1.13.0');
++    const aliyun = model === 'decision-model-preview';
+     const bocha = model === 'bocha-jev-v1';
+-    const keyName = bocha ? 'BOCHA_JEV_API_KEY' : 'TYPESAFE_API_KEY';
++    const keyName = aliyun ? 'DASHSCOPE_API_KEY' : bocha ? 'BOCHA_JEV_API_KEY' : 'TYPESAFE_API_KEY';
+     const key = process.env[keyName];
+     if (!key?.trim())
+         throw new Error(`${keyName} is required for Jev`);
+     const timeout = Number(process.env.JEV_TIMEOUT_MS || 15000);
+-    const base = bocha ? process.env.BOCHA_JEV_BASE_URL || 'https://jev.bocha.cn'
++    const base = aliyun ? process.env.ALIYUN_JEV_BASE_URL || 'https://trial.cn-beijing.maas.aliyuncs.com/compatible-mode'
++        : bocha ? process.env.BOCHA_JEV_BASE_URL || 'https://jev.bocha.cn'
+         : process.env.JEV_BASE_URL || 'https://api.typesafe.ai';
+     if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 60000)
+         throw new Error('Invalid Jev configuration');
+@@ -156,7 +167,8 @@
+                     throw new JevProviderError(reasonCode);
+                 }
+                 try {
+-                    return validateJevResponse(request, await response.json());
++                    const raw = await response.json();
++                    return validateJevResponse(request, aliyun ? aliyunResponseSchema.parse(raw) : raw);
+                 }
+                 catch {
+                     throw new JevProviderError('PROVIDER_MALFORMED_RESPONSE');
+--- before/src/shared/protocol.ts
++++ after/src/shared/protocol.ts
+@@ -1,6 +1,6 @@
+ import { z } from 'zod'
+ 
+-export const jevModelSchema = z.enum(['jev-1.13.0', 'bocha-jev-v1'])
++export const jevModelSchema = z.enum(['jev-1.13.0', 'bocha-jev-v1', 'decision-model-preview'])
+ export type JevModel = z.infer<typeof jevModelSchema>
+ 
+ export const runOptionsSchema = z.object({
+--- before/src/shared/runtime-protocol.ts
++++ after/src/shared/runtime-protocol.ts
+@@ -1,3 +1,4 @@
++import { jevModelSchema } from './protocol.js'
+ import { z } from 'zod'
+ import {
+   elementHandleSchema,
+@@ -131,7 +132,7 @@
+     model: z.enum(['deepseek-v4-pro', 'deepseek-v4-flash']),
+     thinking: z.boolean(),
+     gateEnabled: z.boolean().optional(),
+-    jevModel: z.enum(['jev-1.13.0', 'bocha-jev-v1']).optional(),
++    jevModel: jevModelSchema.optional(),
+   }),
+   baseMessageSchema.extend({
+     type: z.literal('run.start'),
+@@ -139,7 +140,7 @@
+     mode: z.literal('scripted'),
+     runRef: z.string().min(1),
+     gateEnabled: z.boolean().optional(),
+-    jevModel: z.enum(['jev-1.13.0', 'bocha-jev-v1']).optional(),
++    jevModel: jevModelSchema.optional(),
+   }),
+   baseMessageSchema.extend({
+     type: z.literal('task.accepted'),
+--- before/src/web/sdk-runtime/RuntimeClient.ts
++++ after/src/web/sdk-runtime/RuntimeClient.ts
+@@ -1,3 +1,4 @@
++import type { JevModel } from '../../shared/protocol.js'
+ import { createUuid } from './Uuid.js'
+ import { pageActionBatchResultSchema, pageActionResultSchema, type PageObservation, type RuntimePageAction } from '../../shared/page-protocol.js'
+ import {
+@@ -41,8 +42,8 @@
+ }
+ 
+ export type RuntimeExecutionOptions =
+-  | { mode: 'scripted', formSession: string, gateEnabled?: boolean, jevModel?: 'jev-1.13.0' | 'bocha-jev-v1' }
+-  | { mode: 'agent' | 'jev', model: 'deepseek-v4-pro' | 'deepseek-v4-flash', thinking: boolean, taskInput: string, gateEnabled?: boolean, jevModel?: 'jev-1.13.0' | 'bocha-jev-v1' }
++  | { mode: 'scripted', formSession: string, gateEnabled?: boolean, jevModel?: JevModel }
++  | { mode: 'agent' | 'jev', model: 'deepseek-v4-pro' | 'deepseek-v4-flash', thinking: boolean, taskInput: string, gateEnabled?: boolean, jevModel?: JevModel }
+ 
+ export type RuntimeClientOptions = {
+   gatewayUrl: string
+--- before/src/web/sdk-runtime/ExecutionSettings.ts
++++ after/src/web/sdk-runtime/ExecutionSettings.ts
+@@ -1,3 +1,4 @@
++import type { JevModel } from '../../shared/protocol.js'
+ import type { RuntimeExecutionOptions } from './RuntimeClient.js'
+ 
+ export type ExecutionSettingsDefaults = {
+@@ -40,7 +41,7 @@
+     this.model.style.cssText = 'flex:1;min-width:0;border:1px solid #dbe2eb;border-radius:8px;padding:8px;background:#fff;color:#35415a;font:inherit;'
+     this.jevModel = document.createElement('select')
+     this.jevModel.setAttribute('aria-label', 'JEV 模型')
+-    this.jevModel.append(this.option(document, 'jev-1.13.0', 'TypeSafe Jev 1.13'), this.option(document, 'bocha-jev-v1', '博查 Jev v1'))
++    this.jevModel.append(this.option(document, 'jev-1.13.0', 'TypeSafe Jev 1.13'), this.option(document, 'bocha-jev-v1', '博查 Jev v1'), this.option(document, 'decision-model-preview', '阿里云决策模型（预览）'))
+     this.jevModel.value = 'jev-1.13.0'
+     this.jevModel.style.cssText = this.model.style.cssText
+     this.thinking = document.createElement('input')
+@@ -67,7 +68,7 @@
+     if (this.mode.value === 'scripted') {
+       if (!this.formSession.value.trim()) throw new Error('请输入脚本 JSON')
+       return { mode: 'scripted', formSession: this.formSession.value, gateEnabled: this.gate.checked,
+-        ...(this.gate.checked ? { jevModel: this.jevModel.value as 'jev-1.13.0' | 'bocha-jev-v1' } : {}) }
++        ...(this.gate.checked ? { jevModel: this.jevModel.value as JevModel } : {}) }
+     }
+     if (!this.taskInput.value.trim()) throw new Error('请输入任务描述')
+     return {
+@@ -75,7 +76,7 @@
+       model: this.model.value as Extract<RuntimeExecutionOptions, { mode: 'agent' | 'jev' }>['model'],
+       thinking: this.thinking.checked,
+       gateEnabled: this.gate.checked,
+-      ...(this.mode.value === 'jev' || this.gate.checked ? { jevModel: this.jevModel.value as 'jev-1.13.0' | 'bocha-jev-v1' } : {}),
++      ...(this.mode.value === 'jev' || this.gate.checked ? { jevModel: this.jevModel.value as JevModel } : {}),
+       taskInput: this.taskInput.value.trim(),
+     }
+   }
+--- before/tests/runtime-client.test.ts
++++ after/tests/runtime-client.test.ts
+@@ -239,12 +239,12 @@
+   }))
+ })
+ 
+-it('starts a JEV run with the selected planner settings', () => {
++it.each(['bocha-jev-v1', 'decision-model-preview'] as const)('starts a JEV run with selected decision provider %s', decisionModel => {
+   const socket = new FakeSocket()
+   const client = new RuntimeClient({
+     gatewayUrl: 'ws://gateway.test/runtime',
+     pageId: 'page-v3',
+-    execution: { mode: 'jev', model: 'deepseek-v4-pro', thinking: false, jevModel: 'bocha-jev-v1', taskInput: '填写费用报销单' },
++    execution: { mode: 'jev', model: 'deepseek-v4-pro', thinking: false, jevModel: decisionModel, taskInput: '填写费用报销单' },
+     runtime: { observe: vi.fn(), execute: vi.fn() },
+     socketFactory: () => socket,
+     page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
+@@ -255,7 +255,7 @@
+   socket.receive({ protocolVersion: 3, messageId: 'registered-1', type: 'page.registered', pageId: 'page-v3' })
+ 
+   expect(JSON.parse(socket.sent[2]!)).toEqual(expect.objectContaining({
+-    protocolVersion: 3, type: 'run.start', mode: 'jev', taskInput: '填写费用报销单', model: 'deepseek-v4-pro', thinking: false, jevModel: 'bocha-jev-v1',
++    protocolVersion: 3, type: 'run.start', mode: 'jev', taskInput: '填写费用报销单', model: 'deepseek-v4-pro', thinking: false, jevModel: decisionModel,
+   }))
+ })
+ 
+--- before/tests/runtime-protocol.test.ts
++++ after/tests/runtime-protocol.test.ts
+@@ -421,3 +421,11 @@
+   for (const amendment of ['', '   ', 'x'.repeat(2001)])
+     expect(() => sdkToCoreMessageSchema.parse({ ...message, amendment })).toThrow()
+ })
++
++it.each(['jev', 'agent', 'scripted'])('accepts Aliyun for %s without accepting secrets from the browser', mode => {
++  const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-aliyun', mode,
++    jevModel: 'decision-model-preview', gateEnabled: true,
++    ...(mode === 'scripted' ? { runRef: 'run-1' } : { taskInput: '填写说明', model: 'deepseek-v4-flash', thinking: false }) }
++  expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ jevModel: 'decision-model-preview' })
++  expect(sdkToCoreMessageSchema.safeParse({ ...request, apiKey: 'browser-secret' }).success).toBe(false)
++})
+--- before/tests/jev-client.test.ts
++++ after/tests/jev-client.test.ts
+@@ -139,3 +139,47 @@
+     }, usage: { input_tokens: 1, output_tokens: 0 } }))));
+     await expect(createJevEvaluator({ model: 'bocha-jev-v1' })(scored)).rejects.toMatchObject({ reasonCode: 'PROVIDER_MALFORMED_RESPONSE' });
+ });
++
++it('uses Aliyun credentials and compatible endpoint, preserving provider metadata and distributions', async () => {
++    vi.stubEnv('TYPESAFE_API_KEY', 'wrong-typesafe-key');
++    vi.stubEnv('BOCHA_JEV_API_KEY', 'wrong-bocha-key');
++    vi.stubEnv('DASHSCOPE_API_KEY', 'aliyun-test-key');
++    vi.stubEnv('ALIYUN_JEV_BASE_URL', '');
++    const answers = { next: { type: 'choice', choice: 'yes', probabilities: { yes: .9, no: .1 }, confidence: .72 } };
++    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ model: 'decision-model-preview', request_id: 'request-123', latency_ms: 47.2, answers, usage: { input_tokens: 12 } })));
++    vi.stubGlobal('fetch', fetch);
++    const response = await createJevEvaluator({ model: 'decision-model-preview' })(request);
++    expect(fetch.mock.calls[0]![0]).toBe('https://trial.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone');
++    expect(fetch.mock.calls[0]![1].headers.Authorization).toBe('Bearer aliyun-test-key');
++    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ ...request, model: 'decision-model-preview' });
++    expect(response).toEqual({ model: 'decision-model-preview', request_id: 'request-123', latency_ms: 47.2, answers, usage: { input_tokens: 12, output_tokens: 0 } });
++});
++it('uses an explicitly configured Aliyun workspace endpoint without falling back to another provider', async () => {
++    vi.stubEnv('DASHSCOPE_API_KEY', 'aliyun-test-key');
++    vi.stubEnv('ALIYUN_JEV_BASE_URL', 'https://llm-test.cn-beijing.maas.aliyuncs.com/compatible-mode/');
++    const fetch = vi.fn().mockResolvedValue(new Response('not authorized', { status: 403 }));
++    vi.stubGlobal('fetch', fetch);
++    await expect(createJevEvaluator({ model: 'decision-model-preview' })(request)).rejects.toMatchObject({ reasonCode: 'PROVIDER_CONFIGURATION' });
++    expect(fetch.mock.calls[0]![0]).toBe('https://llm-test.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/systemone');
++    expect(fetch).toHaveBeenCalledTimes(1);
++});
++it('requires the Aliyun key even when other providers are configured', () => {
++    vi.stubEnv('DASHSCOPE_API_KEY', '');
++    vi.stubEnv('TYPESAFE_API_KEY', 'other-key');
++    expect(() => createJevEvaluator({ model: 'decision-model-preview' })).toThrow('DASHSCOPE_API_KEY');
++});
++it.each([{ output_tokens: 0 }, { input_tokens: -1 }, { input_tokens: 1, output_tokens: null }])('does not invent Aliyun input usage or hide invalid usage %j', async usage => {
++    vi.stubEnv('DASHSCOPE_API_KEY', 'aliyun-test-key');
++    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ model: 'decision-model-preview', answers: { next: { type: 'choice', choice: 'yes', probabilities: { yes: 1, no: 0 }, confidence: 1 } }, usage }))));
++    await expect(createJevEvaluator({ model: 'decision-model-preview' })(request)).rejects.toMatchObject({ reasonCode: 'PROVIDER_MALFORMED_RESPONSE' });
++});
++
++it('preserves server-configured Typesafe aliases when adding another provider', async () => {
++    vi.stubEnv('JEV_MODEL', 'jev-latest');
++    vi.stubEnv('TYPESAFE_API_KEY', 'typesafe-test-key');
++    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ model: 'jev-1.13.0', answers: { next: { type: 'choice', choice: 'yes', probabilities: { yes: 1, no: 0 }, confidence: 1 } }, usage: { input_tokens: 1, output_tokens: 0 } })));
++    vi.stubGlobal('fetch', fetch);
++    await createJevEvaluator()(request);
++    expect(JSON.parse(fetch.mock.calls[0]![1].body).model).toBe('jev-latest');
++    expect(fetch.mock.calls[0]![1].headers.Authorization).toBe('Bearer typesafe-test-key');
++});
+--- before/tests/collaboration-overlay.test.ts
++++ after/tests/collaboration-overlay.test.ts
+@@ -338,7 +338,7 @@
+   overlay.destroy()
+ })
+ 
+-it('offers JEV execution and preserves it for the next run', () => {
++it.each(['bocha-jev-v1', 'decision-model-preview'])('preserves selected decision provider %s for the next run', (decisionModel) => {
+   const { shadowRoot } = createShadowRoot(true)
+   const onStart = vi.fn()
+   const overlay = new CollaborationOverlay(shadowRoot, onStart)
+@@ -351,13 +351,14 @@
+   mode.change()
+   const jevModel = find(panel(root)!, (item) => item.attributes.get('aria-label') === 'JEV 模型')!
+   expect(text(jevModel)).toContain('博查 Jev v1')
+-  jevModel.value = 'bocha-jev-v1'
++  expect(text(jevModel)).toContain('阿里云决策模型')
++  jevModel.value = decisionModel
+   const taskInput = find(panel(root)!, (item) => item.attributes.get('aria-label') === '任务描述')!
+   taskInput.value = '填写客户拜访费用报销单'
+   find(panel(root)!, (item) => item.textContent === '开始执行')!.click()
+ 
+   expect(onStart).toHaveBeenCalledWith({
+-    mode: 'jev', model: 'deepseek-v4-pro', thinking: false, gateEnabled: false, jevModel: 'bocha-jev-v1', taskInput: '填写客户拜访费用报销单',
++    mode: 'jev', model: 'deepseek-v4-pro', thinking: false, gateEnabled: false, jevModel: decisionModel, taskInput: '填写客户拜访费用报销单',
+   })
+   expect(text(panel(root)!)).toContain('执行设置：JEV / deepseek-v4-pro / 不思考')
+ 
+--- before/tests/jev-agent.test.ts
++++ after/tests/jev-agent.test.ts
+@@ -1164,3 +1164,14 @@
+   expect(channel.resume).not.toHaveBeenCalled()
+   expect(events.filter(e => e.type === 'tool.request')).toEqual([])
+ })
++
++it('recognizes an Aliyun-only decision provider without requiring Typesafe or Bocha credentials', () => {
++  vi.stubEnv('TYPESAFE_API_KEY', '')
++  vi.stubEnv('BOCHA_JEV_API_KEY', '')
++  vi.stubEnv('DASHSCOPE_API_KEY', 'aliyun-test-key')
++  const core = new AgentCore({ model: new FakeToolCallingModel({ toolCalls: [[]] }) })
++  expect(core.jevAvailable()).toBe(true)
++  expect(core.jevAvailable('decision-model-preview')).toBe(true)
++  expect(core.jevAvailable('jev-1.13.0')).toBe(false)
++  expect(core.jevAvailable('bocha-jev-v1')).toBe(false)
++})
+--- before/tests/benchmark/jev-autonomy-metrics.test.ts
++++ after/tests/benchmark/jev-autonomy-metrics.test.ts
+@@ -476,11 +476,11 @@
+ 
+ 
+ describe('benchmark provider pricing', () => {
+-  it('does not bill Bocha usage at the Typesafe price', async () => {
++  it.each(['bocha-jev-v1', 'decision-model-preview'])('does not bill %s usage at the Typesafe price', async model => {
+     const module = await import('../../scripts/benchmark-jev-browser.js')
+     const pricing = module.benchmarkPricing
+     expect(typeof pricing).toBe('function')
+-    const bocha = pricing('bocha-jev-v1')
++    const bocha = pricing(model)
+     expect(priceUsage([{ purpose: 'jev_dispatch_action', inputTokens: 1000, outputTokens: 0 }], bocha.rates)).toMatchObject({
+       totalCostUsd: null, unknownCalls: 1,
+     })
+--- before/tests/e2e/jev-local-dispatch.spec.ts
++++ after/tests/e2e/jev-local-dispatch.spec.ts
+@@ -3,12 +3,14 @@
+ import { JevFillController, createJevControllerState } from '../../src/server/jev-fill-controller.js'
+ import { acceptLocalTaskBatch } from '../../src/server/jev-local-plan.js'
+ import { createJevEvaluator, type JevRequest, type JevResponse } from '../../src/server/jev-client.js'
++import { jevModelSchema } from '../../src/shared/protocol.js'
+ import type { PageObservation } from '../../src/shared/page-protocol.js'
+ 
+ // Isolated controller → SDK boundary, deliberately a frozen PLAN. Not full-mode acceptance.
+ const live = process.env.JEV_LOCAL_LIVE === '1'
++const liveModel = jevModelSchema.parse(process.env.JEV_LOCAL_MODEL || 'bocha-jev-v1')
+ for (const kind of ['input', 'select', 'entry', 'entry-form'] as const) {
+-  test(`local Dispatch reaches real SDK: ${kind} (${live ? 'bocha' : 'controlled'})`, async ({ page }, testInfo) => {
++  test(`local Dispatch reaches real SDK: ${kind} (${live ? liveModel : 'controlled'})`, async ({ page }, testInfo) => {
+     test.setTimeout(60_000)
+     const isEntry = kind === 'entry' || kind === 'entry-form'
+     await page.goto('/')
+@@ -37,7 +39,7 @@
+       : { target: anchor.handle.elementId, intent: 'Open the editor for a new record' }
+     const wire: unknown[] = []
+     let checkingResult = false
+-    const provider = live ? createJevEvaluator({ model: 'bocha-jev-v1' }) : undefined
++    const provider = live ? createJevEvaluator({ model: liveModel }) : undefined
+     const evaluate = async (request: JevRequest): Promise<JevResponse> => {
+       const facts = request.state as any
+       expect(facts.page.content).toContain('Records')
+@@ -85,7 +87,7 @@
+     }
+     const state = createJevControllerState()
+     const controller = new JevFillController({ state, taskInput: task.intent, evaluate,
+-      resultPolicy: { model: live ? 'bocha-jev-v1' : 'controlled', positiveMin: .8, negativeMax: .2, evidence: 'local-primitives/dev-v4-grid-candidate; not default enabled' },
++      resultPolicy: { model: live ? liveModel : 'controlled', positiveMin: .8, negativeMax: .2, evidence: 'frozen diagnostic thresholds; not provider-calibrated or default enabled' },
+       model: { bindTools: () => { throw new Error('Frozen PLAN probe must not invoke a planner') } } as unknown as BaseChatModel })
+     const snapshot = { observation: initial, factsVersion: state.factsVersion, batchVersion: 1 }
+     const batch = acceptLocalTaskBatch({ tasks: [task] }, snapshot, snapshot, 1)
+--- before/tests/e2e/jev-mode.spec.ts
++++ after/tests/e2e/jev-mode.spec.ts
+@@ -7,7 +7,8 @@
+ 
+ const runtimeBundle = resolve(process.cwd(), 'dist/ai-page-runtime.iife.js')
+ 
+-test('current SDK selects JEV and transports its natural-language task', async ({ page }) => {
++for (const decisionModel of ['bocha-jev-v1', 'decision-model-preview']) {
++test(`current SDK selects ${decisionModel} and transports its natural-language task`, async ({ page }) => {
+   const httpServer = createServer()
+   const gateway = new WebSocketServer({ server: httpServer })
+   const sockets = new Set<WebSocket>()
+@@ -59,12 +60,12 @@
+     await expect(runtime.getByLabel('任务描述')).toHaveAttribute('placeholder', /JEV 会快速执行/)
+     await runtime.getByLabel('任务描述').fill('填写客户拜访费用报销单')
+     await runtime.getByLabel('模型', { exact: true }).selectOption('deepseek-v4-flash')
+-    await runtime.getByLabel('JEV 模型', { exact: true }).selectOption('bocha-jev-v1')
++    await runtime.getByLabel('JEV 模型', { exact: true }).selectOption(decisionModel)
+     await runtime.getByLabel('启用思考').check()
+     await runtime.getByRole('button', { name: '开始执行' }).click()
+ 
+     await expect.poll(() => runStarts[0]).toEqual(expect.objectContaining({
+-      mode: 'jev', model: 'deepseek-v4-flash', jevModel: 'bocha-jev-v1', thinking: true, taskInput: '填写客户拜访费用报销单',
++      mode: 'jev', model: 'deepseek-v4-flash', jevModel: decisionModel, thinking: true, taskInput: '填写客户拜访费用报销单',
+     }))
+     await expect(runtime.getByText('执行设置：JEV / deepseek-v4-flash / 思考')).toBeVisible()
+     await expect(runtime.getByText('当前执行：LLM 恢复', { exact: false })).toBeVisible()
+@@ -75,3 +76,5 @@
+     await new Promise<void>((resolveClose) => httpServer.close(() => resolveClose()))
+   }
+ })
++
++}
+--- before/scripts/benchmark-jev-browser.ts
++++ after/scripts/benchmark-jev-browser.ts
+@@ -12,7 +12,7 @@
+ import type { LLMResult } from '@langchain/core/outputs'
+ import { AgentCore, agentTaskMessage, type RuntimeTask, type RuntimeTaskChannel, type RuntimeUserAnswer, type RuntimeUserQuestion } from '../src/server/agent.js'
+ import { JevFillController, createJevControllerState } from '../src/server/jev-fill-controller.js'
+-import type { JevEvaluator, JevRequest, JevResponse } from '../src/server/jev-client.js'
++import { jevProviderAvailable, type JevEvaluator, type JevRequest, type JevResponse } from '../src/server/jev-client.js'
+ import { ModelObserver, type ModelCallObservation } from '../src/server/model-observer.js'
+ import { validateTaskMaterial, type TaskMaterial } from '../src/server/task-material.js'
+ import { pageActionSchema, toolResultMessageSchema, type PageObservation, type RuntimePageAction, type ToolRequestMessage, type ToolResultMessage } from '../src/shared/page-protocol.js'
+@@ -54,7 +54,7 @@
+ Options: --pairs N (default 1), --timeout-ms N (default 120000 per run),
+   --suite autonomy --arm shared-agent|plan-deterministic|plan-jev --comparison bd|cd|ab --dispatch-shape A|B --case SCENARIO_ID|all --cohort debug|heldout|all --seed TEXT --repeats N,
+   --model deepseek-v4-flash|deepseek-v4-pro, --thinking, --channel chrome|chromium.
+---live calls configured main and JEV providers; OPENAI_API_KEY and TYPESAFE_API_KEY are required.
++--live calls configured main and JEV providers; OPENAI_API_KEY and the selected JEV provider key are required.
+ --gate enables the independent action Gate for AgentCore runs (default off); unavailable for direct SDK deterministic comparisons.
+ --langfuse additionally uploads the isolated fixture traces using configured Langfuse credentials.
+ --dry-run calls no model: it checks the real SDK bridge and independent DOM oracle only.
+@@ -71,16 +71,16 @@
+ 
+ export const benchmarkPricing = (model = process.env.JEV_MODEL ?? 'jev-1.13'): { rates: BenchmarkPricing; source: Record<string, unknown> } => ({
+   rates: {
+-    jevInputUsdPerMillion: model === 'bocha-jev-v1' ? undefined : 0.042,
+-    jevOutputUsdPerMillion: model === 'bocha-jev-v1' ? undefined : 0,
++    jevInputUsdPerMillion: (model === 'bocha-jev-v1' || model === 'decision-model-preview') ? undefined : 0.042,
++    jevOutputUsdPerMillion: (model === 'bocha-jev-v1' || model === 'decision-model-preview') ? undefined : 0,
+     mainInputUsdPerMillion: optionalUsdPerMillion('BENCHMARK_MAIN_INPUT_USD_PER_MTOK'),
+     mainOutputUsdPerMillion: optionalUsdPerMillion('BENCHMARK_MAIN_OUTPUT_USD_PER_MTOK'),
+   },
+   source: {
+-    jev: model === 'bocha-jev-v1' ? {
++    jev: (model === 'bocha-jev-v1' || model === 'decision-model-preview') ? {
+       inputUsdPerMillionTokens: null,
+       outputUsdPerMillionTokens: null,
+-      source: 'Bocha pricing unverified; do not use Typesafe rates',
++      source: `${model} pricing unverified; do not use Typesafe rates`,
+     } : {
+       inputUsdPerMillionTokens: 0.042,
+       outputUsdPerMillionTokens: 0,
+@@ -818,7 +818,7 @@
+   const scenarios = expandScenarioRuns(selectedScenarios)
+   if (!scenarios.length) throw new Error(`Unknown scenario or empty cohort: ${cli.caseId ?? cohort}`)
+   if (cli.dryRun && scenarios.some(scenario => !scenario.smokeProbe)) throw new Error('Every dry-run scenario must declare smokeProbe steps')
+-  if (cli.live && cli.arm !== 'plan-deterministic' && (!process.env.OPENAI_API_KEY?.trim() || !process.env.TYPESAFE_API_KEY?.trim())) throw new Error('--live requires OPENAI_API_KEY and TYPESAFE_API_KEY')
++  if (cli.live && cli.arm !== 'plan-deterministic' && (!process.env.OPENAI_API_KEY?.trim() || !jevProviderAvailable(process.env.JEV_MODEL || 'jev-1.13.0'))) throw new Error('--live requires OPENAI_API_KEY and the selected JEV provider key')
+   const out = resolve(cli.out)
+   mkdirSync(dirname(out), { recursive: true })
+   const benchmarkId = `jev-browser-${randomUUID()}`
+@@ -841,7 +841,7 @@
+   const harnessHash = buildContentManifestHash(behaviorSourceEntries.filter(entry => entry.path === 'scripts/benchmark-jev-browser.ts'
+     || entry.path.startsWith('tests/benchmark/') || entry.path === 'tests/fixtures/jev-autonomy-scenarios.ts'))
+   const jevModel = process.env.JEV_MODEL?.trim() || 'jev-1.13.0'
+-  const providers = { main: 'openai-compatible', jev: jevModel === 'bocha-jev-v1' ? 'bocha' : 'typesafe' }
++  const providers = { main: 'openai-compatible', jev: jevModel === 'decision-model-preview' ? 'aliyun' : jevModel === 'bocha-jev-v1' ? 'bocha' : 'typesafe' }
+   const models = { main: cli.model, jev: jevModel }
+   const modelLog = `${out}.${benchmarkId}.models.jsonl`
+   writeFileSync(modelLog, '')
+--- before/.env.example
++++ after/.env.example
+@@ -14,6 +14,10 @@
+ JEV_BASE_URL=https://api.typesafe.ai
+ BOCHA_JEV_API_KEY=
+ BOCHA_JEV_BASE_URL=https://jev.bocha.cn
++# Optional Aliyun decision-model-preview. Keep API keys on AgentCore only.
++DASHSCOPE_API_KEY=
++# Trial endpoint; use your workspace host in production (include /compatible-mode).
++ALIYUN_JEV_BASE_URL=https://trial.cn-beijing.maas.aliyuncs.com/compatible-mode
+ JEV_TIMEOUT_MS=15000
+ 
+ # Optional benchmark-only main-model rates. Leave unset to preserve unknown cost.
+--- before/README.md
++++ after/README.md
+@@ -193,3 +193,9 @@
+ - 已实现：M1 Harness、M2a 同页 IIFE、认证 WebSocket、用户接受任务后执行、同 document Modal、页面句柄失效和不可逆动作拦截；M2b 活动流、候选 UI、用户接管和 observe-only 恢复；M2 后的 M2D Generic DOM、一次 fallback、handoff journal、workspace/context/observability、收缩工作台、structured Agent loop、任务来源路由、启动超时提示、锚定用户问题、高副作用授权确认和页面加载等待；服务端 Demo Maycur Adapter 与 Demo Page Adapter。
+ - 下一步：先补真实模型和真实 Maycur UAT 证据，然后进入 M3 Maycur Adapter Spike，验证真实动态页面和稳定字段语义。
+ - 未实现：语音、生产 Platform Adapter 实际加载、真实 Maycur 页面适配、App WebView/Native Bridge、附件自动上传、自动最终提交、生产权限/审计/持久化断线恢复、tokenizer 级上下文预算门禁。默认验证不调用真实模型；没有把 mock/fixture 通过伪装成真实页面验收。
++
++### 阿里云决策模型（预览）
++
++Runtime 的“JEV 模型”可选择“阿里云决策模型（预览）”（`decision-model-preview`）。在 AgentCore 的 `.env` 配置 `DASHSCOPE_API_KEY`；默认北京试用端点，正式业务空间可设置 `ALIYUN_JEV_BASE_URL=https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/compatible-mode`，新加坡使用对应地域域名和密钥。配置后重启 AgentCore；密钥和端点不得传入浏览器。JEV模式的PLAN仍需原主模型配置，Gate仍为独立可选能力。
++
++该provider使用同一System One决策契约；缺省output_tokens仅在其适配器归一为0，保留原始confidence与概率，未配置价格时费用记为未知。参考[决策模型API](https://help.aliyun.com/zh/model-studio/decision-model-api)与[地域/域名](https://help.aliyun.com/zh/model-studio/regions)。模型选择可用不等于完整填单验收通过。

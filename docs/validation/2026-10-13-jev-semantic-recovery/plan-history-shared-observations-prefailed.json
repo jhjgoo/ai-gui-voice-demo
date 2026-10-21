@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-13T11:18:19.613Z",
+  "hashes": {
+    "src/server/jev-local-plan.ts": "ce725f60fd6ac1be2c422d679f7bc4d3ebc3ff10283a7a75ed84d03907a913d7",
+    "src/server/jev-plan-prompts.ts": "55c20b0190e2cca75c458da1397813021781cb4a596faaa92897c4c4650698c4",
+    "docs/validation/2026-10-13-jev-semantic-recovery/plan-history-shared-observations-probe.ts": "5e9ac8ca57493b2a349ccd9b339b56934f434c0176f34ba525e27d19f60cd95f",
+    "docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r1-http.jsonl": "846c980210b326c2deb71b12069db55234b12ccf64a72d8d338632803127f0d9"
+  },
+  "source": "runtime-candidate-v3-r1-http.jsonl large-unsaved sequence 30",
+  "modelCalls": 0,
+  "baselineBytes": 498930,
+  "candidateBytes": 365547,
+  "sourcePages": 7,
+  "uniqueBusinessStates": 4,
+  "sharedOccurrences": 0,
+  "result": "preflight_failed",
+  "reason": "The seven source observations form four distinct business states; three adjacent states repeat. Observation-level sharing is therefore insufficient for a lossless history representation and would hide occurrence-local identities.",
+  "nextCandidate": "Keep the current page plus per-element structural deltas against each preceding observation, with per-occurrence identity mappings and exact reconstruction.",
+  "scope": "Frozen PLAN diagnostic; no SDK execution, no model call, and no product adoption."
+}

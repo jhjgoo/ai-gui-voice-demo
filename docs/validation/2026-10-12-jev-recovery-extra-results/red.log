@@ -1,0 +1,97 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (45 tests | 3 failed) 25ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   ✓ runs independent Noul result propositions only after verification is selected 1ms
+   ✓ does not execute the highest scored candidate and preserves current target mapping 1ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ executes a legal action despite low route probability and a close argument vote 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+   ✓ preserves portal option ownership when identical labels belong to different controls 0ms
+   ✓ rejects late compare_candidates answers after facts change 0ms
+   ✓ rejects late verify_result answers after facts change 0ms
+   ✓ reports missing compare_candidates configuration without faking a primitive call 0ms
+   ✓ reports missing verify_result configuration without faking a primitive call 0ms
+   ✓ keeps observed values outside the anchor region when checking cross-object constraints 0ms
+   ✓ provides actual static readback to the router after a tool result 0ms
+   ✓ resolves a rotating execution handle through the SDK instance, without label matching 0ms
+   ✓ does not rebind a recreated same-label control through an old handle or row 0ms
+   ✓ projects an unambiguous native selected label without treating a combobox query as selection 0ms
+   ✓ distinguishes existing static results before any tool has run 0ms
+   ✓ distinguishes preservation histories with identical current fields and text 1ms
+   ✓ accepts route probability 0.699 and a formerly rejected action 0ms
+   ✓ accepts route probability 0.7 and a formerly rejected action 0ms
+   ✓ accepts route probability 0.7929660677909851 and a formerly rejected action 0ms
+   ✓ preserves an explicit refusal even when its probability is low 0ms
+   ✓ does not execute a malformed unknown-option answer 0ms
+   ✓ does not execute a malformed invalid-probability answer 0ms
+   ✓ keeps a newly opened sibling editor and its ancestors 0ms
+   ✓ keeps an existing element when only its parent changes 0ms
+   ✓ keeps an existing element when only its owner changes 0ms
+   ✓ does not broaden the region for observation handle churn alone 0ms
+   ✓ exposes new controls to argument selection as well as tool routing 0ms
+   ✓ ignores changed owner handles when the owner instance remains the same 0ms
+   ✓ keeps an option when its owner instance changes behind a reused handle 0ms
+   ✓ retains the surviving parent after a child disappears outside the old anchor 0ms
+   ✓ checks the result immediately after a page action without competing tool choices 0ms
+   ✓ keeps the model satisfied verdict after an action and resumes free routing after consumption 0ms
+   ✓ keeps the model unsatisfied verdict after an action and resumes free routing after consumption 0ms
+   ✓ rejects a post-action result response after the batch changes 0ms
+   × returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route 5ms
+     → expected { kind: 'verification', …(2) } to match object { kind: 'tool', …(3) }
+   × returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route 1ms
+     → expected { kind: 'verification', …(2) } to match object { kind: 'tool', …(3) }
+   × returns a 'RESULT_UNKNOWN' result to PLAN without another verification route 1ms
+     → expected { kind: 'verification', …(2) } to match object { kind: 'tool', …(3) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route
+ FAIL  tests/jev-local-dispatch.test.ts > returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route
+ FAIL  tests/jev-local-dispatch.test.ts > returns a 'RESULT_UNKNOWN' result to PLAN without another verification route
+AssertionError: expected { kind: 'verification', …(2) } to match object { kind: 'tool', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "kind": "tool",
+-   "reason": "CONSTRAINT_VIOLATED",
++   "kind": "verification",
+    "result": {
+      "conditions": [
+        ObjectContaining {
+          "id": "outcome",
+        },
+        ObjectContaining {
+          "id": "constraint_0",
+        },
+      ],
+    },
+-   "tool": "return_plan",
++   "tool": "verify_result",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:446:18
+    444|   const result = await decideLocalTool({ ...setup(), evaluate, recentR…
+    445|     resultPolicy: { model: 'test', positiveMin: .8, negativeMax: .2, e…
+    446|   expect(result).toMatchObject({ kind: 'tool', tool: 'return_plan', re…
+       |                  ^
+    447|     expect.objectContaining({ id: 'outcome' }), expect.objectContainin…
+    448|   ] } })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 42 passed (45)
+   Start at  19:23:57
+   Duration  647ms (transform 71ms, setup 0ms, collect 381ms, tests 25ms, environment 0ms, prepare 47ms)
+

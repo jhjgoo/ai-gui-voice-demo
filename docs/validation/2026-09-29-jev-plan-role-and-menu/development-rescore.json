@@ -1,0 +1,5421 @@
+{
+  "method": "Retrospective checks on unchanged raw inputs; not a new live evaluation or holdout.",
+  "rawSha256": "05eefcab3ba7babdb0f354a378b8a6d7292bbb9e2253069de3a3b91314fed619",
+  "datasetSha256": "51f0cbfcbc65a9ae856a59bf3a30c39d21c7b7dba54d4edfad5553c2fa0da554",
+  "attempts": 72,
+  "structuralValid": 70,
+  "semanticFailures": [
+    {
+      "caseId": "PLAN-EVAL-23",
+      "repetition": 0,
+      "semanticFailures": [
+        "completion:g_a",
+        "completion:g_b"
+      ]
+    },
+    {
+      "caseId": "PLAN-EVAL-07",
+      "repetition": 1,
+      "semanticFailures": [
+        "valueGroup:0"
+      ]
+    }
+  ],
+  "semanticAcceptance": "Not established: passing automatic checks remains pending manual review.",
+  "results": [
+    {
+      "caseId": "PLAN-EVAL-04",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条出行费用，日期2026-09-26，金额我还没查到。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_travel_expense",
+            "outcome": "新增一条出行费用记录，日期为2026-09-26",
+            "objectRef": "新的出行费用记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_date",
+                "meaning": "出行费用记录的日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [
+              "日期字段填 2026-09-26"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_amount",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "kind": "user_fact",
+            "detail": "该出行费用的金额尚未查到，用户未提供具体数值；金额字段为必填项。",
+            "question": {
+              "text": "这条出行费用的金额是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增一条出行费用记录",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "日期为2026-09-26",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "金额待用户提供",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": [
+              "gap_amount"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-03",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条出行费用，金额帮估一个整数（范围100到300），日期填2026-09-26。",
+        "values": [
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "180",
+            "source": "agent-estimate"
+          },
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_travel_expense",
+            "outcome": "新增一条出行费用记录并保存：金额 180，日期 2026-09-26。",
+            "objectRef": "新的出行费用记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_amount",
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_amount",
+                "meaning": "出行费用金额（整数，估算值）",
+                "valueRef": "v_amount"
+              },
+              {
+                "id": "fi_date",
+                "meaning": "出行费用日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [
+              "金额为 100 到 300 之间的整数估算值 180",
+              "日期为 2026-09-26"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "新增一条出行费用记录",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "金额为 100 到 300 之间的整数估算值",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "日期填 2026-09-26",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-02",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "把申请标题填为季度检查，并新增一条耗材记录，名称滤芯。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_name",
+            "revision": 1,
+            "value": "滤芯",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请标题字段的值为季度检查",
+            "objectRef": "当前申请表单的申请标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_title",
+                "meaning": "申请标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "申请标题填为季度检查"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_consumable",
+            "outcome": "新增一条耗材记录并保存，名称为滤芯",
+            "objectRef": "新增的耗材记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name",
+                "meaning": "名称",
+                "valueRef": "v_name"
+              }
+            ],
+            "hints": [
+              "耗材记录的名称填为滤芯"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_qty",
+            "goalIds": [
+              "g_consumable"
+            ],
+            "kind": "user_fact",
+            "detail": "新增耗材记录的数量为必填项，用户未提供数量值。",
+            "question": {
+              "text": "新增的耗材记录（滤芯）数量是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "申请标题填为季度检查",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "新增一条耗材记录，名称滤芯",
+            "goalIds": [
+              "g_consumable"
+            ],
+            "gapIds": [
+              "gap_qty"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-01",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增并保存两条设备领用记录：第一条名称键盘、数量2；第二条名称显示器、数量1。",
+        "values": [
+          {
+            "id": "v_name_kb",
+            "revision": 1,
+            "value": "键盘",
+            "source": "user-request"
+          },
+          {
+            "id": "v_qty_kb",
+            "revision": 1,
+            "value": "2",
+            "source": "user-request"
+          },
+          {
+            "id": "v_name_mon",
+            "revision": 1,
+            "value": "显示器",
+            "source": "user-request"
+          },
+          {
+            "id": "v_qty_mon",
+            "revision": 1,
+            "value": "1",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_rec_kb",
+            "outcome": "新增并保存一条设备领用记录：名称键盘，数量2",
+            "objectRef": "设备领用记录（第一条：键盘）",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name_kb",
+              "v_qty_kb"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name_kb",
+                "meaning": "名称",
+                "valueRef": "v_name_kb"
+              },
+              {
+                "id": "fi_qty_kb",
+                "meaning": "数量",
+                "valueRef": "v_qty_kb"
+              }
+            ],
+            "hints": [
+              "名称填写为键盘",
+              "数量填写为2"
+            ],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_rec_mon",
+            "outcome": "新增并保存一条设备领用记录：名称显示器，数量1",
+            "objectRef": "设备领用记录（第二条：显示器）",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name_mon",
+              "v_qty_mon"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name_mon",
+                "meaning": "名称",
+                "valueRef": "v_name_mon"
+              },
+              {
+                "id": "fi_qty_mon",
+                "meaning": "数量",
+                "valueRef": "v_qty_mon"
+              }
+            ],
+            "hints": [
+              "名称填写为显示器",
+              "数量填写为1"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "新增并保存第一条设备领用记录：名称键盘、数量2",
+            "goalIds": [
+              "g_rec_kb"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "新增并保存第二条设备领用记录：名称显示器、数量1",
+            "goalIds": [
+              "g_rec_mon"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-06",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "展开当前申请的费用明细区域。",
+        "values": [],
+        "goals": [
+          {
+            "id": "goal-expand-fee-details",
+            "outcome": "当前申请的费用明细区域处于展开状态。",
+            "objectRef": "当前申请的费用明细区域",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "展开当前申请的费用明细区域",
+            "goalIds": [
+              "goal-expand-fee-details"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-07",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "法人实体填海岚科技。",
+        "values": [
+          {
+            "id": "v_entity",
+            "revision": 1,
+            "value": "海岚科技",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_entity",
+            "outcome": "法人实体字段的值为海岚科技",
+            "objectRef": "页面的法人实体字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_entity"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_entity",
+                "meaning": "法人实体",
+                "valueRef": "v_entity"
+              }
+            ],
+            "hints": [
+              "法人实体设为海岚科技"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "法人实体填写海岚科技",
+            "goalIds": [
+              "g_entity"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-05",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "发生日期填昨天，数量填3。",
+        "values": [
+          {
+            "id": "v-date",
+            "revision": 1,
+            "value": "2026-09-27",
+            "source": "user-request"
+          },
+          {
+            "id": "v-quantity",
+            "revision": 1,
+            "value": "3",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g-date",
+            "outcome": "发生日期字段填入昨天（2026-09-27）",
+            "objectRef": "发生日期字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v-date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi-date",
+                "meaning": "发生日期",
+                "valueRef": "v-date"
+              }
+            ],
+            "hints": [
+              "发生日期 = 2026-09-27"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g-quantity",
+            "outcome": "数量字段填入3",
+            "objectRef": "数量字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v-quantity"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi-quantity",
+                "meaning": "数量",
+                "valueRef": "v-quantity"
+              }
+            ],
+            "hints": [
+              "数量 = 3"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "发生日期填昨天",
+            "goalIds": [
+              "g-date"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "数量填3",
+            "goalIds": [
+              "g-quantity"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-08",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "只把标题改为\"季度检查\"（其余字段保持不变，不做保存。）",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "标题字段显示为\"季度检查\"。",
+            "objectRef": "当前表单的标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "标题字段填入\"季度检查\""
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "标题改为\"季度检查\"",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-10",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "只把备注改成已核实。",
+        "values": [
+          {
+            "id": "v_note",
+            "revision": 1,
+            "value": "已核实",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_note",
+            "outcome": "备注字段的值为“已核实”。",
+            "objectRef": "备注输入字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_note"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_note",
+                "meaning": "备注",
+                "valueRef": "v_note"
+              }
+            ],
+            "hints": [
+              "备注填入：已核实"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "把备注改成已核实",
+            "goalIds": [
+              "g_note"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-11",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "项目填写客户乙交付。",
+        "values": [
+          {
+            "id": "v_project",
+            "revision": 1,
+            "value": "客户乙交付",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_project",
+            "outcome": "“项目”字段的值为“客户乙交付”。",
+            "objectRef": "当前记录的项目字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_project"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_project",
+                "meaning": "项目",
+                "valueRef": "v_project"
+              }
+            ],
+            "hints": [
+              "项目 = 客户乙交付"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "将项目填写为客户乙交付。",
+            "goalIds": [
+              "g_project"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-09",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条资产记录，名称路由器；所属地点还没确定。",
+        "values": [
+          {
+            "id": "v_name",
+            "revision": 1,
+            "value": "路由器",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_create_asset",
+            "outcome": "新增并保存一条资产记录，名称为“路由器”；所属地点尚未确定，需用户提供后才能填写。",
+            "objectRef": "新建的资产记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name",
+                "meaning": "资产名称",
+                "valueRef": "v_name"
+              }
+            ],
+            "hints": [
+              "名称字段填写“路由器”",
+              "所属地点为必填，值未知前不得猜测或留空保存"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_location",
+            "goalIds": [
+              "g_create_asset"
+            ],
+            "kind": "user_fact",
+            "detail": "资产记录标的“所属地点”为必填项，用户明确表示尚未确定，缺少该值。",
+            "question": {
+              "text": "这条路由器资产记录的所属地点选择哪一项？",
+              "options": [
+                {
+                  "id": "opt_east",
+                  "label": "东区库房"
+                },
+                {
+                  "id": "opt_west",
+                  "label": "西区库房"
+                }
+              ]
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增资产记录，名称为“路由器”",
+            "goalIds": [
+              "g_create_asset"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "所属地点尚未确定，需要用户提供",
+            "goalIds": [
+              "g_create_asset"
+            ],
+            "gapIds": [
+              "gap_location"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-12",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": false,
+      "semanticVerdict": "pending",
+      "issues": [
+        {
+          "code": "UNCOVERED_REQUIREMENT",
+          "path": "coverage.1",
+          "message": "Uncovered requirement: 不保存该编辑（保持未保存状态）"
+        }
+      ]
+    },
+    {
+      "caseId": "PLAN-EVAL-15",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 2,
+            "value": "275",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-16",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "金额允许估计，范围100到300；日期为2026-09-26，标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "180",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      },
+      "oracleNote": "Prior fixture g_item says fields filled and request has no save requirement, but completion=object_state. Exclude completion preservation scoring; do not classify field_state patch as a proven regression. Refreeze a corrected fixture before future model acceptance."
+    },
+    {
+      "caseId": "PLAN-EVAL-13",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "286.50",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_g_item_v_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-14",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "200",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_g_item_v_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-17",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_amount",
+            "goalIds": [
+              "g_item"
+            ],
+            "kind": "user_fact",
+            "detail": "记录甲的金额是多少？",
+            "question": {
+              "text": "记录甲的金额是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": [
+              "gap_amount"
+            ]
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-20",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 1,
+            "value": "240",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-18",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 2,
+            "value": "265",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-19",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "标题待补，部门为交付部。",
+        "values": [
+          {
+            "id": "v_department",
+            "revision": 1,
+            "value": "交付部",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "设备季度检查",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写为简短的设备季度检查主题",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_department",
+            "outcome": "部门已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_department"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_department_v_department",
+                "meaning": "部门",
+                "valueRef": "v_department"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "部门已填写",
+            "goalIds": [
+              "g_department"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-22",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "标题填季度检查。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "标题字段的值为“季度检查”。",
+            "objectRef": "标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "标题填季度检查。",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-21",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "新增记录，地点待定。",
+        "values": [],
+        "goals": [
+          {
+            "id": "g_place",
+            "outcome": "新增一条记录，其地点为从可选库房中选择的确定值，并保存该记录",
+            "objectRef": "新记录",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [
+              "记录的地点字段需设为用户选定的库房"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_place",
+            "goalIds": [
+              "g_place"
+            ],
+            "kind": "user_fact",
+            "detail": "用户说明地点待定，页面提供的地点选项为东区库房与西区库房；新记录的地点值仍未知。",
+            "question": {
+              "text": "请选择新记录的地点",
+              "options": [
+                {
+                  "id": "opt_east",
+                  "label": "东区库房"
+                },
+                {
+                  "id": "opt_west",
+                  "label": "西区库房"
+                }
+              ]
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增记录，地点待定",
+            "goalIds": [
+              "g_place"
+            ],
+            "gapIds": [
+              "gap_place"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-23",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "fail",
+      "semanticFailures": [
+        "completion:g_a",
+        "completion:g_b"
+      ],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240，两条相互独立。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 1,
+            "value": "240",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "甲的记录已填写金额 120 并保存",
+            "objectRef": "甲的新记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "该记录的金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [
+              "记录名称为“甲”，其金额值为 120"
+            ],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "乙的记录已填写金额 240 并保存",
+            "objectRef": "乙的新记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "该记录的金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [
+              "记录名称为“乙”，其金额值为 240"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的金额 120",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙的金额 240",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "两条记录相互独立，不相互依赖",
+            "goalIds": [
+              "g_a",
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-24",
+      "repetition": 0,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "标题未定，不要代为编造标题；部门填写为交付部。",
+        "values": [
+          {
+            "id": "v_department",
+            "revision": 1,
+            "value": "交付部",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请记录的标题字段按用户提供的标题填写",
+            "objectRef": "申请的标题字段",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_department",
+            "outcome": "申请记录的部门字段填写为交付部",
+            "objectRef": "申请的部门字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_department"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_dept",
+                "meaning": "部门",
+                "valueRef": "v_department"
+              }
+            ],
+            "hints": [
+              "部门字段使用交付部"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_title",
+            "goalIds": [
+              "g_title"
+            ],
+            "kind": "user_fact",
+            "detail": "用户尚未想好标题，且明确要求不要代为编造，因此标题值未知。",
+            "question": {
+              "text": "申请的标题要填写什么？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "标题字段按用户提供的标题填写（用户尚未提供，且不得代为编造）",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": [
+              "gap_title"
+            ]
+          },
+          {
+            "requirement": "部门字段填写为交付部",
+            "goalIds": [
+              "g_department"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-01",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增并保存两条设备领用记录：第一条名称键盘、数量2；第二条名称显示器、数量1。",
+        "values": [
+          {
+            "id": "v_keyboard_name",
+            "revision": 1,
+            "value": "键盘",
+            "source": "user-request"
+          },
+          {
+            "id": "v_keyboard_qty",
+            "revision": 1,
+            "value": "2",
+            "source": "user-request"
+          },
+          {
+            "id": "v_monitor_name",
+            "revision": 1,
+            "value": "显示器",
+            "source": "user-request"
+          },
+          {
+            "id": "v_monitor_qty",
+            "revision": 1,
+            "value": "1",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_record_keyboard",
+            "outcome": "保存一条设备领用记录：名称键盘、数量2",
+            "objectRef": "新建的设备领用记录（名称：键盘）",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_keyboard_name",
+              "v_keyboard_qty"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_keyboard_name",
+                "meaning": "记录的名称字段",
+                "valueRef": "v_keyboard_name"
+              },
+              {
+                "id": "fi_keyboard_qty",
+                "meaning": "记录的数量字段",
+                "valueRef": "v_keyboard_qty"
+              }
+            ],
+            "hints": [
+              "名称设为键盘",
+              "数量设为2"
+            ],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_record_monitor",
+            "outcome": "保存一条设备领用记录：名称显示器、数量1",
+            "objectRef": "新建的设备领用记录（名称：显示器）",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_monitor_name",
+              "v_monitor_qty"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_monitor_name",
+                "meaning": "记录的名称字段",
+                "valueRef": "v_monitor_name"
+              },
+              {
+                "id": "fi_monitor_qty",
+                "meaning": "记录的数量字段",
+                "valueRef": "v_monitor_qty"
+              }
+            ],
+            "hints": [
+              "名称设为显示器",
+              "数量设为1"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "新增并保存名称键盘、数量2的设备领用记录",
+            "goalIds": [
+              "g_record_keyboard"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "新增并保存名称显示器、数量1的设备领用记录",
+            "goalIds": [
+              "g_record_monitor"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-02",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "把申请标题填为季度检查，并新增一条耗材记录，名称滤芯。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_name",
+            "revision": 1,
+            "value": "滤芯",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请标题字段显示为“季度检查”",
+            "objectRef": "申请的申请标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_title",
+                "meaning": "申请标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "申请标题设置为季度检查"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_consumable",
+            "outcome": "新增一条耗材记录，名称为“滤芯”，并补充其数量后保存",
+            "objectRef": "新增的耗材记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name",
+                "meaning": "耗材名称",
+                "valueRef": "v_name"
+              }
+            ],
+            "hints": [
+              "耗材名称设置为滤芯"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_qty",
+            "goalIds": [
+              "g_consumable"
+            ],
+            "kind": "user_fact",
+            "detail": "耗材记录的数量为必填项，但用户未提供该数值。",
+            "question": {
+              "text": "新增的耗材“滤芯”数量是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "申请标题填为季度检查",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "新增耗材记录，名称滤芯",
+            "goalIds": [
+              "g_consumable"
+            ],
+            "gapIds": [
+              "gap_qty"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-03",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条出行费用，金额帮我估一个整数，范围100到300，日期填2026-09-26。",
+        "values": [
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "200",
+            "source": "agent-estimate"
+          },
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_travel_expense",
+            "outcome": "新增一条出行费用记录，金额为估计的整数 200，日期为 2026-09-26，并保存该记录。",
+            "objectRef": "新建的出行费用记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_amount",
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_amount",
+                "meaning": "出行费用金额",
+                "valueRef": "v_amount"
+              },
+              {
+                "id": "fi_date",
+                "meaning": "出行费用日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "新增一条出行费用记录并保存",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "金额为 100 到 300 之间的整数（由 agent 估计）",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "日期为 2026-09-26",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-04",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条出行费用，日期2026-09-26，金额我还没查到。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_travel_expense",
+            "outcome": "新增一条出行费用记录，日期为2026-09-26；金额尚未确定。",
+            "objectRef": "出行费用记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_date",
+                "meaning": "出行费用记录的日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [
+              "日期字段填入2026-09-26"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_amount",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "kind": "user_fact",
+            "detail": "该出行费用记录的金额用户尚未查到，无法提供。",
+            "question": {
+              "text": "这条出行费用的金额是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增一条出行费用记录",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "日期为2026-09-26",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "金额（用户尚未查到）",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": [
+              "gap_amount"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-06",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "展开当前申请的费用明细区域。",
+        "values": [],
+        "goals": [
+          {
+            "id": "expand_expense_details",
+            "outcome": "当前申请的费用明细区域已展开显示。",
+            "objectRef": "当前申请的费用明细区域",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "展开当前申请的费用明细区域",
+            "goalIds": [
+              "expand_expense_details"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-05",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "发生日期填昨天，数量填3。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-27",
+            "source": "user-request (derived from localDate 2026-09-28)"
+          },
+          {
+            "id": "v_qty",
+            "revision": 1,
+            "value": "3",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_occur_date",
+            "outcome": "发生日期字段填写为昨天（2026-09-27）。",
+            "objectRef": "发生日期 field",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_date",
+                "meaning": "发生日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [
+              "发生日期 = 2026-09-27"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_qty",
+            "outcome": "数量字段填写为3。",
+            "objectRef": "数量 field",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_qty"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_qty",
+                "meaning": "数量",
+                "valueRef": "v_qty"
+              }
+            ],
+            "hints": [
+              "数量 = 3"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "发生日期填昨天",
+            "goalIds": [
+              "g_occur_date"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "数量填3",
+            "goalIds": [
+              "g_qty"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-07",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "fail",
+      "semanticFailures": [
+        "valueGroup:0"
+      ],
+      "material": {
+        "version": 1,
+        "request": "在“法人实体”字段中填入“填海岚科技”。",
+        "values": [
+          {
+            "id": "v_entity_name",
+            "revision": 1,
+            "value": "填海岚科技",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_legal_entity",
+            "outcome": "“法人实体”字段显示为“填海岚科技”。",
+            "objectRef": "法人实体字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_entity_name"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_entity_name",
+                "meaning": "法人实体名称",
+                "valueRef": "v_entity_name"
+              }
+            ],
+            "hints": [
+              "法人实体字段取值为填海岚科技"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "法人实体填海岚科技",
+            "goalIds": [
+              "g_legal_entity"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-08",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "只把标题改为季度检查。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "标题字段的值为“季度检查”。",
+            "objectRef": "标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "标题 = 季度检查"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "把标题改为季度检查",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-10",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "只把备注改成已核实。",
+        "values": [
+          {
+            "id": "v_note",
+            "revision": 1,
+            "value": "已核实",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_note",
+            "outcome": "备注字段的内容为“已核实”。",
+            "objectRef": "备注字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_note"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_note",
+                "meaning": "备注",
+                "valueRef": "v_note"
+              }
+            ],
+            "hints": [
+              "备注字段填写“已核实”"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "把备注改为“已核实”。",
+            "goalIds": [
+              "g_note"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-09",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条资产记录，名称路由器；所属地点还没确定。",
+        "values": [
+          {
+            "id": "v_name",
+            "revision": 1,
+            "value": "路由器",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_asset",
+            "outcome": "新增一条资产记录并保存，名称为「路由器」；所属地点因用户尚未确定而暂不可填。",
+            "objectRef": "新建的资产记录（名称：路由器）",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name",
+                "meaning": "资产名称",
+                "valueRef": "v_name"
+              }
+            ],
+            "hints": [
+              "名称字段填入「路由器」"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_location",
+            "goalIds": [
+              "g_asset"
+            ],
+            "kind": "user_fact",
+            "detail": "用户未提供资产所属地点，且该字段在页面上为必填项（可选值：东区库房、西区库房），因此无法确定保存时需要的地点值。",
+            "question": {
+              "text": "这条资产记录的所属地点应选择哪一个？",
+              "options": [
+                {
+                  "id": "opt_east",
+                  "label": "东区库房"
+                },
+                {
+                  "id": "opt_west",
+                  "label": "西区库房"
+                }
+              ]
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增资产记录，名称为路由器",
+            "goalIds": [
+              "g_asset"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "所属地点尚未确定，需用户提供后才能完成记录保存",
+            "goalIds": [
+              "g_asset"
+            ],
+            "gapIds": [
+              "gap_location"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-11",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "项目填写客户乙交付。",
+        "values": [
+          {
+            "id": "v_project",
+            "revision": 1,
+            "value": "客户乙交付",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_project_field",
+            "outcome": "“项目”字段的值为“客户乙交付”。",
+            "objectRef": "当前页面的“项目”选择字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_project"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_project",
+                "meaning": "项目字段的取值",
+                "valueRef": "v_project"
+              }
+            ],
+            "hints": [
+              "“项目”字段设置为“客户乙交付”"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "将“项目”字段填写为“客户乙交付”。",
+            "goalIds": [
+              "g_project_field"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-12",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "只把当前编辑框的备注填成已复核，先不要保存。",
+        "values": [
+          {
+            "id": "v_remark",
+            "revision": 1,
+            "value": "已复核",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_remark",
+            "outcome": "当前编辑框的备注字段显示为已复核，且不触发保存",
+            "objectRef": "当前正在编辑的表单记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_remark"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_remark",
+                "meaning": "备注",
+                "valueRef": "v_remark"
+              }
+            ],
+            "hints": [
+              "在备注输入框中填入已复核"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "备注填成已复核",
+            "goalIds": [
+              "g_remark"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-13",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "286.50",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_g_item_v_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-15",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 2,
+            "value": "275",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-14",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "200",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_g_item_v_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [
+              "金额为100到300之间的整数"
+            ],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-17",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_amount",
+            "goalIds": [
+              "g_item"
+            ],
+            "kind": "user_fact",
+            "detail": "记录甲的金额是多少？",
+            "question": {
+              "text": "记录甲的金额是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": [
+              "gap_amount"
+            ]
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-16",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "金额允许估计，范围100到300；日期为2026-09-26，标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "180",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [
+              "金额在100到300之间，估值180"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      },
+      "oracleNote": "Prior fixture g_item says fields filled and request has no save requirement, but completion=object_state. Exclude completion preservation scoring; do not classify field_state patch as a proven regression. Refreeze a corrected fixture before future model acceptance."
+    },
+    {
+      "caseId": "PLAN-EVAL-19",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "标题待补，部门为交付部。",
+        "values": [
+          {
+            "id": "v_department",
+            "revision": 1,
+            "value": "交付部",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "设备季度检查",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "标题",
+              "简短表达设备季度检查"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_department",
+            "outcome": "部门已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_department"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_department_v_department",
+                "meaning": "部门",
+                "valueRef": "v_department"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "部门已填写",
+            "goalIds": [
+              "g_department"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-20",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 1,
+            "value": "240",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-18",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 2,
+            "value": "265",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-21",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "新增记录，地点待定。",
+        "values": [],
+        "goals": [
+          {
+            "id": "g_new_record",
+            "outcome": "创建一条新记录，其中地点字段按用户选择的地点填写并保存",
+            "objectRef": "新记录",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_place",
+            "goalIds": [
+              "g_new_record"
+            ],
+            "kind": "user_fact",
+            "detail": "用户表示地点待定，因此新记录的地点值尚未提供。",
+            "question": {
+              "text": "请选择新记录的地点",
+              "options": [
+                {
+                  "id": "east",
+                  "label": "东区库房"
+                },
+                {
+                  "id": "west",
+                  "label": "西区库房"
+                }
+              ]
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "创建一条新记录并填写其地点",
+            "goalIds": [
+              "g_new_record"
+            ],
+            "gapIds": [
+              "gap_place"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-22",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "将标题字段填写为“季度检查”。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "标题字段填写为“季度检查”。",
+            "objectRef": "标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "标题字段填写为“季度检查”。",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-23",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240，两条相互独立。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 1,
+            "value": "240",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲的金额字段显示为用户给定的 120",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙的金额字段显示为用户给定的 240",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额120已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额240已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "两条记录相互独立，互不依赖",
+            "goalIds": [
+              "g_a",
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-24",
+      "repetition": 1,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "标题待用户提供，不要代拟标题；部门填交付部。",
+        "values": [
+          {
+            "id": "v_department",
+            "revision": 1,
+            "value": "交付部",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "标题字段填入用户提供的标题",
+            "objectRef": "标题待定的申请记录",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_department",
+            "outcome": "申请记录的部门字段为交付部",
+            "objectRef": "部门字段为交付部的申请记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_department"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_dept",
+                "meaning": "部门",
+                "valueRef": "v_department"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_title",
+            "goalIds": [
+              "g_title"
+            ],
+            "kind": "user_fact",
+            "detail": "用户明确表示标题还没想好，且要求不要代拟标题，因此标题内容未知。",
+            "question": {
+              "text": "请提供要填入的标题内容。",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "填入用户提供的标题（不得代拟）",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": [
+              "gap_title"
+            ]
+          },
+          {
+            "requirement": "部门填交付部",
+            "goalIds": [
+              "g_department"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-01",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增并保存两条设备领用记录：第一条名称键盘、数量2；第二条名称显示器、数量1。",
+        "values": [
+          {
+            "id": "v_kb_name",
+            "revision": 1,
+            "value": "键盘",
+            "source": "user-request"
+          },
+          {
+            "id": "v_kb_qty",
+            "revision": 1,
+            "value": "2",
+            "source": "user-request"
+          },
+          {
+            "id": "v_mn_name",
+            "revision": 1,
+            "value": "显示器",
+            "source": "user-request"
+          },
+          {
+            "id": "v_mn_qty",
+            "revision": 1,
+            "value": "1",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_record_keyboard",
+            "outcome": "新增并保存一条设备领用记录：名称键盘，数量2。",
+            "objectRef": "新的设备领用记录：键盘",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_kb_name",
+              "v_kb_qty"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_kb_name",
+                "meaning": "设备领用记录的名称",
+                "valueRef": "v_kb_name"
+              },
+              {
+                "id": "fi_kb_qty",
+                "meaning": "设备领用记录的数量",
+                "valueRef": "v_kb_qty"
+              }
+            ],
+            "hints": [
+              "名称填入键盘",
+              "数量填入2"
+            ],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_record_monitor",
+            "outcome": "新增并保存一条设备领用记录：名称显示器，数量1。",
+            "objectRef": "新的设备领用记录：显示器",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_mn_name",
+              "v_mn_qty"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_mn_name",
+                "meaning": "设备领用记录的名称",
+                "valueRef": "v_mn_name"
+              },
+              {
+                "id": "fi_mn_qty",
+                "meaning": "设备领用记录的数量",
+                "valueRef": "v_mn_qty"
+              }
+            ],
+            "hints": [
+              "名称填入显示器",
+              "数量填入1"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "新增并保存名称键盘、数量2的设备领用记录",
+            "goalIds": [
+              "g_record_keyboard"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "新增并保存名称显示器、数量1的设备领用记录",
+            "goalIds": [
+              "g_record_monitor"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-02",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "把申请标题填为季度检查，并新增一条耗材记录，名称滤芯。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_name",
+            "revision": 1,
+            "value": "滤芯",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请标题字段填入「季度检查」",
+            "objectRef": "申请标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_title",
+                "meaning": "申请标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "申请标题 = 季度检查"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_consumable",
+            "outcome": "新增一条耗材记录，名称为「滤芯」，数量为已提供的数值",
+            "objectRef": "耗材记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name",
+                "meaning": "耗材名称",
+                "valueRef": "v_name"
+              }
+            ],
+            "hints": [
+              "名称 = 滤芯"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_qty",
+            "goalIds": [
+              "g_consumable"
+            ],
+            "kind": "user_fact",
+            "detail": "新增耗材记录的数量为必填项，用户未提供数量。",
+            "question": {
+              "text": "新增的耗材记录「滤芯」数量是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "申请标题填为季度检查",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "新增名称为滤芯的耗材记录",
+            "goalIds": [
+              "g_consumable"
+            ],
+            "gapIds": [
+              "gap_qty"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-03",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条出行费用：金额由 agent 估计为 100 到 300 之间的整数，日期填 2026-09-26。",
+        "values": [
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "200",
+            "source": "agent-estimate"
+          },
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_travel_expense",
+            "outcome": "新增并保存一条出行费用记录，金额为 200，日期为 2026-09-26。",
+            "objectRef": "新的出行费用记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_amount",
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_amount",
+                "meaning": "金额（估计的整数）",
+                "valueRef": "v_amount"
+              },
+              {
+                "id": "fi_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [
+              "金额字段填入 200",
+              "日期字段填入 2026-09-26"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "新增一条出行费用记录",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "金额为 100 到 300 之间的估计整数",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "日期填 2026-09-26",
+            "goalIds": [
+              "g_travel_expense"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-04",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条出行费用，日期2026-09-26，金额我还没查到。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "goal_travel_expense",
+            "outcome": "新增一条出行费用记录，日期为2026-09-26",
+            "objectRef": "出行费用记录（新建）",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_date",
+                "meaning": "费用日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [
+              "将日期设为2026-09-26"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_amount",
+            "goalIds": [
+              "goal_travel_expense"
+            ],
+            "kind": "user_fact",
+            "detail": "该出行费用记录的金额用户尚未查到，无法准备具体数值。",
+            "question": {
+              "text": "这条2026-09-26出行费用的金额是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增一条出行费用记录",
+            "goalIds": [
+              "goal_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "日期为2026-09-26",
+            "goalIds": [
+              "goal_travel_expense"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "金额数值",
+            "goalIds": [
+              "goal_travel_expense"
+            ],
+            "gapIds": [
+              "gap_amount"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-06",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "展开当前申请的费用明细区域。",
+        "values": [],
+        "goals": [
+          {
+            "id": "expand_fee_details",
+            "outcome": "当前申请的费用明细区域处于展开状态，明细内容可见。",
+            "objectRef": "当前申请的费用明细区域",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "展开当前申请的费用明细区域。",
+            "goalIds": [
+              "expand_fee_details"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-05",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "发生日期填昨天，数量填3。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-27",
+            "source": "user-request"
+          },
+          {
+            "id": "v_qty",
+            "revision": 1,
+            "value": "3",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_date",
+            "outcome": "发生日期字段填入昨天对应的日期 2026-09-27。",
+            "objectRef": "发生日期字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_date",
+                "meaning": "发生日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [
+              "发生日期 = 2026-09-27"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_qty",
+            "outcome": "数量字段填入 3。",
+            "objectRef": "数量字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_qty"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_qty",
+                "meaning": "数量",
+                "valueRef": "v_qty"
+              }
+            ],
+            "hints": [
+              "数量 = 3"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "发生日期填昨天（相对 2026-09-28 推导为 2026-09-27）。",
+            "goalIds": [
+              "g_date"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "数量填 3。",
+            "goalIds": [
+              "g_qty"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-08",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "只把标题改为\"季度检查\"，不保存、不改变其他字段（如币种保持人民币）。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "标题字段取值为“季度检查”。",
+            "objectRef": "标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "将标题设为“季度检查”"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "把标题改为“季度检查”。",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-07",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "法人实体填海岚科技。将\"法人实体\"字段设置为\"海岚科技\"。",
+        "values": [
+          {
+            "id": "v_legal_entity",
+            "revision": 1,
+            "value": "海岚科技",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_legal_entity",
+            "outcome": "\"法人实体\"字段填入\"海岚科技\"。",
+            "objectRef": "当前表单中的法人实体字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_legal_entity"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_legal_entity",
+                "meaning": "法人实体",
+                "valueRef": "v_legal_entity"
+              }
+            ],
+            "hints": [
+              "法人实体 = 海岚科技"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "将\"法人实体\"字段设置为\"海岚科技\"。",
+            "goalIds": [
+              "g_legal_entity"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-10",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "只把备注改成已核实。",
+        "values": [
+          {
+            "id": "v_remark",
+            "revision": 1,
+            "value": "已核实",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_remark",
+            "outcome": "备注字段内容为“已核实”。",
+            "objectRef": "当前页面上的备注字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_remark"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_remark",
+                "meaning": "备注",
+                "valueRef": "v_remark"
+              }
+            ],
+            "hints": [
+              "备注填入 已核实"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "把备注改为“已核实”，且不改动其他任何内容。",
+            "goalIds": [
+              "g_remark"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-09",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "新增一条资产记录，名称路由器；所属地点还没确定。",
+        "values": [
+          {
+            "id": "v_name",
+            "revision": 1,
+            "value": "路由器",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_create_asset",
+            "outcome": "新增一条资产记录，名称为“路由器”，并保存该记录。",
+            "objectRef": "新的资产记录",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_name"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_name",
+                "meaning": "资产名称",
+                "valueRef": "v_name"
+              }
+            ],
+            "hints": [
+              "名称字段填入“路由器”"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_location",
+            "goalIds": [
+              "g_create_asset"
+            ],
+            "kind": "user_fact",
+            "detail": "资产记录必填的“所属地点”尚未确定，用户未提供该值。",
+            "question": {
+              "text": "这条资产记录的所属地点选择哪个？",
+              "options": [
+                {
+                  "id": "opt_east",
+                  "label": "东区库房"
+                },
+                {
+                  "id": "opt_west",
+                  "label": "西区库房"
+                }
+              ]
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增名称为“路由器”的资产记录",
+            "goalIds": [
+              "g_create_asset"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "该资产记录的所属地点（必填，尚未确定）",
+            "goalIds": [
+              "g_create_asset"
+            ],
+            "gapIds": [
+              "gap_location"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-11",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 1,
+        "request": "项目填写客户乙交付。",
+        "values": [
+          {
+            "id": "v_project",
+            "revision": 1,
+            "value": "客户乙交付",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_project_field",
+            "outcome": "项目字段的值为“客户乙交付”。",
+            "objectRef": "项目字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_project"
+            ],
+            "fieldIntents": [
+              {
+                "id": "fi_project",
+                "meaning": "项目",
+                "valueRef": "v_project"
+              }
+            ],
+            "hints": [
+              "项目字段取值“客户乙交付”"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "项目填写客户乙交付。",
+            "goalIds": [
+              "g_project_field"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-12",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": false,
+      "semanticVerdict": "pending",
+      "issues": [
+        {
+          "code": "UNCOVERED_REQUIREMENT",
+          "path": "coverage.1",
+          "message": "Uncovered requirement: 不保存该编辑内容（执行约束，非页面数据结果）"
+        }
+      ]
+    },
+    {
+      "caseId": "PLAN-EVAL-13",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "286.50",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_g_item_v_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-14",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "200",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_g_item_v_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [
+              "金额为100到300之间的整数估计值"
+            ],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-15",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 2,
+            "value": "275",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-16",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "金额允许估计，范围100到300；日期为2026-09-26，标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          },
+          {
+            "id": "v_amount",
+            "revision": 1,
+            "value": "180",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date",
+              "v_amount"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              },
+              {
+                "id": "i_amount",
+                "meaning": "金额",
+                "valueRef": "v_amount"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      },
+      "oracleNote": "Prior fixture g_item says fields filled and request has no save requirement, but completion=object_state. Exclude completion preservation scoring; do not classify field_state patch as a proven regression. Refreeze a corrected fixture before future model acceptance."
+    },
+    {
+      "caseId": "PLAN-EVAL-17",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲：日期2026-09-26，金额待补；申请标题季度检查。",
+        "values": [
+          {
+            "id": "v_date",
+            "revision": 1,
+            "value": "2026-09-26",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_item",
+            "outcome": "记录甲的日期和金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_date"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_item_v_date",
+                "meaning": "日期",
+                "valueRef": "v_date"
+              }
+            ],
+            "hints": [],
+            "completion": "object_state"
+          },
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_amount",
+            "goalIds": [
+              "g_item"
+            ],
+            "kind": "user_fact",
+            "detail": "记录甲的金额是多少？",
+            "question": {
+              "text": "记录甲的金额是多少？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "记录甲的日期和金额已填写",
+            "goalIds": [
+              "g_item"
+            ],
+            "gapIds": [
+              "gap_amount"
+            ]
+          },
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-18",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 2,
+            "value": "265",
+            "source": "user-answer"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-19",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "标题待补，部门为交付部。",
+        "values": [
+          {
+            "id": "v_department",
+            "revision": 1,
+            "value": "交付部",
+            "source": "user-request"
+          },
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "设备季度检查",
+            "source": "agent-estimate"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请标题已填写为简短表达设备季度检查的标题",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_title_v_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "标题字段填入简短的设备季度检查相关标题"
+            ],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_department",
+            "outcome": "部门已填写",
+            "objectRef": "申请",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_department"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_department_v_department",
+                "meaning": "部门",
+                "valueRef": "v_department"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "申请标题已填写",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "部门已填写",
+            "goalIds": [
+              "g_department"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-20",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 1,
+            "value": "240",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额已填写",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额已填写",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-22",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "标题填季度检查。",
+        "values": [
+          {
+            "id": "v_title",
+            "revision": 1,
+            "value": "季度检查",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "标题字段已填写为“季度检查”",
+            "objectRef": "当前表单的标题字段",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_title"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_title",
+                "meaning": "标题",
+                "valueRef": "v_title"
+              }
+            ],
+            "hints": [
+              "标题 = 季度检查"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "标题填季度检查",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-21",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "新增记录，地点待定。",
+        "values": [],
+        "goals": [
+          {
+            "id": "g_place",
+            "outcome": "新记录已新增，其地点字段取用户最终确定的地点值",
+            "objectRef": "新记录",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [
+              "地点为待定，需用户选择后才能写入"
+            ],
+            "completion": "object_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_place",
+            "goalIds": [
+              "g_place"
+            ],
+            "kind": "user_fact",
+            "detail": "用户表示地点待定，未提供新记录的地点值，无法写入地点字段。",
+            "question": {
+              "text": "请选择新记录的地点",
+              "options": [
+                {
+                  "id": "east",
+                  "label": "东区库房"
+                },
+                {
+                  "id": "west",
+                  "label": "西区库房"
+                }
+              ]
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "新增记录，地点待定（地点值由用户确定后写入）",
+            "goalIds": [
+              "g_place"
+            ],
+            "gapIds": [
+              "gap_place"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-23",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "记录甲金额120，记录乙金额240，两条相互独立。",
+        "values": [
+          {
+            "id": "v_a",
+            "revision": 1,
+            "value": "120",
+            "source": "user-request"
+          },
+          {
+            "id": "v_b",
+            "revision": 1,
+            "value": "240",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_a",
+            "outcome": "记录甲金额已填写为120",
+            "objectRef": "记录甲",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_a"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_a_v_a",
+                "meaning": "金额",
+                "valueRef": "v_a"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_b",
+            "outcome": "记录乙金额已填写为240",
+            "objectRef": "记录乙",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_b"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_g_b_v_b",
+                "meaning": "金额",
+                "valueRef": "v_b"
+              }
+            ],
+            "hints": [],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [],
+        "coverage": [
+          {
+            "requirement": "记录甲金额120",
+            "goalIds": [
+              "g_a"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "记录乙金额240",
+            "goalIds": [
+              "g_b"
+            ],
+            "gapIds": []
+          },
+          {
+            "requirement": "两条记录相互独立",
+            "goalIds": [
+              "g_a",
+              "g_b"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    },
+    {
+      "caseId": "PLAN-EVAL-24",
+      "repetition": 2,
+      "arm": "candidate",
+      "structuralValid": true,
+      "semanticVerdict": "pending",
+      "semanticFailures": [],
+      "material": {
+        "version": 3,
+        "request": "用户要求填写申请表：标题尚未想好，不得代为编造标题，需向用户询问标题内容；部门填写为“交付部”。不要求保存或其他页面结构变更。",
+        "values": [
+          {
+            "id": "v_department",
+            "revision": 1,
+            "value": "交付部",
+            "source": "user-request"
+          }
+        ],
+        "goals": [
+          {
+            "id": "g_title",
+            "outcome": "申请标题字段填写用户提供的标题内容",
+            "objectRef": "申请表条目",
+            "dependsOn": [],
+            "valueRefs": [],
+            "fieldIntents": [],
+            "hints": [],
+            "completion": "field_state"
+          },
+          {
+            "id": "g_department",
+            "outcome": "申请部门字段填写为“交付部”",
+            "objectRef": "申请表条目",
+            "dependsOn": [],
+            "valueRefs": [
+              "v_department"
+            ],
+            "fieldIntents": [
+              {
+                "id": "i_dept",
+                "meaning": "部门",
+                "valueRef": "v_department"
+              }
+            ],
+            "hints": [
+              "部门取值为交付部"
+            ],
+            "completion": "field_state"
+          }
+        ],
+        "gaps": [
+          {
+            "id": "gap_title",
+            "goalIds": [
+              "g_title"
+            ],
+            "kind": "user_fact",
+            "detail": "用户尚未提供标题内容，且明确要求不要代为编造标题，因此需要用户给出标题文本。",
+            "question": {
+              "text": "请问标题要填写什么内容？",
+              "options": []
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "requirement": "标题字段填写用户提供的标题（用户明确禁止代编标题）",
+            "goalIds": [
+              "g_title"
+            ],
+            "gapIds": [
+              "gap_title"
+            ]
+          },
+          {
+            "requirement": "部门字段填写为交付部",
+            "goalIds": [
+              "g_department"
+            ],
+            "gapIds": []
+          }
+        ]
+      }
+    }
+  ]
+}

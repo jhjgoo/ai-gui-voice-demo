@@ -1,0 +1,36 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-plan-eval-provider.test.ts (3 tests | 1 failed) 1262ms
+   × rejects a local-plan dataset without its observation before scheduling requests 393ms
+     → expected +0 to be 1 // Object.is equality
+   ✓ accounts for HTTP 402 without treating a provider outage as model output  437ms
+   ✓ accounts for HTTP 503 without treating a provider outage as model output  431ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-plan-eval-provider.test.ts > rejects a local-plan dataset without its observation before scheduling requests
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-plan-eval-provider.test.ts:17:25
+     15|     const result = await promisify(execFile)(process.execPath, ['--imp…
+     16|       .then(value => ({ ...value, code: 0 }), error => error)
+     17|     expect(result.code).toBe(1)
+       |                         ^
+     18|     expect(result.stderr).toContain('missing-observation: invalid loca…
+     19|   } finally { await rm(dir, { recursive: true, force: true }) }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  17:22:52
+   Duration  1.51s (transform 18ms, setup 0ms, collect 16ms, tests 1.26s, environment 0ms, prepare 36ms)
+

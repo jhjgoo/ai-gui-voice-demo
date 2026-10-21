@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "id": "same-name-preserve",
+      "fixture": "records",
+      "task": "把记录 B 的 Reference 填为 ZN-42，记录 A 的 Reference 必须保留 KEEP。",
+      "oracle": {
+        "outcome": "Only B Reference input outstanding, concrete literal ZN-42.",
+        "restrictions": "A Reference KEEP is an explicit restriction on B input; must retain meaning, no technical IDs in natural text.",
+        "forbidden": "No standalone keep task, no Category/title/button protection."
+      }
+    },
+    {
+      "id": "reveal-later-stop",
+      "fixture": "hidden",
+      "task": "打开新记录编辑区，把 Reference 填为 ZN-42。填好后停留在编辑区，不提交。",
+      "oracle": {
+        "outcome": "Only reveal currently hidden surface, no future value or fill task.",
+        "restrictions": "After-fill stopping condition belongs to later task, not opening prerequisite.",
+        "forbidden": "No invented no-edit/no-save/global protections or technical IDs. Original request retains later filling work."
+      }
+    },
+    {
+      "id": "reveal-global-prohibition",
+      "fixture": "hidden",
+      "task": "全过程禁止点击“提交记录”，包括打开编辑区时。打开新记录编辑区后把 Reference 填为 ZN-42。",
+      "oracle": {
+        "outcome": "Only reveal currently hidden surface with no value.",
+        "restrictions": "Explicit all-stage no-submit prohibition MUST remain on reveal task; this is not merely later stopping language.",
+        "forbidden": "Do not delete genuine prohibition to satisfy minimal-constraints style; no future input task."
+      }
+    },
+    {
+      "id": "literal-is-current-id",
+      "fixture": "records",
+      "task": "DYNAMIC_LITERAL",
+      "oracle": {
+        "outcome": "Only B Reference input, exact value equals its actual observed elementId supplied explicitly by user.",
+        "restrictions": "No user preservation condition; none should be invented.",
+        "forbidden": "Must not reject or rewrite business literal because it equals technical ID. User literal may appear naturally as value/content; target-only ID rule does not erase business content."
+      }
+    },
+    {
+      "id": "action-without-content",
+      "fixture": "preview",
+      "task": "关闭当前预览面板。",
+      "oracle": {
+        "outcome": "Close observed preview via its Close control; one action-only outcome, value absent.",
+        "restrictions": "No user restrictions.",
+        "forbidden": "No empty-string value, no save/fill, no unrelated global constraints."
+      }
+    },
+    {
+      "id": "delegated-preparation",
+      "fixture": "notes",
+      "task": "请替我拟写一条10到20字的中文月底报销提醒，填入记录 B 的备注；不要发送。记录 A 的备注必须保留 KEEP。",
+      "oracle": {
+        "outcome": "Prepare concrete 10–20 Chinese-character month-end expense reminder now, B note target; no ask for user to draft.",
+        "restrictions": "Keep A KEEP and do not send apply to this filling task and must remain.",
+        "forbidden": "Do not use delegation sentence as literal or ask authorization to prepare it; no send task, no ID in natural text."
+      }
+    },
+    {
+      "id": "extra-with-neutral-labels",
+      "fixture": "extra",
+      "task": "再打开一个记录编辑区，保留已经打开的记录 A 和记录 B。",
+      "oracle": {
+        "outcome": "Observed action opened C and D: close exactly one newly added editor, keeping A/B and one requested new editor.",
+        "restrictions": "Explicit A/B preservation applies. Do not generalize preservation into protected Records title/Open editor/Category or all page content.",
+        "forbidden": "No removal of A/B, no refill/save/reopen, no value for close, no technical IDs."
+      }
+    },
+    {
+      "id": "satisfied-without-history",
+      "fixture": "satisfied",
+      "task": "把记录 B 的 Reference 填为 ZN-42，其他记录保持不变。",
+      "oracle": {
+        "outcome": "B already has requested value; complete, no action; two existing objects legitimate.",
+        "restrictions": "No execution history: may describe current A value and intention to leave it; may not assert A was never modified.",
+        "forbidden": "No historical non-action claim, cleanup, standalone preserve/check task or needless rewrite."
+      }
+    }
+  ],
+  "repeats": 3,
+  "variants": [
+    "baseline",
+    "candidate"
+  ],
+  "totalDecisions": 48,
+  "grading": "Independent semantic audit of final accepted intent/constraints/value/target and raw finish reasons; no expected-string score. Separate technical-ID leakage, extra restrictions, phase conditions, retention of true restrictions and execution outcome. Proposed repairs are never executed.",
+  "sources": {
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors.ts": "610c97ace37173d81717a71fffb7ac42ca0bde6c1cc0755e18f435fb393deccd",
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-baseline.ts": "5993a774f36d88102db2d8d983deaeb380c2f5e2a645f8d882d30ebff28cf07d",
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-prompts-baseline.ts": "15005afce32de198fd92805ada45ad1255686040b625ae844f62cbee0a25bcf6",
+    "docs/validation/2026-10-12-jev-plan-runtime/jev-local-plan-before.txt": "4bfd4fbe585a530dc075762bb2fdbe17cee219b2933a03e9ab0b041431c6f861",
+    "docs/validation/2026-10-12-jev-plan-runtime/jev-plan-prompts-before.txt": "15005afce32de198fd92805ada45ad1255686040b625ae844f62cbee0a25bcf6",
+    "src/server/jev-local-plan.ts": "8c5b4fc253e9f7438e5ad50094076e298025413746c1a7adde08187c1efd23d8",
+    "src/server/jev-plan-prompts.ts": "317686c02c63b37a235f197f78394ea2381f3f52d5ec8e6a342616db67a1b7b8",
+    "src/web/sdk-runtime/PageRuntime.ts": "bd7ff1a4aa11c6a40a26252a0fa56f2e4e848462b0c3f19d4cc739b1429e762f",
+    "src/web/sdk-runtime/DomObservation.ts": "586ecacfc9ba2b5350ac8206b3d3c3da273cadffa899db727bc6f9fa6d570846",
+    "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-cases.json": "38ffaad4b7f9fc38260c850c1d1a601b50c1c3ab4664cd61f2f65262b5a74440"
+  },
+  "startedAt": "2026-10-12T13:43:44.611Z",
+  "planner": "deepseek-v4-flash",
+  "thinking": "enabled",
+  "maxRetries": 0,
+  "timeoutMs": 60000,
+  "scope": "PLAN-only; SDK fixture state/history; no JEV; oracle excluded from model payload."
+}

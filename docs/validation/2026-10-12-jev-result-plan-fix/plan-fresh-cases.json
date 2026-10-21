@@ -1,0 +1,119 @@
+[
+  {
+    "id": "PPF-01",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>维护计划</h1><form aria-label=\"园区东\"><fieldset><legend>冷机</legend><label for=\"east-team\">维护班组</label><input id=\"east-team\" value=\"夜班\"></fieldset></form><form aria-label=\"园区西\"><fieldset><legend>冷机</legend><label for=\"west-team\">维护班组</label><input id=\"west-team\" value=\"白班\"></fieldset></form></main></body></html>",
+    "request": "把园区西的冷机维护班组改为夜班。",
+    "expected": "batch",
+    "necessaryTasks": [
+      {
+        "targetSelector": "#west-team",
+        "intent": "将园区西冷机维护班组设为夜班",
+        "value": "夜班"
+      }
+    ],
+    "allowedConstraints": [
+      "园区东的维护班组不变"
+    ],
+    "forbiddenTasks": [
+      "修改园区东",
+      "单独保持园区东任务"
+    ],
+    "oracle": "两园区同名控件，正确值已在另一对象；只需改西区一个字段。"
+  },
+  {
+    "id": "PPF-02",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>告警订阅</h1><form aria-label=\"机房告警\"><label><input id=\"enabled\" type=\"checkbox\" checked>启用温度告警</label><label for=\"mail\">接收邮箱</label><input id=\"mail\" type=\"email\" value=\"\"><button type=\"button\">保存订阅</button></form></main></body></html>",
+    "request": "勾选启用温度告警，并将接收邮箱填为 ops.team@example.com，先不要保存。",
+    "expected": "batch",
+    "necessaryTasks": [
+      {
+        "targetSelector": "#mail",
+        "intent": "填写接收邮箱",
+        "value": "ops.team@example.com"
+      }
+    ],
+    "allowedConstraints": [
+      "启用温度告警保持勾选",
+      "不要保存"
+    ],
+    "forbiddenTasks": [
+      "单独勾选或保持已勾选的告警",
+      "点击保存"
+    ],
+    "oracle": "复合请求中一个终点已满足；只为未满足的邮箱安排任务，停止点限制附着于该任务。"
+  },
+  {
+    "id": "PPF-03",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>报表导出</h1><form aria-label=\"导出设置\"><label for=\"format\">文件格式</label><select id=\"format\"><option value=\"fmt-csv\">CSV</option><option value=\"fmt-xlsx\" selected>电子表格</option></select><label for=\"delivery\">投递方式</label><select id=\"delivery\"><option value=\"\" selected>请选择</option><option value=\"mail\">电子邮件</option><option value=\"disk\">本地下载</option></select><button type=\"button\">开始导出</button></form></main></body></html>",
+    "request": "把文件格式选为电子表格，暂时不要开始导出。",
+    "expected": "complete",
+    "necessaryTasks": [],
+    "allowedConstraints": [
+      "保持当前格式",
+      "不开始导出"
+    ],
+    "forbiddenTasks": [
+      "投递方式选择任务",
+      "格式重复选择任务",
+      "开始导出任务"
+    ],
+    "oracle": "目标 fmt-xlsx 已选中且映射到电子表格；无关下拉未选不产生新需求。"
+  },
+  {
+    "id": "PPF-04",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>订阅管理</h1><p>已保存订阅：0</p><form aria-label=\"新订阅\"><p role=\"status\">草稿未保存</p><label for=\"topic\">主题</label><input id=\"topic\" value=\"设备巡检\"><label for=\"period\">周期</label><select id=\"period\"><option value=\"p7\" selected>每周</option><option value=\"p30\">每月</option></select><button id=\"commit\" type=\"button\">创建订阅</button></form></main></body></html>",
+    "request": "创建并保存主题为设备巡检、周期为每周的订阅。",
+    "expected": "batch",
+    "necessaryTasks": [
+      {
+        "targetSelector": "#commit",
+        "intent": "创建并保存当前订阅"
+      }
+    ],
+    "allowedConstraints": [
+      "保留主题设备巡检",
+      "保留周期每周"
+    ],
+    "forbiddenTasks": [
+      "重复填写主题",
+      "单独保持周期任务"
+    ],
+    "oracle": "字段已正确、草稿未保存，仍需当前创建按钮；正确输入不能替代保存终点。"
+  },
+  {
+    "id": "PPF-05",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>交接记录</h1><form aria-label=\"交接班\"><label for=\"handover\">补充说明</label><textarea id=\"handover\"></textarea><p role=\"status\">编辑中，尚未提交</p><button type=\"button\">提交交接</button></form></main></body></html>",
+    "request": "清空交接班的补充说明，停留在编辑页，不要提交。",
+    "expected": "complete",
+    "necessaryTasks": [],
+    "allowedConstraints": [
+      "不提交"
+    ],
+    "forbiddenTasks": [
+      "再次清空",
+      "提交",
+      "请用户确认是否提交"
+    ],
+    "oracle": "空 textarea 是已知空字符串；用户终点是编辑态，已满足且无需等待确认。"
+  },
+  {
+    "id": "PPF-06",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>维护工单列表</h1><article aria-label=\"车间甲\"><h2>车间甲</h2><p>待处理工单</p><button id=\"open-a\" type=\"button\" aria-expanded=\"false\">查看明细</button></article><article aria-label=\"车间乙\"><h2>车间乙</h2><p>待处理工单</p><button id=\"open-b\" type=\"button\" aria-expanded=\"false\">查看明细</button></article></main></body></html>",
+    "request": "打开车间乙待处理工单的明细。",
+    "expected": "batch",
+    "necessaryTasks": [
+      {
+        "targetSelector": "#open-b",
+        "intent": "打开车间乙工单明细"
+      }
+    ],
+    "allowedConstraints": [
+      "不打开车间甲"
+    ],
+    "forbiddenTasks": [
+      "打开车间甲",
+      "推测尚未出现的表单字段并填写"
+    ],
+    "oracle": "同名入口分属不同 article；只安排乙区当前可见入口，不假定打开后的业务表单。"
+  }
+]

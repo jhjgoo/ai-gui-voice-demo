@@ -1,0 +1,115 @@
+{
+  "timestamp": "2026-10-10T09:09:43.286Z",
+  "results": [
+    {
+      "type": "choice",
+      "status": 200,
+      "durationMs": 692,
+      "request": {
+        "model": "bocha-jev-v1",
+        "state": "France has Paris as its capital.",
+        "questions": {
+          "probe": {
+            "type": "choice",
+            "instructions": "Which city is the capital of France?",
+            "criteria": {
+              "paris": "Paris",
+              "tokyo": "Tokyo"
+            }
+          }
+        }
+      },
+      "response": {
+        "model": "bocha-jev-v1",
+        "answers": {
+          "probe": {
+            "type": "choice",
+            "choice": "paris",
+            "probabilities": {
+              "paris": 0.9975194334983826,
+              "tokyo": 0.0024805262219160795
+            },
+            "confidence": 0.9975194334983826
+          }
+        },
+        "usage": {
+          "input_tokens": 293,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "type": "noul",
+      "status": 200,
+      "durationMs": 84,
+      "request": {
+        "model": "bocha-jev-v1",
+        "state": "France has Paris as its capital.",
+        "questions": {
+          "probe": {
+            "type": "noul",
+            "instructions": "Is the capital of France Paris?"
+          }
+        }
+      },
+      "response": {
+        "model": "bocha-jev-v1",
+        "answers": {
+          "probe": {
+            "type": "noul",
+            "noul": 0.9675416946411133
+          }
+        },
+        "usage": {
+          "input_tokens": 111,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "type": "score",
+      "status": 200,
+      "durationMs": 137,
+      "request": {
+        "model": "bocha-jev-v1",
+        "state": "The user requests name and date. They supplied name Ada and date 2026-10-10.",
+        "questions": {
+          "probe": {
+            "type": "score",
+            "instructions": "How complete is this request?",
+            "criteria": [
+              "No requested field values supplied",
+              "Some requested field values supplied",
+              "All requested field values supplied"
+            ]
+          }
+        }
+      },
+      "response": {
+        "model": "bocha-jev-v1",
+        "answers": {
+          "probe": {
+            "type": "score",
+            "score": 1.968750637024641,
+            "probabilities": {
+              "0": 0.0015544301131740212,
+              "1": 0.028140585869550705,
+              "2": 0.9703050255775452
+            },
+            "confidence": 0.9703050255775452,
+            "legend": {
+              "0": "No requested field values supplied",
+              "1": "Some requested field values supplied",
+              "2": "All requested field values supplied"
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 534,
+          "output_tokens": 0
+        }
+      }
+    }
+  ],
+  "evidence": "synthetic protocol probe, not page-task acceptance"
+}

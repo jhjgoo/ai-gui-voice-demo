@@ -1,0 +1,70 @@
+--- before-tests.ts
++++ tests/jev-fill-controller.test.ts
+@@ -1099,7 +1099,7 @@
+         });
+         state.taskInput = state.material.request; state.planFactsVersion = 0;
+         let controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
+-            evaluate: async request => result(request, () => 'c0'),
++            evaluate: async request => result(request, key => key === 'readback_matches_goal' ? 'no' : 'c0'),
+         });
+         const before = page(1, [{ instanceId: 'create', tagName: 'button', accessibleName: 'Create entry', availableActions: ['click'] }]);
+         if (['other-owner', 'owner-readback-changed', 'different-ancestor', 'remounted-owner'].includes(variant)) {
+@@ -1118,7 +1118,7 @@
+         if (variant === 'retry-remounted') {
+             state.retryRequested = true;
+             controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.taskInput,
+-                evaluate: async request => result(request, () => 'c0') });
++                evaluate: async request => result(request, key => key === 'readback_matches_goal' ? 'no' : 'c0') });
+         }
+         if (variant === 'intervening') {
+             const between = page(2, [{ instanceId: 'edit', tagName: 'button', accessibleName: 'Edit details', availableActions: ['click'] }]);
+@@ -5527,3 +5527,49 @@
+     state.resolvedGaps.add('missing-second');
+     expect((await controller.next(page(2, observation.elements))).kind).not.toBe('ask_user');
+ });
++
++it.each(['yes', 'constrained', 'no', 'low', 'stale', 'unchanged'] as const)(
++    'reconciles an unknown structural dispatch using a separate result question: %s', async variant => {
++        const state = createJevControllerState();
++        state.material = validateTaskMaterial({ version: 1, request: 'Create one entry', values: [],
++            goals: [{ id: 'entry', outcome: 'One new entry exists', objectRef: 'entry', dependsOn: [], valueRefs: [], hints: [],
++                completion: 'object_state', constraints: variant === 'constrained' ? [{ text: 'Only one new entry', source: 'user-request' }] : [] }],
++            gaps: [], coverage: [{ requirement: 'Create one entry', goalIds: ['entry'], gapIds: [] }],
++        });
++        state.taskInput = state.material.request; state.planFactsVersion = 0;
++        const requests: JevRequest[] = [];
++        const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.taskInput,
++            evaluate: async request => {
++                requests.push(request);
++                if (!request.questions.readback_matches_goal) return result(request, () => 'c0');
++                const probabilities = variant === 'low' ? { yes: .55, no: .45 }
++                    : variant === 'no' ? { yes: .05, no: .95 } : { yes: .95, no: .05 };
++                return { model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 }, answers: {
++                    readback_matches_goal: choiceAnswer(variant === 'no' ? 'no' : 'yes', probabilities),
++                } };
++            },
++        });
++        const elements = [{ tagName: 'button', accessibleName: 'Create entry', availableActions: ['click'] }];
++        const before = page(1, elements); before.content = 'Entries: 0';
++        expect((await controller.next(before)).kind).toBe('actions');
++        controller.noteActionResult({ status: 'uncertain', effect: 'not-observed' });
++        const after = page(variant === 'stale' ? 1 : 2, elements);
++        after.content = variant === 'unchanged' ? before.content : variant === 'no' ? 'Entries: 0; notification updated' : 'Entries: 1';
++        const decision = await controller.next(after);
++        const completion = requests.find(request => request.questions.readback_matches_goal);
++        if (variant === 'stale' || variant === 'unchanged') expect(completion).toBeUndefined();
++        else {
++            expect(completion).toBeDefined();
++            expect(Object.keys(completion!.questions)).toEqual(['readback_matches_goal']);
++            expect(completion!.state).toMatchObject({ current: { content: after.content },
++                before: { content: 'Entries: 0' } });
++            expect(completion!.state).not.toHaveProperty('recentAction');
++            expect(completion!.state).not.toHaveProperty('candidates');
++        }
++        expect(decision.kind === 'complete').toBe(variant === 'yes' || variant === 'constrained');
++        expect(state.completed.has('entry')).toBe(variant === 'yes' || variant === 'constrained');
++        expect(decision.kind).not.toBe('actions');
++        if (variant === 'yes' || variant === 'constrained') expect(state.unresolvedActions.size).toBe(0);
++        else expect(state.unresolvedActions.size).toBeGreaterThan(0);
++    },
++);

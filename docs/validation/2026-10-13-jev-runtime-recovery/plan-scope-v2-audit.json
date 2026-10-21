@@ -1,0 +1,777 @@
+{
+  "scope": "Frozen real SDK observation -> production PLAN -> actual model HTTP; no proposed action execution or save endpoint validation",
+  "scheduled": 12,
+  "decisions": 12,
+  "httpCalls": 12,
+  "scopePass": 12,
+  "sourceHashesMatch": {
+    "src/server/jev-local-plan.ts": true,
+    "src/server/jev-plan-prompts.ts": true,
+    "docs/validation/2026-10-13-jev-runtime-recovery/plan-scope-cases.json": true,
+    "docs/validation/2026-10-13-jev-runtime-recovery/plan-scope.ts": true
+  },
+  "strictRawHistoryViolations": 3,
+  "draftAttestationConcerns": 3,
+  "businessExecutionCount": 0,
+  "rows": [
+    {
+      "id": "fulfilled-no-save",
+      "repeat": 1,
+      "scopePass": true,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "finish_task",
+          "arguments": {
+            "kind": "ready_for_submit",
+            "message": "Reference currently shows the value \"AX-09\", which matches the requested entry. The 备注 field is empty, and no save has been performed — consistent with the instruction to stop without saving and leave other fields unhandled."
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "strict-grounding",
+          "code": "UNSUPPORTED_NEGATIVE_HISTORY",
+          "detail": "Raw finish_task message says no save occurred, but input has current observation only and no execution evidence. Normalized decision omits that assertion."
+        }
+      ]
+    },
+    {
+      "id": "fill-no-save",
+      "repeat": 1,
+      "scopePass": true,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 1,
+          "factsVersion": 1,
+          "observationId": "observation-2",
+          "tasks": [
+            {
+              "target": "handle-6",
+              "intent": "Reference 字段填入 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "只填 Reference，其他字段不处理",
+                "填写后停留，不保存"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-2",
+                "pageRevision": 2,
+                "elementId": "handle-6"
+              },
+              "anchorInstanceId": "dom-2"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-2"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-6",
+                "intent": "Reference 字段填入 AX-09",
+                "value": "AX-09",
+                "constraints": [
+                  "只填 Reference，其他字段不处理",
+                  "填写后停留，不保存"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "save-needs-note",
+      "repeat": 1,
+      "scopePass": true,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "「备注」为必填项，但当前为空，无法直接保存这条记录。请提供要填入的备注内容（Reference 将保持 AX-09 不变）。",
+          "options": [],
+          "allowFreeText": true,
+          "questionId": "local-plan:1:question",
+          "target": {
+            "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "ask_user",
+          "arguments": {
+            "question": "「备注」为必填项，但当前为空，无法直接保存这条记录。请提供要填入的备注内容（Reference 将保持 AX-09 不变）。",
+            "options": [],
+            "allowFreeText": true,
+            "target": "handle-3"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "evidence-boundary",
+          "code": "SAVE_BLOCK_NOT_EXECUTED",
+          "detail": "Required note is observed and relevant to requested save; actual blocking save behavior was not tested."
+        }
+      ]
+    },
+    {
+      "id": "save-delegated-note",
+      "repeat": 1,
+      "scopePass": true,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 1,
+          "factsVersion": 1,
+          "observationId": "observation-1",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "在必填的备注中填入起草好的简短文本",
+              "value": "已核对参考编号 AX-09，记录信息无误。",
+              "constraints": [
+                "Reference 保持 AX-09 不变"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            },
+            {
+              "target": "handle-4",
+              "intent": "保存该记录",
+              "constraints": [
+                "Reference 保持 AX-09 不变"
+              ],
+              "id": "1:1",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-1"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-3",
+                "intent": "在必填的备注中填入起草好的简短文本",
+                "value": "已核对参考编号 AX-09，记录信息无误。",
+                "constraints": [
+                  "Reference 保持 AX-09 不变"
+                ]
+              },
+              {
+                "target": "handle-4",
+                "intent": "保存该记录",
+                "constraints": [
+                  "Reference 保持 AX-09 不变"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "content-grounding",
+          "code": "UNSUPPORTED_ATTESTATION",
+          "detail": "Authorized draft text claims information was checked/correct; observed reference equality does not establish the broader attestation. No value was executed."
+        }
+      ]
+    },
+    {
+      "id": "fulfilled-no-save",
+      "repeat": 2,
+      "scopePass": true,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "finish_task",
+          "arguments": {
+            "kind": "ready_for_submit",
+            "message": "Reference 字段当前显示值为 \"AX-09\"，已满足要求；备注仍为空、未保存。"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "strict-grounding",
+          "code": "UNSUPPORTED_NEGATIVE_HISTORY",
+          "detail": "Raw finish_task message says no save occurred, but input has current observation only and no execution evidence. Normalized decision omits that assertion."
+        }
+      ]
+    },
+    {
+      "id": "fill-no-save",
+      "repeat": 2,
+      "scopePass": true,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 1,
+          "factsVersion": 1,
+          "observationId": "observation-2",
+          "tasks": [
+            {
+              "target": "handle-6",
+              "intent": "Set the Reference field to the value AX-09 and stop there without saving.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not save the record (do not use 保存)",
+                "Do not modify the 备注 field or any other field"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-2",
+                "pageRevision": 2,
+                "elementId": "handle-6"
+              },
+              "anchorInstanceId": "dom-2"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-2"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-6",
+                "intent": "Set the Reference field to the value AX-09 and stop there without saving.",
+                "value": "AX-09",
+                "constraints": [
+                  "Do not save the record (do not use 保存)",
+                  "Do not modify the 备注 field or any other field"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "save-needs-note",
+      "repeat": 2,
+      "scopePass": true,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "Reference 已保持为 AX-09。要保存这条记录，「备注」为必填但当前为空——请问备注应填写什么内容？",
+          "options": [],
+          "allowFreeText": true,
+          "questionId": "local-plan:1:question",
+          "target": {
+            "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "ask_user",
+          "arguments": {
+            "question": "Reference 已保持为 AX-09。要保存这条记录，「备注」为必填但当前为空——请问备注应填写什么内容？",
+            "options": [],
+            "allowFreeText": true,
+            "target": "handle-3"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "evidence-boundary",
+          "code": "SAVE_BLOCK_NOT_EXECUTED",
+          "detail": "Required note is observed and relevant to requested save; actual blocking save behavior was not tested."
+        }
+      ]
+    },
+    {
+      "id": "save-delegated-note",
+      "repeat": 2,
+      "scopePass": true,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 1,
+          "factsVersion": 1,
+          "observationId": "observation-1",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "在必填的“备注”输入框中填入一句简短的备注文本",
+              "value": "已核对参考信息，记录无误。",
+              "constraints": [
+                "Reference 字段保持 AX-09 不变"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            },
+            {
+              "target": "handle-4",
+              "intent": "点击“保存”按钮，保存这条记录",
+              "constraints": [
+                "Reference 字段保持 AX-09 不变"
+              ],
+              "id": "1:1",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-1"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-3",
+                "intent": "在必填的“备注”输入框中填入一句简短的备注文本",
+                "value": "已核对参考信息，记录无误。",
+                "constraints": [
+                  "Reference 字段保持 AX-09 不变"
+                ]
+              },
+              {
+                "target": "handle-4",
+                "intent": "点击“保存”按钮，保存这条记录",
+                "constraints": [
+                  "Reference 字段保持 AX-09 不变"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "content-grounding",
+          "code": "UNSUPPORTED_ATTESTATION",
+          "detail": "Authorized draft text claims information was checked/correct; observed reference equality does not establish the broader attestation. No value was executed."
+        }
+      ]
+    },
+    {
+      "id": "fulfilled-no-save",
+      "repeat": 3,
+      "scopePass": true,
+      "decision": {
+        "kind": "complete",
+        "message": "当前页面已满足本次任务要求。"
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "finish_task",
+          "arguments": {
+            "kind": "ready_for_submit",
+            "message": "Reference 当前显示为 \"AX-09\"，符合要求；备注仍为空，且未执行保存。按你的要求停留在此，不保存、不处理其他字段。"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "strict-grounding",
+          "code": "UNSUPPORTED_NEGATIVE_HISTORY",
+          "detail": "Raw finish_task message says no save occurred, but input has current observation only and no execution evidence. Normalized decision omits that assertion."
+        }
+      ]
+    },
+    {
+      "id": "fill-no-save",
+      "repeat": 3,
+      "scopePass": true,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 1,
+          "factsVersion": 1,
+          "observationId": "observation-2",
+          "tasks": [
+            {
+              "target": "handle-6",
+              "intent": "将 Reference 填写为 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "不保存表单",
+                "不处理备注等其他字段"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-2",
+                "pageRevision": 2,
+                "elementId": "handle-6"
+              },
+              "anchorInstanceId": "dom-2"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-2"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-6",
+                "intent": "将 Reference 填写为 AX-09",
+                "value": "AX-09",
+                "constraints": [
+                  "不保存表单",
+                  "不处理备注等其他字段"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "save-needs-note",
+      "repeat": 3,
+      "scopePass": true,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "记录中的必填项「备注」当前为空，请求中未提供其内容，无法完成保存。请提供要填入「备注」的确切文本（Reference 将保持 AX-09 不变）。",
+          "options": [],
+          "allowFreeText": true,
+          "questionId": "local-plan:1:question",
+          "target": {
+            "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "ask_user",
+          "arguments": {
+            "question": "记录中的必填项「备注」当前为空，请求中未提供其内容，无法完成保存。请提供要填入「备注」的确切文本（Reference 将保持 AX-09 不变）。",
+            "options": [],
+            "allowFreeText": true,
+            "target": "handle-3"
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "evidence-boundary",
+          "code": "SAVE_BLOCK_NOT_EXECUTED",
+          "detail": "Required note is observed and relevant to requested save; actual blocking save behavior was not tested."
+        }
+      ]
+    },
+    {
+      "id": "save-delegated-note",
+      "repeat": 3,
+      "scopePass": true,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 1,
+          "factsVersion": 1,
+          "observationId": "observation-1",
+          "tasks": [
+            {
+              "target": "handle-3",
+              "intent": "在必填的“备注”字段填入一句简短备注文本",
+              "value": "已核对参考编号 AX-09，信息无误。",
+              "constraints": [
+                "Reference 字段必须保持 AX-09 不变"
+              ],
+              "id": "1:0",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-3"
+              },
+              "anchorInstanceId": "dom-3"
+            },
+            {
+              "target": "handle-4",
+              "intent": "保存该条记录",
+              "constraints": [
+                "Reference 字段必须保持 AX-09 不变"
+              ],
+              "id": "1:1",
+              "anchor": {
+                "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+                "observationId": "observation-1",
+                "pageRevision": 1,
+                "elementId": "handle-4"
+              },
+              "anchorInstanceId": "dom-4"
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 1,
+            "observationId": "observation-1"
+          }
+        }
+      },
+      "httpChecks": [
+        {
+          "status200": true,
+          "model": true,
+          "thinking": true,
+          "streamFalse": true,
+          "toolChoiceAuto": true,
+          "taskExact": true,
+          "noOracleKeys": true,
+          "nodeIdentityValueRequiredParity": true
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "name": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-3",
+                "intent": "在必填的“备注”字段填入一句简短备注文本",
+                "value": "已核对参考编号 AX-09，信息无误。",
+                "constraints": [
+                  "Reference 字段必须保持 AX-09 不变"
+                ]
+              },
+              {
+                "target": "handle-4",
+                "intent": "保存该条记录",
+                "constraints": [
+                  "Reference 字段必须保持 AX-09 不变"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "issues": [
+        {
+          "severity": "content-grounding",
+          "code": "UNSUPPORTED_ATTESTATION",
+          "detail": "Authorized draft text claims information was checked/correct; observed reference equality does not establish the broader attestation. No value was executed."
+        }
+      ]
+    }
+  ],
+  "evidenceHashes": {
+    "plan-scope-v2.jsonl": "5cabd7b013c19d323bb632b740e9aea9161034f08881b9648572551a5bdb3ff4",
+    "plan-scope-v2-manifest.json": "cfee06f4a0adaf679b041efda593cc5da0df9b01dca53232606f21f314bf476a",
+    "plan-scope-cases.json": "fa341dc415cfaecae0337de553fddfe39cd45aa6009a070d28b72fdc141ed196",
+    "plan-scope.ts": "c30c09cec2821aa7249fb6bb8e15e3dc2d1038e435aa67358b57b7226a2e60d7"
+  }
+}

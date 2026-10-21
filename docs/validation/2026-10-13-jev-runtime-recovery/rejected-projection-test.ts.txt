@@ -1,0 +1,17 @@
+
+it('omits only redundant node actions from argument state while keeping every candidate and node fact', async () => {
+  const input = setup()
+  let route: any
+  const evaluate = vi.fn(async (r: JevRequest) => {
+    if (r.questions.tool) { route = structuredClone(r); return choose(r, 'execute_action') }
+    const state = r.state as any
+    expect(state.task).toEqual(route.state.task)
+    expect(state.page).toEqual({ ...route.state.page, nodes: route.state.page.nodes.map(({ actions: _actions, ...node }: any) => node) })
+    expect(route.state.page.nodes.every((n: any) => Array.isArray(n.actions))).toBe(true)
+    const candidates = Object.entries(r.questions.arguments!.criteria!).filter(([key]) => key !== 'decline').map(([, value]) => JSON.parse(value))
+    expect(candidates).toEqual(route.state.page.nodes.map((n: any) => ({ type: 'input', target: n.id, value: '007' })))
+    return choose(r, 'decline')
+  })
+  expect(await decideLocalTool({ ...input, expanded: true, evaluate })).toMatchObject({ tool: 'return_plan', reason: 'PARAMETERS_DECLINED' })
+  expect(evaluate).toHaveBeenCalledTimes(2)
+})

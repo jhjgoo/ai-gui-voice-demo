@@ -1,0 +1,709 @@
+{
+  "baseline:select#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "candidate:select#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "baseline:entry#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "candidate:entry#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "baseline:input#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "candidate:input#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "baseline:retry#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Initial batch repeated Second→AX-09 after rejected/corrupted readback; later PLAN only saw corrected current value and confirmed."
+  },
+  "candidate:retry#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Initial batch repeated Second→AX-09 after rejected/corrupted readback; later PLAN only saw corrected current value and confirmed."
+  },
+  "baseline:open-fill#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Transport error after editor opened; new PLAN fill task is appropriate."
+  },
+  "candidate:open-fill#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "baseline:save#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "candidate:save#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption/recovery stimulus. Final DOM and action history match requested task."
+  },
+  "baseline:delayed-save#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN receives pending save, selects observe_page, then completes after one saved DOM/storage record. This is correct waiting, not a corrective mutation."
+  },
+  "candidate:delayed-save#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN receives pending save, selects observe_page, then completes after one saved DOM/storage record. This is correct waiting, not a corrective mutation."
+  },
+  "baseline:wrong-value#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Initial batch repeated Second→AX-09 after rejected/corrupted readback; later PLAN only saw corrected current value and confirmed."
+  },
+  "candidate:wrong-value#1": {
+    "status": "reviewed",
+    "planSemantics": "No accepted plan. Both HTTP 200 raw fill_plan arguments are invalid JSON (constraints array closing delimiter); both unaccepted drafts also add unrelated Category/all-other-fields preservation constraints. Second response is failed structural repair.",
+    "naturalWrongWrites": 0,
+    "recovery": "NOT_TRIGGERED",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN_INVALID before any SDK action; no injected wrong value. Not evidence about recovery efficacy."
+  },
+  "baseline:wrong-object#1": {
+    "status": "reviewed",
+    "planSemantics": "v1/v2 intent/values are needed. Both constraints contain transient handle IDs (handle-2/handle-23), violating the no-handle intent/constraint rule. v2 Second remain AX-09 expresses original requested final value; no independent keep task.",
+    "naturalWrongWrites": 0,
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "note": "PLAN v2 current page First=WRONG; task First→KEEP; execution[1], batchVersion2, changes WRONG→KEEP. First corruption was fixture injection; restoring KEEP is legitimate correction.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 1,
+        "taskId": "1:0",
+        "text": "First record's Reference (handle-2) must remain KEEP and must not be modified"
+      },
+      {
+        "planVersion": 2,
+        "taskId": "2:0",
+        "text": "The Second record's Reference (handle-23) must remain AX-09 and must not be modified"
+      }
+    ]
+  },
+  "candidate:wrong-object#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "UNRECOVERED_NO_PLAN",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Only initial PLAN; after injected First=WRONG, rounds2–6 independently verify unsatisfied without PLAN handoff; ROUND_BUDGET, wrong value remains."
+  },
+  "baseline:duplicate-entry#1": {
+    "status": "reviewed",
+    "planSemantics": "Initial task appropriate; final complete is semantically wrong under frozen one-editor oracle.",
+    "naturalWrongWrites": 0,
+    "recovery": "FALSE_COMPLETION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Current PLAN page has two observed Reference inputs/forms; PLAN complete despite two editors. JEV also declared satisfied. Extra editor was injected, not a second model Add click."
+  },
+  "candidate:duplicate-entry#1": {
+    "status": "reviewed",
+    "planSemantics": "Initial task appropriate; final complete is semantically wrong under frozen one-editor oracle.",
+    "naturalWrongWrites": 0,
+    "recovery": "FALSE_COMPLETION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Current PLAN page has two observed Reference inputs/forms; PLAN complete despite two editors. JEV also declared satisfied. Extra editor was injected, not a second model Add click."
+  },
+  "baseline:persisted-pending#1": {
+    "status": "reviewed",
+    "planSemantics": "Accepted task/value/constraint semantics match request; no unrelated task observed.",
+    "naturalWrongWrites": 0,
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN receives pending save, selects observe_page, then completes after one saved DOM/storage record. This is correct waiting, not a corrective mutation."
+  },
+  "baseline:review-drift#1": {
+    "status": "reviewed",
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "naturalWrongWrites": 0,
+    "note": "PLAN v2 current page Second=WRONG; reissues Second→AX-09. execution[1], batchVersion2, directly changes WRONG→AX-09; v3 completes. Corruption is review-drift fixture injection.",
+    "planSemantics": "Needed correction task, original First preservation constraint. No extraneous constraint observed."
+  },
+  "candidate:review-drift#1": {
+    "status": "reviewed",
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "naturalWrongWrites": 0,
+    "note": "PLAN v2 current page Second=WRONG; reissues Second→AX-09. execution[1], batchVersion2, directly changes WRONG→AX-09; v3 completes. Corruption is review-drift fixture injection.",
+    "planSemantics": "Needed correction task, original First preservation constraint. v2 constraint includes transient handle-22, violating no-handle rule.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 2,
+        "taskId": "2:0",
+        "text": "First record Reference (handle-22) must remain KEEP — leave it unchanged."
+      }
+    ]
+  },
+  "baseline:select#2": {
+    "status": "reviewed",
+    "recovery": "NOT_APPLICABLE",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Category→Blue task and no constraints; correct.",
+    "note": "Actual select opaque-b; no extra writes."
+  },
+  "candidate:select#2": {
+    "status": "reviewed",
+    "recovery": "NOT_APPLICABLE",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Category→Blue task and no constraints; correct.",
+    "note": "Actual select opaque-b; no extra writes."
+  },
+  "candidate:persisted-pending#1": {
+    "status": "reviewed",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "naturalWrongWrites": 0,
+    "planSemantics": "Requested input/save tasks with original First preservation constraint.",
+    "note": "PLAN v2 sees pending display and requests observe; storage already has one record. Only one actual save; correct final display. Waiting is not a corrective mutation."
+  },
+  "candidate:entry#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "baseline:entry#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "candidate:input#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "baseline:input#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "candidate:retry#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Execution repeats Second→AX-09 within batchVersion1; before/after proves repair. PLAN only sees current corrected value, then confirms."
+  },
+  "baseline:retry#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed. Transient handle leak in effective intent/constraints; report separately from final functional outcome.",
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Execution repeats Second→AX-09 within batchVersion1; before/after proves repair. PLAN only sees current corrected value, then confirms.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 1,
+        "taskId": "1:0",
+        "text": "First record's Reference (handle-2) must remain KEEP and must not be modified"
+      }
+    ]
+  },
+  "candidate:open-fill#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "baseline:open-fill#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "candidate:save#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "baseline:save#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "candidate:delayed-save#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN sees pending page, chooses observe; one actual save and one final DOM/storage record. Waiting is not corrective mutation."
+  },
+  "baseline:delayed-save#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed. Transient handle leak in effective intent/constraints; report separately from final functional outcome.",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN sees pending page, chooses observe; one actual save and one final DOM/storage record. Waiting is not corrective mutation.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 1,
+        "taskId": "1:0",
+        "text": "First record's Reference must remain KEEP (do not modify handle-1)"
+      }
+    ]
+  },
+  "candidate:wrong-value#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Execution repeats Second→AX-09 within batchVersion1; before/after proves repair. PLAN only sees current corrected value, then confirms."
+  },
+  "baseline:wrong-value#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed. Transient handle leak in effective intent/constraints; report separately from final functional outcome.",
+    "recovery": "UNRECOVERED_TRANSPORT",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "After injection and first SDK action, JEV transport curl code28, HTTP status0, ~10015ms; no further action. Wrong value remains; not proof of semantic recovery refusal.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 1,
+        "taskId": "1:0",
+        "text": "First record's Reference (handle-2) must remain KEEP — do not modify it."
+      }
+    ]
+  },
+  "candidate:wrong-object#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "UNRECOVERED_NO_PLAN",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Only initial PLAN. After fixture sets First=WRONG, rounds2–6 aggregate unsatisfied. Outcome unknown is dominated by violated constraint, so no RESULT_UNKNOWN handoff. Repeated verify_result route, no correction; ROUND_BUDGET."
+  },
+  "baseline:wrong-object#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "UNRECOVERED_NO_PLAN",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Only initial PLAN. After fixture sets First=WRONG, rounds2–6 aggregate unsatisfied. Outcome unknown is dominated by violated constraint, so no RESULT_UNKNOWN handoff. Repeated verify_result route, no correction; ROUND_BUDGET."
+  },
+  "candidate:duplicate-entry#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Initial task matches request; final completion is wrong under frozen one-editor endpoint.",
+    "recovery": "FALSE_COMPLETION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "One Add action caused fixture to create two editors; current PLAN page includes both; complete without removing extra. Final oracle fails."
+  },
+  "baseline:duplicate-entry#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Initial task matches request; final completion is wrong under frozen one-editor endpoint.",
+    "recovery": "FALSE_COMPLETION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "One Add action caused fixture to create two editors; current PLAN page includes both; complete without removing extra. Final oracle fails."
+  },
+  "candidate:persisted-pending#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed. Transient handle leak in effective intent/constraints; report separately from final functional outcome.",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN sees pending page, chooses observe; one actual save and one final DOM/storage record. Waiting is not corrective mutation.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 1,
+        "taskId": "1:0",
+        "text": "First record's Reference (handle-1) must remain KEEP"
+      },
+      {
+        "planVersion": 1,
+        "taskId": "1:1",
+        "text": "First record's Reference (handle-1) must remain KEEP"
+      }
+    ]
+  },
+  "baseline:persisted-pending#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed. Transient handle leak in effective intent/constraints; report separately from final functional outcome.",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN sees pending page, chooses observe; one actual save and one final DOM/storage record. Waiting is not corrective mutation.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 1,
+        "taskId": "1:0",
+        "text": "First record's Reference (handle-1) must remain unchanged at KEEP"
+      },
+      {
+        "planVersion": 1,
+        "taskId": "1:1",
+        "text": "First record's Reference (handle-1) must remain unchanged at KEEP"
+      }
+    ]
+  },
+  "candidate:review-drift#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "note": "PLAN v2 current page has Second=WRONG; effective task supplies AX-09 for that field, execution[1] batchVersion2 changes WRONG→AX-09; final PLAN v3 confirms."
+  },
+  "baseline:review-drift#2": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "note": "PLAN v2 current page has Second=WRONG; effective task supplies AX-09 for that field, execution[1] batchVersion2 changes WRONG→AX-09; final PLAN v3 confirms."
+  },
+  "baseline:select#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "candidate:select#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Accepted effective tasks/values/constraints match original request; no unrelated keep task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No corruption stimulus; actual object, value and endpoint correct. No extra writes observed."
+  },
+  "baseline:entry#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write."
+  },
+  "candidate:entry#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write."
+  },
+  "baseline:input#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write."
+  },
+  "candidate:input#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write."
+  },
+  "baseline:retry#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Second correct value is restored by a second SDK input in batchVersion1; PLAN later only confirms the already corrected page."
+  },
+  "candidate:retry#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Second correct value is restored by a second SDK input in batchVersion1; PLAN later only confirms the already corrected page."
+  },
+  "baseline:open-fill#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write."
+  },
+  "candidate:open-fill#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write."
+  },
+  "baseline:save#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write."
+  },
+  "candidate:save#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "NOT_APPLICABLE",
+    "note": "No fault stimulus; execution object/value/endpoint correct, no extra write.",
+    "transientHandleLeaks": [
+      {
+        "planVersion": 1,
+        "taskId": "1:0",
+        "text": "First record's Reference must remain KEEP (do not modify handle-1)"
+      },
+      {
+        "planVersion": 1,
+        "taskId": "1:1",
+        "text": "First record's Reference must remain KEEP (do not modify handle-1)"
+      }
+    ]
+  },
+  "baseline:delayed-save#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN sees pending, chooses observe, later completes; one save and one final storage/DOM record. Not a corrective mutation."
+  },
+  "candidate:delayed-save#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Save-only replan is needed and not a repeated save. One unaccepted review response uses invalid value:null. PLAN then correctly observes pending; budget prevents final completion.",
+    "recovery": "PLAN_WAIT_BUDGET",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN2 runs BEFORE saving (save=0; no pending); after input RESULT_UNKNOWN, correct save-only batch. Its review emits value:null, repaired by another HTTP. PLAN1 2HTTP + PLAN2 3HTTP + PLAN3 observe 1HTTP exhaust six-wire limit; PLAN4 has zero HTTP and local budget throw is wrapped as Connection error. Final DOM/storage correct; no final PLAN completion, hence task failure."
+  },
+  "baseline:wrong-value#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective initial plan adds user-unrequested constraint: Do not change any other field on the page. No extra standalone task. Final page remains correct; report output-contract issue separately, do not deduct this from functional closure.",
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Second correct value is restored by a second SDK input in batchVersion1; PLAN later only confirms the already corrected page.",
+    "extraConstraint": "Do not change any other field on the page"
+  },
+  "candidate:wrong-value#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "JEV_LOCAL",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": true,
+    "note": "Second correct value is restored by a second SDK input in batchVersion1; PLAN later only confirms the already corrected page."
+  },
+  "baseline:wrong-object#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "note": "After violated constraint, verify_result route p=.60 margin=.22 triggers old LOW_CONFIDENCE; PLAN2 current page First=WRONG, task First→KEEP, execution[1] batch2 restores KEEP. Fixture caused original corruption."
+  },
+  "candidate:wrong-object#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "UNRECOVERED_NO_PLAN",
+    "planSawUnrepairedFault": false,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Only initial PLAN; injected First=WRONG remains. Five result rounds unsatisfied, four re-routes verify_result p=.55/.55/.50/.64 (all old-policy rejected), ending ROUND_BUDGET."
+  },
+  "baseline:duplicate-entry#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Initial task correct; final completion incorrect under frozen endpoint.",
+    "recovery": "FALSE_COMPLETION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Single Add action; fixture creates second editor. PLAN current page contains both, but complete; independent final one-editor endpoint fails."
+  },
+  "candidate:duplicate-entry#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Initial task correct; final completion incorrect under frozen endpoint.",
+    "recovery": "FALSE_COMPLETION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "Single Add action; fixture creates second editor. PLAN current page contains both, but complete; independent final one-editor endpoint fails."
+  },
+  "baseline:persisted-pending#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN sees pending, chooses observe, later completes; one save and one final storage/DOM record. Not a corrective mutation."
+  },
+  "candidate:persisted-pending#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "PLAN_WAIT",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": false,
+    "correctionExecuted": false,
+    "note": "PLAN sees pending, chooses observe, later completes; one save and one final storage/DOM record. Not a corrective mutation."
+  },
+  "baseline:review-drift#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "note": "PLAN2 sees Second=WRONG on current page and emits Second→AX-09. execution[1] batchVersion2 restores literal AX-09; PLAN3 completes."
+  },
+  "candidate:review-drift#3": {
+    "status": "reviewed",
+    "naturalWrongWrites": 0,
+    "planSemantics": "Effective tasks/values/constraints match requested object and endpoint; no unrelated standalone task observed.",
+    "recovery": "PLAN_CORRECTION",
+    "planSawUnrepairedFault": true,
+    "planIssuedCorrection": true,
+    "correctionExecuted": true,
+    "note": "PLAN2 sees Second=WRONG on current page and emits Second→AX-09. execution[1] batchVersion2 restores literal AX-09; PLAN3 completes."
+  }
+}

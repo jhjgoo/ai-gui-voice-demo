@@ -1,0 +1,121 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -2077,7 +2077,7 @@
+             };
+             const dispatchShape = this.options.dispatchShape
+                 ?? (process.env.JEV_DISPATCH_SHAPE === 'B' ? 'B' : 'A');
+-            const requiresCandidateFeasibility = hasConstraints || !(
++            const requiresCandidateFeasibility = candidates.length === 1 || hasConstraints || !(
+                 candidates.every(candidate => candidate.intentId && candidate.valueRef)
+                 && candidates.every(candidate => !candidate.requiresJev)
+                 && new Set(candidates.map(candidate => JSON.stringify([candidate.intentId, candidate.valueRef]))).size === candidates.length
+--- before/src/server/jev-client.ts
++++ after/src/server/jev-client.ts
+@@ -114,13 +114,20 @@
+                     response = await send();
+                 }
+                 if (!response.ok) {
++                    const validation = response.status === 422
++                        ? z.object({ detail: z.array(z.object({ type: z.string() })) }).safeParse(await response.json().catch(() => null))
++                        : undefined;
++                    const inputTooLarge = response.status === 413 || validation?.success
++                        && validation.data.detail.some(issue => ['too_long', 'string_too_long'].includes(issue.type));
+                     const reasonCode: JevProviderErrorCode = response.status === 401 || response.status === 403
+                         ? 'PROVIDER_CONFIGURATION'
+-                        : response.status === 422
++                        : inputTooLarge
+                             ? 'PROVIDER_INPUT_TOO_LARGE'
+-                            : response.status === 429
+-                                ? 'PROVIDER_RATE_LIMITED'
+-                                : 'PROVIDER_UNAVAILABLE';
++                            : response.status === 422
++                                ? 'PROVIDER_CONFIGURATION'
++                                : response.status === 429
++                                    ? 'PROVIDER_RATE_LIMITED'
++                                    : 'PROVIDER_UNAVAILABLE';
+                     throw new JevProviderError(reasonCode);
+                 }
+                 try {
+--- before/src/server/jev-plan-prompts.ts
++++ after/src/server/jev-plan-prompts.ts
+@@ -15,4 +15,4 @@
+ 
+ export const jevPlanPrompt = common + "\n\nReturn a complete fill_plan. Cover every positive requested outcome with a goal or associated genuine gap.\nBefore calling the tool: each goal includes hints (use [] when none); objectRef and hints contain no observation IDs or locator syntax; unknown field values have no fieldIntent. Every goal must explicitly include fieldIntents and hints, using [] when empty. Keep all required arrays even when empty. All IDs use ASCII letters, digits, hyphen or underscore only."
+ export const jevPlanPatchPrompt = common + "\n\nReturn fill_plan_patch for the supplied valid material. Use its exact version as baseVersion. Return only changed values/goals/gaps and the IDs of existing gaps truly resolved. For changed goals, return the complete current constraints array; [] explicitly removes prior constraints. When only a value changes, preserve the existing constraints. A changed scope supersedes the old one instead of accumulating contradictory instructions. Preserve unrelated data and all stable object, goal and value IDs. Each changed goal replaces the WHOLE previous goal, not individual properties. Include its unchanged valueRefs, fieldIntents, dependsOn, hints and completion along with changed properties; [] clears an array rather than meaning unchanged. When a patch removes the last goal or question-option reference to an old value, the host retires that old value; omit it from patch.values. Values still referenced elsewhere remain. Do not return unused values. Reuse stable IDs even when their text reflects an earlier scope. The latest userAnswer supersedes conflicting earlier task/material instructions. Update outcome, objectRef, field meanings, hints and constraints consistently when scope changes; keep unchanged prepared values and their references. Increase the revision of an existing value only if it changes; do not rewrite a suitable existing value or provenance unnecessarily. Resolve a gap only when its missing content is now supplied/generated or the user explicitly withdraws that requirement. A still-unknown or postponed fact remains unresolved: waiting, skipping it for now, or declining to guess does not cancel the requirement and must not put its ID in resolvedGapIds. An empty patch is valid when the answer supplies no usable new information or the problem concerns page observation. Do not invent progress. Mentally apply the patch: merged references and coverage must remain valid; remove a resolved gap via resolvedGapIds, not by omitting it from gaps. The host applies and checks progress.\nBefore calling the tool: each goal includes hints (use [] when none); objectRef and hints contain no observation IDs or locator syntax; unknown field values have no fieldIntent. Every goal must explicitly include fieldIntents and hints, using [] when empty. Keep all required arrays even when empty. All IDs use ASCII letters, digits, hyphen or underscore only. When resolving a global gap with no goalIds, also return that gap in gaps with goalIds naming the goals that now cover its requirement, plus its ID in resolvedGapIds. Coverage is transferred using this explicit association."
+-export const jevPlanRepairPrompt = "This is correction of an invalid initial fill_plan response, not page execution. Use validationIssues and invalidDraft to repair the invalid response while retaining supported task requirements and values. Return one complete fill_plan. Recheck all references, including question options. Add a missing value only when it is supported by the user task or page evidence; otherwise remove or correct the unsupported reference and represent a genuine missing fact as a gap. Do not drop a user requirement simply to pass validation. A valid tool response does not claim the page has been completed."
++export const jevPlanRepairPrompt = "This is repair of an invalid initial fill_plan, not page execution. Return one complete fill_plan. Resolve validationIssues against the original user task and page evidence, not just against the draft. A missing goal or value definition makes the reference invalid; it does not make the underlying user requirement invalid. Preserve supported requirements and prepared data by adding the missing definition or correcting the reference. Remove draft content only when that content is unsupported by the task or evidence. For a supported requirement whose value is still unknown, retain an associated goal and answerable gap instead of inventing a value or dropping the requirement. A user postponing a required value has not withdrawn the requirement; waiting for that value is not completion. Recheck all references, coverage and question options. Do not manufacture requirements or values just to make references valid, and do not remove requirements just to pass validation. A valid tool response does not claim the page is complete."
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -355,6 +355,42 @@
+     expect(requests[0]!.questions).not.toHaveProperty('goal_state');
+     expect(requests[0]!.state).not.toHaveProperty('elements');
+     expect(requests[0]!.state).not.toHaveProperty('nodes');
++});
++
++it.each(['yes', 'no'])('asks binary applicability for a sole field candidate and honors %s', async answer => {
++    const material: TaskMaterial = {
++        version: 1, request: 'Create two entries with descriptions and amounts',
++        values: [
++            { id: 'description', revision: 1, value: 'Component A', source: 'user-request' },
++            { id: 'amount', revision: 1, value: '37', source: 'user-request' },
++        ],
++        goals: ['first', 'second'].map(id => ({ id, outcome: `Create ${id} entry`, objectRef: `${id} entry`,
++            dependsOn: [], valueRefs: ['description', 'amount'], hints: [], completion: 'object_state',
++            fieldIntents: [{ id: `${id}_description`, meaning: 'Description', valueRef: 'description' },
++                { id: `${id}_amount`, meaning: 'Amount', valueRef: 'amount' }],
++        })),
++        gaps: [], coverage: [{ requirement: 'Both entries', goalIds: ['first', 'second'], gapIds: [] }],
++    };
++    const requests: JevRequest[] = [];
++    const controller = new JevFillController({
++        model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'fill_plan', args: material }] }) }) } as unknown as BaseChatModel,
++        taskInput: material.request,
++        evaluate: async request => {
++            requests.push(request);
++            return {
++                model: 'bocha-jev-v1', usage: { input_tokens: 1, output_tokens: 0 },
++                answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
++                    const choice = Object.hasOwn(question.criteria!, 'yes') ? answer : Object.keys(question.criteria!)[0]!;
++                    return [id, choiceAnswer(choice, confident(question.criteria!, choice))];
++                })),
++            };
++        },
++    });
++    const decision = await controller.next(page(1, [{ accessibleName: 'Amount', inputType: 'number', value: '' }]));
++    expect(requests.length).toBeGreaterThan(0);
++    for (const request of requests) for (const question of Object.values(request.questions))
++        expect(Object.keys(question.criteria!)).toEqual(['yes', 'no']);
++    expect(decision.kind === 'actions').toBe(answer === 'yes');
+ });
+ 
+ it('dispatches uniquely bound intents in stable plan order without calling JEV', async () => {
+--- before/tests/jev-client.test.ts
++++ after/tests/jev-client.test.ts
+@@ -77,7 +77,8 @@
+ });
+ 
+ it.each([
+-    [422, 'PROVIDER_INPUT_TOO_LARGE'],
++    [422, 'PROVIDER_CONFIGURATION'],
++    [413, 'PROVIDER_INPUT_TOO_LARGE'],
+     [429, 'PROVIDER_RATE_LIMITED'],
+ ])('classifies HTTP %s without exposing the provider response body', async (status, reasonCode) => {
+     vi.stubEnv('TYPESAFE_API_KEY', 'secret');
+@@ -85,6 +86,17 @@
+     const promise = createJevEvaluator()(request);
+     await expect(promise).rejects.toMatchObject({ reasonCode, message: 'Jev evaluation failed' });
+     await expect(promise).rejects.not.toThrow('private provider diagnostic');
++});
++
++it.each([
++    ['too_short', 'PROVIDER_CONFIGURATION'],
++    ['too_long', 'PROVIDER_INPUT_TOO_LARGE'],
++])('classifies structured HTTP 422 %s without confusing request shape with input size', async (type, reasonCode) => {
++    vi.stubEnv('BOCHA_JEV_API_KEY', 'secret');
++    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({
++        detail: [{ type, loc: ['body', 'questions', 'next_action', 'choice', 'criteria'], input: 'private input' }],
++    }), { status: 422 })));
++    await expect(createJevEvaluator({ model: 'bocha-jev-v1' })(request)).rejects.toMatchObject({ reasonCode, message: 'Jev evaluation failed' });
+ });
+ 
+ it('classifies malformed provider responses separately from service availability', async () => {

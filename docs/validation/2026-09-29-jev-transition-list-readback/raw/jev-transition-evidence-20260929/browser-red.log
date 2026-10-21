@@ -1,0 +1,60 @@
+[WebServer] (node:81041) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:81067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:81069) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:81096) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:81105) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:81161) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:109:3 › JEV offers an unowned menu command after opening the menu: base (682ms)
+(node:81178) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:109:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item (560ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:109:3 › JEV offers an unowned menu command after opening the menu: base 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    Expected: [{"label": "", "role": "menu"}, {"label": "新建记录", "role": "menuitem"}]
+    Received: undefined
+
+      153 |     expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
+      154 |       resultStatus: 'succeeded', observedState: { expanded: true } })
+    > 155 |     expect(requests[1].state.recentAction.newlyObservedAfterAction).toEqual([
+          |                                                                     ^
+      156 |       { label: '', role: 'menu' }, { label: '新建记录', role: 'menuitem' },
+      157 |     ])
+      158 |     expect(requests[1].state.recentAction.effect).toBeUndefined()
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:155:69
+
+    Error Context: test-results/jev-observation-JEV-offers-61845-after-opening-the-menu-base-chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:109:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    Expected: [{"label": "", "role": "menu"}, {"label": "新建记录", "role": "menuitem"}]
+    Received: undefined
+
+      153 |     expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
+      154 |       resultStatus: 'succeeded', observedState: { expanded: true } })
+    > 155 |     expect(requests[1].state.recentAction.newlyObservedAfterAction).toEqual([
+          |                                                                     ^
+      156 |       { label: '', role: 'menu' }, { label: '新建记录', role: 'menuitem' },
+      157 |     ])
+      158 |     expect(requests[1].state.recentAction.effect).toBeUndefined()
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:155:69
+
+    Error Context: test-results/jev-observation-JEV-offers-23c92-e-menu-non-button-menu-item-chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:109:3 › JEV offers an unowned menu command after opening the menu: base 
+    [chrome] › tests/e2e/jev-observation.spec.ts:109:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 

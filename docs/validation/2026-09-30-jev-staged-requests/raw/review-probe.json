@@ -1,0 +1,153 @@
+{
+  "decisionKind": "actions",
+  "generations": [
+    {
+      "captureMode": "summary",
+      "answers": {
+        "feasible_c0": {
+          "type": "choice",
+          "choice": "yes",
+          "confidence": 0.95,
+          "probabilities": {
+            "yes": 0.95,
+            "no": 0.05
+          }
+        },
+        "feasible_c1": {
+          "type": "choice",
+          "choice": "yes",
+          "confidence": 0.95,
+          "probabilities": {
+            "yes": 0.95,
+            "no": 0.05
+          }
+        }
+      },
+      "selections": [
+        {
+          "questionId": "feasible_c0",
+          "choice": "yes",
+          "chosen": "yes",
+          "candidateId": "e0",
+          "candidateCount": 2,
+          "decisionClass": "field_target",
+          "projectionStage": "current_state",
+          "probabilities": {
+            "yes": 0.95,
+            "no": 0.05
+          },
+          "probability": 0.95,
+          "topProbability": 0.95,
+          "runnerUpProbability": 0.05,
+          "margin": 0.8999999999999999,
+          "providerConfidence": 0.95,
+          "threshold": 0.8,
+          "requiredMargin": 0.2,
+          "decisionStage": "applicability",
+          "status": "adopted",
+          "reasonCode": "ACCEPTED",
+          "adoption": "accepted_by_probability_contract"
+        },
+        {
+          "questionId": "feasible_c1",
+          "choice": "yes",
+          "chosen": "yes",
+          "candidateId": "e1",
+          "candidateCount": 2,
+          "decisionClass": "field_target",
+          "projectionStage": "current_state",
+          "probabilities": {
+            "yes": 0.95,
+            "no": 0.05
+          },
+          "probability": 0.95,
+          "topProbability": 0.95,
+          "runnerUpProbability": 0.05,
+          "margin": 0.8999999999999999,
+          "providerConfidence": 0.95,
+          "threshold": 0.8,
+          "requiredMargin": 0.2,
+          "decisionStage": "applicability",
+          "status": "adopted",
+          "reasonCode": "ACCEPTED",
+          "adoption": "accepted_by_probability_contract"
+        }
+      ]
+    },
+    {
+      "captureMode": "summary",
+      "answers": {
+        "next_action": {
+          "type": "choice",
+          "choice": "c0",
+          "confidence": 0.55,
+          "probabilities": {
+            "c0": 0.55,
+            "c1": 0.45
+          }
+        }
+      },
+      "selections": [
+        {
+          "questionId": "next_action",
+          "choice": "c0",
+          "chosen": "c0",
+          "candidateId": "e0",
+          "candidateCount": 2,
+          "decisionClass": "field_target",
+          "projectionStage": "current_state",
+          "probabilities": {
+            "c0": 0.55,
+            "c1": 0.45
+          },
+          "probability": 0.55,
+          "topProbability": 0.55,
+          "runnerUpProbability": 0.45,
+          "margin": 0.10000000000000003,
+          "providerConfidence": 0.55,
+          "threshold": 0.5,
+          "requiredMargin": 0,
+          "decisionStage": "rank_applicable",
+          "status": "adopted",
+          "reasonCode": "ACCEPTED",
+          "adoption": "accepted_by_probability_contract"
+        }
+      ]
+    }
+  ],
+  "selection": {
+    "event": "jev.selection",
+    "details": {
+      "providerCalled": true,
+      "controllerAttempts": 0,
+      "plannerCalls": 0,
+      "sessionElapsedMs": 12,
+      "eligibleCount": 1,
+      "materialVersion": 1
+    },
+    "output": {
+      "selections": [
+        {
+          "questionId": "goal_open",
+          "goalId": "open",
+          "choice": "c0",
+          "status": "adopted",
+          "decisionOrigin": "jev",
+          "decisionClass": "goal_action",
+          "projectionStage": "current_state",
+          "chosen": "c0",
+          "probabilities": {
+            "c0": 0.55,
+            "c1": 0.45
+          },
+          "probability": 0.55,
+          "runnerUpProbability": 0.45,
+          "margin": 0.10000000000000003,
+          "providerConfidence": 0.55,
+          "threshold": 0.8,
+          "requiredMargin": 0.2
+        }
+      ]
+    }
+  }
+}

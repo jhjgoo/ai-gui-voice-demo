@@ -1,0 +1,58 @@
+--- docs/validation/2026-09-29-jev-criteria-and-contract/jev-observation-before.spec.ts
++++ tests/e2e/jev-observation.spec.ts
+@@ -8,16 +8,12 @@
+     const fixture = autonomyScenarios.find(scenario => scenario.id === 'menu-to-dialog')!
+     await page.goto('/')
+     await page.setContent(variant === 'base' ? fixture.initialHtml : fixture.variants[0]!.initialHtml!)
+-    await page.getByRole('button', { name: '添加明细' }).click()
+     const observation = await page.evaluate(async () => {
+       const path = '/src/web/sdk-runtime/PageRuntime.ts'
+       const { createPageRuntime } = await import(/* @vite-ignore */ path)
+       ;(window as any).__menuRuntime = await createPageRuntime()
+       return (window as any).__menuRuntime.observe()
+     })
+-    const item = observation.elements.find((element: any) => element.role === 'menuitem')!
+-    expect(item.accessibleName).toBe('新建记录')
+-    expect(item.optionFor).toBeUndefined()
+     const { JevFillController, createJevControllerState } = await import('../../src/server/jev-fill-controller.js')
+     const state = createJevControllerState()
+     state.material = { version: 1, request: fixture.task,
+@@ -28,21 +24,35 @@
+       coverage: [{ requirement: fixture.task, goalIds: ['record'], gapIds: [] }] }
+     state.taskInput = fixture.task; state.planFactsVersion = state.factsVersion
+     let calls = 0
++    const requests: any[] = []
+     const controller = new JevFillController({ state, taskInput: fixture.task,
+       model: {} as import('@langchain/core/language_models/chat_models').BaseChatModel,
+       evaluate: async request => {
+         calls++
++        requests.push(request)
+         const candidates = (request.state as { candidates: Record<string, { label: string; action: string }> }).candidates
+-        const choice = Object.entries(candidates).find(([, c]) => c.label === item.accessibleName && c.action === 'click')?.[0]
++        const choice = Object.entries(candidates).find(([, c]) => c.label === (calls === 1 ? '添加明细' : '新建记录') && c.action === 'click')?.[0]
+         expect(choice).toBeDefined()
+         return { model: 'controlled-menu-command', usage: { input_tokens: 0, output_tokens: 0 },
+           answers: Object.fromEntries(Object.entries(request.questions).map(([id, q]) => [id,
+             { type: 'choice' as const, choice: choice!, confidence: 1,
+               probabilities: Object.fromEntries(Object.keys(q.criteria ?? {}).map(key => [key, key === choice ? 1 : 0])) }])) }
+       } })
+-    const decision = await controller.next(observation)
++    const open = await controller.next(observation)
++    expect(open.kind).toBe('actions')
++    if (open.kind !== 'actions') throw new Error('Menu entry unavailable')
++    const opened = await page.evaluate(async action => (window as any).__menuRuntime.execute(action), open.actions[0]!.action)
++    expect(opened.status).toBe('succeeded')
++    controller.noteActionResult(opened)
++    const item = opened.observation.elements.find((element: any) => element.role === 'menuitem')!
++    expect(item.accessibleName).toBe('新建记录')
++    expect(item.optionFor).toBeUndefined()
++    const decision = await controller.next(opened.observation)
++    expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
++      resultStatus: 'succeeded', observedState: { expanded: true } })
++    expect(requests[1].state.recentAction.effect).toBeUndefined()
+     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+-    expect(calls).toBe(1)
++    expect(calls).toBe(2)
+     if (decision.kind !== 'actions') throw new Error('Menu command unavailable')
+     expect(decision.decisionOrigin).toBe('jev')
+     const result = await page.evaluate(async action => (window as any).__menuRuntime.execute(action), decision.actions[0]!.action)

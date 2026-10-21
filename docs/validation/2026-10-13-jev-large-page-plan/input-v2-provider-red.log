@@ -1,0 +1,48 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-capacity.test.ts (18 tests | 3 failed) 17ms
+   ✓ reconstructs all evidence including literal reference-shaped objects and empty versus absent values 2ms
+   ✓ retries only explicit capacity failures with every unchanged proposition and fresh full evidence 6ms
+   ✓ does not retry PROVIDER_TIMEOUT as capacity 1ms
+   ✓ does not retry PROVIDER_UNAVAILABLE as capacity 0ms
+   ✓ does not retry PROVIDER_CONFIGURATION as capacity 0ms
+   ✓ never consumes partial propositions after stale 0ms
+   ✓ never consumes partial propositions after cancel 1ms
+   ✓ never consumes partial propositions after missing 1ms
+   ✓ never consumes partial propositions after model 0ms
+   ✓ never consumes partial propositions after capacity 0ms
+   ✓ does not issue a fallback after the failed original response becomes stale 0ms
+   ✓ hands unknown results back to PLAN without completing 0ms
+   ✓ hands violated results back to PLAN without completing 0ms
+   ✓ keeps successful small requests at one real call 0ms
+   ✓ table-encodes retained instances as JSON text without conflating shared, changed, absent or empty readbacks 1ms
+   × preserves capacity failure without unvalidated fallback for bocha-jev-v1 3ms
+     → expected "spy" to be called 1 times, but got 2 times
+   × preserves capacity failure without unvalidated fallback for decision-model-preview 0ms
+     → expected "spy" to be called 1 times, but got 2 times
+   × preserves capacity failure without unvalidated fallback for unvalidated-model 0ms
+     → expected "spy" to be called 1 times, but got 2 times
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > preserves capacity failure without unvalidated fallback for bocha-jev-v1
+ FAIL  tests/jev-local-capacity.test.ts > preserves capacity failure without unvalidated fallback for decision-model-preview
+ FAIL  tests/jev-local-capacity.test.ts > preserves capacity failure without unvalidated fallback for unvalidated-model
+AssertionError: expected "spy" to be called 1 times, but got 2 times
+ ❯ tests/jev-local-capacity.test.ts:77:19
+     75|  const error=tooLarge();const evaluate=vi.fn(async()=>{throw error})
+     76|  await expect(decideLocalTool({...options,evaluate})).rejects.toBe(err…
+     77|  expect(evaluate).toHaveBeenCalledTimes(1)
+       |                   ^
+     78| })
+     79| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 15 passed (18)
+   Start at  12:19:47
+   Duration  587ms (transform 71ms, setup 0ms, collect 284ms, tests 17ms, environment 0ms, prepare 34ms)
+

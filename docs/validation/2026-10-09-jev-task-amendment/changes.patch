@@ -1,0 +1,463 @@
+--- before/scripts/benchmark-jev-browser.ts
++++ after/scripts/benchmark-jev-browser.ts
+@@ -542,12 +542,12 @@
+ }
+ 
+ // Runtime acceptance is separate from delivery and from a successful PLAN/page update.
+-export function resumeBenchmarkAnswer(core: AgentCore, task: RuntimeTask, channel: RuntimeTaskChannel, answer: RuntimeUserAnswer) {
+-  const evidence = { answer, runtimeAccepted: false }
++export function resumeBenchmarkInput(core: AgentCore, task: RuntimeTask, channel: RuntimeTaskChannel, answer?: RuntimeUserAnswer, amendment?: string) {
++  const evidence = { answer, amendment, runtimeAccepted: false }
+   const running = core.resumeRuntimeTask(task, { ...channel, resume: sessionId => {
+     evidence.runtimeAccepted = true
+     channel.resume(sessionId)
+-  } }, undefined, answer)
++  } }, undefined, answer, amendment)
+   return { evidence, running }
+ }
+ 
+@@ -569,7 +569,7 @@
+   const pendingInputs: PendingInput[] = []
+   const deliveredTurns: typeof remainingTurns = []
+   const inputReceipts: Array<{ kind: PendingInput['kind']; turn?: (typeof remainingTurns)[number];
+-    evidence: ReturnType<typeof resumeBenchmarkAnswer>['evidence'] }> = []
++    evidence: ReturnType<typeof resumeBenchmarkInput>['evidence'] }> = []
+   const answeredQuestions: Array<{ question: RuntimeUserQuestion; answer: RuntimeUserAnswer }> = []
+   let wakeTurn: (() => void) | undefined
+   const waitForTurn = () => pendingInputs.length
+@@ -654,14 +654,9 @@
+       const input = pendingInputs.shift()
+       if (!input) continue
+       const waitStarted = performance.now()
+-      let answer: RuntimeUserAnswer
++      let answer: RuntimeUserAnswer | undefined
+       if (input.kind === 'turn') {
+         deliveredTurns.push(input.turn)
+-        answer = {
+-          questionId: `task-amendment-${deliveredTurns.length}`,
+-          value: input.turn.text,
+-          source: 'free_text',
+-        }
+       } else {
+         answer = {
+           questionId: input.question.questionId,
+@@ -671,7 +666,7 @@
+         }
+         answeredQuestions.push({ question: input.question, answer })
+       }
+-      const receipt = resumeBenchmarkAnswer(core, task, resumeChannel, answer)
++      const receipt = resumeBenchmarkInput(core, task, resumeChannel, answer, input.kind === 'turn' ? input.turn.text : undefined)
+       inputReceipts.push({ kind: input.kind, ...(input.kind === 'turn' ? { turn: input.turn } : {}), evidence: receipt.evidence })
+       running = receipt.running
+       userWaitMs += performance.now() - waitStarted
+--- before/src/server/agent.ts
++++ after/src/server/agent.ts
+@@ -946,7 +946,16 @@
+     return true
+   }
+ 
+-  async resumeRuntimeTask(task: RuntimeTask, channel: RuntimeTaskChannel, humanHandoff?: HumanHandoff, userAnswer?: RuntimeUserAnswer): Promise<void> {
++  async resumeRuntimeTask(task: RuntimeTask, channel: RuntimeTaskChannel, humanHandoff?: HumanHandoff, userAnswer?: RuntimeUserAnswer, amendment?: string): Promise<void> {
++    if (amendment !== undefined && (!amendment.trim() || amendment.trim().length > 2000)) throw new Error('Invalid task amendment')
++    amendment = amendment?.trim()
++    if (amendment && (task.context.pendingAuthorization || task.context.runOptions.mode === 'scripted')) {
++      task.context.waitingForUser = true
++      channel.sendStatus(task.context.session.sessionId, 'waiting_user')
++      channel.sendActivity(task.context.session.sessionId, task.context.pendingAuthorization
++        ? '请先处理当前授权问题，再修改任务；修改文本不会授权页面动作。' : '脚本任务不支持文字修改，请开始新任务。')
++      return
++    }
+     if (userAnswer && task.context.jevState?.material && !task.context.pendingAuthorization
+       && (['skip', 'cancel'].includes(userAnswer.source)
+         || !task.context.jevState.material.gaps.some(gap => gap.id === userAnswer.questionId))) {
+@@ -961,7 +970,7 @@
+       channel.sendActivity(task.context.session.sessionId, '该回答已记录。请修改答案，或点击继续重试当前计划。')
+       return
+     }
+-    if (!userAnswer && task.context.waitingForUser && task.context.jevState && !task.context.pendingAuthorization)
++    if (!userAnswer && !amendment && task.context.waitingForUser && task.context.jevState && !task.context.pendingAuthorization)
+       task.context.jevState.retryRequested = true
+     task.context.coordinator.resume()
+     task.context.session = task.context.coordinator.snapshot()
+@@ -972,11 +981,16 @@
+     }
+     channel.resume(task.context.session.sessionId)
+     // JEV action approval changes dispatch permission, not the PLAN's task facts.
+-    const resumedTaskInput = userAnswer && !(task.context.runOptions.mode === 'jev'
++    const resumedTaskInput = amendment ? `${task.context.taskInput ?? ''}\n用户修改：${amendment}` : userAnswer && !(task.context.runOptions.mode === 'jev'
+       && task.context.pendingAuthorization?.questionId === userAnswer.questionId)
+       ? `${task.context.taskInput ?? ''}\n用户回答（${userAnswer.questionId} / ${userAnswer.source}）：${userAnswer.value}`
+       : task.context.taskInput
+     const jevState = task.context.jevState
++    if (amendment && jevState) {
++      jevState.pendingAmendment = jevState.material ? amendment : undefined
++      jevState.pendingAnswer = undefined
++      jevState.patchAttempts?.clear()
++    }
+     if (userAnswer && jevState?.material && !task.context.pendingAuthorization) {
+       const gap = jevState.material.gaps.find(gap => gap.id === userAnswer.questionId)
+       if (gap && ['free_text', 'option'].includes(userAnswer.source)) {
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -188,6 +188,7 @@
+     plan?: FillPlan;
+     material?: TaskMaterial;
+     taskInput?: string;
++    pendingAmendment?: string;
+     pendingAnswer?: { questionId: string; value: string; source: string; optionId?: string; question: string };
+     factsVersion: number;
+     planVersion: number;
+@@ -415,10 +416,11 @@
+         if (!material || !this.options.model.bindTools) throw new RouteError('PLAN_PATCH_UNAVAILABLE');
+         const context = buildJevContext(observation, this.state);
+         const pendingAnswer = this.state.pendingAnswer;
++        const pendingAmendment = this.state.pendingAmendment;
+         const answerGap = pendingAnswer && material.gaps.find(gap => gap.id === pendingAnswer.questionId);
+         const goalIds = new Set(answerGap?.goalIds.length ? answerGap.goalIds : goalId && goalId !== 'task' ? [goalId] : material.goals.map(goal => goal.id));
+         const before = materialRepairState(material, goalIds);
+-        const attempt = jevFingerprint([reasonCode, before, pendingAnswer && { questionId: pendingAnswer.questionId, value: pendingAnswer.value.trim() }]);
++        const attempt = jevFingerprint([reasonCode, before, pendingAmendment, pendingAnswer && { questionId: pendingAnswer.questionId, value: pendingAnswer.value.trim() }]);
+         const attempts = this.state.patchAttempts ??= new Set();
+         if (attempts.has(attempt)) throw new RouteError('PLAN_PATCH_NO_PROGRESS');
+         attempts.add(attempt);
+@@ -426,6 +428,7 @@
+             task: this.options.taskInput,
+             material,
+             ...(pendingAnswer ? { userAnswer: pendingAnswer } : {}),
++            ...(pendingAmendment ? { userAmendment: pendingAmendment } : {}),
+             reasonCode,
+             reason,
+             temporalContext: observation.page.temporalContext,
+@@ -444,7 +447,7 @@
+                 throw new RouteError('PROVIDER_UNAVAILABLE');
+             });
+             this.abort();
+-            if (this.state.material !== material || this.state.pendingAnswer !== pendingAnswer) throw new RouteError('PLAN_PATCH_STALE');
++            if (this.state.material !== material || this.state.pendingAnswer !== pendingAnswer || this.state.pendingAmendment !== pendingAmendment) throw new RouteError('PLAN_PATCH_STALE');
+             const raw = response.tool_calls?.length === 1 && response.tool_calls[0]?.name === 'fill_plan_patch'
+                 ? response.tool_calls[0].args : undefined;
+             try {
+@@ -464,6 +467,7 @@
+                 const applied = this.applyPatch(patch);
+                 if (applied.kind === 'stale') throw new RouteError('PLAN_PATCH_STALE');
+                 if (pendingAnswer) this.state.pendingAnswer = undefined;
++                if (pendingAmendment) this.state.pendingAmendment = undefined;
+                 this.state.invalidPlan = undefined;
+                 this.diagnostic('jev.plan.patch.applied', undefined, { materialVersion: applied.material.version, changedGoalIds: applied.changedGoalIds });
+                 return;
+@@ -2426,6 +2430,9 @@
+             // still use the explicit projected fields/nodes below and never receive this string.
+             observation = { ...observation, elements: context.elements };
+             if (this.state.cooldownUntil > (this.options.now ?? Date.now)()) return this.fallback('PROVIDER_COOLDOWN');
++            if (this.state.pendingAmendment && this.state.material) {
++                await this.patchMaterial(observation, 'USER_AMENDMENT', this.state.pendingAmendment);
++            }
+             if (this.state.pendingAnswer && this.state.material) {
+                 await this.patchMaterial(observation, 'USER_ANSWER', JSON.stringify(this.state.pendingAnswer));
+             }
+--- before/src/server/server.ts
++++ after/src/server/server.ts
+@@ -546,7 +546,7 @@
+         }
+         active.state = 'resuming'
+         phase = 'resuming'
+-        void core.resumeRuntimeTask(active.task, runtimeChannel, message.handoff).catch(error => failRuntimeTask(message.sessionId, error)).finally(() => {
++        void core.resumeRuntimeTask(active.task, runtimeChannel, message.handoff, undefined, message.amendment).catch(error => failRuntimeTask(message.sessionId, error)).finally(() => {
+           const current = activeRuntimeTasks.get(message.sessionId)
+           if (!current || current !== active || current.state !== 'resuming') return
+           if (current.task.context.waitingForUser) {
+--- before/src/shared/runtime-protocol.ts
++++ after/src/shared/runtime-protocol.ts
+@@ -189,6 +189,7 @@
+     type: z.literal('task.resume'),
+     sessionId: z.string().min(1),
+     handoff: humanHandoffSchema.optional(),
++    amendment: z.string().trim().min(1).max(2000).optional(),
+   }),
+   baseMessageSchema.extend({
+     type: z.literal('task.pause'),
+--- before/src/web/sdk-runtime/CollaborationOverlay.ts
++++ after/src/web/sdk-runtime/CollaborationOverlay.ts
+@@ -28,7 +28,7 @@
+   private candidate: CandidateState | undefined
+   private taskState: TaskState = 'idle'
+   private failureMessage: string | undefined
+-  private onResume: (() => void) | undefined
++  private onResume: ((amendment?: string) => void) | undefined
+   private onPause: (() => void) | undefined
+   private onCancel: (() => void) | undefined
+   private validationMessage: string | undefined
+@@ -36,6 +36,7 @@
+   private destroyed = false
+   private compact: HTMLElement | undefined
+   private collapsedForRun = false
++  private amendmentDraft = ''
+   private controlPending = false
+   private historyScrollTop: number | undefined
+   private executionSnapshot: ExecutionSnapshot | undefined
+@@ -73,7 +74,7 @@
+     this.onReset = handler
+   }
+ 
+-  setRunControls(controls: { pause: () => void, resume: () => void, cancel: () => void }): void {
++  setRunControls(controls: { pause: () => void, resume: (amendment?: string) => void, cancel: () => void }): void {
+     this.onPause = controls.pause
+     this.onResume = controls.resume
+     this.onCancel = controls.cancel
+@@ -107,12 +108,13 @@
+     this.renderPanel()
+   }
+ 
+-  setTaskState(state: TaskState, onResume?: () => void): void {
++  setTaskState(state: TaskState, onResume?: (amendment?: string) => void): void {
+     if (this.destroyed) return
+     if (state !== this.taskState) this.controlPending = false
+     this.taskState = state
+     if (['ready', 'failed', 'cancelled', 'idle'].includes(state)) this.candidate = undefined
+     if (onResume) this.onResume = onResume
++    if (state === 'running' || state === 'idle') this.amendmentDraft = ''
+     if (state === 'idle') {
+       this.offer = undefined
+       this.activities.splice(0)
+@@ -223,7 +225,7 @@
+     this.controlPending = true
+     this.renderPanel()
+     if (kind === 'pause') this.onPause?.()
+-    else this.onResume?.()
++    else this.onResume?.(this.amendmentDraft.trim() || undefined)
+   }
+ 
+   private renderCompact(activityOnly = false): void {
+@@ -443,6 +445,17 @@
+       primary.addEventListener('click', () => { if (!primary.disabled) this.requestControl('pause') })
+       children.push(primary)
+     } else if ((this.taskState === 'paused' || this.taskState === 'waiting_user') && !this.candidate) {
++      if (this.started && this.settings.getValue().mode !== 'scripted') {
++        const amendment = this.document.createElement('textarea')
++        amendment.setAttribute('aria-label', '补充或修改当前任务')
++        amendment.placeholder = '可选：补充或修改当前任务，然后继续'
++        amendment.maxLength = 2000
++        amendment.value = this.amendmentDraft
++        amendment.disabled = this.controlPending
++        amendment.style.cssText = 'width:100%;min-height:64px;margin-bottom:8px;'
++        amendment.addEventListener('input', () => { this.amendmentDraft = amendment.value })
++        children.push(amendment)
++      }
+       primary.textContent = '继续协作'
+       primary.setAttribute('aria-label', '继续协作')
+       primary.disabled = this.controlPending
+--- before/src/web/sdk-runtime/RuntimeClient.ts
++++ after/src/web/sdk-runtime/RuntimeClient.ts
+@@ -194,7 +194,7 @@
+     })
+   }
+ 
+-  resume(): boolean {
++  resume(amendment?: string): boolean {
+     if (!this.sessionId) return false
+     const handoff = this.journal.freeze()
+     this.logger.debug('user.takeover.handoff.frozen', { sessionId: this.sessionId, handoff })
+@@ -203,6 +203,7 @@
+       messageId: this.messageId(),
+       type: 'task.resume',
+       sessionId: this.sessionId,
++      ...(amendment?.trim() ? { amendment: amendment.trim() } : {}),
+       ...(handoff.entries.length ? { handoff } : {}),
+     })
+   }
+--- before/src/web/sdk-runtime/iife-entry.ts
++++ after/src/web/sdk-runtime/iife-entry.ts
+@@ -95,7 +95,7 @@
+       })
+       overlay.setRunControls({
+         pause: () => { client?.pause() },
+-        resume: () => { client?.resume() },
++        resume: amendment => { client?.resume(amendment) },
+         cancel: () => { client?.cancel() },
+       })
+       client.start()
+@@ -162,7 +162,7 @@
+       if (message.status === 'executing' || message.status === 'confirmed') overlay.setTaskState('running')
+       if (message.status === 'pausing') overlay.setTaskState('pausing')
+       if (message.status === 'paused') overlay.setTaskState('paused')
+-      if (message.status === 'waiting_user') overlay.setTaskState('waiting_user', () => { client?.resume() })
++      if (message.status === 'waiting_user') overlay.setTaskState('waiting_user', amendment => { client?.resume(amendment) })
+       if (message.status === 'resuming') overlay.setTaskState('resuming')
+       if (message.status === 'cancelling') overlay.setTaskState('cancelling')
+       if (message.status === 'ready_for_submit') overlay.setTaskState('ready')
+--- before/tests/e2e/jev-observation.spec.ts
++++ after/tests/e2e/jev-observation.spec.ts
+@@ -84,6 +84,12 @@
+       expect(results).toHaveLength(0)
+       expect(questions).toHaveLength(1)
+       await expect(page.getByRole('textbox')).toHaveValue('')
++      const authorizationId = context.pendingAuthorization!.questionId
++      await core.resumeRuntimeTask(task, { offer: () => true, sendTool: () => true, sendStatus: () => true,
++        sendActivity: () => true, pause: () => {}, resume: () => { throw new Error('Amendment must not authorize') } },
++        undefined, undefined, 'Continue with a different value')
++      expect(task.context.pendingAuthorization?.questionId).toBe(authorizationId)
++      expect(results).toHaveLength(0)
+       await core.resumeRuntimeTask(task, { offer: () => true, sendTool: () => true, sendStatus: () => true,
+         sendActivity: () => true, pause: () => {}, resume: () => {} }, undefined, {
+         questionId: context.pendingAuthorization!.questionId, value: '确认执行一次', source: 'option', optionId: 'authorize',
+@@ -732,3 +738,27 @@
+     expect(await controller.next(await observe())).toMatchObject({ kind: 'complete' })
+   })
+ }
++
++for (const mode of ['agent', 'jev'] as const) {
++  test(`paused overlay sends an explicit amendment without a question id (${mode})`, async ({ page }) => {
++    await page.goto('/')
++    await page.evaluate(async mode => {
++      const path = '/src/web/sdk-runtime/CollaborationOverlay.ts'
++      const { CollaborationOverlay } = await import(/* @vite-ignore */ path)
++      const host = document.createElement('div'); document.body.append(host)
++      const overlay = new CollaborationOverlay(host.attachShadow({ mode: 'open' }), () => {}, { taskInput: 'Fill a record' })
++      overlay.setRunControls({ pause: () => {}, cancel: () => {}, resume: (amendment: string) => { (window as any).__receivedAmendment = amendment } })
++      ;(window as any).__amendmentOverlay = overlay
++      overlay.open()
++    }, mode)
++    await page.getByRole('combobox', { name: '执行模式', exact: true }).selectOption(mode)
++    await page.getByRole('button', { name: '开始执行', exact: true }).click()
++    await page.evaluate(() => (window as any).__amendmentOverlay.setTaskState('paused'))
++    const editor = page.getByRole('textbox', { name: '补充或修改当前任务' })
++    await editor.fill('Change the second amount to 25')
++    await page.evaluate(() => (window as any).__amendmentOverlay.appendActivity('已暂停'))
++    await expect(editor).toHaveValue('Change the second amount to 25')
++    await page.getByRole('button', { name: '继续协作', exact: true }).click()
++    expect(await page.evaluate(() => (window as any).__receivedAmendment)).toBe('Change the second amount to 25')
++  })
++}
+--- before/tests/jev-agent.test.ts
++++ after/tests/jev-agent.test.ts
+@@ -8,7 +8,7 @@
+ import type { JevEvaluator, JevRequest, JevResponse } from '../src/server/jev-client.js'
+ import type { ExecutionSnapshot } from '../src/shared/runtime-protocol.js'
+ import { ModelObserver } from '../src/server/model-observer.js'
+-import { resumeBenchmarkAnswer } from '../scripts/benchmark-jev-browser.js'
++import { resumeBenchmarkInput } from '../scripts/benchmark-jev-browser.js'
+ 
+ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+ 
+@@ -869,7 +869,7 @@
+   await form.core.run(form.context)
+   expect(form.context.waitingForUser).toBe(true)
+   for (const [index, value] of ['Alice', 'Please estimate the amount for me', 'Paris'].entries()) {
+-    const receipt = resumeBenchmarkAnswer(form.core, form.task, channel, { questionId: gaps[index]!.id, source: 'free_text', value })
++    const receipt = resumeBenchmarkInput(form.core, form.task, channel, { questionId: gaps[index]!.id, source: 'free_text', value })
+     await receipt.running
+     expect(receipt.evidence.runtimeAccepted).toBe(true)
+     expect(form.values.slice(0, index + 1)).toEqual(['Alice', '001.2300', 'Paris'].slice(0, index + 1))
+@@ -930,7 +930,7 @@
+   const before = form.executeRequests.length
+   const calls = form.task.context.jevState!.plannerCalls
+   const channel = { sendStatus: () => true, resume: () => {}, pause: () => {}, sendActivity: () => {} } as unknown as RuntimeTaskChannel
+-  const receipt = resumeBenchmarkAnswer(form.core, form.task, channel, { questionId: reason === 'cancel' ? 'gap-name' : 'obsolete-question', value: 'overwrite', source: reason === 'cancel' ? 'cancel' : 'free_text' })
++  const receipt = resumeBenchmarkInput(form.core, form.task, channel, { questionId: reason === 'cancel' ? 'gap-name' : 'obsolete-question', value: 'overwrite', source: reason === 'cancel' ? 'cancel' : 'free_text' })
+   await receipt.running
+   expect(receipt.evidence.runtimeAccepted).toBe(false)
+   expect(form.task.context.jevState!.plannerCalls).toBe(calls)
+@@ -1121,3 +1121,46 @@
+     expect(form.context.jevState?.material?.version).toBe(2)
+   }
+ })
++
++it.each([false, true])('routes a task amendment through PLAN patch without a fabricated gap (invalid=%s)', async invalid => {
++  const material = structuredClone(materialPlan)
++  material.values = material.values.filter(v => v.id !== 'v-city')
++  material.goals[2]!.valueRefs = []; material.goals[2]!.fieldIntents = []
++  const initial = { ...material, gaps: [{ id: 'gap-city', kind: 'user_fact', goalIds: ['city'], detail: 'City missing', question: { text: 'City?', options: [] } }] }
++  const patch = { baseVersion: 1, values: invalid ? [] : [{ ...material.values[1]!, revision: 2, value: '25', source: 'user-amendment' }], goals: [], gaps: [], resolvedGapIds: [] }
++  const retryPatch = { ...patch, values: [{ ...material.values[1]!, revision: 2, value: '25', source: 'user-amendment' }] }
++  const model = new FakeToolCallingModel({ toolCalls: [[{ id: 'initial', name: 'fill_plan', args: initial }], [{ id: 'patch', name: 'fill_plan_patch', args: patch }], [{ id: 'retry', name: 'fill_plan_patch', args: retryPatch }]] })
++  const calls = vi.spyOn(ModelObserver.prototype, 'record')
++  const form = startForm('jev', jevEvaluatorFor({ kind: 'answers', select: materialOracle, selectedProbability: .94 }), false, { model })
++  form.context.askUser = () => true
++  await form.core.run(form.context)
++  expect(form.values).toEqual(['Alice', '001.2300', ''])
++  const before = form.executeRequests.length
++  const channel = { sendStatus: () => true, resume: vi.fn(), pause: () => {}, sendActivity: () => true } as unknown as RuntimeTaskChannel
++  await form.core.resumeRuntimeTask(form.task, channel, undefined, undefined, 'Change Amount to 25; keep Name and the pending City question unchanged')
++  expect(channel.resume).toHaveBeenCalledOnce()
++  expect(form.values).toEqual(['Alice', invalid ? '001.2300' : '25', ''])
++  expect(form.task.context.jevState?.material?.gaps.map(g => g.id)).toEqual(['gap-city'])
++  expect(form.task.context.jevState?.pendingAmendment).toBe(invalid ? 'Change Amount to 25; keep Name and the pending City question unchanged' : undefined)
++  expect(calls.mock.calls.map(([c]) => c.purpose).filter(p => p.startsWith('jev_plan'))).toEqual(['jev_plan', 'jev_plan_patch'])
++  if (invalid) {
++    expect(form.executeRequests).toHaveLength(before)
++    await form.core.resumeRuntimeTask(form.task, channel)
++    expect(form.values).toEqual(['Alice', '25', ''])
++    expect(form.task.context.jevState?.pendingAmendment).toBeUndefined()
++    expect(form.task.context.jevState?.material?.gaps.map(g => g.id)).toEqual(['gap-city'])
++  }
++  expect(form.executeRequests).toHaveLength(before + 1)
++})
++
++it('does not use task amendment text to generate scripted actions', async () => {
++  const core = new AgentCore()
++  const events: AgentEvent[] = []
++  const context = core.createRun('scripted-amendment', e => events.push(e), { mode: 'scripted', model: 'deepseek-v4-flash', thinking: false }, 'Original script')
++  const task = { taskId: context.taskId!, context }
++  const channel = { sendStatus: () => true, sendActivity: () => true, resume: vi.fn(), pause: () => {} } as unknown as RuntimeTaskChannel
++  await core.resumeRuntimeTask(task, channel, undefined, undefined, 'Replace this script with new actions')
++  expect(context.taskInput).toBe('Original script')
++  expect(channel.resume).not.toHaveBeenCalled()
++  expect(events.filter(e => e.type === 'tool.request')).toEqual([])
++})
+--- before/tests/runtime-client.test.ts
++++ after/tests/runtime-client.test.ts
+@@ -822,10 +822,11 @@
+   socket.open()
+   socket.receive({ protocolVersion: 3, messageId: 'waiting-1', type: 'task.status', sessionId: 'session-1', status: 'waiting_user' })
+ 
+-  expect(client.resume()).toBe(true)
++  expect(client.resume('Change Amount to 25')).toBe(true)
+   expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
+     protocolVersion: 3,
+     type: 'task.resume',
++    amendment: 'Change Amount to 25',
+     sessionId: 'session-1',
+   })
+ })
+--- before/tests/runtime-protocol.test.ts
++++ after/tests/runtime-protocol.test.ts
+@@ -414,3 +414,10 @@
+     session: formSession,
+   })).toThrow()
+ })
++
++it('keeps bounded task amendments separate from question answers', () => {
++  const message = { ...envelope, type: 'task.resume', sessionId: 'session-1', amendment: '  Change Amount to 25  ' }
++  expect(sdkToCoreMessageSchema.parse(message)).toMatchObject({ amendment: 'Change Amount to 25' })
++  for (const amendment of ['', '   ', 'x'.repeat(2001)])
++    expect(() => sdkToCoreMessageSchema.parse({ ...message, amendment })).toThrow()
++})
+--- before/tests/server-routing.test.ts
++++ after/tests/server-routing.test.ts
+@@ -346,3 +346,26 @@
+     run.mockRestore()
+   }
+ })
++
++it('routes a waiting task amendment separately from question answers', async () => {
++  const run = vi.spyOn(AgentCore.prototype, 'run').mockImplementation(async context => {
++    context.waitingForUser = true
++    context.runtimeStatus?.('waiting_user')
++  })
++  const resume = vi.spyOn(AgentCore.prototype, 'resumeRuntimeTask').mockResolvedValue()
++  const server = createAgentServer({ validateBootstrapToken: () => true })
++  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
++  let connection: RoutingConnection | undefined
++  try {
++    connection = await connectRoutingSocket(server, 'amendment')
++    const offer = await offerRoutingTask(connection, 'Fill two records', 'jev')
++    const waiting = await acceptRoutingTask(connection, offer, 'waiting_user')
++    connection.send({ type: 'task.resume', sessionId: waiting.sessionId, amendment: 'Change the second amount to 25' })
++    await expect.poll(() => resume.mock.calls.length).toBe(1)
++    expect(resume.mock.calls[0]!.slice(2)).toEqual([undefined, undefined, 'Change the second amount to 25'])
++  } finally {
++    connection?.ws.terminate()
++    await new Promise<void>(resolve => server.close(() => resolve()))
++    run.mockRestore(); resume.mockRestore()
++  }
++})

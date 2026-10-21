@@ -1,0 +1,147 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-plan.test.ts (15 tests | 9 failed) 11ms
+   × current-observation local task contract > binds each exact value to its own observed anchor with host-owned identity 3ms
+     → Local task acceptance is not implemented
+   × current-observation local task contract > accepts an observed structural anchor with no value without guessing one from intent 0ms
+     → Local task acceptance is not implemented
+   ✓ current-observation local task contract > rejects unknown target before any execution 1ms
+   ✓ current-observation local task contract > rejects empty intent before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned version before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned identity before any execution 0ms
+   ✓ current-observation local task contract > rejects empty batch before any execution 0ms
+   × current-observation local task contract > rejects a response against changed page or user facts 2ms
+     → expected [Function] to throw error matching /STALE_PLAN/ but got 'Local task acceptance is not implemen…'
+   × current-observation local task contract > rejects a response against changed page or user facts 0ms
+     → expected [Function] to throw error matching /STALE_PLAN/ but got 'Local task acceptance is not implemen…'
+   ✓ current-observation local task contract > does not normalize the literal value or silently accept the old reference graph 1ms
+   × local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch 1ms
+     → Local task planning is not implemented
+   × local PLAN invocation and repair boundary > does not accept a late planner response after a user amendment 0ms
+     → expected [Function] to throw error matching /STALE_PLAN/ but got 'Local task planning is not implemented'
+   × local PLAN invocation and repair boundary > returns repeat-invalid output as a typed failure without infinite repair or dropping tasks 2ms
+     → expected Error: Local task planning is not impleme… to match object { code: 'PLAN_INVALID' }
+   × local PLAN invocation and repair boundary > does not treat provider failure as an invalid plan or call content repair 1ms
+     → expected Error: Local task planning is not impleme… to be Error: network unavailable // Object.is equality
+   × local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits 0ms
+     → Local task planning is not implemented
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-plan.test.ts > current-observation local task contract > binds each exact value to its own observed anchor with host-owned identity
+Error: Local task acceptance is not implemented
+ ❯ acceptLocalTaskBatch src/server/jev-local-plan.ts:32:9
+     30| }
+     31| export function acceptLocalTaskBatch(input: unknown, requested: LocalP…
+     32|   throw new Error('Local task acceptance is not implemented')
+       |         ^
+     33| }
+     34| export async function planLocalTasks(options: {
+ ❯ tests/jev-local-plan.test.ts:23:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > current-observation local task contract > accepts an observed structural anchor with no value without guessing one from intent
+Error: Local task acceptance is not implemented
+ ❯ acceptLocalTaskBatch src/server/jev-local-plan.ts:32:9
+     30| }
+     31| export function acceptLocalTaskBatch(input: unknown, requested: LocalP…
+     32|   throw new Error('Local task acceptance is not implemented')
+       |         ^
+     33| }
+     34| export async function planLocalTasks(options: {
+ ❯ tests/jev-local-plan.test.ts:31:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > current-observation local task contract > rejects a response against changed page or user facts
+ FAIL  tests/jev-local-plan.test.ts > current-observation local task contract > rejects a response against changed page or user facts
+AssertionError: expected [Function] to throw error matching /STALE_PLAN/ but got 'Local task acceptance is not implemen…'
+
+- Expected: 
+/STALE_PLAN/
+
++ Received: 
+"Local task acceptance is not implemented"
+
+ ❯ tests/jev-local-plan.test.ts:44:73
+     42|   })
+     43|   it.each([snapshot(2), snapshot(1, 2)])('rejects a response against c…
+     44|     expect(() => acceptLocalTaskBatch(draft(), snapshot(), current, 1)…
+       |                                                                         ^
+     45|   })
+     46|   it('does not normalize the literal value or silently accept the old …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch
+Error: Local task planning is not implemented
+ ❯ planLocalTasks src/server/jev-local-plan.ts:39:9
+     37|   context?: { userFacts?: unknown; previousBatch?: LocalTaskBatch; res…
+     38| }): Promise<LocalTaskBatch> {
+     39|   throw new Error('Local task planning is not implemented')
+       |         ^
+     40| }
+     41| 
+ ❯ tests/jev-local-plan.test.ts:64:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > does not accept a late planner response after a user amendment
+AssertionError: expected [Function] to throw error matching /STALE_PLAN/ but got 'Local task planning is not implemented'
+
+- Expected: 
+/STALE_PLAN/
+
++ Received: 
+"Local task planning is not implemented"
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > returns repeat-invalid output as a typed failure without infinite repair or dropping tasks
+AssertionError: expected Error: Local task planning is not impleme… to match object { code: 'PLAN_INVALID' }
+
+- Expected
++ Received
+
+- {
+-   "code": "PLAN_INVALID",
++ Error {
++   "message": "Local task planning is not implemented",
+  }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > does not treat provider failure as an invalid plan or call content repair
+AssertionError: expected Error: Local task planning is not impleme… to be Error: network unavailable // Object.is equality
+
+- Expected
++ Received
+
+  Error {
+-   "message": "network unavailable",
++   "message": "Local task planning is not implemented",
+  }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits
+Error: Local task planning is not implemented
+ ❯ planLocalTasks src/server/jev-local-plan.ts:39:9
+     37|   context?: { userFacts?: unknown; previousBatch?: LocalTaskBatch; res…
+     38| }): Promise<LocalTaskBatch> {
+     39|   throw new Error('Local task planning is not implemented')
+       |         ^
+     40| }
+     41| 
+ ❯ tests/jev-local-plan.test.ts:92:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 6 passed (15)
+   Start at  17:08:27
+   Duration  289ms (transform 34ms, setup 0ms, collect 63ms, tests 11ms, environment 0ms, prepare 34ms)
+

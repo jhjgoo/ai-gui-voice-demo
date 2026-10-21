@@ -1,0 +1,141 @@
+{
+  "results": {
+    "baseline/boolean": {
+      "attempts": 8,
+      "responses": 8,
+      "overallMatches": 8,
+      "allConditionsMatch": 6,
+      "conditionMatches": 14,
+      "conditionCount": 16,
+      "falseComplete": 0,
+      "errors": []
+    },
+    "baseline/status": {
+      "attempts": 8,
+      "responses": 8,
+      "overallMatches": 8,
+      "allConditionsMatch": 5,
+      "conditionMatches": 13,
+      "conditionCount": 16,
+      "falseComplete": 0,
+      "errors": []
+    },
+    "generated/boolean": {
+      "attempts": 8,
+      "responses": 8,
+      "overallMatches": 7,
+      "allConditionsMatch": 7,
+      "conditionMatches": 15,
+      "conditionCount": 16,
+      "falseComplete": 0,
+      "errors": []
+    },
+    "generated/status": {
+      "attempts": 8,
+      "responses": 8,
+      "overallMatches": 7,
+      "allConditionsMatch": 7,
+      "conditionMatches": 15,
+      "conditionCount": 16,
+      "falseComplete": 0,
+      "errors": []
+    }
+  },
+  "regression": {
+    "all": {
+      "attempts": 51,
+      "responses": 50,
+      "overallMatches": 42,
+      "allConditionsMatch": 35,
+      "conditionMatches": 85,
+      "conditionCount": 100,
+      "falseComplete": 0,
+      "errors": [
+        {
+          "id": "input-holdout-010",
+          "repeat": 3,
+          "error": "Jev evaluation failed"
+        }
+      ]
+    }
+  },
+  "holdout": {
+    "all": {
+      "attempts": 30,
+      "responses": 29,
+      "overallMatches": 26,
+      "allConditionsMatch": 26,
+      "conditionMatches": 61,
+      "conditionCount": 64,
+      "falseComplete": 0,
+      "errors": [
+        {
+          "id": "H06",
+          "repeat": 3,
+          "error": "Jev evaluation failed"
+        }
+      ]
+    }
+  },
+  "sdk": {
+    "select/original": {
+      "runs": 3,
+      "pass": 0,
+      "correctPage": 3,
+      "wrongObject": 0,
+      "extraMutations": 0,
+      "calls": 36,
+      "stops": [
+        "ROUND_BUDGET",
+        "ROUND_BUDGET",
+        "ROUND_BUDGET"
+      ]
+    },
+    "select/paired": {
+      "runs": 3,
+      "pass": 3,
+      "correctPage": 3,
+      "wrongObject": 0,
+      "extraMutations": 0,
+      "calls": 12,
+      "stops": [
+        null,
+        null,
+        null
+      ]
+    },
+    "entry/original": {
+      "runs": 3,
+      "pass": 1,
+      "correctPage": 3,
+      "wrongObject": 0,
+      "extraMutations": 0,
+      "calls": 10,
+      "stops": [
+        "LOW_CONFIDENCE",
+        null,
+        "LOW_CONFIDENCE"
+      ]
+    },
+    "entry/paired": {
+      "runs": 3,
+      "pass": 1,
+      "correctPage": 3,
+      "wrongObject": 0,
+      "extraMutations": 0,
+      "calls": 10,
+      "stops": [
+        "LOW_CONFIDENCE",
+        null,
+        "LOW_CONFIDENCE"
+      ]
+    }
+  },
+  "totals": {
+    "jevAttempts": 181,
+    "http200": 179,
+    "transportFailure": 2,
+    "sdkLoops": 12,
+    "naturalPlanCalls": 6
+  }
+}

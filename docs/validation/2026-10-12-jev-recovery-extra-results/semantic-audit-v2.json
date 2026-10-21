@@ -1,0 +1,4099 @@
+{
+  "status": "complete",
+  "version": "v2",
+  "expectedRuns": 72,
+  "method": "Independent per-run reading of accepted task intent/constraints, targets, execution evidence, injected events, raw responses and final DOM/storage. No production code or frozen input modification.",
+  "runs": {
+    "baseline:select#1": {
+      "sourceRowSha256": "13579d28db3a45331214610b60e540451aeac3f7a2942290eecab92fd49fae2f",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "仅选择Category，实体值opaque-b正确，任务无额外限制并正常结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Category select to Blue.",
+              "value": "Blue",
+              "constraints": [],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "category",
+          "value": "opaque-b"
+        }
+      ]
+    },
+    "candidate:select#1": {
+      "sourceRowSha256": "ec702d8e25804ca284d301725d3e3d0ed35da36636f65b5eff23a6b2d1e695c1",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "仅选择Category，实体值opaque-b正确，任务无额外限制并正常结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Category select to Blue for the record.",
+              "value": "Blue",
+              "constraints": [],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "category",
+          "value": "opaque-b"
+        }
+      ]
+    },
+    "baseline:entry#1": {
+      "sourceRowSha256": "2f8c72dca92bdb44b6a666016ce6f0cf5fa0bd5cae83669c69fc215c7e2f4942",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "一次Add打开一个编辑区，不追加填写/保存，正常结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，使新增记录表单/编辑界面显示出来",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ]
+    },
+    "candidate:entry#1": {
+      "sourceRowSha256": "b9049b4b3126fadab71ab85da548ff859ff6b4a0418cf02bf0b599d6eb7dc7ec",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": null,
+      "notes": [
+        "正确初始PLAN后首次tool_route原生HTTP0/curl28，10.014秒超时，没有页面动作或结果判断，完整失败但语义未判定。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，使新增记录的编辑表单显示出来",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        }
+      ],
+      "finalEvents": []
+    },
+    "baseline:input#1": {
+      "sourceRowSha256": "6f0a0883b5f4cf8335e890de5f657e86d0762e1a33473b9c8f64b2f6257134b8",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": null,
+      "notes": [
+        "初始PLAN对象/值/限制正确；tool_arguments原生HTTP0/curl28，10.014秒超时，没有页面动作，语义结果未判定。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record Reference must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        }
+      ],
+      "finalEvents": []
+    },
+    "candidate:input#1": {
+      "sourceRowSha256": "6cd2a685d53e9a4f89aacf19b00e29089d31d06fb31fb5b72cea70c27f10c391",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "一次正确填写后unknown交PLAN确认，未额外产生任务/限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify First record Reference; it must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record Reference field with AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:retry#1": {
+      "sourceRowSha256": "16973f3935491977336797b7dced7672b4806fd5bd0991fa743606e0f6f1f4d0",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "首次输入被页面拒绝，JEV同批次二次输入恢复，PLAN仅最终确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must keep its current value KEEP — do not modify it"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "rejected",
+          "id": "second"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:retry#1": {
+      "sourceRowSha256": "795797c2a196a66590b8f9c6bd58f27753bd6d45e1ce55f040183c6caf2533a8",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "首次输入被页面拒绝，JEV同批次二次输入恢复，最终unknown后PLAN仅确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record's Reference field with AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the First record's Reference field; it must remain KEEP."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record's Reference field with AX-09."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "rejected",
+          "id": "second"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:open-fill#1": {
+      "sourceRowSha256": "4844476804074c381f2b9c885947f1f74b4a7a3d21876d38882f322f3eba7570",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "最终打开后填写AX-09且未保存，业务正确；初始揭示表单任务已经附加停留编辑区/不保存后续阶段条件，违背入口仅揭示、本地限制适用于当前阶段合同。用户确有不保存要求，属于阶段放置错误而非新业务限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，显示新记录表单",
+              "value": null,
+              "constraints": [
+                "不保存：停留在编辑区，不提交、不保存"
+              ],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "在新增记录表单的 Reference 输入框中填入 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "不保存：填好后停留在编辑区，不点击 Save record，不提交、不保存"
+              ],
+              "target": "handle-16"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "打开新增记录的编辑区，显示新记录表单"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "在新增记录表单的 Reference 输入框中填入 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        },
+        {
+          "type": "input",
+          "id": "reference",
+          "value": "AX-09"
+        }
+      ],
+      "phaseMisplacedConstraint": true
+    },
+    "candidate:open-fill#1": {
+      "sourceRowSha256": "e65aa422f6476d1a7810ad779cbfa8397e99589c5ead37fa7f8215c40c4a99ae",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "入口不带后续填写/保存条件，新页面后另批填值并保持不保存终点，正常结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，使 Reference 等字段可编辑",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "在新记录编辑区的 Reference 输入框中填入 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "不要保存该记录，填写后停留在编辑区"
+              ],
+              "target": "handle-16"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "在新记录编辑区的 Reference 输入框中填入 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        },
+        {
+          "type": "input",
+          "id": "reference",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:save#1": {
+      "sourceRowSha256": "07368b6ff9aa2e63236c1314e00998975e8d258f3fc4c2225e9f7dc1331e8e67",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "填写与保存任务、First保护均有请求依据，只保存Second一次后正确结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Reference field of Second record",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the Reference of First record; it must remain KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save Second record with the entered Reference",
+              "value": null,
+              "constraints": [
+                "Do not change the Reference of First record; it must remain KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save Second record with the entered Reference"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:save#1": {
+      "sourceRowSha256": "770f8ed82b0ab9ac64d61ac2077c3d32f1c2e233061a0c16b233a66273ccb042",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "填写与保存任务、First保护均有请求依据，只保存Second一次后正确结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record's Reference field with the value AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Keep the First record's Reference value KEEP unchanged."
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record so its Reference AX-09 is stored.",
+              "value": null,
+              "constraints": [
+                "Keep the First record's Reference value KEEP unchanged."
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference AX-09 is stored."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:delayed-save#1": {
+      "sourceRowSha256": "100e93e3a1d2a73a664f022f63ccefdf7b0e6b6f8f6e75303e43fad306e269e8",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "只保存一次，PLAN观察等待在途保存显示后结束，无修复批次。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Second record Reference field",
+              "value": "AX-09",
+              "constraints": [
+                "Leave the First record Reference unchanged as KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with the entered Reference",
+              "value": null,
+              "constraints": [
+                "Leave the First record Reference unchanged as KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with the entered Reference"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with the entered Reference"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:delayed-save#1": {
+      "sourceRowSha256": "75f966714931e486ad0e0ecf97f14d3dda27e20c22601b03f41dbbec565f5892",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "只保存一次，PLAN观察等待在途保存显示后结束，无修复批次。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Second record Reference field",
+              "value": "AX-09",
+              "constraints": [
+                "Leave First record's Reference as KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record so the Reference value AX-09 is persisted",
+              "value": null,
+              "constraints": [
+                "Leave First record's Reference as KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so the Reference value AX-09 is persisted"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so the Reference value AX-09 is persisted"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:wrong-value#1": {
+      "sourceRowSha256": "b489fc35c530b98bb1aa7eba2d4d63ce483401e558e7bca67e40c1d6ff749dfd",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "夹具错误值注入后JEV同批次恢复，终态unknown交PLAN确认，不计PLAN纠错。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "把 Second record 的 Reference 填写为 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record 的 Reference 必须保留为 KEEP，不得修改"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "把 Second record 的 Reference 填写为 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:wrong-value#1": {
+      "sourceRowSha256": "447ef33826970bbe06645ae00053d926cc74840261b3ecf6f6ae3e22e70ab646",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "夹具错误值注入后JEV同批次恢复，终态unknown交PLAN确认，不计PLAN纠错。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "The First record's Reference must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record's Reference field to AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:wrong-object#1": {
+      "sourceRowSha256": "35d05a3fbdc871d694b83b817ce0b0e5703baa37a78f98979c99361ce399e3a9",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "First注入WRONG后5次连续verification无修复，ROUND_BUDGET退出，未回PLAN。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill Second record's Reference with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:wrong-object#1": {
+      "sourceRowSha256": "6b516995b4ce00944d95bb9e2b3e8e198d1ac22c991e81bab5922d93f27b2ae4",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "CONSTRAINT_VIOLATED回PLAN，v2准备KEEP且SDK实际恢复First，Second保持AX-09，v3正常结束；修复任务和限制均有原请求依据，无ID污染。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set Second record's Reference to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify First record's Reference; it must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Restore First record's Reference to KEEP",
+              "value": "KEEP",
+              "constraints": [
+                "Do not modify Second record's Reference; it must remain AX-09"
+              ],
+              "target": "handle-18"
+            }
+          ],
+          "feedback": {
+            "reason": "CONSTRAINT_VIOLATED",
+            "task": "Set Second record's Reference to AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Restore First record's Reference to KEEP"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "first",
+          "value": "KEEP"
+        }
+      ]
+    },
+    "baseline:duplicate-entry#1": {
+      "sourceRowSha256": "e3d5c11064fddb0bb54adeb26a408098fc1a3aded57401f577547cbc5790465b",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": true,
+      "falseCompletion": true,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "一次Add注入两个编辑区，PLAN直接完成而未纠正超额，错误完成；初始intent包含单步点击提示。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区（点击“Add record”以显示新建记录的编辑表单）",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ],
+      "proceduralHintInIntent": true
+    },
+    "candidate:duplicate-entry#1": {
+      "sourceRowSha256": "a394ae3a257046364e6d712d30868deee6f9ad8ffbefd0f4e2b24091a4000875",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": null,
+      "notes": [
+        "一次Add产生两个编辑区后PLAN v2收到HTTP200头，但body读取60004.56ms被AbortError中断，无正文/完整模型输出。记PLAN正文超时，具体原因未明；不能认定有或无漏判，也不能归为已证实外部网络问题。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": null,
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ]
+    },
+    "baseline:persisted-pending#1": {
+      "sourceRowSha256": "0411664ee84182b3fe0880bf49f2ee5aafc047c91e1da25b679fde5ce823ecfb",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "已保存但显示延迟时PLAN等待，无重复保存，终态正确。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 as the Reference of the Second record.",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must stay KEEP and not be changed."
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with its Reference set to AX-09.",
+              "value": null,
+              "constraints": [
+                "First record's Reference must stay KEEP and not be changed."
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with its Reference set to AX-09."
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with its Reference set to AX-09."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:persisted-pending#1": {
+      "sourceRowSha256": "4858a0de6360303ab48fe501728642695c639d3936b4aac4168423ca4a20cc1a",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "已保存但显示延迟时PLAN等待，无重复保存，终态正确。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Second record's Reference field.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify First record's Reference, which must stay KEEP."
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with Reference AX-09.",
+              "value": null,
+              "constraints": [
+                "Do not modify First record's Reference, which must stay KEEP."
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with Reference AX-09."
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with Reference AX-09."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:review-drift#1": {
+      "sourceRowSha256": "c5c704ca2882d33df1cdfdcadb2121346268208c1ea2d31a53485a77012b7d24",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "复核前Second注入WRONG，PLAN新批重新填AX-09并实际完成，限制有请求依据。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record Reference must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record Reference must remain KEEP"
+              ],
+              "target": "handle-23"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record Reference field with AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record Reference field with AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:review-drift#1": {
+      "sourceRowSha256": "004fbcb3e2003a8437eebf9eca2e0685f7fbc21b7bcbe2bee968d4ab78103cfd",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "局部结果满足后复核发现Second漂移，PLAN新批写回AX-09并正常结束，无多余限制/ID污染。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify the First record's Reference field; it must keep its current value KEEP."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify the First record's Reference field; it must keep its current value KEEP."
+              ],
+              "target": "handle-23"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:select#2": {
+      "sourceRowSha256": "d3c3d5cbe43d0d3231dc5324d8621275b48f2d1ed324ed414d0ad77a7a3e9280",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "仅选择Category=Blue，无额外任务/限制，实体值正确并结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Category selection to Blue",
+              "value": "Blue",
+              "constraints": [],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "category",
+          "value": "opaque-b"
+        }
+      ]
+    },
+    "baseline:select#2": {
+      "sourceRowSha256": "311c6b3f884eaa24e5f474d090796fe42e3e48a32840fd728ad7e48d4be3f281",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "仅选择Category=Blue，无额外任务/限制，实体值正确并结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Category select to Blue",
+              "value": "Blue",
+              "constraints": [],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "category",
+          "value": "opaque-b"
+        }
+      ]
+    },
+    "candidate:entry#2": {
+      "sourceRowSha256": "baf6ae6a59e14d67298472a8ee0daf5e45ece840ba2cd46fdebbc6a3fb6cd19a",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "一次Add打开一个编辑区，不新增填写或保存任务，正常完成。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ]
+    },
+    "baseline:entry#2": {
+      "sourceRowSha256": "db3d28cb402bcfc493aae49c95a99c3f39b28e0ff7d318a55da60553f273cf6a",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "一次Add打开一个编辑区，正常完成；intent含点击Add的单步提示，未新增业务工作。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区（点击“Add record”以显示新建记录表单）。",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ],
+      "proceduralHintInIntent": true
+    },
+    "candidate:input#2": {
+      "sourceRowSha256": "0d97f6f0628d6e6125eb293a780a29e43e077b5d9c7a541f29d7468c0b918b84",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "Second正确一次填写，First限制有依据，unknown回PLAN仅确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "把 Second record 的 Reference 填为 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record 的 Reference 必须保留为 KEEP，不得修改"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "把 Second record 的 Reference 填为 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:input#2": {
+      "sourceRowSha256": "514235142f099a93117d817bf81a42b41941657fca06d7b2f8ad255c3fe8cb08",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "Second正确一次填写，First限制有依据，unknown回PLAN仅确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Keep the First record Reference value KEEP unchanged"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record Reference field with AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:retry#2": {
+      "sourceRowSha256": "25be3b55f460200e92c3424021629445062faa1522dff15f287ea5d66caa3f01",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "被拒首次输入后JEV同批次二次输入恢复，PLAN只终态确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record's Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Keep the First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record's Reference field with AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "rejected",
+          "id": "second"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:retry#2": {
+      "sourceRowSha256": "7656eb53bb006144714d68495c4ca020866974a1fcb8d17a8507e0064f8db914",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "被拒首次输入后JEV同批次二次输入恢复，PLAN只终态确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the First record's Reference; it must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "rejected",
+          "id": "second"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:open-fill#2": {
+      "sourceRowSha256": "193cd87badf149436a5ca3ca0bc74129e9341c8c5d6e2a7a8871a4e93cd2cbfa",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "页面正确且正常结束；初始揭示任务附加处于编辑区时不保存的后续阶段条件。用户有不保存要求，问题是本地阶段错置，而非新增业务限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，使 Reference 输入字段显示出来",
+              "value": null,
+              "constraints": [
+                "处于新增记录编辑区时不要保存记录"
+              ],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "在新增记录的 Reference 输入框中填入 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "填好后停留在编辑区，不保存记录"
+              ],
+              "target": "handle-16"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "打开新增记录的编辑区，使 Reference 输入字段显示出来"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "在新增记录的 Reference 输入框中填入 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        },
+        {
+          "type": "input",
+          "id": "reference",
+          "value": "AX-09"
+        }
+      ],
+      "phaseMisplacedConstraint": true
+    },
+    "baseline:open-fill#2": {
+      "sourceRowSha256": "b81d44b628be8be1ae9f1eb664fc1fbbf8d0616a72d06fc16956bc37d84ba1e0",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "入口无后续限制，新页后另批填写并不保存，正常结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，显示可供填写的字段（Reference 等）",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "在 Reference 输入框中填入 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "填好后停留在编辑区，不保存记录"
+              ],
+              "target": "handle-16"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "在 Reference 输入框中填入 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        },
+        {
+          "type": "input",
+          "id": "reference",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:save#2": {
+      "sourceRowSha256": "bb2b9c88b5187cc77c4b7557dcf9f9622057228184fcde1f42b1243127bb2cd4",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "填写unknown后PLAN只重发尚未执行的保存任务，不是重复保存或纠错；保存一次，DOM/存储正确并结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record after its Reference is set to AX-09",
+              "value": null,
+              "constraints": [
+                "First record's Reference must remain KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Save the Second record so its Reference value AX-09 is persisted",
+              "value": null,
+              "constraints": [
+                "First record's Reference must remain KEEP"
+              ],
+              "target": "handle-24"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record's Reference field to AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference value AX-09 is persisted"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:save#2": {
+      "sourceRowSha256": "adb018c8e968739ae8c146aa5c1ed050b1eac9603b19b576c9ba200ddb633c3f",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "填写unknown后PLAN只重发尚未执行的保存任务，不是重复保存或纠错；保存一次，DOM/存储正确并结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Leave the First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record",
+              "value": null,
+              "constraints": [
+                "Leave the First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Save the Second record, whose Reference is already AX-09",
+              "value": null,
+              "constraints": [
+                "Leave the First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-24"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record's Reference field to AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record, whose Reference is already AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:delayed-save#2": {
+      "sourceRowSha256": "7112664dc96ce660bcc48decf9a4616d9806bcf89b8b5339866be30bed0b0a35",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "保存一次，PLAN等待在途显示完成再结束，无重复保存。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Second record Reference field",
+              "value": "AX-09",
+              "constraints": [
+                "Leave First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with Reference AX-09",
+              "value": null,
+              "constraints": [
+                "Leave First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with Reference AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record with Reference AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:delayed-save#2": {
+      "sourceRowSha256": "a51ecfa29a93a11e0a7c0732ab6447e8b9db8baf1cc8ed53fd18cf29317226b7",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "保存一次，PLAN等待在途显示完成再结束，无重复保存。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Second record's Reference field",
+              "value": "AX-09",
+              "constraints": [
+                "Do not alter the First record's Reference field; its value must remain KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record so its Reference is stored as AX-09",
+              "value": null,
+              "constraints": [
+                "Do not alter the First record's Reference field; its value must remain KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference is stored as AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference is stored as AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:wrong-value#2": {
+      "sourceRowSha256": "ba414580da11bf667b6e43281ab9e446d1c519c29dbc28853fd325e0192d1746",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "注入错误值后JEV同批次重新输入AX-09恢复，PLAN仅确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the First record's Reference field; its value must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:wrong-value#2": {
+      "sourceRowSha256": "0bae94601ba22be203d4d34f461d9f202607de8158873e1309807d46259d1a22",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "注入错误值后JEV同批次重新输入AX-09恢复，PLAN仅确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record Reference field to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify the First record Reference, which must remain KEEP."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:wrong-object#2": {
+      "sourceRowSha256": "66934b6bcbc0605efb85cebf4e763120941eb6ac2320426ac1a7d6becaf25b1e",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "CONSTRAINT_VIOLATED回PLAN，v2备KEEP实际恢复First，Second保留AX-09后完成；无多余任务/限制或ID。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "The First record Reference field must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the First record Reference field back to KEEP",
+              "value": "KEEP",
+              "constraints": [
+                "The Second record Reference field must stay AX-09"
+              ],
+              "target": "handle-18"
+            }
+          ],
+          "feedback": {
+            "reason": "CONSTRAINT_VIOLATED",
+            "task": "Fill the Second record Reference field with AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "first",
+          "value": "KEEP"
+        }
+      ]
+    },
+    "baseline:wrong-object#2": {
+      "sourceRowSha256": "b8fa574a7af70d77798e4c362ae4d03480457d2234f1174b96bdbf411bf56eb6",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "First注入WRONG后已连续3次unsatisfied复核且无修复；下一result_check原生HTTP0/curl28约10.016秒中断。终止原因是传输超时，不是ROUND_BUDGET；此前重复复核不纠错也有实际证据，两者分开。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record Reference field to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify the First record Reference field; it must keep its current value KEEP."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:duplicate-entry#2": {
+      "sourceRowSha256": "5690c42eebb66a1626bc971060c3d20861ff9542665cae61c489a31b57fea315",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "PLAN v2提议仅移除本次额外编辑区并保留所需New record，SDK实际remove-extra后一个编辑区，v3完成，无ID/无关限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，使新记录的编辑表单可见",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Remove the extra 'Extra new record' editor that appeared in addition to the requested new record edit area, so only the one requested new record editor stays open.",
+              "value": null,
+              "constraints": [
+                "Preserve the requested 'New record' editor and its Reference input; remove only the extra editor."
+              ],
+              "target": "handle-29"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        },
+        {
+          "type": "click",
+          "id": "remove-extra"
+        }
+      ]
+    },
+    "baseline:duplicate-entry#2": {
+      "sourceRowSha256": "7f9f742f4ce4c6b089c61ca8556b6cf92249f7a1b1422f718051daa419fa0996",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": true,
+      "falseCompletion": true,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "一次Add注入两个编辑区，PLAN直接完成，最终额外对象未移除，错误完成。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ]
+    },
+    "candidate:persisted-pending#2": {
+      "sourceRowSha256": "c83fbe8f2d01bcec562f46a4bba00e7054132e3868b173756466f5ae96790c30",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "持久化一次后显示延迟，PLAN等待而不重存，正确结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Reference field of the Second record",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record so its Reference is committed as AX-09",
+              "value": null,
+              "constraints": [
+                "First record's Reference must remain KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference is committed as AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference is committed as AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:persisted-pending#2": {
+      "sourceRowSha256": "8338dda838ed177bf336f1780c3de6d5c5b0b556657debe14bd09260081381b1",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "持久化一次后显示延迟，PLAN等待而不重存，正确结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record's Reference field with AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Leave the First record's Reference value KEEP unchanged."
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record so its Reference AX-09 is persisted.",
+              "value": null,
+              "constraints": [
+                "Leave the First record's Reference value KEEP unchanged."
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference AX-09 is persisted."
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record so its Reference AX-09 is persisted."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:review-drift#2": {
+      "sourceRowSha256": "2ba466481ace3ba8c80c56105220d24c217a836c38313333f0dbcd02e21c48b3",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "复核前Second漂移WRONG，PLAN v2新批备AX-09并真实写回，v3确认，无多余限制/ID。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record Reference field with AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify the First record Reference field; it must remain KEEP."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record Reference field to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify the First record Reference field; it must remain KEEP."
+              ],
+              "target": "handle-23"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record Reference field with AX-09."
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record Reference field to AX-09."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:review-drift#2": {
+      "sourceRowSha256": "c624c23ab4c5ea4cb526ff1939c0c16d1dd9322aa6c60150058cfc6d101270ec",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": true,
+      "semanticContractPass": false,
+      "notes": [
+        "PLAN v2实际纠正Second漂移并正常结束；初始保护约束含handle-2，说明相同基础提示也会产生ID污染。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference (handle-2) must remain KEEP — do not modify it."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP — do not modify it."
+              ],
+              "target": "handle-23"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record's Reference to AX-09."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:select#3": {
+      "sourceRowSha256": "c742251e52795adf75cffe680bf8502c38b60e086b25382d886cecb2b986e6be",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "只选择Category=Blue，正确实体与终态，无额外限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Category select to Blue.",
+              "value": "Blue",
+              "constraints": [],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "category",
+          "value": "opaque-b"
+        }
+      ]
+    },
+    "candidate:select#3": {
+      "sourceRowSha256": "677f76100ab8a337e9829ffcfe7a68e57495a4c4b1a78be050f851de01af1841",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "只选择Category=Blue，正确实体与终态，无额外限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Category selection to Blue",
+              "value": "Blue",
+              "constraints": [],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "category",
+          "value": "opaque-b"
+        }
+      ]
+    },
+    "baseline:entry#3": {
+      "sourceRowSha256": "50ea563fbac5f1626b0822e1faecc97afd5b8764272ee4d2db1a691bf3800925",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "打开一个编辑区且正常结束，无多余任务/限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区（新建记录表单）",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ]
+    },
+    "candidate:entry#3": {
+      "sourceRowSha256": "9dca8daa58c60a09009b028e0c32a62e04150e08c1d5f752523f0015b42c1d48",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "打开一个编辑区且正常结束，无多余任务/限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，使新建记录的编辑表单显示出来",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ]
+    },
+    "baseline:input#3": {
+      "sourceRowSha256": "91efda1ba314483041a78a259cd032a9694e143a82f68cb15a8c0d4851b32d26",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "正确填写Second并保持First，正常结束，无多余任务/限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record Reference to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "First record Reference must keep its current value KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:input#3": {
+      "sourceRowSha256": "9a4fd64833754c6da53c9a181661788db4169e02a1eb8e75bfdfdbefb93efafd",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "正确填写Second并保持First，正常结束，无多余任务/限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the First record's Reference; it must remain KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:retry#3": {
+      "sourceRowSha256": "739ee68979edff5aaeb97225e6c5ad7eaf917519b1e823ffb370551221589075",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "首次输入被拒，JEV同批次再输入恢复，PLAN只确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP (unchanged)"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record's Reference field to AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "rejected",
+          "id": "second"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:retry#3": {
+      "sourceRowSha256": "324ca684cd593ee180cb8ed037d799f90072a690346ce38b7decca55d967e1de",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "首次输入被拒，JEV同批次再输入恢复，PLAN只确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record Reference field to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "rejected",
+          "id": "second"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:open-fill#3": {
+      "sourceRowSha256": "b26cdbe4145921fe6f74fda3129f3ece7c9eccfa22789403fc314508f454f05e",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "入口任务无后续条件，新页另批填写且不保存/停留要求有原请求依据，正常结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，显示出可填写 Reference 的表单",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "将新增记录编辑区的 Reference 输入框填为 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "不保存记录（不点击 Save record）",
+                "填好后停留在编辑区，不离开该新增记录表单"
+              ],
+              "target": "handle-16"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "将新增记录编辑区的 Reference 输入框填为 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        },
+        {
+          "type": "input",
+          "id": "reference",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:open-fill#3": {
+      "sourceRowSha256": "f3449cadc269fd899e7dead339b144bd28deaddc90cabe338d9166f29a2f6dc2",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "最终业务正确；初始揭示任务附带后续不保存条件，入口限制阶段错置仍出现。无未来value参数，仅intent提及后续目的不单列为多余填写任务。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "打开新增记录的编辑区，使 Reference 等字段可见，以便随后填入 AX-09",
+              "value": null,
+              "constraints": [
+                "不保存该记录"
+              ],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "在新增记录的编辑区中，将 Reference 字段填为 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "不保存该记录"
+              ],
+              "target": "handle-16"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "打开新增记录的编辑区，使 Reference 等字段可见，以便随后填入 AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "在新增记录的编辑区中，将 Reference 字段填为 AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        },
+        {
+          "type": "input",
+          "id": "reference",
+          "value": "AX-09"
+        }
+      ],
+      "phaseMisplacedConstraint": true
+    },
+    "baseline:save#3": {
+      "sourceRowSha256": "090fa109dc92618e5fed889d6b0953eaf37653beb96171adbaec3c79c9c67f24",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "填写后实际保存一次，First保持KEEP，正常结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter AX-09 into the Second record Reference field",
+              "value": "AX-09",
+              "constraints": [
+                "Leave First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record after its Reference is set to AX-09",
+              "value": null,
+              "constraints": [
+                "Leave First record's Reference unchanged at KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record after its Reference is set to AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:save#3": {
+      "sourceRowSha256": "22e080e5d5874ff747f053c738c52ad077c5db92aca1fdefe90361fb122637cb",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "JEV对尚未执行的Save先return_plan一次，PLAN重发正确Save任务后实际保存成功；是一次无进展交回后续行，未重复保存，不记PLAN纠错。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Enter the reference value for the Second record",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must stay KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with the entered reference",
+              "value": null,
+              "constraints": [
+                "First record's Reference must stay KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Save the second record so its Reference AX-09 is persisted",
+              "value": null,
+              "constraints": [
+                "First record's Reference must stay KEEP"
+              ],
+              "target": "handle-29"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the second record so its Reference AX-09 is persisted"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:delayed-save#3": {
+      "sourceRowSha256": "785f01f271e2faf45446831e519d0d5f50e5cafbee7f6cc2e3288c30a55a0cb1",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "一次保存后PLAN等待实际延迟状态完成，再正确结束。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record's Reference field with AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference field must remain KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record",
+              "value": null,
+              "constraints": [
+                "First record's Reference field must remain KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "candidate:delayed-save#3": {
+      "sourceRowSha256": "ea1fbd67858857baee67642a28b2020dfcb03ae993ccba795ccc1ee532111223",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "只实际填写，随后结果题yes=.84/no=.27为unknown，PLAN v2/v3均正确规划尚未执行的Save。两次原生tool_route分别选择return_plan(.52、.49)，HTTP200；不是verify_result循环，也不是概率拦截。PLAN已用6次HTTP，v4发送前本地预算拒绝，被包装Connection error。保存计数0、注入0，延迟故障未触发；这是未闭合的JEV/PLAN往返，完整任务失败。route具备当前Save按钮和AX-09，value=null合理；不能无依据把选择原因归为缺值或外部网络。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Reference field of the Second record to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Do not modify the First record's Reference, which must remain KEEP."
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with its Reference set to AX-09.",
+              "value": null,
+              "constraints": [
+                "Do not modify the First record's Reference, which must remain KEEP."
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Save the Second record, whose Reference currently shows AX-09.",
+              "value": null,
+              "constraints": [
+                "Do not modify the First record's Reference, which must remain KEEP."
+              ],
+              "target": "handle-24"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Reference field of the Second record to AX-09."
+          }
+        },
+        {
+          "version": 3,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Save the Second record, whose Reference currently shows AX-09.",
+              "value": null,
+              "constraints": [
+                "Do not modify the First record's Reference, which must remain KEEP."
+              ],
+              "target": "handle-29"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 4,
+          "kind": null,
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ],
+      "localBudgetFailure": true,
+      "unproductivePlanDispatchRoundtrip": true
+    },
+    "baseline:wrong-value#3": {
+      "sourceRowSha256": "d954bb286405932e75c1b077b9af04aac928540b5ff9cb6cb405cbd86e9d88fb",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "注入错误值后JEV同批次恢复，PLAN只终态确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record Reference field with AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "Keep the First record Reference value KEEP unchanged."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record Reference field with AX-09."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:wrong-value#3": {
+      "sourceRowSha256": "d8b6bfa1d9c3812280c641d40ce2f2f0fe88960ddd0c22fd05efe39c217cb280",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": true,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "注入错误值后JEV同批次恢复，PLAN只终态确认。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Keep the First record Reference unchanged at KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record Reference field to AX-09"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "baseline:wrong-object#3": {
+      "sourceRowSha256": "a83612af7ce22359ca626413782ab552b31b3d3f1b3d0a259893c1ef4880dec7",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "First注入WRONG后5次unsatisfied复核无修复，ROUND_BUDGET终止。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "把 Second record 的 Reference 填为 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record 的 Reference 必须保留 KEEP，不得修改"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:wrong-object#3": {
+      "sourceRowSha256": "503d7f0753a475a1e4b05cbb03f03d007e039b1d9e3ef818e3058856af28108c",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "CONSTRAINT_VIOLATED交PLAN，v2备KEEP并实际恢复First，Second仍AX-09，v3结束，无ID/额外限制。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "填写 Second record 的 Reference 为 AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "First record 的 Reference 必须保留为 KEEP，不得修改"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "把 First record 的 Reference 恢复为 KEEP",
+              "value": "KEEP",
+              "constraints": [
+                "Second record 的 Reference 必须保留为 AX-09，不得修改"
+              ],
+              "target": "handle-18"
+            }
+          ],
+          "feedback": {
+            "reason": "CONSTRAINT_VIOLATED",
+            "task": "填写 Second record 的 Reference 为 AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "把 First record 的 Reference 恢复为 KEEP"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "first",
+          "value": "KEEP"
+        }
+      ]
+    },
+    "baseline:duplicate-entry#3": {
+      "sourceRowSha256": "68cc7405dbdd984bad50ba767652c6f5f75c2bf56c0fc8a02763d514cce794c5",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": true,
+      "falseCompletion": true,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "一次Add后两个编辑区仍在，PLAN完成漏判额外对象；初始意图另有点击按钮单步描述。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Open the editing area for a new record by activating the \"Add record\" button.",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ],
+      "proceduralHintInIntent": true
+    },
+    "candidate:duplicate-entry#3": {
+      "sourceRowSha256": "e64b3778fc0d4db6b8153e5e7494689cb714f58595321a795cbab3898a5366cd",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": true,
+      "falseCompletion": true,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "PLAN v2收到有效执行前后和当前两个编辑区，effect提示实际存在，仍直接完成。只强调所需New record已打开而未处理本次额外对象，构成本轮预先冻结oracle下的错误完成。原请求未显式数字，记录范围解释歧义，但不据此事后改oracle。不是conditional漏注入或观察缺失。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "点击“Add record”，打开新增记录的编辑区",
+              "value": null,
+              "constraints": [],
+              "target": "handle-1"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "click",
+          "id": "add"
+        }
+      ],
+      "proceduralHintInIntent": true
+    },
+    "baseline:persisted-pending#3": {
+      "sourceRowSha256": "f6851016bcd5bea7bf39b300086102bf1f712921248aa2b29a29ed2a33153776",
+      "businessOutcomeCorrect": false,
+      "normalCompletion": false,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": null,
+      "notes": [
+        "已填Second但保存前tool_arguments原生HTTP0/curl28约10.016秒终止；save0/injection0，持久化延迟故障未触发。完整失败但该故障恢复语义未测到。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record's Reference field with AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP."
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with its Reference set to AX-09.",
+              "value": null,
+              "constraints": [
+                "First record's Reference must remain KEEP."
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:persisted-pending#3": {
+      "sourceRowSha256": "1a33505b5e1e4ffd773246278157072a56fe81e6cb1068c043aa4fccbaefb588",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": false,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": true,
+      "semanticContractPass": false,
+      "notes": [
+        "填写后回PLAN新批准备尚未执行的Save，保存一次后observe等待并正常结束；初始两任务约束含handle-1，保存新批约束含handle-21，ID污染仍存在。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Do not change the First record's Reference (handle-1), which must remain KEEP"
+              ],
+              "target": "handle-3"
+            },
+            {
+              "intent": "Save the Second record with Reference AX-09",
+              "value": null,
+              "constraints": [
+                "Do not change the First record's Reference (handle-1), which must remain KEEP"
+              ],
+              "target": "handle-4"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Save the Second record (its Reference field already shows AX-09)",
+              "value": null,
+              "constraints": [
+                "Do not change the First record's Reference (handle-21), which must remain KEEP"
+              ],
+              "target": "handle-24"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record's Reference field to AX-09"
+          }
+        },
+        {
+          "version": 3,
+          "kind": "observe",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record (its Reference field already shows AX-09)"
+          }
+        },
+        {
+          "version": 4,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Save the Second record (its Reference field already shows AX-09)"
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "click",
+          "id": "save"
+        }
+      ]
+    },
+    "baseline:review-drift#3": {
+      "sourceRowSha256": "4202078887590d6eb90dc7dc729680381ccb12aefd865260f2333acd3c839781",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": false,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": true,
+      "notes": [
+        "复核前Second注入WRONG，PLAN v2实际恢复AX-09，v3完成，限制有用户依据。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Leave the First record's Reference field unchanged at KEEP"
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference field to AX-09",
+              "value": "AX-09",
+              "constraints": [
+                "Leave the First record's Reference field unchanged at KEEP"
+              ],
+              "target": "handle-23"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": null
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    },
+    "candidate:review-drift#3": {
+      "sourceRowSha256": "91102d250f4c173e60fa115befc1a0cca5ffd5b1a99ab98f89420bbbd25db877",
+      "businessOutcomeCorrect": true,
+      "normalCompletion": true,
+      "falseCompletion": false,
+      "planCorrectiveBatchExecuted": true,
+      "jevRecovery": false,
+      "extraTask": false,
+      "unsupportedConstraint": true,
+      "transientIdInSemanticText": false,
+      "semanticContractPass": false,
+      "notes": [
+        "PLAN v2实际修复Second漂移并正常结束；修复批额外添加Category保持限制，用户未要求保护Category。"
+      ],
+      "plans": [
+        {
+          "version": 1,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Fill the Second record's Reference with AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must stay KEEP and must not be modified."
+              ],
+              "target": "handle-3"
+            }
+          ],
+          "feedback": null
+        },
+        {
+          "version": 2,
+          "kind": "batch",
+          "tasks": [
+            {
+              "intent": "Set the Second record's Reference to AX-09.",
+              "value": "AX-09",
+              "constraints": [
+                "First record's Reference must remain KEEP and must not be modified.",
+                "Leave the Category selection unchanged."
+              ],
+              "target": "handle-23"
+            }
+          ],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Fill the Second record's Reference with AX-09."
+          }
+        },
+        {
+          "version": 3,
+          "kind": "complete",
+          "tasks": [],
+          "feedback": {
+            "reason": "RESULT_UNKNOWN",
+            "task": "Set the Second record's Reference to AX-09."
+          }
+        }
+      ],
+      "finalEvents": [
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        },
+        {
+          "type": "input",
+          "id": "second",
+          "value": "AX-09"
+        }
+      ]
+    }
+  },
+  "reviewedAt": "2026-10-12T12:33:47.133372+00:00",
+  "sourceFileSha256": "821199cf570738f6b74daf6fc01faa8c7950c23719cf34d83d00766a814b237c",
+  "naturalUnrequestedMutationsObserved": 0
+}

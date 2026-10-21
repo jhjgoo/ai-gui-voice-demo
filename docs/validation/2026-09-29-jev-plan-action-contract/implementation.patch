@@ -1,0 +1,160 @@
+--- evaluator-before.ts
++++ scripts/evaluate-jev-plan.ts
+@@ -8,8 +8,12 @@
+ import { planTool, planPatchTool } from '../src/server/jev-fill-controller.js'
+ import { applyTaskPatch, taskPatchSchema, validateTaskMaterial, TaskMaterialValidationError, type TaskMaterialIssue } from '../src/server/task-material.js'
+ 
+-type EvalCase = { id: string; stage: string; materialFixture?: string; payload: Record<string, unknown>; expected?: string[]; checks?: { goalValues?: Record<string, string[]>; valueGroups?: string[][]; forbiddenValues?: string[]; absentGapIds?: string[]; allowedCompletions?: string[]; valueBounds?: Array<{ goalId?: string; source?: string; min?: number; max?: number; integer?: boolean; maxLength?: number }> } }
++type EvalCase = { id: string; stage: string; materialFixture?: string; payload: Record<string, unknown>; expected?: string[]; checks?: { counts?: Partial<Record<'goals' | 'values' | 'gaps', number>>; goalValues?: Record<string, string[]>; valueGroups?: string[][]; forbiddenValues?: string[]; absentGapIds?: string[]; allowedCompletions?: string[]; valueBounds?: Array<{ goalId?: string; source?: string; min?: number; max?: number; integer?: boolean; maxLength?: number }> } }
+ type ToolCall = { name: string; args: unknown }
++export function planEvaluationPrompt(prompts: { initial: string; patch: string; repairSuffix?: string }, stage: string): string {
++  return (stage === 'patch' ? prompts.patch : prompts.initial)
++    + (stage === 'repair' && prompts.repairSuffix ? '\n\n' + prompts.repairSuffix : '')
++}
+ export function checkPlanOutput(row: EvalCase, calls: ToolCall[], fixtures: Record<string, unknown>) {
+   try {
+     const name = row.stage === 'patch' ? 'fill_plan_patch' : 'fill_plan'
+@@ -24,6 +28,8 @@
+     } else material = validateTaskMaterial(args)
+     // Only explicit independently-authored expectations are checked. Passing these is not a full semantic verdict.
+     const semanticFailures: string[] = []
++    for (const key of ['goals', 'values', 'gaps'] as const)
++      if (row.checks?.counts?.[key] !== undefined && material[key].length !== row.checks.counts[key]) semanticFailures.push(`count:${key}`)
+     const matchedGoals = new Set<string>()
+     for (const [index, expected] of (row.checks?.valueGroups ?? []).entries()) {
+       const matches = material.goals.filter(goal => expected.every(text => material.values.some(value =>
+@@ -100,8 +106,7 @@
+       const { row, arm, repetition } = schedule[cursor++]!
+       const patch = row.stage === 'patch'
+       const selectedTool = patch ? planPatchTool : planTool
+-      let prompt = data[arm === 'candidate' ? candidateKey : 'baseline'][patch ? 'patch' : 'initial']
+-      if (arm === 'candidate' && row.stage === 'repair') prompt += '\n\n' + data[candidateKey].repairSuffix
++      const prompt = planEvaluationPrompt(data[arm === 'candidate' ? candidateKey : 'baseline'], row.stage)
+       const payload = structuredClone(row.payload)
+       if (row.materialFixture) payload.material = structuredClone(data.fixtures[row.materialFixture])
+       const startedAt = new Date().toISOString()
+--- evaluator-before.test.ts
++++ tests/jev-plan-eval.test.ts
+@@ -1,6 +1,25 @@
+ import { expect, it } from 'vitest'
+ import data from '../testing/requirements/2026-09-21-jev-mode/2026-09-28-jev-plan-eval.json'
+-import { checkPlanOutput } from '../scripts/evaluate-jev-plan.js'
++import { checkPlanOutput, planEvaluationPrompt } from '../scripts/evaluate-jev-plan.js'
++
++it('compares identical repair configurations without silently omitting the baseline repair instruction', () => {
++  const prompts = { initial: 'Initial contract', patch: 'Patch contract', repairSuffix: 'Repair contract' }
++  expect(planEvaluationPrompt(prompts, 'repair')).toBe('Initial contract\n\nRepair contract')
++  expect(planEvaluationPrompt({ ...prompts }, 'repair')).toBe(planEvaluationPrompt(prompts, 'repair'))
++  expect(planEvaluationPrompt(prompts, 'initial')).toBe('Initial contract')
++  expect(planEvaluationPrompt(prompts, 'patch')).toBe('Patch contract')
++  expect(planEvaluationPrompt({ initial: 'Legacy', patch: 'Patch' }, 'repair')).toBe('Legacy')
++})
++
++it('rejects invented authorization gaps but preserves a independently expected missing-data gap', () => {
++  const material = structuredClone(data.fixtures.two_items)
++  material.gaps.push({ id: 'authorization', kind: 'user_fact', goalIds: ['g_a'], detail: 'Consent required',
++    question: { text: 'May I execute?', options: [] } } as never)
++  const calls = [{ name: 'fill_plan', args: material }]
++  const row = { id: 'gap-boundary', stage: 'initial', payload: {}, checks: { counts: { gaps: 0 } } }
++  expect(checkPlanOutput(row, calls, {}).semanticFailures).toContain('count:gaps')
++  expect(checkPlanOutput({ ...row, checks: { counts: { gaps: 1 } } }, calls, {}).semanticVerdict).toBe('pending')
++})
+ 
+ it('rejects a schema-legal dangling reference instead of scoring it as a valid PLAN', () => {
+   const row = data.cases.find(c => c.id === 'PLAN-EVAL-21')!
+--- agent-before.ts
++++ src/server/agent.ts
+@@ -960,7 +960,9 @@
+       return
+     }
+     channel.resume(task.context.session.sessionId)
+-    const resumedTaskInput = userAnswer
++    // JEV action approval changes dispatch permission, not the PLAN's task facts.
++    const resumedTaskInput = userAnswer && !(task.context.runOptions.mode === 'jev'
++      && task.context.pendingAuthorization?.questionId === userAnswer.questionId)
+       ? `${task.context.taskInput ?? ''}\n用户回答（${userAnswer.questionId} / ${userAnswer.source}）：${userAnswer.value}`
+       : task.context.taskInput
+     const jevState = task.context.jevState
+--- observation-before.spec.ts
++++ tests/e2e/jev-observation.spec.ts
+@@ -4,9 +4,11 @@
+ import { AgentCore, type RuntimeTask } from '../../src/server/agent.js'
+ import type { JevRequest, JevResponse } from '../../src/server/jev-client.js'
+ import type { PageActionResult, PageObservation } from '../../src/shared/page-protocol.js'
+-
++import { FakeToolCallingModel } from 'langchain'
++
++for (const mode of ['agent', 'jev'] as const) {
+ for (const lowAgain of [false, true]) {
+-  test(`Gate uses real SDK fresh handles after controlled low confidence (authorization=${lowAgain})`, async ({ page }) => {
++  test(`Gate uses real SDK fresh handles after controlled low confidence (${mode}, authorization=${lowAgain})`, async ({ page }) => {
+     await page.goto('/')
+     await page.setContent('<label>Reference<input aria-label="Reference"></label>')
+     const initial: PageObservation = await page.evaluate(async () => {
+@@ -22,10 +24,25 @@
+     const results: PageActionResult[] = []
+     const questions: unknown[] = []
+     const failures: unknown[] = []
++    const material = { version: 1, request: 'Fill Reference with ABC',
++      values: [{ id: 'reference', revision: 1, value: 'ABC', source: 'user-request' }],
++      goals: [{ id: 'form-reference', outcome: 'Reference is ABC', objectRef: 'form', dependsOn: [], valueRefs: ['reference'],
++        fieldIntents: [{ id: 'reference', meaning: 'Reference', valueRef: 'reference' }], hints: [], completion: 'field_state' }],
++      gaps: [], coverage: [{ requirement: 'Fill Reference with ABC', goalIds: ['form-reference'], gapIds: [] }] }
+     const core = new AgentCore({ toolTimeoutMs: 5_000,
+-      model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done',
++      model: mode === 'jev' ? new FakeToolCallingModel({ toolCalls: [[{ id: 'plan', name: 'fill_plan', args: material }]] })
++        : { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done',
+         args: { kind: 'ready_for_submit', message: 'done' } }] }) }) } as never,
+       jevEvaluate: async (request: JevRequest): Promise<JevResponse> => {
++        if (!request.questions.repeat_judgment) {
++          const candidates = (request.state as { candidates: Record<string, { action: string }> }).candidates
++          const choice = Object.entries(candidates).find(([, candidate]) => candidate.action === 'input')?.[0]
++          expect(choice).toBeDefined()
++          return { model: 'controlled-dispatch', usage: { input_tokens: 0, output_tokens: 0 },
++            answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => [id,
++              { type: 'choice', choice: choice!, confidence: 1,
++                probabilities: Object.fromEntries(Object.keys(question.criteria!).map(key => [key, key === choice ? 1 : 0])) }])) }
++        }
+         const low = ++calls === 1 || lowAgain
+         return { model: 'controlled-gate', usage: { input_tokens: 0, output_tokens: 0 },
+           answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
+@@ -36,7 +53,7 @@
+           })) }
+       } })
+     let task!: RuntimeTask
+-    const context = core.createRun(`gate-sdk-${lowAgain}`, event => {
++    const context = core.createRun(`gate-sdk-${mode}-${lowAgain}`, event => {
+       if (event.type !== 'tool.request') return
+       const message = event.message
+       void (async () => {
+@@ -53,12 +70,13 @@
+             type: 'page.execute.result', payload: { result } })
+         } else throw new Error(`Unexpected SDK request: ${message.type}`)
+       })().catch(error => failures.push(error))
+-    }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Fill Reference with ABC',
++    }, { mode, model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Fill Reference with ABC',
+     undefined, undefined, undefined, undefined, question => { questions.push(question); return true })
+     task = { taskId: context.taskId!, context }
+     context.latestObservation = initial
+     const target = initial.elements.find(element => element.tagName === 'input')!.handle
+-    await core.runScripted(context, async port => { await port.execute({ type: 'input', target, value: 'ABC',
++    if (mode === 'jev') await core.run(context)
++    else await core.runScripted(context, async port => { await port.execute({ type: 'input', target, value: 'ABC',
+       expectedEffect: { kind: 'value', target, equals: 'ABC' } }) })
+     expect(calls).toBe(2)
+     expect(observations[1]!.elements.find(element => element.tagName === 'input')!.handle.elementId).not.toBe(target.elementId)
+@@ -77,7 +95,13 @@
+     await expect(page.getByRole('textbox')).toHaveValue('ABC')
+     expect(await page.evaluate(() => (window as any).__inputEvents)).toBe(1)
+     expect(calls).toBe(2)
+-  })
++    if (mode === 'jev') {
++      expect(task.context.outcome).toBe('ready_for_submit')
++      expect(task.context.executionSnapshot?.llmPlanCalls).toBe(1)
++      expect(task.context.jevState?.material).toEqual(material)
++    }
++  })
++}
+ }
+ 
+ 

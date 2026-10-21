@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "method": "post-hoc pricing of retained raw model usage; no benchmark rerun",
+  "pricing": {
+    "jevInputUsdPerMillionTokens": 0.042,
+    "jevOutputUsdPerMillionTokens": 0,
+    "source": "https://typesafe.ai/blog/introducing-system-one-models-and-jev",
+    "publishedAt": "2026-09-15"
+  },
+  "reports": [
+    {
+      "comparison": "bd",
+      "sourceReportSha256": "4404b5d4ad9a5ed14d72a5ba74a3f1e8a741ff95ba97436cc7e46e22c8ec4f31",
+      "planJev": {
+        "runs": 36,
+        "correctRuns": 34,
+        "jevCalls": 96,
+        "jevCallsWithUsage": 96,
+        "jevInputTokens": 127929,
+        "knownJevCostUsd": 0.005373018,
+        "knownJevCostPerCorrectUsd": 0.0001580299411764706
+      },
+      "totalCostUsd": null,
+      "unknownComponents": ["shared-agent main-model price", "plan-JEV main-model price"]
+    },
+    {
+      "comparison": "cd",
+      "sourceReportSha256": "08e0e0232b1432041da9526e60d4846dd74ead25f0de9fc4095d25bcc8b3ba2f",
+      "planJev": {
+        "runs": 36,
+        "correctRuns": 36,
+        "jevCalls": 73,
+        "jevCallsWithUsage": 70,
+        "jevInputTokens": 94886,
+        "knownJevCostUsd": 0.003985212
+      },
+      "totalCostUsd": null,
+      "unknownComponents": ["3 JEV calls without successful usage", "shared initial-planning usage and price", "plan-JEV recovery/re-plan main-model price"]
+    }
+  ],
+  "promotionCostGate": {
+    "qualifies": false,
+    "reason": "complete all-provider cost per correct run remains unknown"
+  }
+}

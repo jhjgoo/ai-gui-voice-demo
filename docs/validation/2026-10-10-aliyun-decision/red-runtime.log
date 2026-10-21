@@ -1,0 +1,3247 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/runtime-protocol.test.ts (22 tests | 3 failed) 18ms
+   ✓ accepts JEV as its own natural-language run mode and rejects missing task input 4ms
+   ✓ accepts V3 page.register with only a page ID 0ms
+   ✓ rejects execution settings on V3 page.register 1ms
+   ✓ accepts both V3 run.start variants 0ms
+   ✓ carries an independent Gate switch in all execution modes 0ms
+   ✓ requires a workspace for every run and accepts explicit run controls 1ms
+   ✓ accepts a bounded human handoff only on task.resume 2ms
+   ✓ accepts explicit Agent question and answer messages 0ms
+   ✓ accepts an anchored question with business option metadata 0ms
+   ✓ rejects an invalid anchored question target 0ms
+   ✓ keeps a dispatched unconfirmed fallback as a succeeded action 1ms
+   ✓ accepts absolute execution snapshots on activity while keeping legacy activity valid 1ms
+   ✓ accepts an authorization-required result and an authorized execute command 1ms
+   ✓ uses generic V3 page tool contracts 0ms
+   ✓ passes generic M2D actions through the V3 Runtime contract 0ms
+   ✓ passes pressKey through the V3 Runtime contract 0ms
+   ✓ accepts Core task.status messages with a V3 session status 0ms
+   ✓ rejects V2 and removed FormSession business messages in the SDK schema 2ms
+   ✓ keeps bounded task amendments separate from question answers 1ms
+   × accepts Aliyun for jev without accepting secrets from the browser 3ms
+     → [
+  {
+    "code": "invalid_union",
+    "errors": [
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "sdk.hello"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"sdk.hello\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sdkVersion"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "page.register"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"page.register\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "scripted"
+          ],
+          "path": [
+            "mode"
+          ],
+          "message": "Invalid input: expected \"scripted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "runRef"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.accepted"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.accepted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.declined"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.declined\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "tool.result"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"tool.result\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "payload"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.confirmation"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.confirmation\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "confirmationId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "custom",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.answer"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.answer\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "questionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "option",
+            "free_text",
+            "skip",
+            "cancel"
+          ],
+          "path": [
+            "source"
+          ],
+          "message": "Invalid option: expected one of \"option\"|\"free_text\"|\"skip\"|\"cancel\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.takeover"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.takeover\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "eventType"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "boolean",
+          "code": "invalid_type",
+          "path": [
+            "isTrusted"
+          ],
+          "message": "Invalid input: expected boolean, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "target"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.resume"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.resume\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.pause"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.pause\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.cancel"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.cancel\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ]
+    ],
+    "path": [],
+    "message": "Invalid input"
+  }
+]
+   × accepts Aliyun for agent without accepting secrets from the browser 1ms
+     → [
+  {
+    "code": "invalid_union",
+    "errors": [
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "sdk.hello"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"sdk.hello\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sdkVersion"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "page.register"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"page.register\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "scripted"
+          ],
+          "path": [
+            "mode"
+          ],
+          "message": "Invalid input: expected \"scripted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "runRef"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.accepted"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.accepted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.declined"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.declined\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "tool.result"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"tool.result\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "payload"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.confirmation"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.confirmation\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "confirmationId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "custom",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.answer"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.answer\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "questionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "option",
+            "free_text",
+            "skip",
+            "cancel"
+          ],
+          "path": [
+            "source"
+          ],
+          "message": "Invalid option: expected one of \"option\"|\"free_text\"|\"skip\"|\"cancel\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.takeover"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.takeover\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "eventType"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "boolean",
+          "code": "invalid_type",
+          "path": [
+            "isTrusted"
+          ],
+          "message": "Invalid input: expected boolean, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "target"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.resume"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.resume\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.pause"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.pause\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.cancel"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.cancel\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ]
+    ],
+    "path": [],
+    "message": "Invalid input"
+  }
+]
+   × accepts Aliyun for scripted without accepting secrets from the browser 0ms
+     → [
+  {
+    "code": "invalid_union",
+    "errors": [
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "sdk.hello"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"sdk.hello\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sdkVersion"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "page.register"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"page.register\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "agent",
+            "jev"
+          ],
+          "path": [
+            "mode"
+          ],
+          "message": "Invalid option: expected one of \"agent\"|\"jev\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskInput"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "deepseek-v4-pro",
+            "deepseek-v4-flash"
+          ],
+          "path": [
+            "model"
+          ],
+          "message": "Invalid option: expected one of \"deepseek-v4-pro\"|\"deepseek-v4-flash\""
+        },
+        {
+          "expected": "boolean",
+          "code": "invalid_type",
+          "path": [
+            "thinking"
+          ],
+          "message": "Invalid input: expected boolean, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized key: \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.accepted"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.accepted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.declined"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.declined\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "tool.result"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"tool.result\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "payload"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.confirmation"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.confirmation\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "confirmationId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "custom",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.answer"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.answer\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "questionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "option",
+            "free_text",
+            "skip",
+            "cancel"
+          ],
+          "path": [
+            "source"
+          ],
+          "message": "Invalid option: expected one of \"option\"|\"free_text\"|\"skip\"|\"cancel\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.takeover"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.takeover\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "eventType"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "boolean",
+          "code": "invalid_type",
+          "path": [
+            "isTrusted"
+          ],
+          "message": "Invalid input: expected boolean, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "target"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.resume"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.resume\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.pause"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.pause\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.cancel"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.cancel\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ]
+    ],
+    "path": [],
+    "message": "Invalid input"
+  }
+]
+{"at":"2026-10-10T13:24:33.042Z","level":"info","event":"run.started","sessionId":"jev-gate-false"}
+{"at":"2026-10-10T13:24:33.044Z","level":"info","event":"tool.result","sessionId":"jev-gate-false","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.045Z","level":"info","event":"run.terminal","sessionId":"jev-gate-false","status":"ready_for_submit"}
+{"at":"2026-10-10T13:24:33.046Z","level":"info","event":"run.started","sessionId":"jev-gate-true"}
+{"at":"2026-10-10T13:24:33.048Z","level":"info","event":"tool.result","sessionId":"jev-gate-true","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.048Z","level":"info","event":"run.terminal","sessionId":"jev-gate-true","status":"ready_for_submit"}
+{"at":"2026-10-10T13:24:33.051Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.053Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.072Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.074Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.075Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.077Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.078Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.079Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.080Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.085Z","level":"info","event":"tool.result","sessionId":"form-run","status":"uncertain"}
+{"at":"2026-10-10T13:24:33.087Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.089Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.092Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.093Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.094Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.115Z","level":"info","event":"tool.result","sessionId":"form-run","status":"uncertain"}
+{"at":"2026-10-10T13:24:33.118Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.119Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.120Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.122Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.122Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.124Z","level":"info","event":"tool.result","sessionId":"form-run","status":"uncertain"}
+{"at":"2026-10-10T13:24:33.125Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.126Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.128Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.128Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.130Z","level":"info","event":"run.started","sessionId":"patch-run"}
+{"at":"2026-10-10T13:24:33.130Z","level":"info","event":"tool.result","sessionId":"patch-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.134Z","level":"info","event":"tool.result","sessionId":"patch-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.135Z","level":"info","event":"run.started","sessionId":"patch-run"}
+{"at":"2026-10-10T13:24:33.135Z","level":"info","event":"tool.result","sessionId":"patch-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.137Z","level":"info","event":"tool.result","sessionId":"patch-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.138Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.138Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.190Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.191Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.193Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.193Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.197Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.198Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.198Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.201Z","level":"info","event":"run.started","sessionId":"binding-stall"}
+{"at":"2026-10-10T13:24:33.201Z","level":"info","event":"tool.result","sessionId":"binding-stall","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.204Z","level":"info","event":"tool.result","sessionId":"binding-stall","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.205Z","level":"info","event":"run.started","sessionId":"run"}
+{"at":"2026-10-10T13:24:33.205Z","level":"error","event":"run.terminal","sessionId":"run","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-10-10T13:24:33.205Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.205Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.208Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.208Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.209Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.210Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.213Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.221Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.223Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.224Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.224Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.225Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.225Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.227Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.228Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.228Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.231Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.231Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.232Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.233Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.233Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.235Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.236Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.236Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.239Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.240Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.241Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.241Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.242Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.242Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.246Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.247Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.247Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.249Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.249Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.252Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.252Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.253Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.254Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.255Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.255Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.257Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.257Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.257Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.259Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.260Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.260Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.262Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.263Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.312Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.313Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.315Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.315Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.316Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.317Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.317Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.319Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.320Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.321Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.322Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.322Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.323Z","level":"info","event":"run.terminal","sessionId":"form-run","status":"ready_for_submit"}
+{"at":"2026-10-10T13:24:33.323Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.324Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.325Z","level":"info","event":"run.started","sessionId":"owner-run"}
+{"at":"2026-10-10T13:24:33.325Z","level":"info","event":"tool.result","sessionId":"owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.327Z","level":"info","event":"tool.result","sessionId":"owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.328Z","level":"info","event":"run.started","sessionId":"owner-run"}
+{"at":"2026-10-10T13:24:33.328Z","level":"info","event":"tool.result","sessionId":"owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.330Z","level":"info","event":"tool.result","sessionId":"owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.330Z","level":"info","event":"run.started","sessionId":"missing-owner-run"}
+{"at":"2026-10-10T13:24:33.331Z","level":"info","event":"tool.result","sessionId":"missing-owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.334Z","level":"info","event":"tool.result","sessionId":"missing-owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.336Z","level":"info","event":"tool.result","sessionId":"missing-owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.338Z","level":"info","event":"tool.result","sessionId":"missing-owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.340Z","level":"info","event":"tool.result","sessionId":"missing-owner-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.341Z","level":"error","event":"run.terminal","sessionId":"missing-owner-run","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-10-10T13:24:33.342Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.343Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.346Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.348Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.350Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.352Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.353Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.355Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.356Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.358Z","level":"error","event":"run.terminal","sessionId":"form-run","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-10-10T13:24:33.359Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.359Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.361Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.363Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.363Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.365Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.365Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.367Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.368Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.368Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.370Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.371Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.371Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.372Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.372Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.374Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.375Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.375Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.376Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.376Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.378Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.378Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.380Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.381Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.382Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.384Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.385Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.385Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.387Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.388Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.391Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.391Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.392Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.392Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.396Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.397Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.398Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.398Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.399Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.400Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.401Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.404Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.404Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.406Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.407Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.407Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.410Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.411Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.411Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.414Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.415Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.415Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.417Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.418Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.419Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.419Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.419Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.421Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.421Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.422Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.423Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.423Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.445Z","level":"info","event":"tool.result","sessionId":"form-run","status":"uncertain"}
+{"at":"2026-10-10T13:24:33.447Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.447Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.447Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.469Z","level":"info","event":"tool.result","sessionId":"form-run","status":"uncertain"}
+{"at":"2026-10-10T13:24:33.471Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.472Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.472Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.473Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.473Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.476Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.478Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.479Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.481Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.482Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.483Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.484Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.485Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.486Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.488Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.489Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.489Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.491Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.491Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-10-10T13:24:33.492Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.493Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-10-10T13:24:33.496Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+ ❯ tests/jev-agent.test.ts (63 tests | 1 failed) 463ms
+   ✓ freezes the selected execution mode for a run 1ms
+   ✓ routes JEV actions through the common Gate seam only when enabled (false) 7ms
+   ✓ routes JEV actions through the common Gate seam only when enabled (true) 3ms
+   ✓ freezes the pre-JEV Agent prompt as an exact regression prerequisite 0ms
+   ✓ keeps the shared JEV answer fixture probabilistic instead of making every choice infallible 0ms
+   ✓ selects the explicit oracle answer after candidate order changes 0ms
+   ✓ drives explicit wrong-high, correct-close, missing-answer and timeout scenarios from one typed evaluator 1ms
+   ✓ reuses batched JEV mappings with a fresh observation after each action and one final model verification 27ms
+   ✓ keeps the original Agent mode independent of Jev 2ms
+   ✓ reobserves a JEV sent-unknown result and does not repeat an action whose effect happened 14ms
+   ✓ treats a lost execution acknowledgement as sent-unknown and reconciles the page effect 28ms
+   ✓ reobserves a JEV sent-unknown result and retries once with a new request id when its effect is absent 8ms
+   ✓ repairs a goal-scoped plan gap in PLAN and resumes JEV Dispatch without ReAct recovery 5ms
+   ✓ repairs a goal-scoped generated_value gap in PLAN and resumes JEV Dispatch without ReAct recovery 3ms
+   ✓ does not dispatch a late JEV answer after the user pauses 52ms
+   ✓ waits without ReAct on provider failure and preserves required-field completion guards in JEV mode 3ms
+   ✓ does not enter ReAct when Dispatch confidence is below the acceptance threshold 5ms
+   ✓ parks a malformed injected JEV response as a protocol error without entering ReAct 2ms
+   ✓ reobserves a missing object binding once and terminates the unchanged stall without ReAct 4ms
+   ✓ reports missing JEV configuration before any page action or main model inference 1ms
+   ✓ reports separate JEV calls, accepted decisions and confirmed atomic actions 5ms
+   ✓ reobserves an oversized page and continues JEV without ReAct 15ms
+   ✓ does not count dispatched actions without observed effects as confirmed JEV actions 3ms
+   ✓ confirms exact native field readbacks even when the SDK only reports dispatch 5ms
+   ✓ rejects incorrect field readbacks even when the SDK reports a satisfied effect 3ms
+   ✓ reconciles a delayed readback once and attributes it to the original JEV decision 6ms
+   ✓ records a readable safe JEV input and per-question decision evidence without prompt capture 7ms
+   ✓ does not hand an unsuccessful page action to execution ReAct or dispatch its queued recovery actions 3ms
+   ✓ does not dispatch targets or effects outside local recovery (true) 3ms
+   ✓ does not dispatch targets or effects outside local recovery (batch) 2ms
+   ✓ does not dispatch targets or effects outside local recovery (effect) 2ms
+   ✓ preserves the plan and counters across pause/resume while acquiring fresh handles 55ms
+   ✓ counts confirmed in-flight execution even when pause arrives before the promise continuation 2ms
+   ✓ exports one episode root with task and terminal execution summary plus readable JEV choices 6ms
+   ✓ finishes the root after final required-field guard (required=false) 1ms
+   ✓ finishes the root after final required-field guard (required=true) 1ms
+   ✓ keeps rewritten click recovery actions inside the active owner scope 3ms
+   ✓ keeps rewritten pressKey recovery actions inside the active owner scope 3ms
+   ✓ reobserves an opened dropdown with missing owned options without entering local ReAct recovery 12ms
+   ✓ reobserves a classified missing surface without entering local ReAct recovery 16ms
+   ✓ interprets three resumed free-text answers in PLAN patches without replanning or writing instructions into fields 9ms
+   ✓ repairs an invalid reference PLAN before executing the page and never enters ReAct 4ms
+   ✓ repairs an invalid schema PLAN before executing the page and never enters ReAct 4ms
+   ✓ parks persistently invalid PLAN without a ReAct loop or page side effects 2ms
+   ✓ does not replan or execute a cancel user answer 4ms
+   ✓ does not replan or execute a expired user answer 3ms
+   ✓ retries invalid PLAN once on explicit continue without inventing facts or entering ReAct 8ms
+   ✓ finishes after low confidence when fresh observation exposes the requested fields 7ms
+   ✓ does not count the same unresolved answer from another source as new facts or another PLAN attempt 5ms
+   ✓ preserves host decision identity in observations after removing it from provider state 3ms
+   ✓ distinguishes a confident feasibility refusal from low confidence in JEV observations (0.94) 4ms
+   ✓ distinguishes a confident feasibility refusal from low confidence in JEV observations (0.6) 4ms
+   ✓ passes the selected thinking configuration to the JEV planner (false) 4ms
+   ✓ passes the selected thinking configuration to the JEV planner (true) 3ms
+   ✓ reconciles the last lost receipt while preserving required-field guards (required=false) 25ms
+   ✓ reconciles the last lost receipt while preserving required-field guards (required=true) 24ms
+   ✓ does not let an ordinary Agent finish claim bypass an unknown action receipt 1ms
+   ✓ routes conflicting field intents to PLAN patch without sending the conflicting value (empty patch=false) 5ms
+   ✓ routes conflicting field intents to PLAN patch without sending the conflicting value (empty patch=true) 4ms
+   ✓ routes a task amendment through PLAN patch without a fabricated gap (invalid=false) 7ms
+   ✓ routes a task amendment through PLAN patch without a fabricated gap (invalid=true) 7ms
+   ✓ does not use task amendment text to generate scripted actions 0ms
+   × recognizes an Aliyun-only decision provider without requiring Typesafe or Bocha credentials 4ms
+     → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-agent.test.ts > recognizes an Aliyun-only decision provider without requiring Typesafe or Bocha credentials
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/jev-agent.test.ts:1173:31
+    1171|   vi.stubEnv('DASHSCOPE_API_KEY', 'aliyun-test-key')
+    1172|   const core = new AgentCore({ model: new FakeToolCallingModel({ toolC…
+    1173|   expect(core.jevAvailable()).toBe(true)
+       |                               ^
+    1174|   expect(core.jevAvailable('decision-model-preview')).toBe(true)
+    1175|   expect(core.jevAvailable('jev-1.13.0')).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/runtime-protocol.test.ts > accepts Aliyun for jev without accepting secrets from the browser
+ FAIL  tests/runtime-protocol.test.ts > accepts Aliyun for agent without accepting secrets from the browser
+ZodError: [
+  {
+    "code": "invalid_union",
+    "errors": [
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "sdk.hello"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"sdk.hello\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sdkVersion"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "page.register"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"page.register\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "scripted"
+          ],
+          "path": [
+            "mode"
+          ],
+          "message": "Invalid input: expected \"scripted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "runRef"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.accepted"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.accepted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.declined"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.declined\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "tool.result"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"tool.result\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "payload"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.confirmation"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.confirmation\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "confirmationId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "custom",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.answer"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.answer\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "questionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "option",
+            "free_text",
+            "skip",
+            "cancel"
+          ],
+          "path": [
+            "source"
+          ],
+          "message": "Invalid option: expected one of \"option\"|\"free_text\"|\"skip\"|\"cancel\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.takeover"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.takeover\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "eventType"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "boolean",
+          "code": "invalid_type",
+          "path": [
+            "isTrusted"
+          ],
+          "message": "Invalid input: expected boolean, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "target"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.resume"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.resume\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.pause"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.pause\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.cancel"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.cancel\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "taskInput",
+            "model",
+            "thinking"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"taskInput\", \"model\", \"thinking\""
+        }
+      ]
+    ],
+    "path": [],
+    "message": "Invalid input"
+  }
+]
+ ❯ tests/runtime-protocol.test.ts:429:33
+    427|     jevModel: 'decision-model-preview', gateEnabled: true,
+    428|     ...(mode === 'scripted' ? { runRef: 'run-1' } : { taskInput: '填写说明…
+    429|   expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ jevMod…
+       |                                 ^
+    430|   expect(sdkToCoreMessageSchema.safeParse({ ...request, apiKey: 'brows…
+    431| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/runtime-protocol.test.ts > accepts Aliyun for scripted without accepting secrets from the browser
+ZodError: [
+  {
+    "code": "invalid_union",
+    "errors": [
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "sdk.hello"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"sdk.hello\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sdkVersion"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "page"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "page.register"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"page.register\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "agent",
+            "jev"
+          ],
+          "path": [
+            "mode"
+          ],
+          "message": "Invalid option: expected one of \"agent\"|\"jev\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskInput"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "deepseek-v4-pro",
+            "deepseek-v4-flash"
+          ],
+          "path": [
+            "model"
+          ],
+          "message": "Invalid option: expected one of \"deepseek-v4-pro\"|\"deepseek-v4-flash\""
+        },
+        {
+          "expected": "boolean",
+          "code": "invalid_type",
+          "path": [
+            "thinking"
+          ],
+          "message": "Invalid input: expected boolean, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized key: \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "jev-1.13.0",
+            "bocha-jev-v1"
+          ],
+          "path": [
+            "jevModel"
+          ],
+          "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.accepted"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.accepted\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.declined"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.declined\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "taskId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "tool.result"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"tool.result\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "requestId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "payload"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.confirmation"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.confirmation\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "confirmationId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "custom",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.answer"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.answer\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "questionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "value"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "invalid_value",
+          "values": [
+            "option",
+            "free_text",
+            "skip",
+            "cancel"
+          ],
+          "path": [
+            "source"
+          ],
+          "message": "Invalid option: expected one of \"option\"|\"free_text\"|\"skip\"|\"cancel\""
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "user.takeover"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"user.takeover\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "pageId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "number",
+          "code": "invalid_type",
+          "path": [
+            "pageRevision"
+          ],
+          "message": "Invalid input: expected number, received undefined"
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "eventType"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "expected": "boolean",
+          "code": "invalid_type",
+          "path": [
+            "isTrusted"
+          ],
+          "message": "Invalid input: expected boolean, received undefined"
+        },
+        {
+          "expected": "object",
+          "code": "invalid_type",
+          "path": [
+            "target"
+          ],
+          "message": "Invalid input: expected object, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.resume"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.resume\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.pause"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.pause\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ],
+      [
+        {
+          "code": "invalid_value",
+          "values": [
+            "task.cancel"
+          ],
+          "path": [
+            "type"
+          ],
+          "message": "Invalid input: expected \"task.cancel\""
+        },
+        {
+          "expected": "string",
+          "code": "invalid_type",
+          "path": [
+            "sessionId"
+          ],
+          "message": "Invalid input: expected string, received undefined"
+        },
+        {
+          "code": "unrecognized_keys",
+          "keys": [
+            "workspaceId",
+            "mode",
+            "jevModel",
+            "gateEnabled",
+            "runRef"
+          ],
+          "path": [],
+          "message": "Unrecognized keys: \"workspaceId\", \"mode\", \"jevModel\", \"gateEnabled\", \"runRef\""
+        }
+      ]
+    ],
+    "path": [],
+    "message": "Invalid input"
+  }
+]
+ ❯ tests/runtime-protocol.test.ts:429:33
+    427|     jevModel: 'decision-model-preview', gateEnabled: true,
+    428|     ...(mode === 'scripted' ? { runRef: 'run-1' } : { taskInput: '填写说明…
+    429|   expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ jevMod…
+       |                                 ^
+    430|   expect(sdkToCoreMessageSchema.safeParse({ ...request, apiKey: 'brows…
+    431| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 81 passed (85)
+   Start at  21:24:32
+   Duration  1.49s (transform 257ms, setup 0ms, collect 866ms, tests 481ms, environment 0ms, prepare 96ms)
+

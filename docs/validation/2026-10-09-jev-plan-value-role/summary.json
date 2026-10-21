@@ -1,0 +1,91 @@
+{
+  "comparison": {
+    "baseline": {
+      "attempts": 63,
+      "responses": 63,
+      "providerFailures": 0,
+      "structuralValid": 59,
+      "explicitChecksWithoutFailure": 59
+    },
+    "candidate": {
+      "attempts": 63,
+      "responses": 63,
+      "providerFailures": 0,
+      "structuralValid": 59,
+      "explicitChecksWithoutFailure": 59
+    }
+  },
+  "comparison-corrected": {
+    "baseline": {
+      "attempts": 63,
+      "responses": 63,
+      "providerFailures": 0,
+      "structuralValid": 62,
+      "explicitChecksWithoutFailure": 62
+    },
+    "candidate": {
+      "attempts": 63,
+      "responses": 63,
+      "providerFailures": 0,
+      "structuralValid": 62,
+      "explicitChecksWithoutFailure": 62
+    }
+  },
+  "heldout": {
+    "baseline": {
+      "attempts": 24,
+      "responses": 14,
+      "providerFailures": 10,
+      "structuralValid": 14,
+      "explicitChecksWithoutFailure": 12
+    },
+    "candidate": {
+      "attempts": 24,
+      "responses": 15,
+      "providerFailures": 9,
+      "structuralValid": 15,
+      "explicitChecksWithoutFailure": 13
+    }
+  },
+  "exact": {
+    "baseline": {
+      "attempts": 12,
+      "responses": 0,
+      "providerFailures": 12,
+      "structuralValid": 0,
+      "explicitChecksWithoutFailure": 0
+    },
+    "candidate": {
+      "attempts": 12,
+      "responses": 0,
+      "providerFailures": 12,
+      "structuralValid": 0,
+      "explicitChecksWithoutFailure": 0
+    }
+  },
+  "service-probe": {
+    "baseline": {
+      "attempts": 1,
+      "responses": 0,
+      "providerFailures": 1,
+      "structuralValid": 0,
+      "explicitChecksWithoutFailure": 0
+    },
+    "candidate": {
+      "attempts": 0,
+      "responses": 0,
+      "providerFailures": 0,
+      "structuralValid": 0,
+      "explicitChecksWithoutFailure": 0
+    }
+  },
+  "decision": "Reject candidate: no demonstrated regression improvement; fresh heldout incomplete and H06 oracle ambiguous. Production prompts/schema unchanged.",
+  "providerProbe": {
+    "status": 402,
+    "code": "invalid_request_error",
+    "scope": "PLAN main model; not a Bocha JEV request"
+  },
+  "oracleReview": {
+    "VALUE-H06": "Ambiguous: 门禁维护记录 can denote record type; exact 门禁维护 name oracle unsupported. Keep raw checker results, exclude this case from conclusive semantic scoring. Future input must explicitly request the name."
+  }
+}

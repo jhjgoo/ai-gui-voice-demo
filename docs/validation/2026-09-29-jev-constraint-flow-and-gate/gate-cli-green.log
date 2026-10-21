@@ -1,0 +1,19 @@
+Usage:
+  node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --pairs 5 --out /tmp/jev-browser.json
+  node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --repeats 3 --out /tmp/jev-autonomy-plan-jev.json
+  node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --case two-object-create --repeats 3 --out /tmp/jev-two-object.json
+  node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --case two-object-create --repeats 3 --out /tmp/jev-two-object-paired.json
+  node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --case all --cohort heldout --seed release-42 --repeats 3 --out /tmp/jev-heldout.json
+  node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --comparison cd --case all --cohort all --seed release-42 --repeats 3 --out /tmp/jev-cd.json
+  node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --comparison ab --case all --cohort debug --seed dispatch-42 --repeats 3 --out /tmp/jev-dispatch-ab.json
+  node --import tsx scripts/benchmark-jev-browser.ts --dry-run --out /tmp/jev-browser-smoke.json
+
+Options: --pairs N (default 1), --timeout-ms N (default 120000 per run),
+  --suite autonomy --arm shared-agent|plan-deterministic|plan-jev --comparison bd|cd|ab --dispatch-shape A|B --case SCENARIO_ID|all --cohort debug|heldout|all --seed TEXT --repeats N,
+  --model deepseek-v4-flash|deepseek-v4-pro, --thinking, --channel chrome|chromium.
+--live calls configured main and JEV providers; OPENAI_API_KEY and TYPESAFE_API_KEY are required.
+--gate enables the independent action Gate for AgentCore runs (default off); unavailable for direct SDK deterministic comparisons.
+--langfuse additionally uploads the isolated fixture traces using configured Langfuse credentials.
+--dry-run calls no model: it checks the real SDK bridge and independent DOM oracle only.
+The browser is isolated with all page network requests blocked. Reports retain raw model logs,
+runtime results, failures and unknown usage. Synthetic fixtures are not UAT or a savings claim.

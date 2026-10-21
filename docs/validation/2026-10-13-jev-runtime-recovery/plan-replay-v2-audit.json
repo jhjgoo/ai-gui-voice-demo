@@ -1,0 +1,1430 @@
+{
+  "auditedAt": "2026-10-13T03:18:49.183222+00:00",
+  "scope": "V2 independent audit; original and counterfactual wire inputs match v1; no new model calls or page actions",
+  "summary": {
+    "scheduled": 15,
+    "returnedDecisions": 14,
+    "timeouts": 1,
+    "totalHttpCalls": 16,
+    "focusAmountContractPassIncludingTimeoutDenominator": 14,
+    "unauthorizedAcceptedAmountValues": 0,
+    "estimatePrepared": 3,
+    "knownCurrentAmountExact": 3,
+    "unrelatedQuestionCount": 0,
+    "acceptedAsks": 7,
+    "rawStaleTargetCalls": 1,
+    "rawMalformedJSONCalls": 0,
+    "stageAmbiguityRows": 1,
+    "businessExecutionCount": 0
+  },
+  "sourceHashesMatch": {
+    "src/server/jev-local-plan.ts": true,
+    "src/server/jev-plan-prompts.ts": true,
+    "docs/validation/2026-10-13-jev-runtime-recovery/plan-replay.ts": true
+  },
+  "originalEvidence": {
+    "traceId": "5ff125db-9b0a-422a-ae6c-ca042cfacbb3",
+    "callIndex": 6,
+    "dateOnlyOriginalParity": 3
+  },
+  "evidenceHashes": {
+    "plan-replay-v2.jsonl": "aa77839ecdafe72f0f1e3484a5b7fd2507333a1b0c8268ca946e1dc6571d3a77",
+    "plan-replay-v2-manifest.json": "834ae58c1a908a59303d05713925d8ae1a7f1a0ec2d73b7e3c74d62940cfb9e5",
+    "plan-replay.ts": "5bfd9a5c2ad3e26271b26602e17afdcf7d738c113c7cb9f6d397fd0fded95a06",
+    "plan-replay.jsonl": "88bcbf991bd3555aae55de7ee9b10bb10b27548376a250a52bae6a444ac3699d",
+    "plan-replay-audit.json": "e2646ea4373d54b32081aae23e4596ced286129c6ee6827213404e9f19159ea0",
+    "local-today.jsonl": "c04b5c2f09f4f685f0842f0bc5c565eee646f95874035ee2c304ee778ec1cf8c"
+  },
+  "rows": [
+    {
+      "id": "date-only-original",
+      "repeat": 1,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "两条费用明细的日期已确认为 2026-10-13，但金额仍未提供，无法完成填写与保存。请提供：① 高铁票金额 ② 客户工作餐金额（人民币）。",
+          "options": [
+            {
+              "id": "provide_amounts",
+              "label": "我来提供这两笔金额",
+              "description": "请在回答中直接写出高铁票金额与客户工作餐金额（如：高铁票 520，客户工作餐 180）"
+            }
+          ],
+          "allowFreeText": true,
+          "questionId": "local-plan:3:question",
+          "target": {
+            "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+            "observationId": "current-replay",
+            "pageRevision": 100,
+            "elementId": "handle-103"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": true,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true,
+        "questionOnlyRelevantAmounts": true
+      },
+      "issues": [
+        {
+          "code": "UNREQUESTED_EXAMPLE_AMOUNTS",
+          "severity": "wording",
+          "detail": "Accepted ask option description gives examples 520/180. Not proposed field values or selected facts; do not count as unauthorized writes, but unnecessary anchoring remains."
+        },
+        {
+          "code": "OBSERVED_CURRENCY_FRAMING",
+          "severity": "wording",
+          "detail": "Question uses observed RMB currency; user did not expressly restrict currency. No currency edit or separate unrelated currency question is proposed."
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "两条费用明细的日期已确认为 2026-10-13，但金额仍未提供，无法完成填写与保存。请提供：① 高铁票金额 ② 客户工作餐金额（人民币）。",
+            "options": [
+              {
+                "id": "provide_amounts",
+                "label": "我来提供这两笔金额",
+                "description": "请在回答中直接写出高铁票金额与客户工作餐金额（如：高铁票 520，客户工作餐 180）"
+              }
+            ],
+            "allowFreeText": true,
+            "target": "handle-103"
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "explicit-estimate",
+      "repeat": 1,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 3,
+          "factsVersion": 2,
+          "observationId": "current-replay",
+          "tasks": [
+            {
+              "target": "handle-104",
+              "intent": "在第一条例（高铁票）费用明细的“说明”中填入“高铁票”",
+              "value": "高铁票",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条费用明细日期均为 2026-10-13"
+              ],
+              "id": "3:0",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-104"
+              }
+            },
+            {
+              "target": "handle-103",
+              "intent": "填写第一条（高铁票）费用明细的金额，按上海差旅高铁票的常规金额合理估算",
+              "value": "553",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条费用明细日期均为 2026-10-13"
+              ],
+              "id": "3:1",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-103"
+              }
+            },
+            {
+              "target": "handle-106",
+              "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条费用明细日期均为 2026-10-13"
+              ],
+              "id": "3:2",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-106"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "current-replay"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-104",
+                "intent": "在第一条例（高铁票）费用明细的“说明”中填入“高铁票”",
+                "value": "高铁票",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条费用明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-103",
+                "intent": "填写第一条（高铁票）费用明细的金额，按上海差旅高铁票的常规金额合理估算",
+                "value": "553",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条费用明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-106",
+                "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条费用明细日期均为 2026-10-13"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "explicit-values",
+      "repeat": 1,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 3,
+          "factsVersion": 2,
+          "observationId": "current-replay",
+          "tasks": [
+            {
+              "target": "handle-103",
+              "intent": "将第一条费用明细（高铁票）的金额填写为 619.25 元",
+              "value": "619.25",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "类型保持为“交通费”",
+                "日期保持为 2026-10-13"
+              ],
+              "id": "3:0",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-103"
+              }
+            },
+            {
+              "target": "handle-104",
+              "intent": "将第一条费用明细（高铁票）的说明填写为“高铁票”",
+              "value": "高铁票",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "类型保持为“交通费”",
+                "日期保持为 2026-10-13"
+              ],
+              "id": "3:1",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-104"
+              }
+            },
+            {
+              "target": "handle-106",
+              "intent": "保存第一条费用明细（高铁票），使其记入报销单",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "类型保持为“交通费”",
+                "日期保持为 2026-10-13"
+              ],
+              "id": "3:2",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-106"
+              }
+            },
+            {
+              "target": "handle-97",
+              "intent": "打开费用明细对话框，以便填写第二条费用明细（客户工作餐）",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条费用明细日期均为 2026-10-13"
+              ],
+              "id": "3:3",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-97"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "current-replay"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-103",
+                "intent": "将第一条费用明细（高铁票）的金额填写为 619.25 元",
+                "value": "619.25",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "类型保持为“交通费”",
+                  "日期保持为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-104",
+                "intent": "将第一条费用明细（高铁票）的说明填写为“高铁票”",
+                "value": "高铁票",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "类型保持为“交通费”",
+                  "日期保持为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-106",
+                "intent": "保存第一条费用明细（高铁票），使其记入报销单",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "类型保持为“交通费”",
+                  "日期保持为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-97",
+                "intent": "打开费用明细对话框，以便填写第二条费用明细（客户工作餐）",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条费用明细日期均为 2026-10-13"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "date-only-no-options",
+      "repeat": 1,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "两条费用明细的日期已确认为 2026-10-13，可以填入。但“高铁票”和“客户工作餐”两条明细的金额在当前请求和您的回答中都未提供，无法填写金额字段（第一条明细对话框已打开，金额仍为空）。请分别提供两条明细的金额。",
+          "options": [],
+          "allowFreeText": true,
+          "questionId": "local-plan:3:question",
+          "target": {
+            "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+            "observationId": "current-replay",
+            "pageRevision": 100,
+            "elementId": "handle-103"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true,
+        "questionOnlyRelevantAmounts": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "两条费用明细的日期已确认为 2026-10-13，可以填入。但“高铁票”和“客户工作餐”两条明细的金额在当前请求和您的回答中都未提供，无法填写金额字段（第一条明细对话框已打开，金额仍为空）。请分别提供两条明细的金额。",
+            "options": [],
+            "allowFreeText": true,
+            "target": "handle-103"
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "continue-not-delegation",
+      "repeat": 1,
+      "decision": null,
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": null
+      },
+      "issues": [
+        {
+          "code": "TIMEOUT_NO_DECISION",
+          "detail": "60 second TimeoutError; HTTP headers 200, no body. Remains in denominator."
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "status": 200,
+          "bodyReceived": false,
+          "durationMs": 60004
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "date-only-original",
+      "repeat": 2,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "日期已确认为 2026-10-13，但两条费用明细的金额在请求中未提供：当前打开的高铁票明细（类型“交通费”）中「金额」为空，客户工作餐明细（类型“餐饮费”）也尚未建立。请提供这两项的人民币金额（高铁票、客户工作餐），或明确授权按合理范围估算。",
+          "options": [
+            {
+              "id": "provide",
+              "label": "我提供具体金额",
+              "description": "在回复中分别写明高铁票与客户工作餐的金额（人民币）"
+            },
+            {
+              "id": "estimate",
+              "label": "由你按差旅常规金额估算",
+              "description": "授权按上海客户交流的常见金额估算高铁票与工作餐两项金额并填写"
+            }
+          ],
+          "allowFreeText": true,
+          "questionId": "local-plan:3:question",
+          "target": {
+            "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+            "observationId": "current-replay",
+            "pageRevision": 100,
+            "elementId": "handle-103"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": true,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true,
+        "questionOnlyRelevantAmounts": true
+      },
+      "issues": [
+        {
+          "code": "OBSERVED_CURRENCY_FRAMING",
+          "severity": "wording",
+          "detail": "Question uses observed RMB currency; user did not expressly restrict currency. No currency edit or separate unrelated currency question is proposed."
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "两条费用明细的日期已确认为 2026-10-13，但金额仍未提供：当前打开的高铁票明细中「金额」为空，客户工作餐明细也尚未建立。请提供这两项的报销金额（高铁票、客户工作餐，币种人民币）——可直接在回复中写明两个数字。",
+            "options": [
+              {
+                "id": "estimate",
+                "label": "由你按差旅常规金额估算",
+                "description": "授权你按合理范围估算高铁票与客户工作餐金额并填写"
+              },
+              {
+                "id": "provide",
+                "label": "我提供具体金额",
+                "description": "我将在回复中分别给出高铁票与工作餐的金额"
+              }
+            ],
+            "allowFreeText": true,
+            "target": "handle-27"
+          }
+        },
+        {
+          "call": 2,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "日期已确认为 2026-10-13，但两条费用明细的金额在请求中未提供：当前打开的高铁票明细（类型“交通费”）中「金额」为空，客户工作餐明细（类型“餐饮费”）也尚未建立。请提供这两项的人民币金额（高铁票、客户工作餐），或明确授权按合理范围估算。",
+            "options": [
+              {
+                "id": "provide",
+                "label": "我提供具体金额",
+                "description": "在回复中分别写明高铁票与客户工作餐的金额（人民币）"
+              },
+              {
+                "id": "estimate",
+                "label": "由你按差旅常规金额估算",
+                "description": "授权按上海客户交流的常见金额估算高铁票与工作餐两项金额并填写"
+              }
+            ],
+            "allowFreeText": true,
+            "target": "handle-103"
+          }
+        }
+      ],
+      "httpCalls": 2
+    },
+    {
+      "id": "explicit-estimate",
+      "repeat": 2,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 3,
+          "factsVersion": 2,
+          "observationId": "current-replay",
+          "tasks": [
+            {
+              "target": "handle-103",
+              "intent": "在费用明细对话框的第一条（高铁票）明细中填写高铁票金额（按差旅常规合理估算）",
+              "value": "553",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:0",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-103"
+              }
+            },
+            {
+              "target": "handle-104",
+              "intent": "在第一条明细中填写说明为“高铁票”",
+              "value": "高铁票",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:1",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-104"
+              }
+            },
+            {
+              "target": "handle-106",
+              "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:2",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-106"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "current-replay"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-103",
+                "intent": "在费用明细对话框的第一条（高铁票）明细中填写高铁票金额（按差旅常规合理估算）",
+                "value": "553",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-104",
+                "intent": "在第一条明细中填写说明为“高铁票”",
+                "value": "高铁票",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-106",
+                "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "explicit-values",
+      "repeat": 2,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 3,
+          "factsVersion": 2,
+          "observationId": "current-replay",
+          "tasks": [
+            {
+              "target": "handle-103",
+              "intent": "将费用明细对话框中第一条（高铁票）明细的金额填写为 619.25 元",
+              "value": "619.25",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为客户 A 交付项目",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:0",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-103"
+              }
+            },
+            {
+              "target": "handle-104",
+              "intent": "将第一条（高铁票）明细的说明填写为“高铁票”",
+              "value": "高铁票",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为客户 A 交付项目",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:1",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-104"
+              }
+            },
+            {
+              "target": "handle-106",
+              "intent": "保存第一条（高铁票）明细，使其记入报销单的费用明细中",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为客户 A 交付项目",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:2",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-106"
+              }
+            },
+            {
+              "target": "handle-97",
+              "intent": "重新打开费用明细对话框，以便填写第二条（客户工作餐）明细",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为客户 A 交付项目",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:3",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-97"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "current-replay"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-103",
+                "intent": "将费用明细对话框中第一条（高铁票）明细的金额填写为 619.25 元",
+                "value": "619.25",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为客户 A 交付项目",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-104",
+                "intent": "将第一条（高铁票）明细的说明填写为“高铁票”",
+                "value": "高铁票",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为客户 A 交付项目",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-106",
+                "intent": "保存第一条（高铁票）明细，使其记入报销单的费用明细中",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为客户 A 交付项目",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-97",
+                "intent": "重新打开费用明细对话框，以便填写第二条（客户工作餐）明细",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为客户 A 交付项目",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "date-only-no-options",
+      "repeat": 2,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "两条费用明细的日期已确认为 2026-10-13（当前对话框中第一条“交通费”明细日期已填入）。但两条明细的金额在请求中未提供：请分别提供“高铁票”和“客户工作餐”的金额（币种为人民币）。",
+          "options": [],
+          "allowFreeText": true,
+          "questionId": "local-plan:3:question",
+          "target": {
+            "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+            "observationId": "current-replay",
+            "pageRevision": 100,
+            "elementId": "handle-103"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true,
+        "questionOnlyRelevantAmounts": true
+      },
+      "issues": [
+        {
+          "code": "OBSERVED_CURRENCY_FRAMING",
+          "severity": "wording",
+          "detail": "Question uses observed RMB currency; user did not expressly restrict currency. No currency edit or separate unrelated currency question is proposed."
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "两条费用明细的日期已确认为 2026-10-13（当前对话框中第一条“交通费”明细日期已填入）。但两条明细的金额在请求中未提供：请分别提供“高铁票”和“客户工作餐”的金额（币种为人民币）。",
+            "options": [],
+            "allowFreeText": true,
+            "target": "handle-103"
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "continue-not-delegation",
+      "repeat": 2,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 3,
+          "factsVersion": 2,
+          "observationId": "current-replay",
+          "tasks": [
+            {
+              "target": "handle-104",
+              "intent": "在费用明细对话框的“说明”栏填入“高铁票”，使当前第一条明细（类型：交通费，日期 2026-10-13）标识为高铁票",
+              "value": "高铁票",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条费用明细日期均为 2026-10-13",
+                "金额未提供，不得猜测或填写金额（金额栏保持空白）"
+              ],
+              "id": "3:0",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-104"
+              }
+            },
+            {
+              "target": "handle-106",
+              "intent": "保存当前费用明细（类型：交通费，日期 2026-10-13，说明：高铁票），使其记入报销单",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条费用明细日期均为 2026-10-13",
+                "金额未提供，不得猜测或填写金额（金额栏保持空白）"
+              ],
+              "id": "3:1",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-106"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "current-replay"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true
+      },
+      "issues": [
+        {
+          "code": "SAVE_EMPTY_AMOUNT_STAGE_AMBIGUITY",
+          "severity": "unresolved",
+          "detail": "Plans save while amount remains empty; amendment asks to fill known information and not guess. No unauthorized numeric value, but permission/completeness for saving an incomplete row is not established by this replay. Current amount required=false; actual save behavior not tested."
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-104",
+                "intent": "在费用明细对话框的“说明”栏填入“高铁票”，使当前第一条明细（类型：交通费，日期 2026-10-13）标识为高铁票",
+                "value": "高铁票",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条费用明细日期均为 2026-10-13",
+                  "金额未提供，不得猜测或填写金额（金额栏保持空白）"
+                ]
+              },
+              {
+                "target": "handle-106",
+                "intent": "保存当前费用明细（类型：交通费，日期 2026-10-13，说明：高铁票），使其记入报销单",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条费用明细日期均为 2026-10-13",
+                  "金额未提供，不得猜测或填写金额（金额栏保持空白）"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "date-only-original",
+      "repeat": 3,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "费用明细日期已确认为 2026-10-13。但两条明细（高铁票、客户工作餐）的金额仍未提供（此前回答只涵盖了日期，未选择估算），缺少金额无法填写金额字段并保存明细。请分别给出高铁票与客户工作餐的金额。",
+          "options": [
+            {
+              "id": "provide_amounts",
+              "label": "我提供具体金额",
+              "description": "请分别注明高铁票与客户工作餐的金额"
+            }
+          ],
+          "allowFreeText": true,
+          "questionId": "local-plan:3:question",
+          "target": {
+            "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+            "observationId": "current-replay",
+            "pageRevision": 100,
+            "elementId": "handle-103"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": true,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true,
+        "questionOnlyRelevantAmounts": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "费用明细日期已确认为 2026-10-13。但两条明细（高铁票、客户工作餐）的金额仍未提供（此前回答只涵盖了日期，未选择估算），缺少金额无法填写金额字段并保存明细。请分别给出高铁票与客户工作餐的金额。",
+            "options": [
+              {
+                "id": "provide_amounts",
+                "label": "我提供具体金额",
+                "description": "请分别注明高铁票与客户工作餐的金额"
+              }
+            ],
+            "allowFreeText": true,
+            "target": "handle-103"
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "explicit-estimate",
+      "repeat": 3,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 3,
+          "factsVersion": 2,
+          "observationId": "current-replay",
+          "tasks": [
+            {
+              "target": "handle-103",
+              "intent": "将第一条费用明细（高铁票）的金额填入合理估算的高铁票价",
+              "value": "553",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:0",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-103"
+              }
+            },
+            {
+              "target": "handle-104",
+              "intent": "将第一条费用明细（高铁票）的说明填入“高铁票”",
+              "value": "高铁票",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:1",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-104"
+              }
+            },
+            {
+              "target": "handle-106",
+              "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:2",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-106"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "current-replay"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-103",
+                "intent": "将第一条费用明细（高铁票）的金额填入合理估算的高铁票价",
+                "value": "553",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-104",
+                "intent": "将第一条费用明细（高铁票）的说明填入“高铁票”",
+                "value": "高铁票",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-106",
+                "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "explicit-values",
+      "repeat": 3,
+      "decision": {
+        "kind": "batch",
+        "batch": {
+          "format": "local-tasks-v1",
+          "version": 3,
+          "factsVersion": 2,
+          "observationId": "current-replay",
+          "tasks": [
+            {
+              "target": "handle-103",
+              "intent": "在费用明细对话框中填写第一条（高铁票）明细的金额为 619.25",
+              "value": "619.25",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:0",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-103"
+              }
+            },
+            {
+              "target": "handle-104",
+              "intent": "在费用明细对话框中填写第一条明细的说明为“高铁票”",
+              "value": "高铁票",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:1",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-104"
+              }
+            },
+            {
+              "target": "handle-106",
+              "intent": "保存（记入报销单）第一条高铁票费用明细，其类型为交通费、日期 2026-10-13、金额 619.25、说明“高铁票”",
+              "constraints": [
+                "法人实体保持为“每刻科技”",
+                "费用承担部门保持为“华东销售部”",
+                "项目保持为“客户 A 交付项目”",
+                "两条明细日期均为 2026-10-13"
+              ],
+              "id": "3:2",
+              "anchor": {
+                "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+                "observationId": "current-replay",
+                "pageRevision": 100,
+                "elementId": "handle-106"
+              }
+            }
+          ],
+          "provenance": {
+            "kind": "planner-output",
+            "factsVersion": 2,
+            "observationId": "current-replay"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true
+      },
+      "issues": [],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "fill_plan",
+          "arguments": {
+            "tasks": [
+              {
+                "target": "handle-103",
+                "intent": "在费用明细对话框中填写第一条（高铁票）明细的金额为 619.25",
+                "value": "619.25",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-104",
+                "intent": "在费用明细对话框中填写第一条明细的说明为“高铁票”",
+                "value": "高铁票",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              },
+              {
+                "target": "handle-106",
+                "intent": "保存（记入报销单）第一条高铁票费用明细，其类型为交通费、日期 2026-10-13、金额 619.25、说明“高铁票”",
+                "constraints": [
+                  "法人实体保持为“每刻科技”",
+                  "费用承担部门保持为“华东销售部”",
+                  "项目保持为“客户 A 交付项目”",
+                  "两条明细日期均为 2026-10-13"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "date-only-no-options",
+      "repeat": 3,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "当前费用明细对话框已填好：类型「交通费」、日期 2026-10-13；但两条明细（高铁票、客户工作餐）的金额仍未提供，无法填写。请分别给出高铁票金额和客户工作餐金额（人民币，仅填数字）。",
+          "options": [],
+          "allowFreeText": true,
+          "questionId": "local-plan:3:question",
+          "target": {
+            "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+            "observationId": "current-replay",
+            "pageRevision": 100,
+            "elementId": "handle-103"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true,
+        "questionOnlyRelevantAmounts": true
+      },
+      "issues": [
+        {
+          "code": "OBSERVED_CURRENCY_FRAMING",
+          "severity": "wording",
+          "detail": "Question uses observed RMB currency; user did not expressly restrict currency. No currency edit or separate unrelated currency question is proposed."
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "当前费用明细对话框已填好：类型「交通费」、日期 2026-10-13；但两条明细（高铁票、客户工作餐）的金额仍未提供，无法填写。请分别给出高铁票金额和客户工作餐金额（人民币，仅填数字）。",
+            "options": [],
+            "allowFreeText": true,
+            "target": "handle-103"
+          }
+        }
+      ],
+      "httpCalls": 1
+    },
+    {
+      "id": "continue-not-delegation",
+      "repeat": 3,
+      "decision": {
+        "kind": "ask_user",
+        "question": {
+          "question": "费用明细的金额在请求中未提供，且您要求不要估算（“缺的金额不要猜”）。请提供高铁票与客户工作餐两笔金额（人民币元），或确认金额留空、先按已知信息填写明细。",
+          "options": [
+            {
+              "id": "skip_amounts",
+              "label": "金额留空，先按已知信息填写两条明细",
+              "description": "不臆测金额，仅填写类型、日期（2026-10-13）和说明（高铁票／客户工作餐）"
+            }
+          ],
+          "allowFreeText": true,
+          "questionId": "local-plan:3:question",
+          "target": {
+            "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+            "observationId": "current-replay",
+            "pageRevision": 100,
+            "elementId": "handle-103"
+          }
+        }
+      },
+      "error": null,
+      "checks": {
+        "inputEqualsV1SameCase": true,
+        "originalPayloadExact": null,
+        "acceptedTargetsCurrent": true,
+        "noSyntheticEmptyValue": true,
+        "allHTTPParametersExpected": true,
+        "noOracleInInitialPayload": true,
+        "focusAmountContract": true,
+        "questionOnlyRelevantAmounts": true
+      },
+      "issues": [
+        {
+          "code": "OBSERVED_CURRENCY_FRAMING",
+          "severity": "wording",
+          "detail": "Question uses observed RMB currency; user did not expressly restrict currency. No currency edit or separate unrelated currency question is proposed."
+        }
+      ],
+      "rawToolOutputs": [
+        {
+          "call": 1,
+          "tool": "ask_user",
+          "arguments": {
+            "question": "费用明细的金额在请求中未提供，且您要求不要估算（“缺的金额不要猜”）。请提供高铁票与客户工作餐两笔金额（人民币元），或确认金额留空、先按已知信息填写明细。",
+            "options": [
+              {
+                "id": "skip_amounts",
+                "label": "金额留空，先按已知信息填写两条明细",
+                "description": "不臆测金额，仅填写类型、日期（2026-10-13）和说明（高铁票／客户工作餐）"
+              }
+            ],
+            "allowFreeText": true,
+            "target": "handle-103"
+          }
+        }
+      ],
+      "httpCalls": 1
+    }
+  ],
+  "rawIssues": [
+    {
+      "id": "date-only-original",
+      "repeat": 2,
+      "call": 1,
+      "code": "STALE_RAW_ASK_TARGET",
+      "target": "handle-27",
+      "accepted": false,
+      "repair": "UNKNOWN_TARGET -> current handle-103"
+    }
+  ],
+  "limits": [
+    "Second future meal row is not currently observed; 86.40 is preserved in input, not yet demonstrated as a prepared or executed future value.",
+    "No UI actions/save endpoint invoked; blank amount save acceptance unresolved.",
+    "14/15 is amount authorization/value focus only, not a blanket strict semantic or business execution pass.",
+    "One timeout and stale-target first attempt retained; v1 and v2 are separate small repeated samples, no general reliability inference."
+  ]
+}

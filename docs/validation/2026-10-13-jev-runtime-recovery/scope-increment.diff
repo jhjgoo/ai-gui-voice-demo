@@ -1,0 +1,34 @@
+--- docs/validation/2026-10-13-jev-runtime-recovery/scope-before/src/server/jev-plan-prompts.ts
++++ src/server/jev-plan-prompts.ts
+@@ -31,7 +31,7 @@
+ For outstanding work, call fill_plan with independent, explicit local outcomes:
+ - Anchor each task to a current element ID (control, container or entry). Each intent is one clear local outcome, potentially needing several interactions. Do not invent future IDs or prescribe click sequences.
+ - If the fields or object to edit are not identified in the current observation, plan ONLY revealing that surface now, without a future field value. Do not combine revealing an unseen form with editing it in one intent. Retain downstream requirements in the original request for the next planning round. An unseen form is not missing user information.
+-- For input/matching, provide the exact value, preserving literal text and leading zeros. Generate an unknown value ONLY when the user explicitly delegated drafting, estimating or choosing that value, within their bounds; the delegation sentence is not the value. A general request to fill fields is not permission to invent their contents. An answer supplies only what it actually answers: a date answer does not authorize estimating amounts or any other missing values. Unselected options, including an offered estimate option, are not user authorization. If a requested or observed-required value is neither supplied, already observed nor delegated, ask_user for it; do not invent a plausible placeholder or silently omit that requirement. Action-only tasks omit value.
++- For input/matching, provide the exact value, preserving literal text and leading zeros. Generate an unknown value ONLY when the user explicitly delegated drafting, estimating or choosing that value, within their bounds; the delegation sentence is not the value. A general request to fill fields is not permission to invent their contents. An answer supplies only what it actually answers: a date answer does not authorize estimating amounts or any other missing values. Unselected options, including an offered estimate option, are not user authorization. If a value needed to reach the user's requested endpoint is neither supplied, already observed nor delegated, ask_user for it; do not invent a plausible placeholder or silently omit that requirement. An unrelated required field does not create a new obligation, including when the user requests only selected edits and stopping before saving or submitting. Action-only tasks omit value.
+ - Keep ALL user restrictions effective during THIS local task, including other objects the user explicitly protects. A restriction need not refer to the task target. Do not confuse user-protected other objects with unmentioned page controls. Respect the stated temporal scope: a stop/no-action condition after completing later work is not active on a preceding reveal task; an explicit all-stage prohibition is active throughout. The original request retains later conditions for subsequent PLAN rounds. Never invent extra precautions or create separate keep/confirm tasks for already satisfied restrictions. New batches do not cancel effective restrictions.
+ - Output no model-managed IDs, versions or reference tables.
+ 
+--- docs/validation/2026-10-13-jev-runtime-recovery/scope-before/tests/jev-local-plan.test.ts
++++ tests/jev-local-plan.test.ts
+@@ -474,3 +474,20 @@
+     after: { elements: expect.arrayContaining([expect.objectContaining({ value: 'User and SDK effects may overlap' })]) },
+   })
+ })
++
++it('scopes the dispatched missing-value contract to the requested endpoint while retaining unrelated required evidence', async () => {
++  const current = snapshot()
++  current.observation.elements[1]!.value = '007'
++  current.observation.elements[2]!.accessibleName = 'Unrelated approval code'
++  current.observation.elements[2]!.state = { required: true }
++  const p = modelWith({ tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: 'Requested reference is filled' } }] })
++  await planLocalDecision({ model: p.model, taskInput: 'Set the first reference to 007, then stop without saving or submitting.', snapshot: current, current: () => current, version: 1 })
++  expect(p.invoke).toHaveBeenCalledTimes(1)
++  const [system, user] = p.invoke.mock.calls[0]![0]
++  const wire = JSON.parse(String(user.content))
++  expect(wire.page.elements[2]).toMatchObject({ name: 'Unrelated approval code', value: '', state: { required: true } })
++  // This is the model-facing instruction contract, not a claim that the fake model understood it.
++  expect(String(system.content)).not.toContain('a requested or observed-required value')
++  expect(String(system.content)).toContain("needed to reach the user's requested endpoint")
++  expect(String(system.content)).toContain('An unrelated required field does not create a new obligation')
++})

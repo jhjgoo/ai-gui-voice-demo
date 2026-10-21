@@ -1,0 +1,36 @@
+{
+  "startedAt": "2026-10-12T03:27:25.501Z",
+  "sources": {
+    "docs/validation/2026-10-12-jev-generated-checks/results.jsonl": "0378b42791f52899f8b95f61fa3ad74a63d5af326cbe8cb125098d6ba7c09121",
+    "docs/validation/2026-10-12-jev-evidence-pairs/probe.ts": "84e65a16a8b9bea8c80279a33064d40670f6f6e2bcbf94e409089f31a10e99a5",
+    "src/server/jev-local-primitives.ts": "7c71c358d5c14a4f8dee040c60de5d2c8de368d47a012701f86d9708ac5eaf77",
+    "src/server/jev-client.ts": "0f8eac7f495ba91bfe509a04b1e9ec3c306d82a8fcc7c3d65b8847874f58d43d",
+    "docs/validation/2026-10-12-jev-local-tools/provider.ts": "df2df0a5ba777191b4deebcca08185f2df46056c6232c434d3d0a174343d2281"
+  },
+  "models": [
+    "jev-1.13.0",
+    "bocha-jev-v1",
+    "decision-model-preview"
+  ],
+  "arms": [
+    "original",
+    "without-receipt",
+    "paired",
+    "paired-without-receipt"
+  ],
+  "cases": [
+    "input-correct",
+    "input-not-applied",
+    "input-restriction-violated",
+    "input-missing-readback",
+    "input-wrong-row"
+  ],
+  "repeats": 1,
+  "maxCalls": 60,
+  "policy": {
+    "positiveMin": 0.8,
+    "negativeMax": 0.2,
+    "calibrated": false
+  },
+  "scope": "Two-factor development diagnosis, current-state and before/current consistency only; not process-history compliance or new holdout. No SDK/online changes."
+}

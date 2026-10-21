@@ -1,0 +1,890 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-fill-controller.test.ts (266 tests | 28 failed) 662ms
+   ✓ returns unlinked coverage to PLAN with the original requirement instead of silently deleting it 6ms
+   ✓ asks PLAN to return neutral field intents without embedding business case examples 11ms
+   ✓ returns a material intent gap instead of guessing a field binding from hints 1ms
+   ✓ does not expand a mismatched field intent onto the sole writable candidate 1ms
+   ✓ does not deterministically choose an exact option owned by a field that contradicts fieldIntents 1ms
+   ✓ does not let a sole gated click bypass a contradictory value-bearing field intent 2ms
+   ✓ does not use outcome or hints to accept readback from a field that contradicts fieldIntents 1ms
+   ✓ does not pretend a value hidden only in prose is an observed action-only completion 0ms
+   ✓ does not complete an action-only goal after a rejected effect merely because revision advanced and JEV says done 1ms
+   ✓ does not complete an action-only goal after a not-observed effect merely because revision advanced and JEV says done 1ms
+   ✓ does not complete a plain click when no observable postcondition can be generated 1ms
+   × completes a stateful click only after its expected effect is visible in a fresh observation 11ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+   × asks action and applicability together without a goal-state precondition 3ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+   ✓ dispatches uniquely bound intents in stable plan order without calling JEV 3ms
+   ✓ dispatches the next unique plan intent despite unrelated custom-combobox clicks 7ms
+   ✓ does not mechanically dispatch an intent that matches multiple custom-combobox targets 1ms
+   × keeps duplicate exact owned options distinct and out of the mechanical fast path 1ms
+     → Cannot read properties of undefined (reading 'criteria')
+   ✓ does not hide a duplicate exact option beyond the current JEV candidate page 135ms
+   ✓ reads a prefilled earlier intent from the background before dispatching one exact portal option 2ms
+   ✓ keeps the A-only intent fast path behind Action Gate authorization 1ms
+   × does not use the intent fast path for dispatch shape B 1ms
+     → expected "spy" to be called once, but got 2 times
+   × keeps feasibility when distinct intents target the same sent control 1ms
+     → expected [ 'feasible_c0', 'feasible_c1' ] to deeply equal [ 'next_action', 'candidate_feasible' ]
+   × keeps A and B on identical dispatch evidence while changing only the question shape 2ms
+     → expected [ 'feasible_c0', 'feasible_c1', …(2) ] to deeply equal [ 'next_action', 'candidate_feasible' ]
+   × B fan-out questions are independent and only the selected operation target is consumed 1ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+   × B dispatches the selected click target for a readonly dropdown opener 1ms
+     → expected [ 'operation_capability' ] to deeply equal [ 'operation_capability', …(1) ]
+   × B dispatches the selected click target for a owned menu item 1ms
+     → expected [ 'operation_capability' ] to deeply equal [ 'operation_capability', …(1) ]
+   × B rejects a close target probability and records shape, questions, input tokens and latency 1ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'fallback', …(1) }
+(4 matching properties omitted from actual)
+   × adopts the selected complete action when choices are close but applicability is independently strong 1ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+   ✓ does not dispatch when low applicability confidence 0ms
+   × does not dispatch when applicability denied 1ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'need_patch' }
+(5 matching properties omitted from actual)
+   ✓ does not dispatch when applicability missing 0ms
+   × does not use applicability for a different candidate to authorize the selected action 1ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'fallback', …(1) }
+(4 matching properties omitted from actual)
+   × classifies low dispatch confidence without handing execution to ReAct 1ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'fallback', stop: { …(2) } }
+(2 matching properties omitted from actual)
+   ✓ classifies material and missing-surface stops for their own recovery loops 0ms
+   ✓ bounds repeated missing-surface observation requests and resets when evidence changes 0ms
+   ✓ routes a plan gap by its source instead of asking the user 0ms
+   ✓ routes a generated_value gap by its source instead of asking the user 0ms
+   ✓ routes a page_evidence gap by its source instead of asking the user 0ms
+   ✓ keeps user-fact question choices when asking the user 0ms
+   ✓ reconciles sent-unknown before retrying and only redispatches when the effect is absent 1ms
+   ✓ reobserves a stale material dispatch before allowing a fresh request 0ms
+   ✓ offers only intent-coupled target-value actions instead of a field-value cross product 1ms
+   ✓ offers explicit intent actions for prefilled native fields without including unrelated fields 1ms
+   ✓ couples a portal option to its readonly owner, prepared value, and observable readback 1ms
+   ✓ opens one relevant hierarchical option branch before selecting the exact prepared leaf 2ms
+   ✓ uses JEV for a relevant owned menu branch when the live protocol has no expanded state 1ms
+   ✓ accepts an exact owned menu leaf from the final segment of a fresh hierarchical owner value 1ms
+   ✓ accepts an exact owned menu leaf from a fresh exact owner value 1ms
+   ✓ completes a single-intent goal in the same fresh hierarchical readback turn 1ms
+   ✓ does not accept a plain suffix as hierarchical exact-leaf readback 0ms
+   ✓ gates a hierarchical branch and its later exact leaf as different semantic actions 1ms
+   ✓ does not bind an owned hierarchical option when optionFor matches duplicate control ids 0ms
+   × asks JEV to choose among multiple relevant hierarchical branches only 1ms
+     → Cannot read properties of undefined (reading 'criteria')
+   ✓ does not navigate an unrelated expandable hierarchical branch 0ms
+   ✓ keeps an exact active portal option attached to its journal-bound form control 1ms
+   ✓ rebinds a dynamic form by stable owner instance before ambiguous mutable text fallbacks 3ms
+   ✓ never rebinds object evidence across documents (instance=undefined) 0ms
+   ✓ never rebinds object evidence across documents (instance=stable-owner-instance) 0ms
+   ✓ does not treat a reused owner instance as the previously bound logical object 0ms
+   ✓ does not let a generic container label validate a reused object owner 0ms
+   ✓ does not rebind anchor 20 from a longer token in a reused owner 1ms
+   ✓ does not rebind anchor US from a longer token in a reused owner 1ms
+   ✓ replays objectRef with the same punctuation-insensitive semantics used to record it 1ms
+   ✓ does not bind a multi-field goal to one top-level readonly combobox 1ms
+   × keeps background bound fields out when an inner bound surface is active 1ms
+     → Cannot read properties of undefined (reading 'criteria')
+   ✓ offers same-name field alternatives to JEV without authorizing an ambiguous write 1ms
+   ✓ does not complete a goal from the right value on the wrong object 0ms
+   ✓ completes a field-state goal when one unique prefilled field belongs to an unlabeled top-level form 1ms
+   ✓ does not complete an explicit object-state goal from matching field values alone 0ms
+   ✓ does not treat an editable semantic form as saved object-state evidence when Save is outside it 0ms
+   ✓ does not complete a new object by closing its editor onto a unchanged matching summary 2ms
+   ✓ does not complete a new object by closing its editor onto a remounted matching summary 1ms
+   ✓ does not complete a new object by closing its editor onto a label-changed matching summary 1ms
+   ✓ does not complete a new object by closing its editor onto a stale-retry matching summary 1ms
+   ✓ accepts all exact content values after a verified fresh object-state click without requiring objectRef text 2ms
+   ✓ does not treat 'a longer numeric token' as an exact post-action content value 1ms
+   ✓ does not treat 'an action label containing the value' as an exact post-action content value 0ms
+   ✓ does not treat 'a leading-decimal suffix' as an exact post-action content value 1ms
+   ✓ does not treat 'punctuation embedded in a date' as an exact post-action content value 1ms
+   ✓ does not complete object state from a localized value in the wrong object 0ms
+   ✓ does not complete intent readback from the only structural scope when objectRef does not match 0ms
+   ✓ treats a structural owner control label as object identity during field readback 0ms
+   ✓ does not complete from page content that has the value but not the requested object 0ms
+   ✓ requires a newer SDK observation before accepting post-action completion evidence 0ms
+   ✓ reuses a semantic intent binding after reorder with the latest handle but rebinds after remount 1ms
+   × keeps the action request compact without dropping live candidates 2ms
+     → expected [ 'feasible_c0', 'feasible_c1' ] to deeply equal [ 'next_action', 'candidate_feasible' ]
+   × keeps internal DOM identities and readback fingerprints out of JEV action input 1ms
+     → the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+   ✓ does not offer a text value as an action for a numeric input 1ms
+   ✓ replans a missing numeric value into a field-compatible action 1ms
+   ✓ does not write a category or amount into a native date field 1ms
+   ✓ accepts exact field readback for a field-state goal even when unrelated buttons remain 2ms
+   ✓ limits a dialog action Choice to its own live controls instead of crossing values with background fields 2ms
+   ✓ uses one goal-only plan while JEV chooses dynamic open, fill, save and second-create actions 1ms
+   ✓ returns an authorization preparation decision before dispatching a gated dynamic action 0ms
+   ✓ defers an action-only consent gap to the live action gate instead of asking twice 1ms
+   ✓ does not bind a multi-value object to the first scalar field that was filled 0ms
+   ✓ reobserves once before routing a persistently uncertain action Gate judgment to one-action authorization 1ms
+   ✓ lets ordinary first-time value entry bypass the semantic gate 0ms
+   ✓ lets JEV choose a coupled prepared value without offering it to an unrelated writable field 0ms
+   ✓ uses field intents to compile two distinct values into their unique matching fields 1ms
+   ✓ uses a unique static multi-value summary as completion evidence before advancing the next goal 0ms
+   ✓ uses one unique structural object scope as completion evidence before a separate confirmation goal 1ms
+   ✓ completes a value-free transition goal from a satisfied SDK click readback 0ms
+   ✓ does not treat a visible click target label as completed data-value evidence 2ms
+   ✓ does not treat an unselected native option as completion evidence 2ms
+   ✓ asks the semantic gate whether an unobserved repeated action should retry 0ms
+   × pages more than 255 live candidates without truncating the action space or exceeding a JEV question limit 181ms
+     → expected [ { state: { …(8) }, …(1) }, …(3) ] to have a length of 2 but got 4
+   ✓ projects only current-goal evidence and preserves a relevant tail action without fixed-prefix paging 6ms
+   × expands from a misleading relevance hit into the remaining deduplicated candidates until a tail action is found 6ms
+     → expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+   ✓ keeps an independent completed goal when a versioned patch changes only a later goal 0ms
+   ✓ clears only the changed goal missing-binding evidence after a versioned patch 0ms
+   ✓ clears a stored object binding when a stable goal id changes object 0ms
+   ✓ clears observation blockers when full PLAN changes a stable goal id 1ms
+   ✓ uses the PLAN tool for a local material gap and preserves unrelated completed goals 1ms
+   ✓ does not advance material version for a no-op PLAN patch 1ms
+   ✓ uses journal object evidence to update only the previously bound object after same-name rows reorder 2ms
+   ✓ records a completed goal object binding from current observable values 1ms
+   ✓ records the uniquely selected writable object before its value action is dispatched 2ms
+   ✓ binds the observed owner after a partial readback without requiring future values 2ms
+   ✓ refuses to guess when stored object anchors match more than one current object 0ms
+   ✓ stops an unchanged repeated missing object binding after one reobservation 0ms
+   ✓ rejects JEV completion when the new observation shows the wrong object or stale value 1ms
+   ✓ accepts a field goal completion when its labeled target has the prepared value on a fresh revision 0ms
+   ✓ accepts current live evidence when a goal was satisfied before the controller dispatched it 0ms
+   ✓ prepares once, batches independent exact values, then rebinds a dependent field on the new snapshot 2ms
+   ✓ uses the observed native option value, never its display label 1ms
+   ✓ waits locally during loading before planning or inference 0ms
+   ✓ falls back safely for malformed 1ms
+   ✓ falls back safely for api 0ms
+   ✓ falls back safely for none 0ms
+   ✓ falls back safely for overwrite 0ms
+   ✓ falls back safely for restricted 0ms
+   ✓ rejects conflicting field assignments without sending a partial batch 0ms
+   ✓ detects a repeated ineffective click despite new snapshot ids 1ms
+   ✓ preserves cancellation rather than converting it into fallback 0ms
+   ✓ requires task text before preparing a plan 0ms
+   ✓ does not invent navigation when a field cannot be matched 0ms
+   ✓ falls back instead of overwriting a differing native select default 0ms
+   ✓ does not request an unused global navigation answer during independent fills 0ms
+   ✓ requires independent row identity for duplicate named fields 0ms
+   ✓ does not promote an unobserved attempted write to completion 0ms
+   ✓ delegates terminal verification after exact readback without another Jev call 0ms
+   ✓ does not carry completed prerequisites into a new document where they are absent 0ms
+   ✓ keeps direct criteria truthful and refuses an oversized many-question request 11ms
+   ✓ rejects duplicate native option values even when the first option is disabled=false 0ms
+   ✓ rejects duplicate native option values even when the first option is disabled=true 0ms
+   ✓ recovers from an oversized scope when a bounded form appears 5ms
+   ✓ fills ready slots despite unrelated unresolved facts 0ms
+   ✓ does not call Jev again for revision-only changes after no match 0ms
+   ✓ prepares an explicit bounded operation before navigation 0ms
+   ✓ persists semantic plan across controller recreation and fresh handles 0ms
+   ✓ merges updated facts without removing unaffected slots 0ms
+   ✓ opens circuit after two service failures, probes once and disables on failed probe 1ms
+   ✓ does not count provider input-too-large responses toward the availability circuit 0ms
+   ✓ classifies injected malformed responses without opening the availability circuit 1ms
+   ✓ allows planning for legitimate changed facts beyond four session calls 1ms
+   ✓ permits one plan repair then stops unchanged invalid facts 0ms
+   ✓ does not use unrelated field value changes as recovery evidence 0ms
+   ✓ keeps provider configuration failures disabled across controller recreation 0ms
+   ✓ rejects raw provider reason codes from diagnostics 0ms
+   ✓ does not reset a recovery attempt when unrelated elements reorder IDs 0ms
+   ✓ bounds repeated stale retries instead of resetting all prevention budgets 0ms
+   ✓ keeps an unsuccessful action in local recovery even when sibling candidates change 0ms
+   ✓ allows a cancelled in-flight choice to retry after resume without discarding plan 0ms
+   ✓ resumes before an aborted provider settles and preserves the resumed attempt against late cleanup 0ms
+   ✓ adopts an independent high-confidence field while deferring another and its dependencies 0ms
+   ✓ never navigates when field mapping is low confidence 0ms
+   ✓ reports exact plan bytes and never calls an oversized provider request 0ms
+   ✓ reports exact request bytes and never calls an oversized provider request 1ms
+   ✓ chooses one complete structural scope before mapping locally on oversized pages 23ms
+   ✓ does not recurse or drop ambiguity when structural partition is ambiguous 8ms
+   ✓ does not recurse or drop ambiguity when structural partition is still-large 18ms
+   ✓ refuses a high-confidence assignment that conflicts with a deferred selected target 1ms
+   ✓ does not re-expand shared ancestors in either planner or final request 3ms
+   ✓ blocks cross-scope duplicate identity even when structural selection is confident 8ms
+   ✓ refuses structural narrowing when any actionable candidate is outside every scope 7ms
+   ✓ does not retry unchanged structural selection after a no-match 15ms
+   ✓ reuses a chosen structural scope while confirming readback and unlocking dependent fields 41ms
+   ✓ reports factual providerCalled on projection fallback routes 4ms
+   ✓ reports factual providerCalled on confidence fallback routes 0ms
+   ✓ reports factual providerCalled on timeout fallback routes 0ms
+   ✓ atomic: maps text and readonly dropdown together, then uses cached bindings and owned options on fresh observations 1ms
+   ✓ atomic: a changed dropdown value is not expected-value completion 0ms
+   ✓ atomic: treats owned treeitem choices as staged option candidates 0ms
+   ✓ atomic: treats owned menuitemcheckbox choices as staged option candidates 0ms
+   ✓ atomic: navigation must be an explicit operation and cannot be encoded as a field value 0ms
+   ✓ atomic: rejects unknown value references, duplicate operation ids and dependency cycles before matching 0ms
+   ✓ atomic: tells the planner that staged visibility and final verification are controller work, not unresolved task work 0ms
+   ✓ atomic: reports the operation and rule for invalid planner output 'VALUE_REF_REQUIRED' 0ms
+   ✓ atomic: reports the operation and rule for invalid planner output 'UNSUPPORTED_OPERATION' 0ms
+   ✓ atomic: requires changed relevant evidence after local recovery and permits one bounded reentry 0ms
+   ✓ atomic: refuses semantically identical controls even when distinct DOM instances exist 0ms
+   ✓ atomic: duplicate owned exact options never become a deterministic unique match 0ms
+   ✓ atomic: native completion revalidates option identity instead of trusting an unchanged stored value 0ms
+   ✓ atomic: task recovery cap survives controller recreation and changed user facts 0ms
+   ✓ atomic: A to B to A recovery does not replay either blocker 0ms
+   ✓ atomic: plan update can change one fact without losing its dependent existing operation 0ms
+   ✓ atomic: explicit section navigation completes only after its specified structural postcondition appears 0ms
+   ✓ atomic: preserves authorization and takeover stop reasons across next observations 0ms
+   ✓ atomic: recognizes a recovered unbound exact readback and resumes independent matching after candidate disambiguation 1ms
+   ✓ atomic: a repaired dropdown continues through open, owned option and readback without another recovery 1ms
+   ✓ atomic: exposes decision origins and per-question adoption, deferral and expected readback evidence 1ms
+   ✓ atomic: fills text and three independent dropdowns continuously without charging inactive owner scopes as failures 1ms
+   ✓ atomic: keeps an opened bound dropdown local when its owned options are missing 1ms
+   ✓ atomic: batches independent same-state judgments and classifies their execution stage 1ms
+   ✓ atomic: recovers the failed operation before dispatching a cached sibling binding ("rejected") 0ms
+   ✓ atomic: recovers the failed operation before dispatching a cached sibling binding ({"status":"succeeded","effect":"not-observed"}) 1ms
+   ✓ atomic: recovery targets the remaining blocked operation after another question verifies an existing value 0ms
+   ✓ rejects revision-only patches with paraphrased gap undefined and does not retry A to B to A 1ms
+   ✓ rejects revision-only patches with paraphrased gap Please confirm the generated amount and does not retry A to B to A 0ms
+   ✓ allows a fifth legitimate material revision without a session-wide planning cap 0ms
+   ✓ asks an unresolved task-level question even after all existing field goals read back correctly 1ms
+   ✓ applies an answered global gap without mistaking it for an empty patch 0ms
+   ✓ repairs a dangling patch reference with typed issues before applying any material 0ms
+   ✓ rejects a late patch when a newer user answer has arrived 0ms
+   ✓ asks an independent user question when another goal remains low confidence 1ms
+   ✓ keeps dispatch management metadata out of the final provider request without losing diagnostics 1ms
+   ✓ does not complete ownerless equal-value fields and still permits a next action 1ms
+   × projects current owned values and actual recent results while advancing another intent 1ms
+     → expected { goal: { …(2) }, …(7) } to match object { …(2) }
+(17 matching properties omitted from actual)
+   × does not send desired state as fact when readback is contradicted or unbound: false 1ms
+     → expected [ { state: { …(8) }, …(1) }, …(1) ] to have a length of 1 but got 2
+   × does not send desired state as fact when readback is contradicted or unbound: missing 0ms
+     → expected [ { state: { …(8) }, …(1) }, …(1) ] to have a length of 1 but got 2
+   × does not send desired state as fact when readback is contradicted or unbound: remounted 1ms
+     → expected [ { state: { …(8) }, …(1) }, …(1) ] to have a length of 1 but got 2
+   ✓ does not claim a different object is satisfied merely because its values match 0ms
+   × drops obsolete recent actions on a user value patch instead of treating them as current progress 2ms
+     → expected { goal: { …(2) }, …(7) } to match object { progress: [ { …(3) }, { …(3) } ] }
+(17 matching properties omitted from actual)
+   × projects newly observed controls only from a current successful action: new 1ms
+     → expected [ { state: { …(8) }, …(1) }, …(3) ] to have a length of 2 but got 4
+   ✓ projects newly observed controls only from a current successful action: existing 0ms
+   ✓ projects newly observed controls only from a current successful action: missing-instance 0ms
+   ✓ projects newly observed controls only from a current successful action: failed 0ms
+   ✓ projects newly observed controls only from a current successful action: not-observed 0ms
+   ✓ projects newly observed controls only from a current successful action: no-receipt 0ms
+   ✓ projects newly observed controls only from a current successful action: other-document 0ms
+   ✓ projects newly observed controls only from a current successful action: patched 0ms
+   ✓ does not turn a successful receipt into completed progress when the page rejected input 0ms
+   ✓ discards an in-flight choice after a user patch rather than dispatching an obsolete value 0ms
+   ✓ discards stale none before it can advance a new material candidate cursor 1ms
+   ✓ discards stale error before it can advance a new material candidate cursor 0ms
+   ✓ keeps progress unknown for multiple matching owners while permitting evidence gathering 1ms
+   ✓ computes projection bytes without mutating an existing request summary 0ms
+   × shares current candidate facts across dispatch questions without changing choices or host resolution 0ms
+     → Cannot read properties of undefined (reading 'criteria')
+   ✓ lets JEV refuse a uniquely bound input under a goal constraint in shape A 0ms
+   ✓ lets JEV refuse a uniquely bound input under a goal constraint in shape B 0ms
+   ✓ rechecks constraints on a previously dispatched binding in shape A 0ms
+   × rechecks constraints on a previously dispatched binding in shape B 0ms
+     → expected { kind: 'need_patch', …(3) } to match object { kind: 'actions', …(2) }
+(5 matching properties omitted from actual)
+   ✓ projects replacement constraints after patch and rejects a late old decision 1ms
+   ✓ invalidates only affected object bindings when constraints change without a value change 0ms
+   ✓ does not count a constraint provenance-only patch as semantic recovery 0ms
+   ✓ checks constrained completion against observed owner evidence: yes 0ms
+   ✓ checks constrained completion against observed owner evidence: no 0ms
+   ✓ checks constrained completion against observed owner evidence: low 0ms
+   ✓ clears old scope bindings when a full PLAN replaces constraints 0ms
+   ✓ does not complete constrained readback after stale 0ms
+   ✓ does not complete constrained readback after timeout 0ms
+   ✓ preserves ambiguous field candidates for JEV and does not replace button names with row context 1ms
+   ✓ includes current sibling state in constrained completion evidence 0ms
+   ✓ a single remaining ambiguous field still requires JEV in shape A 0ms
+   ✓ a single remaining ambiguous field still requires JEV in shape B 0ms
+   ✓ uses live actions to obtain page evidence and completes after readback (gap goals [ 'g-first' ]) 0ms
+   ✓ uses live actions to obtain page evidence and completes after readback (gap goals []) 0ms
+   ✓ continues an independent ready goal while a page-evidence goal is unavailable (empty) 0ms
+   ✓ continues an independent ready goal while a page-evidence goal is unavailable (refused-A) 1ms
+   ✓ continues an independent ready goal while a page-evidence goal is unavailable (refused-B) 0ms
+   ✓ continues an independent ready goal while a page-evidence goal is unavailable (missing-owner) 0ms
+   ✓ supports configured thinking across initial repair and patch without accepting a non-tool reply (false) 0ms
+   ✓ supports configured thinking across initial repair and patch without accepting a non-tool reply (true) 0ms
+   ✓ keeps prepared goal values but does not describe an opening click as applying them 0ms
+   ✓ separates candidate applicability from ranking and completion at the provider boundary 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > completes a stateful click only after its expected effect is visible in a fresh observation
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "actions": [
+-     {
+-       "action": {
+-         "expectedEffect": {
+-           "equals": true,
+-           "key": "checked",
+-           "kind": "state",
+-         },
+-         "type": "click",
+-       },
+-     },
+-   ],
+-   "kind": "actions",
++   "kind": "fallback",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:339:24
+    337| 
+    338|     const dispatched = await controller.next(page(1, [{ tagName: 'butt…
+    339|     expect(dispatched).toMatchObject({ kind: 'actions', actions: [{ ac…
+       |                        ^
+    340|     controller.noteActionResult({ status: 'succeeded', effect: 'satisf…
+    341|     await expect(controller.next(page(2, [{ tagName: 'button', role: '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > asks action and applicability together without a goal-state precondition
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "decisionOrigin": "jev",
+-   "kind": "actions",
++   "kind": "fallback",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:360:5
+    358|     const controller = new JevFillController({ model: p.model, evaluat…
+    359| 
+    360|     await expect(controller.next(page(1, [
+       |     ^
+    361|         { tagName: 'button', accessibleName: '新建费用', availableActions:…
+    362|         { tagName: 'button', accessibleName: '查看费用', availableActions:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > keeps duplicate exact owned options distinct and out of the mechanical fast path
+TypeError: Cannot read properties of undefined (reading 'criteria')
+ ❯ tests/jev-fill-controller.test.ts:560:56
+    558| 
+    559|     expect(decision).not.toMatchObject({ kind: 'actions', decisionOrig…
+    560|     expect(Object.keys(request!.questions.next_action!.criteria!)).toH…
+       |                                                        ^
+    561|     expect(request!.questions).toHaveProperty('candidate_feasible');
+    562| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > does not use the intent fast path for dispatch shape B
+AssertionError: expected "spy" to be called once, but got 2 times
+ ❯ tests/jev-fill-controller.test.ts:702:22
+    700|         { tagName: 'a', accessibleName: 'Unrelated navigation', availa…
+    701|     ]))).resolves.toMatchObject({ kind: 'actions', decisionOrigin: 'je…
+    702|     expect(evaluate).toHaveBeenCalledOnce();
+       |                      ^
+    703| });
+    704| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > keeps feasibility when distinct intents target the same sent control
+AssertionError: expected [ 'feasible_c0', 'feasible_c1' ] to deeply equal [ 'next_action', 'candidate_feasible' ]
+
+- Expected
++ Received
+
+  [
+-   "next_action",
+-   "candidate_feasible",
++   "feasible_c0",
++   "feasible_c1",
+  ]
+
+ ❯ tests/jev-fill-controller.test.ts:735:45
+    733|     await controller.next(page(1, [{ accessibleName: 'Name', value: ''…
+    734| 
+    735|     expect(Object.keys(request!.questions)).toEqual(['next_action', 'c…
+       |                                             ^
+    736| });
+    737| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > keeps A and B on identical dispatch evidence while changing only the question shape
+AssertionError: expected [ 'feasible_c0', 'feasible_c1', …(2) ] to deeply equal [ 'next_action', 'candidate_feasible' ]
+
+- Expected
++ Received
+
+  [
+-   "next_action",
+-   "candidate_feasible",
++   "feasible_c0",
++   "feasible_c1",
++   "feasible_c2",
++   "feasible_c3",
+  ]
+
+ ❯ tests/jev-fill-controller.test.ts:786:45
+    784|     const requestA = requests.get('A')!;
+    785|     const requestB = requests.get('B')!;
+    786|     expect(Object.keys(requestA.questions)).toEqual(['next_action', 'c…
+       |                                             ^
+    787|     expect(Object.keys(requestB.questions)).toEqual(['operation_capabi…
+    788|     const normalizeState = (request: JevRequest) => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > B fan-out questions are independent and only the selected operation target is consumed
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "actions": [
+-     {
+-       "action": {
+-         "target": {
+-           "elementId": "e0",
+-         },
+-         "type": "input",
+-         "value": "Alice",
+-       },
+-     },
+-   ],
+-   "kind": "actions",
++   "kind": "fallback",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:839:5
+    837|     const controller = new JevFillController({ state, model: p.model, …
+    838| 
+    839|     await expect(controller.next(page(1, [
+       |     ^
+    840|         { accessibleName: 'Name', value: '' },
+    841|         { tagName: 'button', accessibleName: 'Save', availableActions:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > B dispatches the selected click target for a readonly dropdown opener
+ FAIL  tests/jev-fill-controller.test.ts > B dispatches the selected click target for a owned menu item
+AssertionError: expected [ 'operation_capability' ] to deeply equal [ 'operation_capability', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "operation_capability",
+-   "target_click",
+  ]
+
+ ❯ tests/jev-fill-controller.test.ts:877:63
+    875|         kind: 'actions', actions: [{ action: { type: 'click', target: …
+    876|     });
+    877|     expect(Object.keys(evaluate.mock.calls[0]![0].questions)).toEqual(…
+       |                                                               ^
+    878| });
+    879| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > B rejects a close target probability and records shape, questions, input tokens and latency
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'fallback', …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "fallback",
+-   "reasonCode": "LOW_CONFIDENCE",
++   "reasonCode": "PROVIDER_UNAVAILABLE",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:908:5
+    906|     });
+    907| 
+    908|     await expect(controller.next(page(1, [{ accessibleName: 'Name', va…
+       |     ^
+    909|         kind: 'fallback', reasonCode: 'LOW_CONFIDENCE',
+    910|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > adopts the selected complete action when choices are close but applicability is independently strong
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "actions": [
+-     {
+-       "action": {
+-         "target": {
+-           "elementId": "e0",
+-         },
+-       },
+-     },
+-   ],
+-   "kind": "actions",
++   "kind": "fallback",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:928:5
+    926|     const controller = new JevFillController({ model: p.model, evaluat…
+    927| 
+    928|     await expect(controller.next(page(1, [
+       |     ^
+    929|         { tagName: 'button', accessibleName: '新建费用', availableActions:…
+    930|         { tagName: 'button', accessibleName: '查看费用', availableActions:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > does not dispatch when applicability denied
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'need_patch' }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "need_patch",
++   "kind": "fallback",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:953:5
+    951|     const controller = new JevFillController({ model: p.model, evaluat…
+    952| 
+    953|     await expect(controller.next(page(1, [
+       |     ^
+    954|         { tagName: 'button', accessibleName: '新建费用', availableActions:…
+    955|         { tagName: 'button', accessibleName: '查看费用', availableActions:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > does not use applicability for a different candidate to authorize the selected action
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'fallback', …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "fallback",
+-   "reasonCode": "LOW_CONFIDENCE",
++   "reasonCode": "PROVIDER_MALFORMED_RESPONSE",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:969:5
+    967|     const controller = new JevFillController({ model: p.model, evaluat…
+    968| 
+    969|     await expect(controller.next(page(1, [
+       |     ^
+    970|         { tagName: 'button', accessibleName: '新建费用', availableActions:…
+    971|         { tagName: 'button', accessibleName: '查看费用', availableActions:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > classifies low dispatch confidence without handing execution to ReAct
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'fallback', stop: { …(2) } }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kind": "fallback",
+    "stop": {
+-     "kind": "need_observation",
+-     "reason": "LOW_CONFIDENCE",
++     "kind": "protocol_error",
++     "reason": "PROVIDER_MALFORMED_RESPONSE",
+    },
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:985:5
+    983|     const controller = new JevFillController({ model: p.model, evaluat…
+    984| 
+    985|     await expect(controller.next(page(1, [
+       |     ^
+    986|         { tagName: 'button', accessibleName: '新建费用', availableActions:…
+    987|         { tagName: 'button', accessibleName: '查看费用', availableActions:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > asks JEV to choose among multiple relevant hierarchical branches only
+TypeError: Cannot read properties of undefined (reading 'criteria')
+ ❯ tests/jev-fill-controller.test.ts:1645:94
+    1643|         actions: [{ action: { type: 'click', target: { elementId: 'e2'…
+    1644|     });
+    1645|     const labels = Object.values(candidateCriteria(request!, request!.…
+       |                                                                                              ^
+    1646|     expect(labels).toEqual(['Alpha', 'Alpha Beta']);
+    1647| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > keeps background bound fields out when an inner bound surface is active
+TypeError: Cannot read properties of undefined (reading 'criteria')
+ ❯ tests/jev-fill-controller.test.ts:2132:112
+    2130|         actions: [{ action: { type: 'click', target: { elementId: 'loc…
+    2131|     });
+    2132|     const criteria = Object.values(candidateCriteria(dispatchRequest!,…
+       |                                                                                                                ^
+    2133|     expect(criteria.some(raw => JSON.parse(raw).label === 'Department'…
+    2134| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > keeps the action request compact without dropping live candidates
+AssertionError: expected [ 'feasible_c0', 'feasible_c1' ] to deeply equal [ 'next_action', 'candidate_feasible' ]
+
+- Expected
++ Received
+
+  [
+-   "next_action",
+-   "candidate_feasible",
++   "feasible_c0",
++   "feasible_c1",
+  ]
+
+ ❯ tests/jev-fill-controller.test.ts:2613:49
+    2611|     ]));
+    2612|     expect(requests).toHaveLength(1);
+    2613|     expect(Object.keys(requests[0]!.questions)).toEqual(['next_action'…
+       |                                                 ^
+    2614|     expect((requests[0]!.state as any).coverage.totalCount).toBe(22);
+    2615|     expect(Object.keys(requests[0]!.questions.next_action!.criteria!).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > keeps internal DOM identities and readback fingerprints out of JEV action input
+AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string
+ ❯ tests/jev-fill-controller.test.ts:2640:24
+    2638| 
+    2639|     const action = JSON.stringify(requests.find(request => Boolean(req…
+    2640|     expect(action).not.toContain('internal-dom-identity');
+       |                        ^
+    2641|     expect(action).not.toContain('internal-readback-fingerprint');
+    2642| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > pages more than 255 live candidates without truncating the action space or exceeding a JEV question limit
+AssertionError: expected [ { state: { …(8) }, …(1) }, …(3) ] to have a length of 2 but got 4
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ tests/jev-fill-controller.test.ts:3181:22
+    3179| 
+    3180|     expect(decision).toMatchObject({ kind: 'actions', actions: [{ acti…
+    3181|     expect(requests).toHaveLength(2);
+       |                      ^
+    3182|     expect(requests.every(request => Object.values(request.questions).…
+    3183|     expect(JSON.stringify(requests[0]!.state)).toContain('omittedCount…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > expands from a misleading relevance hit into the remaining deduplicated candidates until a tail action is found
+AssertionError: expected { kind: 'fallback', …(3) } to match object { kind: 'actions', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "actions": [
+-     {
+-       "action": {
+-         "target": {
+-           "elementId": "e301",
+-         },
+-       },
+-     },
+-   ],
+-   "kind": "actions",
++   "kind": "fallback",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:3258:22
+    3256|     ]));
+    3257| 
+    3258|     expect(decision).toMatchObject({ kind: 'actions', actions: [{ acti…
+       |                      ^
+    3259|     expect(requests.length).toBeGreaterThan(2);
+    3260|     expect(Object.values(requests[0]!.questions.next_action!.criteria!…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > projects current owned values and actual recent results while advancing another intent
+AssertionError: expected { goal: { …(2) }, …(7) } to match object { …(2) }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "progress": [
+      {
+-       "currentValue": "Alice",
++       "currentValue": "",
+        "intentId": "name",
+-       "status": "satisfied",
++       "status": "unsatisfied",
+      },
+      {
+        "currentValue": "",
+        "intentId": "dept",
+        "status": "unsatisfied",
+      },
+    ],
+-   "recentAction": {
+-     "actionType": "input",
+-     "effect": "satisfied",
+-     "expectedValue": "Alice",
+-     "resultStatus": "succeeded",
+-     "target": "Name",
+-   },
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:4718:32
+    4716|     await expect(controller.next(profilePage(2, 'Alice', ''))).resolve…
+    4717|         actions: [{ action: { type: 'input', value: 'Finance' } }] });
+    4718|     expect(requests[1]!.state).toMatchObject({
+       |                                ^
+    4719|         progress: [{ intentId: 'name', status: 'satisfied', currentVal…
+    4720|             { intentId: 'dept', status: 'unsatisfied', currentValue: '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > does not send desired state as fact when readback is contradicted or unbound: false
+ FAIL  tests/jev-fill-controller.test.ts > does not send desired state as fact when readback is contradicted or unbound: missing
+ FAIL  tests/jev-fill-controller.test.ts > does not send desired state as fact when readback is contradicted or unbound: remounted
+AssertionError: expected [ { state: { …(8) }, …(1) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/jev-fill-controller.test.ts:4741:22
+    4739|     const decision = await controller.next(current);
+    4740|     expect(decision.kind).toBe('need_patch');
+    4741|     expect(requests).toHaveLength(1);
+       |                      ^
+    4742|     expect(state.completed.has('profile')).toBe(false);
+    4743| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > drops obsolete recent actions on a user value patch instead of treating them as current progress
+AssertionError: expected { goal: { …(2) }, …(7) } to match object { progress: [ { …(3) }, { …(3) } ] }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "progress": [
+      {
+-       "currentValue": "Alice",
++       "currentValue": "",
+        "intentId": "name",
+        "status": "unsatisfied",
+      },
+      {
+        "currentValue": "",
+
+ ❯ tests/jev-fill-controller.test.ts:4770:32
+    4768|     expect(state.completed.has('profile')).toBe(false);
+    4769|     expect(requests[1]!.state).not.toHaveProperty('recentAction');
+    4770|     expect(requests[1]!.state).toMatchObject({ progress: [
+       |                                ^
+    4771|         { intentId: 'name', status: 'unsatisfied', currentValue: 'Alic…
+    4772|         { intentId: 'dept', status: 'unsatisfied', currentValue: '' },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > projects newly observed controls only from a current successful action: new
+AssertionError: expected [ { state: { …(8) }, …(1) }, …(3) ] to have a length of 2 but got 4
+
+- Expected
++ Received
+
+- 2
++ 4
+
+ ❯ tests/jev-fill-controller.test.ts:4793:30
+    4791|         await controller.next(after);
+    4792|         if (variant === 'new') {
+    4793|             expect(requests).toHaveLength(2);
+       |                              ^
+    4794|             expect(requests[1]!.state).toMatchObject({ recentAction: {…
+    4795|             expect(JSON.stringify(requests[1]!.state)).not.toContain('…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > shares current candidate facts across dispatch questions without changing choices or host resolution
+TypeError: Cannot read properties of undefined (reading 'criteria')
+ ❯ tests/jev-fill-controller.test.ts:4890:41
+    4888|     expect(decision).toMatchObject({ kind: 'actions', actions: [{ acti…
+    4889|     expect(wire!.state).toMatchObject({ candidates: { c0: { id: 'e0', …
+    4890|     expect(wire!.questions.next_action!.criteria!.c0).toBe('Perform th…
+       |                                         ^
+    4891|     expect(wire!.questions.candidate_feasible!.criteria!.c0).toBe(wire…
+    4892|     expect(wire!.questions.candidate_feasible!.criteria).toHavePropert…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/28]⎯
+
+ FAIL  tests/jev-fill-controller.test.ts > rechecks constraints on a previously dispatched binding in shape B
+AssertionError: expected { kind: 'need_patch', …(3) } to match object { kind: 'actions', …(2) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "actions": [
+-     {
+-       "action": {
+-         "value": "Nora",
+-       },
+-     },
+-   ],
+-   "decisionOrigin": "jev",
+-   "kind": "actions",
++   "kind": "need_patch",
+  }
+
+ ❯ tests/jev-fill-controller.test.ts:4936:10
+    4934|     });
+    4935|     expect(await controller.next(page(1, [{ accessibleName: 'Name', va…
+    4936|         .toMatchObject({ kind: 'actions', decisionOrigin: 'jev', actio…
+       |          ^
+    4937|     controller.noteActionResult({ status: 'uncertain', effect: 'not-ob…
+    4938|     const second = await controller.next(page(2, [{ accessibleName: 'N…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/28]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  28 failed | 238 passed (266)
+   Start at  18:28:55
+   Duration  1.37s (transform 219ms, setup 0ms, collect 439ms, tests 662ms, environment 0ms, prepare 44ms)
+

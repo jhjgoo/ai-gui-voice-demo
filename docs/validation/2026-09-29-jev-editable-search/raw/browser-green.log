@@ -1,0 +1,62 @@
+[WebServer] (node:2221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2247) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2249) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2281) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2282) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:2286) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) (804ms)
+(node:2309) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) (591ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "supplier-shanghai-example"
+    Received: null
+
+      699 |     expect(selected.status).toBe('succeeded')
+      700 |     controller.noteActionResult(selected)
+    > 701 |     expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier)).toBe('supplier-shanghai-example')
+          |                                                                                               ^
+      702 |     expect(await controller.next(await observe())).toMatchObject({ kind: 'complete' })
+      703 |   })
+      704 | }
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:701:95
+
+    Error Context: test-results/jev-observation-editable-s-14dcc--after-query-readback-base--chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "supplier-shanghai-example"
+    Received: null
+
+      699 |     expect(selected.status).toBe('succeeded')
+      700 |     controller.noteActionResult(selected)
+    > 701 |     expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier)).toBe('supplier-shanghai-example')
+          |                                                                                               ^
+      702 |     expect(await controller.next(await observe())).toMatchObject({ kind: 'complete' })
+      703 |   })
+      704 | }
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:701:95
+
+    Error Context: test-results/jev-observation-editable-s-22c56-y-readback-delayed-results--chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) 

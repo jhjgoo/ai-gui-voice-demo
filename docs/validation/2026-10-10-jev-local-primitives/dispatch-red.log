@@ -1,0 +1,83 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (13 tests | 2 failed) 14ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   × runs independent Noul result propositions only after verification is selected 5ms
+     → expected { kind: 'tool', tool: 'verify_result' } to match object { kind: 'verification', …(1) }
+(1 matching property omitted from actual)
+   × does not execute the highest scored candidate and preserves current target mapping 1ms
+     → expected { kind: 'tool', …(1) } to match object { kind: 'comparison', …(1) }
+(1 matching property omitted from actual)
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ does not continue into parameters on a low-confidence route 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+   ✓ preserves portal option ownership when identical labels belong to different controls 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > runs independent Noul result propositions only after verification is selected
+AssertionError: expected { kind: 'tool', tool: 'verify_result' } to match object { kind: 'verification', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "verification",
+-   "result": {
+-     "status": "satisfied",
+-   },
++   "kind": "tool",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:63:164
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not execute the highest scored candidate and preserves current target mapping
+AssertionError: expected { kind: 'tool', …(1) } to match object { kind: 'comparison', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "comparison",
+-   "scores": [
+-     {
+-       "score": 3,
+-       "target": {
+-         "documentId": "d",
+-         "elementId": "second",
+-         "observationId": "o",
+-         "pageRevision": 1,
+-       },
+-     },
+-   ],
++   "kind": "tool",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:74:20
+     72|       probabilities: { 0: 0, 1: 0, 2: 0, 3: 1 }, legend: Object.fromEn…
+     73|   const decision = await decideLocalTool({ ...input, evaluate, evaluat…
+     74|   expect(decision).toMatchObject({ kind: 'comparison', scores: [{ scor…
+       |                    ^
+     75|   expect(evaluate).toHaveBeenCalledTimes(1)
+     76|   expect(evaluateScore).toHaveBeenCalledTimes(1)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 11 passed (13)
+   Start at  18:26:20
+   Duration  567ms (transform 59ms, setup 0ms, collect 348ms, tests 14ms, environment 0ms, prepare 35ms)
+

@@ -1,0 +1,23 @@
+schema: spec-driven
+
+context: |
+  用简体中文编写内容，保留OpenSpec解析所需的英文标题和SHALL/MUST、WHEN/THEN关键字。
+  这是迁移候选配置；正式应用时与仓库有效规则合并。
+  项目是TypeScript页面协作Agent。AgentCore负责推理/决策；SDK只观察、执行、读回。
+  JEV PLAN和Dispatch专用；Gate独立；普通Agent保留ReAct，scripted不进入JEV规划。
+  测试入口为testing/TCO.md与现有需求测试资产，证据在docs/validation/。
+  保留M、JEV-S、JEV-R、TCON编号。历史Superpowers文档是迁移来源，不是第二套活动任务。
+  已迁范围以本change的design.md/tasks.md承载Superpowers设计与计划产物。
+  不将研究、mock通过、模型置信度或SDK成功当作真实业务完成证据。
+
+rules:
+  proposal:
+    - 写明用户受阻、直接证据、预期业务收益、非目标、历史来源与原工作包编号。
+  specs:
+    - 每个Requirement有可观察Scenario，风险相关时覆盖失败和邻近正常情景。
+    - 将行为契约与实现细节分开，收益假设不能写成已验证事实。
+  design:
+    - 写明现有共同作用点、备选理由、依赖、回退与未验证事项，优先复用现有实现。
+  tasks:
+    - 每项关联Requirement/Scenario和既有TCON，声明依赖与完成验证；不盲目继承旧checkbox。
+    - 对应切片带自身测试与文档，记录实际证据；产品实现、模型效果与业务验收分开。

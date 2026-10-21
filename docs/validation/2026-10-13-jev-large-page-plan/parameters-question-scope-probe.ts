@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import {readFileSync,writeFileSync,appendFileSync,existsSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+const dir='docs/validation/2026-10-13-jev-large-page-plan'
+const output=`${dir}/parameters-question-scope-probe.jsonl`
+assert(!existsSync(output),'Do not overwrite original failures')
+const instructions='Select one listed next page interaction supported by the current evidence for this task. Judge whether that interaction is executable on the identified target and consistent with the active constraints now. This is a next-interaction decision, not a judgment that the task is complete or that all later outcomes have already been established. A supported interaction may reveal further controls; it need not finish the task. Keep every active restriction, including preservation of another object. If the evidence shows an existing violation, do not ignore it to advance other work: choose only an interaction supported to address that violation, or decline. Do not treat a currently satisfied preservation condition as a request to prove all future states before any interaction can be chosen. Respect object ownership: the literal value and target must belong together; missing ownership or required value evidence is not permission to guess. The input primitive already focuses the editable target, sets the literal and dispatches input/change/blur; it does not require a preceding click or focus on that same editable target. Choose click or focus when that interaction itself is needed, not as an invented prerequisite for input. The actual resulting state and task completion are judged separately after execution. Decline when no listed interaction is supported.'
+const sources=['parameters-positive-negative-neighbors.json','parameters-external-readback-inputs.json']
+const neighbors=JSON.parse(readFileSync(`${dir}/${sources[0]}`,'utf8'))
+const external=JSON.parse(readFileSync(`${dir}/${sources[1]}`,'utf8'))
+const canonical=(x:any):any=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonical(x[k])])):x
+const sha=(x:unknown)=>createHash('sha256').update(typeof x==='string'?x:JSON.stringify(canonical(x))).digest('hex')
+const proposed=[...neighbors.rows.map((r:any)=>({source:`runtime-http-line-${r.sourceLine}`,request:r.request})),...external.inputs.filter((x:any)=>x.id.endsWith('-external')).map((x:any)=>({source:x.id,request:x.request}))]
+const byRequest=new Map<string,any>()
+for(const item of proposed){const hash=sha(item.request);if(byRequest.has(hash))byRequest.get(hash).sources.push(item.source);else byRequest.set(hash,{id:`input-${byRequest.size+1}`,sources:[item.source],original:item.request})}
+const inputs=[...byRequest.values()].map(x=>{const candidate=structuredClone(x.original);candidate.questions.arguments.instructions=instructions;const reversed=structuredClone(candidate);reversed.questions.arguments.instructions=x.original.questions.arguments.instructions;assert.deepEqual(reversed,x.original);assert.equal(x.original.model,'jev-1.13.0');return {...x,candidate,originalSha256:sha(x.original),candidateSha256:sha(candidate)}})
+assert.equal(inputs.length,11)
+const jobs:any[]=[]
+for(let repeat=1;repeat<=3;repeat++)for(const [i,input] of inputs.entries())for(const variant of (repeat+i)%2===0?['candidate','original']:['original','candidate'])jobs.push({ordinal:jobs.length+1,id:input.id,sources:input.sources,repeat,variant,request:input[variant],requestSha256:sha(input[variant])})
+assert.equal(jobs.length,66)
+writeFileSync(`${dir}/parameters-question-scope-inputs.json`,JSON.stringify({at:new Date().toISOString(),scope:'One frozen instructions-only candidate, 11 distinct requests x original/candidate x three repeats, max concurrency 3, no product edits',candidateInstructions:instructions,candidateInstructionsSha256:sha(instructions),sourceHashes:Object.fromEntries(sources.map(f=>[f,sha(readFileSync(`${dir}/${f}`,'utf8'))])),inputs,schedule:jobs.map(({request,...j})=>j)},null,2))
+let next=0,started=0
+async function worker(worker:number){while(next<jobs.length){const job=jobs[next++]!;assert(++started<=66);const t=Date.now();const row:any={...job,worker,startedAt:new Date().toISOString()};try{const response=await fetch(`${process.env.JEV_BASE_URL||'https://api.typesafe.ai'}/v1/systemone`,{method:'POST',headers:{Authorization:`Bearer ${process.env.TYPESAFE_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify(job.request),signal:AbortSignal.timeout(60000)});row.status=response.status;row.response=await response.json()}catch(e){row.error={name:(e as Error).name,message:(e as Error).message}}row.durationMs=Date.now()-t;appendFileSync(output,JSON.stringify(row)+'\n');console.log(JSON.stringify({ordinal:row.ordinal,id:row.id,repeat:row.repeat,variant:row.variant,status:row.status,answer:row.response?.answers?.arguments,error:row.error,durationMs:row.durationMs}))}}
+await Promise.all([worker(0),worker(1),worker(2)])
+assert.equal(started,66)

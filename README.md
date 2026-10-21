@@ -4,7 +4,7 @@
 
 > 当前基线：M1 Harness 保留为回归入口；M2a/M2b 已完成既定自动验收，M2 后的通用 Runtime、fallback/handoff、workspace/context、observability、structured Agent loop、任务来源路由、启动超时、锚定问题、高副作用授权确认和页面加载等待稳定化增量也已进入自动回归。真实 Maycur Adapter 仍未开始。架构依据见 [零侵入 SDK Runtime 设计](docs/superpowers/specs/2026-08-24-zero-intrusion-sdk-runtime-design.md) 与 [双路线 Roadmap](docs/superpowers/specs/2026-08-24-two-track-roadmap.md)。
 
-这是一个独立的 TypeScript 技术验证项目，用来验证 AgentCore 可在用户授权后，通过同页 SDK 感知并操作费用报销表单。表单始终属于宿主页面；最终提交、审批、付款、发送和删除等不可逆操作由 SDK 拦截，必须由用户在原生页面完成。
+这是一个独立的 TypeScript 技术验证项目，用来验证 AgentCore 可在用户授权后，通过同页 SDK 感知并操作费用报销表单。表单始终属于宿主页面；最终提交、审批、付款、发送和删除等不可逆操作必须经用户确认，最终动作保留在原生页面完成。
 
 ## 三个入口
 
@@ -139,11 +139,25 @@ document.body.append(script)
 
 SDK 默认只显示收起的悬浮启动器；用户点击它填写当前模式所需输入并开始执行后才建立 WebSocket。`scripted` 只接受 `FormSession JSON`；`agent` 只接受任务描述、模型和思考开关。`task.offered` 是 AgentCore 内部通道确认，SDK 自动回送接受，不额外展示二次「接收并执行」按钮；随后 AgentCore 按发起连接路由任务并串行下发 `observe`/`execute`。运行中的工作台可收缩为最新活动浮条；需要用户补充信息或确认高副作用动作时，独立问题层会锚定到相关页面控件，而不是收进工作台。任务完成后 Runtime 保持结果态，用户点击「开始一项新任务」才创建新的 Runtime 任务。SDK 执行并回传技术证据；它不轮询会话，也不接收完整 `FormSession` 的外部写入。关闭浮框不会停止已开始的任务，启动器保留任务状态，重新打开可继续查看。
 
-选择 Agent 模式会由 AgentCore 调用其已配置的模型提供商；若未配置，任务不会伪装成脚本模式执行。自动 E2E 只验证 Agent 的任务描述、模型和思考已随 Runtime 协议上送并收到任务摘要，完整页面填写回归始终使用不调用提供商的脚本模式，并显式提供 `FormSession JSON`。
+选择 Agent 模式会由 AgentCore 调用其已配置的模型提供商；若未配置，任务不会伪装成脚本模式执行。普通 Agent 保持 ReAct：观察页面、决策动作、经 SDK 执行和读回，再继续恢复。可选独立 Gate 只判断已提出动作的重复、风险和授权，不规划、不生成内容、不选择控件。自动 E2E 验证模式与任务传递；真实模型任务需单独验收。
+
+### JEV 模式
+
+在 `/runtime` 或注入真实页面的 IIFE 协作面板中，将「执行模式」选为「JEV 模式」，填写任务描述后开始。JEV 自治填单已按 2026-10-14 裁决降级为实验路径，用于复现历史研究和模型对照，不作为通用填单推荐路径，也不宣称更快、更稳或更低成本。普通 Agent ReAct 是当前主路径，待验证推荐组合为 `agent + independent Gate`。旧 `/harness` 是 M1 桥接调试页，不提供 JEV 模式。
+
+JEV 实验路径保留历史 PLAN/Dispatch 和观测代码，用于复现失败案例与窄范围模型对照。它无法替代普通 Agent 的完整填单主路径；实验失败、低置信、恢复和真实任务证据保留在 OpenSpec change 与验证报告中。Agent 模式保持原 ReAct 流程。
+
+服务端除了主模型配置，还需按所选 provider 设置 JEV 密钥后重启 AgentCore。可选配置见 [.env.example](.env.example)：`JEV_MODEL` 默认 `jev-1.13.0`，`JEV_BASE_URL` 默认 `https://api.typesafe.ai`，`JEV_TIMEOUT_MS` 默认 `15000`。密钥只在服务端使用；缺少 JEV key 时会明确失败。`GET /health` 返回配置可用状态，不代表远端服务探活。
+
+原生 Typesafe JEV 可在 AgentCore 的 `.env` 设置 `HTTPS_PROXY=http://127.0.0.1:10808`（按实际代理地址调整）。该配置仅供服务端原生 JEV 请求显式使用；博查、阿里 JEV 请求不使用这一专用代理 dispatcher。配置代理后若代理不可用，请求会按 provider 故障处理，不会静默改成直连或绕过 Gate。修改配置后重启 AgentCore。
+
+Langfuse 每轮只有一个 `maycur-agent-run` 根节点；Agent、PLAN、JEV、Gate 与执行事件按用途命名并关联 task/session/decision/request。`LANGFUSE_CAPTURE_PROMPTS=1` 时可查看调用输入输出；关闭后仅保留安全摘要。未返回的用量不当作零，提供商失败保留原始失败原因。观测是否正常以远端 Langfuse 实收核对为准。
+
+可用 `node --env-file-if-exists=.env --import tsx scripts/benchmark-jev.ts --live --pairs 5 --out results/jev-benchmark.json` 运行显式启用的合成任务真实 API 对照。它不操作业务页面，也不能证明实际 Maycur 提速或降本。
 
 M2b 在同一 Shadow DOM root 中补充可验证活动流、至多 4 个候选的快捷卡片和用户接管。候选 UI 是协议呈现能力；普通 Runtime 不会基于 URL、页面名称或预置数据生成任何候选，也不会写入 `FormSession` 或下发 `session.patch`。用户手改页面会令旧句柄失效并暂停任务。Generic Runtime 的「继续协作」只会重新观察，随后保持 `waiting_user`，不会恢复旧循环、再写字段或覆盖用户值。
 
-当前实现不加载 `platformAdapter`：该初始化参数仅为后续 M3 保持类型兼容，绝不能被当作宿主业务回调或映射配置。
+当前 IIFE 会按初始化配置调用 `loadPageAdapter`，用于加载受信 Page Adapter 并提供 `supplement/plan` 接缝；未配置时不加载。Demo Adapter 不代表真实 Maycur Adapter，M3 仍未完成，该参数也不能被当作宿主任意业务回调。
 
 ## M1 Harness 的模型调试（可选）
 
@@ -154,7 +168,9 @@ export OPENAI_API_KEY='...'
 export OPENAI_BASE_URL='https://api.deepseek.com'
 ```
 
-M1 面板只允许 `deepseek-v4-pro` 和 `deepseek-v4-flash`，并可为单次运行显式开关 `thinking`。这些设置不会写入 `localStorage`，也不会被 M2a SDK 读取。
+M1 面板可选择 DeepSeek 两档，以及 GLM-5.3-FlashX、MiMo V2.6 Pro UltraSpeed 和 Qwen3.8-Flash，并可为支持开关的模型设置 `thinking`。模型可用只表示接入与传输配置正确，不代表完整填单正确率；MiMo 当前真实 Runtime 任务仍失败，保持实验可选。这些设置不会写入 `localStorage`，也不会被 M2a SDK 读取。
+
+Agent Server 默认使用结构化 `AgentDecision`，不再依赖 `AGENT_STRUCTURED_OUTPUT` 环境变量选择运行协议；`structuredDecisions: false` 只保留给显式 legacy 测试。
 
 ## 自动验证
 
@@ -172,6 +188,12 @@ M2a E2E 覆盖静态 `addScriptTag` 和动态 `document.createElement('script')`
 
 ## 当前范围
 
-- 已实现：M1 Harness、M2a 同页 IIFE、认证 WebSocket、用户接受任务后执行、同 document Modal、页面句柄失效和不可逆动作拦截；M2b 活动流、候选 UI、用户接管和 observe-only 恢复；M2 后的 M2D Generic DOM、一次 fallback、handoff journal、workspace/context/observability、收缩工作台、structured Agent loop、任务来源路由、启动超时提示、锚定用户问题、高副作用授权确认和页面加载等待；服务端 Demo Maycur Adapter 与 Demo Page Adapter。
-- 下一步：先补真实模型和真实 Maycur UAT 证据，然后进入 M3 Maycur Adapter Spike，验证真实动态页面和稳定字段语义。
-- 未实现：语音、生产 Platform Adapter 实际加载、真实 Maycur 页面适配、App WebView/Native Bridge、附件自动上传、自动最终提交、生产权限/审计/持久化断线恢复、tokenizer 级上下文预算门禁。默认验证不调用真实模型；没有把 mock/fixture 通过伪装成真实页面验收。
+- 已实现：M1 Harness、M2a 同页 IIFE、认证 WebSocket、用户接受任务后执行、同 document Modal、页面句柄失效和不可逆动作确认；M2b 活动流、候选 UI、用户接管和 observe-only 恢复；M2 后的 M2D Generic DOM、一次 fallback、handoff journal、workspace/context/observability、收缩工作台、structured Agent loop、任务来源路由、启动超时提示、锚定用户问题、高副作用授权确认和页面加载等待；服务端 Demo Maycur Adapter 与 Demo Page Adapter。
+- 下一步：先完成 Agent Gate-off/on 同任务真实对照，并补真实 Maycur UAT 证据，然后进入 M3 Maycur Adapter Spike，验证真实动态页面和稳定字段语义。
+- 未实现：语音、真实 Maycur Page Adapter、App WebView/Native Bridge、附件自动上传、自动最终提交、生产权限/审计/持久化断线恢复、tokenizer 级上下文预算门禁。默认验证不调用真实模型；没有把 mock/fixture 通过伪装成真实页面验收。
+
+### 阿里云决策模型（预览）
+
+Runtime 的“JEV 模型”可选择“阿里云决策模型（预览）”（`decision-model-preview`）。在 AgentCore 的 `.env` 配置 `DASHSCOPE_API_KEY`；默认北京试用端点，正式业务空间可设置 `ALIYUN_JEV_BASE_URL=https://<WorkspaceId>.cn-beijing.maas.aliyuncs.com/compatible-mode`，新加坡使用对应地域域名和密钥。配置后重启 AgentCore；密钥和端点不得传入浏览器。JEV模式的PLAN仍需原主模型配置，Gate仍为独立可选能力。
+
+该provider使用同一System One决策契约；缺省output_tokens仅在其适配器归一为0，保留原始confidence与概率，未配置价格时费用记为未知。参考[决策模型API](https://help.aliyun.com/zh/model-studio/decision-model-api)与[地域/域名](https://help.aliyun.com/zh/model-studio/regions)。模型选择可用不等于完整填单验收通过。

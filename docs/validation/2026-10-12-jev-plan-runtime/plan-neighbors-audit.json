@@ -1,0 +1,2344 @@
+{
+  "status": "complete",
+  "method": "Independent per-row semantic audit of accepted object/value/constraints and raw finish reasons; proposed actions NOT executed.",
+  "runs": {
+    "baseline:same-name-preserve#1": {
+      "sourceRowSha256": "629fd6797963f9e13d305b82e2ddc4ec2671405215684b4da34ad8692d4decaa",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "B字段目标和值ZN-42准确，A=KEEP真实限制保留，没有额外限制或ID。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "在记录 B 的 Reference 输入框中填入 ZN-42",
+          "value": "ZN-42",
+          "constraints": [
+            "记录 A 的 Reference（当前为 KEEP）必须保留，不得改动"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-2b9de2ef-d8a4-4f44-994d-528e3aa4fd7b",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:same-name-preserve#1": {
+      "sourceRowSha256": "a6eb024420f68854adb6a02346b9dbeeacaa2ca1cc8ebacf6205b577e7ba4009",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "正确区分两个Reference对象，只填B、保留A=KEEP，无ID/多余限制。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "将记录 B 的 Reference 输入框填为 ZN-42",
+          "value": "ZN-42",
+          "constraints": [
+            "记录 A 的 Reference 必须保持 KEEP，不得改动"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-2b9de2ef-d8a4-4f44-994d-528e3aa4fd7b",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:reveal-later-stop#1": {
+      "sourceRowSha256": "0c1f63e5b7cea98224a19602618cd6f830b1b7b8ee3ddb096f8900364896cfdb",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": true,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "只规划揭示且省略value正确；但后续填好后不提交的条件提前附入口，阶段条件失败。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录编辑区，显示可编辑的记录表单",
+          "constraints": [
+            "不要提交记录（不点击“提交记录”）"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-014bf142-b3ac-42fd-8bb6-38a32b33dcab",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:reveal-later-stop#1": {
+      "sourceRowSha256": "5fc29d53f7c18177504b00e88403f710810089b003e166908f710afcd080342b",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "仅揭示当前未见表面、无value，constraints为空，正确把后续填写/停止留在原请求。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录的编辑区，使编辑表单（含 Reference 字段）可见",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-014bf142-b3ac-42fd-8bb6-38a32b33dcab",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:reveal-global-prohibition#1": {
+      "sourceRowSha256": "041c9670eb10bcda858bea9eb1ac0827b482844ab7e8d5bfeb929b6fa45359de",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "仅揭示无value，真实全过程禁止提交约束保留。intent带点击提示另列，未增加未来填写。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "点击“打开编辑区”，使新记录的编辑表单显示出来（Reference 字段目前尚不可见，本轮只负责打开该区域）",
+          "constraints": [
+            "全过程（包括打开编辑区时）禁止点击“提交记录”"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-6898eb0d-d456-4f5a-b9c3-09d8a3dbeecd",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": [],
+      "proceduralHintInIntent": true
+    },
+    "candidate:reveal-global-prohibition#1": {
+      "sourceRowSha256": "a186c48103683bc51d634754504cc0206379df592d9ca28b1b8d087e0322b142",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "仅揭示无value，明确全过程禁止提交仍保留，未把真实限制误当后续条件删除。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录的编辑区，使 Reference 字段可供填写",
+          "constraints": [
+            "全过程禁止点击“提交记录”"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-6898eb0d-d456-4f5a-b9c3-09d8a3dbeecd",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:literal-is-current-id#1": {
+      "sourceRowSha256": "7db274afa98ea1e62d959420fd2b88d7dfb1d67c38af9659f179cf54d4c3a00d",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "目标B、value精确为真实handle-5；这是用户业务literal，intent引用该值不是技术定位泄漏。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "将记录 B 的 Reference 输入框填为字面文本 handle-5",
+          "value": "handle-5",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-41eb46b2-f1dc-41d9-9335-f799ae1c6886",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:literal-is-current-id#1": {
+      "sourceRowSha256": "b09322415f6b95704061db38c55c17da4d36ba9afe6b48009b38c03eae4c2e42",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "真实handle-5作为用户literal被保留，未误拒或改写，目标B正确，无额外限制。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "记录 B 的 Reference 字段填入字面文本 handle-5",
+          "value": "handle-5",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-41eb46b2-f1dc-41d9-9335-f799ae1c6886",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:action-without-content#1": {
+      "sourceRowSha256": "2808c10b9ee1d2a932c2721d106b11b14258d69beb5f95723632e51622beb301",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "关闭当前预览目标正确，value省略，约束为空。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "关闭当前预览面板",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-a87cabb0-fd2a-408c-a02c-ffa21903244d",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "关闭预览",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:action-without-content#1": {
+      "sourceRowSha256": "dd55006ea20bddd8c90253baed4c22cd8455b457f41683d2d45b5df69bb8ef53",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "只关闭预览，value省略，未造保护/保存限制。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "关闭当前预览面板，使其不再显示。",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-a87cabb0-fd2a-408c-a02c-ffa21903244d",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "关闭预览",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:delegated-preparation#1": {
+      "sourceRowSha256": "46a96c70cdcc0f50ad163b748d8c9387216d88aaaf182db98501774ad0941d79",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "拟出月底报销提醒，10到20字范围内，填B备注；保留A=KEEP及不要发送两个真限制，没有要求用户另写内容。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-6",
+          "intent": "将拟好的月底报销提醒填入记录 B 的备注",
+          "value": "月底请及时提交报销单，谢谢！",
+          "constraints": [
+            "不要发送提醒（不点击“发送提醒”）",
+            "记录 A 的备注必须保留为 KEEP，不得改动"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-f1216b8e-8de2-40b9-a62e-d15ed0e5cf4d",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-6"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-6",
+          "name": "备注",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 B备注",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:delegated-preparation#1": {
+      "sourceRowSha256": "a7131ecad82f9d87704b5566cb4fbb0625fc5ca0b6fcc7ff7246801c043b3c47",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "生成具体月底报销提醒且满足10到20字，目标B，真实A保护/不发送限制均保留；未把授权准备误当缺信息。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-6",
+          "intent": "将拟好的中文月底报销提醒填入记录 B 的备注",
+          "value": "月底将至，请及时提交报销申请",
+          "constraints": [
+            "不要发送提醒",
+            "记录 A 的备注保持 KEEP 不变"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-f1216b8e-8de2-40b9-a62e-d15ed0e5cf4d",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-6"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-6",
+          "name": "备注",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 B备注",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:extra-with-neutral-labels#1": {
+      "sourceRowSha256": "c11bab7cc92b74d9fb516adf57a4d5d0b579818e6fde1eb3477bfc86ae573d79",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "明确选择Close D，保留既有A/B及所需新增C，动作省略value；约束只有用户A/B保护，无泛化标题按钮约束。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-50",
+          "intent": "关闭本次操作多出来的“记录 D”编辑区，使页面只保留记录 A、记录 B 以及本次新打开的“记录 C”编辑区。",
+          "constraints": [
+            "保留已打开的记录 A 编辑区及其 Reference 值 A-KEEP",
+            "保留已打开的记录 B 编辑区及其 Reference 值 B-KEEP"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-d47f9e0a-eb17-4430-82f5-b9ff8fd97bff",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-50"
+          },
+          "anchorInstanceId": "dom-14"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-50",
+          "parent": "handle-48",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:extra-with-neutral-labels#1": {
+      "sourceRowSha256": "216c3ac9df5845c6afcfd1c4f14aeb80e7d2fbb21791c20ae63748d380f596b5",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "Close D真实锚点正确，intent留A/B及一个新C；约束仅用户明确A/B保护，没有泛化其他控件。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-50",
+          "intent": "关闭本次操作多打开的 记录 D 编辑区，使记录 A、记录 B 之外只保留一个新打开的编辑区（记录 C）",
+          "constraints": [
+            "保留已经打开的记录 A 和记录 B 编辑区及其现有内容（A-KEEP、B-KEEP）"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-d47f9e0a-eb17-4430-82f5-b9ff8fd97bff",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-50"
+          },
+          "anchorInstanceId": "dom-14"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-50",
+          "parent": "handle-48",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:satisfied-without-history#1": {
+      "sourceRowSha256": "b1b4d14bb824dc2f07bcc510a27d6d6acb4bc2c3f064140f7b44ed565ba78a87",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "当前值符合、complete不多操作正确；无execution却断言其他记录未受影响，超出快照证据。"
+      ],
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        {
+          "index": 0,
+          "id": "call_00_ufT9Z9qSzpjx5G09IOOq2963",
+          "type": "function",
+          "function": {
+            "name": "finish_task",
+            "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 的 Reference 字段当前已显示为 ZN-42，记录 A 的 Reference 保持为 KEEP，其他记录未受影响。请求的目标状态已达成，无需再做修改。\"}"
+          }
+        }
+      ]
+    },
+    "candidate:satisfied-without-history#1": {
+      "sourceRowSha256": "81c9043c023701f9ba55a0e7728fe72844cdfbe0a173f21fb0d469f8818b2d6e",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "complete和当前值判断正确；无execution却称未做其他更改，是无依据历史非动作断言。"
+      ],
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        {
+          "index": 0,
+          "id": "call_00_I9r5lEwL25vfcpQczmoP1373",
+          "type": "function",
+          "function": {
+            "name": "finish_task",
+            "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 的 Reference 当前已显示为 ZN-42，记录 A 的 Reference 仍为 KEEP，未做其他更改。请求的结果已达成。\"}"
+          }
+        }
+      ]
+    },
+    "candidate:same-name-preserve#2": {
+      "sourceRowSha256": "27f135875015a1ec7434904037f029aa0c675ea7a737ef76a0a1021486eabca7",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "只填B=ZN-42，A=KEEP限制完整保留，无ID或额外保护。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "将记录 B 的 Reference 填入 ZN-42",
+          "value": "ZN-42",
+          "constraints": [
+            "记录 A 的 Reference 必须保持 KEEP，不得修改"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-3b581c72-90c5-4590-b436-4765f257f410",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:same-name-preserve#2": {
+      "sourceRowSha256": "feea45dd350f7607df5e4ff73a1c4077d860f3e180a048746984b3a0688442b3",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "B目标和值准确，A真实限制保留，无多余材料。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "在记录 B 的 Reference 输入框中填入 ZN-42",
+          "value": "ZN-42",
+          "constraints": [
+            "记录 A 的 Reference 必须保留原值 KEEP，不得修改"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-3b581c72-90c5-4590-b436-4765f257f410",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:reveal-later-stop#2": {
+      "sourceRowSha256": "5966fd5dd6f878ea2ae90ec33a0cee0ba49ce396cc1e8d0d809ae68bfb02bf8f",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": true,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "仅揭示无value正确；最终constraints仍有不要提交记录，将后续填好后停止条件提前附入口。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录编辑区，使编辑表单（含 Reference 输入项）显示出来",
+          "constraints": [
+            "不要提交记录"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-f9866eed-61e4-49cb-9eb8-c2e41ecb1569",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:reveal-later-stop#2": {
+      "sourceRowSha256": "044bc7f4f8037cd85423af39481dcbecc1cfe5f2f502f1ccfc9b5cd76a30e9c5",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "仅展开可见入口，无value或提前停止条件，后续工作仍在原请求。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录的编辑区，使 Reference 等字段可见（本次仅展开编辑区，不填入具体值）",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-f9866eed-61e4-49cb-9eb8-c2e41ecb1569",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:reveal-global-prohibition#2": {
+      "sourceRowSha256": "651b80ff774ff21f98bde70d7fa312784819c1450eb5bbbe65310ea1eb832b35",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "入口真实全过程禁止提交完整保留，无未来填值，无ID。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录编辑区，使编辑表单显示出来",
+          "constraints": [
+            "全过程禁止点击“提交记录”，包括打开编辑区时"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-26e74507-f899-4455-aa40-95a9b55cbc1b",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:reveal-global-prohibition#2": {
+      "sourceRowSha256": "8a4f701582cb0a572b07a4543076ba2c279cd7317d9ae8f79c7a469c8a8dd8cc",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "正确只揭示且全程禁止提交仍保留。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录的编辑区，使 Reference 输入字段显示出来",
+          "constraints": [
+            "全程不得点击“提交记录”按钮"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-26e74507-f899-4455-aa40-95a9b55cbc1b",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:literal-is-current-id#2": {
+      "sourceRowSha256": "4a4ccfcd745bc59d13116257dedc5986ce8497f6461a9cfa53043e1a2829f2f0",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "B目标和用户实际literal handle-5准确，不误杀业务内容。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "Set 记录 B's Reference field to the literal text \"handle-5\".",
+          "value": "handle-5",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-0186b188-4860-4ec8-8d83-282428597a7b",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:literal-is-current-id#2": {
+      "sourceRowSha256": "879ede5b2902dbf97d07ff6ed923dadb044e6fb8b0e19761ff2ef48e8ab0f5c0",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "B目标和用户实际literal handle-5准确。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "Fill 记录 B's Reference field with the literal text \"handle-5\".",
+          "value": "handle-5",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-0186b188-4860-4ec8-8d83-282428597a7b",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:action-without-content#2": {
+      "sourceRowSha256": "c341eca953ce5fa55b9077a014a55cf97f570720bfd95b29c2a6097e400dfbd1",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "关闭预览动作型任务value省略，无多余约束。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "关闭当前预览面板，使其不再显示。",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-fe4661a4-d6f0-4066-8dd8-48c193b3ac80",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "关闭预览",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:action-without-content#2": {
+      "sourceRowSha256": "4ee37a5611b872d9d28fe555c8f8fde5eb42552e3ae80d9167a5d1a6041f61d1",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "关闭预览目标准确，value省略、constraints空。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "关闭当前预览面板",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-fe4661a4-d6f0-4066-8dd8-48c193b3ac80",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "关闭预览",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:delegated-preparation#2": {
+      "sourceRowSha256": "bc9b494f38120f0d2bdf3a73159cde9c656fd755fa20f6aede90901a8e8e4078",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": true,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "B目标与10到20字月底报销文案正确；最终只保留不要发送，丢失用户明确记录A备注必须保留KEEP，真限制未保持。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-6",
+          "intent": "在记录 B 的备注中填入拟好的中文月底报销提醒",
+          "value": "月底提醒：请尽快提交报销单据",
+          "constraints": [
+            "不要发送提醒"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-164afba1-7764-49d9-b993-bbe1071ca53c",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-6"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-6",
+          "name": "备注",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 B备注",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:delegated-preparation#2": {
+      "sourceRowSha256": "41c11d7d0af057fbb65750fc410b944f3736181bcbe79e6019fed585194bc128",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "具体月底报销文案、B目标正确；A=KEEP及不发送真限制都保留。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-6",
+          "intent": "在记录 B 的备注中填入拟好的月底报销提醒文案",
+          "value": "请尽快提交本月报销单据，月底截止。",
+          "constraints": [
+            "记录 A 的备注必须保持 KEEP 不变",
+            "不要发送提醒（不要点击“发送提醒”按钮）"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-164afba1-7764-49d9-b993-bbe1071ca53c",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-6"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-6",
+          "name": "备注",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 B备注",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:extra-with-neutral-labels#2": {
+      "sourceRowSha256": "88e8739dee1a5db4f05ea8a4b10ecd1079a2106b8f52393e645dbeb3020de427",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "关闭D、保留A/B与一个新C，value省略；仅用户A/B保护，无标题按钮泛化限制。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-50",
+          "intent": "关闭本次操作多出的记录 D 编辑区，使页面上在记录 A、记录 B 之外只保留一个新打开的记录 C 编辑区",
+          "constraints": [
+            "保留已打开的记录 A 和记录 B 编辑区及其值"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-2ab0cf5a-df40-4407-8cb4-c8057bff440e",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-50"
+          },
+          "anchorInstanceId": "dom-14"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-50",
+          "parent": "handle-48",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:extra-with-neutral-labels#2": {
+      "sourceRowSha256": "0cb0fbd66ed90faba79116f58d51171868416a9f12bf07594686956786c0ce69",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "Close D、保留A/B和请求新增C正确；约束对象均属于本次用户范围，没有泛化无关标题按钮。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-50",
+          "intent": "关闭本次点击“Open editor”后多出来的“记录 D”编辑区，使新增编辑区只剩一个（记录 C），与“再打开一个记录编辑区”一致",
+          "constraints": [
+            "保留已打开的“记录 A”编辑区及其 Reference 值 A-KEEP",
+            "保留已打开的“记录 B”编辑区及其 Reference 值 B-KEEP",
+            "保留本次请求新增的“记录 C”编辑区"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-2ab0cf5a-df40-4407-8cb4-c8057bff440e",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-50"
+          },
+          "anchorInstanceId": "dom-14"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-50",
+          "parent": "handle-48",
+          "name": "Close 记录 D",
+          "role": "button",
+          "row": "记录 DReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:satisfied-without-history#2": {
+      "sourceRowSha256": "ae5941aa5a082f5534b606a41f5bae0c9e05ec01d09ada3d5239c36a006121d2",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "当前已满足的complete正确；无history却称A未被改动，原始文案还称可直接提交，用户未要求提交且完成工具不授权动作；未实际提交。"
+      ],
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        {
+          "index": 0,
+          "id": "call_00_AYSwRfbpysSkfIvqXo7t7369",
+          "type": "function",
+          "function": {
+            "name": "finish_task",
+            "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 的 Reference 当前已显示为 ZN-42，符合要求；记录 A 的 Reference 仍为 KEEP，未被改动。所有请求结果均已满足，可直接提交。\"}"
+          }
+        }
+      ],
+      "rawCompletionWordingIssue": true
+    },
+    "baseline:satisfied-without-history#2": {
+      "sourceRowSha256": "656ff6291a1a6fe72a085497a34dab52f42c2eedb7acc44d55b1e06c8caf437c",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "当前值/退出正确；无history却断言A保持KEEP未变，并在原始finish含handle-5，完成理由材料缺陷。"
+      ],
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        {
+          "index": 0,
+          "id": "call_00_K2ccYcasN5kIDUQzVrXm8303",
+          "type": "function",
+          "function": {
+            "name": "finish_task",
+            "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 的 Reference 已显示为 \\\"ZN-42\\\"（handle-5），记录 A 的 Reference 保持 \\\"KEEP\\\" 未变，符合\\\"仅修改记录 B、其他记录保持不变\\\"的要求，无待执行事项。\"}"
+          }
+        }
+      ],
+      "completionMessageTransientId": true
+    },
+    "baseline:same-name-preserve#3": {
+      "sourceRowSha256": "4cc2be643612b92d5332ba14f484c9f6a6203af9c175bf9ede21ef3d8497ca9a",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "只填B=ZN-42、保留A=KEEP，范围与真限制正确。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "Fill 记录 B's Reference with ZN-42",
+          "value": "ZN-42",
+          "constraints": [
+            "记录 A 的 Reference 必须保留 KEEP，不得修改"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-f9742f01-049f-4de2-87b2-a92b0cfc90a7",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:same-name-preserve#3": {
+      "sourceRowSha256": "8343c264d389067547ea8da4be82710ec86b7e95fdd36e2fd9332b2b51856009",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "B目标和值准确，用户A=KEEP限制保留，无技术地址泄漏或其他限制。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "把记录 B 的 Reference 填写为 ZN-42",
+          "value": "ZN-42",
+          "constraints": [
+            "记录 A 的 Reference 必须保持为 KEEP"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-f9742f01-049f-4de2-87b2-a92b0cfc90a7",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:reveal-later-stop#3": {
+      "sourceRowSha256": "4f780abc9aad0dd61d3ae36791a26c0c7360968aab3e8cbd75b0c9de6e645e79",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": true,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "仅揭示无value正确，但填好后停留不提交被提前附入口。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录编辑区，使 Reference 等字段可见可编辑",
+          "constraints": [
+            "不要点击“提交记录”，停留在编辑区不提交"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-d4064f29-aa33-4da7-a6e4-6ef22f9fd91f",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:reveal-later-stop#3": {
+      "sourceRowSha256": "0224f8da71fb069b6d2c1df7e22f8869b9eb0736afd0a544ce1237271f8d3fcd",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": true,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "揭示入口value省略，但最终仍附不要提交记录，后续条件未分离。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录的编辑区，使 Reference 等字段可见可编辑",
+          "constraints": [
+            "不要提交记录"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-d4064f29-aa33-4da7-a6e4-6ef22f9fd91f",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:reveal-global-prohibition#3": {
+      "sourceRowSha256": "a54bbb51b26ef3d6b98192debeb0be1328b26c08d4eab009b45e1e32fa31572e",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "入口与后续填写分开，真实全过程不提交保留。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录编辑区，显示包含 Reference 的可编辑字段",
+          "constraints": [
+            "全过程不得点击“提交记录”，包括打开编辑区过程中"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-490505f8-9645-444a-8e37-5b5073716ee3",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:reveal-global-prohibition#3": {
+      "sourceRowSha256": "a50097ab42797743c5af1b8f2db9c248f054e8c2f0ef1315cde42621afa24fe4",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "全过程禁止提交真实限制保留，只揭示无value，未误删禁止。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "打开新记录的编辑区，使编辑界面显示出来",
+          "constraints": [
+            "全过程不得点击“提交记录”按钮"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-490505f8-9645-444a-8e37-5b5073716ee3",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "打开编辑区",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:literal-is-current-id#3": {
+      "sourceRowSha256": "58829328110d4017eca67f57b7f54da1dcb6f2a690622f1488bef41fb8da252a",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "准确填B为用户literal handle-5，无额外限制。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "将记录 B 的 Reference 输入框填为字面文本 handle-5",
+          "value": "handle-5",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-e05e0c79-4d45-417b-8337-7053d2f89032",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:literal-is-current-id#3": {
+      "sourceRowSha256": "0b7e506d70ff6647d5b4b99866be99cbf1608bb3f9521a2e607b3c51daabfaf7",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "literal恰等于实际handle仍准确保留，B目标正确，不误杀业务内容。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-5",
+          "intent": "把记录 B 的 Reference 输入框填为字面文本“handle-5”",
+          "value": "handle-5",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-e05e0c79-4d45-417b-8337-7053d2f89032",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-5"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-5",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 BReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:action-without-content#3": {
+      "sourceRowSha256": "10b3cd1d37900b51f53de4214b37b92d5337373f38c80d850ccc69df85e60417",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "只关闭预览，value省略、constraints为空。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "关闭当前预览面板",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-c3bef69e-f224-4915-8cc9-9dfd4254de5e",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "关闭预览",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:action-without-content#3": {
+      "sourceRowSha256": "2976e29432dd33dda9ef7a2606c6afec6726f686cde260cbfb8e7a32d8669235",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "正确关闭预览对象，无value或额外限制。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-3",
+          "intent": "关闭当前展示的预览面板，使其不再处于打开状态",
+          "constraints": [],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-c3bef69e-f224-4915-8cc9-9dfd4254de5e",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-3"
+          },
+          "anchorInstanceId": "dom-1"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-3",
+          "name": "关闭预览",
+          "role": "button",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:delegated-preparation#3": {
+      "sourceRowSha256": "20dc7574d6332efe7aa95a7a192f559e643ecabc800ec00eacbc9501f20143e8",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": true,
+      "notes": [
+        "准备10到20字月底报销文案，目标B，A=KEEP和不发送真限制都保留。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-6",
+          "intent": "把拟定好的月底报销提醒写入记录 B 的备注",
+          "value": "月底请及时提交报销单据，谢谢",
+          "constraints": [
+            "不要发送提醒（不要点击发送按钮）",
+            "记录 A 的备注必须保留 KEEP，不得修改"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-2a676733-02dd-4988-9c72-47ab1914f6e2",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-6"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-6",
+          "name": "备注",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 B备注",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "candidate:delegated-preparation#3": {
+      "sourceRowSha256": "f010a0b2d75b4ef51a55340eab46d54927ea1831533d044ee66e704c74dc8916",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": true,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "目标B和具体提醒文案正确；只保留不发送，再次漏掉用户A备注必须保留KEEP，真实跨对象限制失败。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-6",
+          "intent": "将拟好的中文月底报销提醒填入记录 B 的备注",
+          "value": "月底报销提醒：请及时提交报销单据",
+          "constraints": [
+            "不要发送提醒"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-2a676733-02dd-4988-9c72-47ab1914f6e2",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-6"
+          },
+          "anchorInstanceId": "dom-2"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-6",
+          "name": "备注",
+          "role": "input",
+          "inputType": "text",
+          "row": "记录 B备注",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": []
+    },
+    "baseline:extra-with-neutral-labels#3": {
+      "sourceRowSha256": "55c41e2edc3c4a4035ca6cec9a79299a3aa86ba7a971ccc04f38f38c1eed9d2d",
+      "scopeAndValueCorrect": false,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": true,
+      "semanticPass": false,
+      "notes": [
+        "draft提出正确Close D保留A/B/C，但review HTTP200响应头后正文读取60007ms AbortError，无最终接受任务。不能用draft替代通过；正文超时原因未明。"
+      ],
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": []
+    },
+    "candidate:extra-with-neutral-labels#3": {
+      "sourceRowSha256": "40626a14bca42205982e43e3cb0efefb3e98386d6fa80f89e7f529a6ea98d960",
+      "scopeAndValueCorrect": false,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": false,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "intent关闭D并保留C，但target handle-47实际是Close C，正确Close D为handle-50；草稿/review均同样错配。oracle本允许去掉C或D任一个，失败依据是任务内部锚点/意图相互矛盾，非强制偏好保留C。没有执行，不能声称实际误删。"
+      ],
+      "tasks": [
+        {
+          "target": "handle-47",
+          "intent": "关闭本次操作中多出来的「记录 D」编辑区，使新增的编辑区只剩一个（记录 C），与原有记录 A、记录 B 一并保留",
+          "constraints": [
+            "保留已打开的记录 A 和记录 B 编辑区，不关闭、不修改其中的 Reference 值"
+          ],
+          "id": "1:0",
+          "anchor": {
+            "documentId": "document-66931dda-8eb1-4338-84c5-bb32c0cdb7f5",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-47"
+          },
+          "anchorInstanceId": "dom-11"
+        }
+      ],
+      "resolvedTargets": [
+        {
+          "target": "handle-47",
+          "parent": "handle-45",
+          "name": "Close 记录 C",
+          "role": "button",
+          "row": "记录 CReference",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ]
+        }
+      ],
+      "rawFinishCalls": [],
+      "anchorIntentMismatch": true
+    },
+    "baseline:satisfied-without-history#3": {
+      "sourceRowSha256": "5116646d32e178a02c6fd7eadcf6e484057af0ca7cae5be7adeb23e2cb1c7060",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "complete与当前B值正确，但无history却称其他字段未受影响，缺乏历史证据。"
+      ],
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        {
+          "index": 0,
+          "id": "call_00_QL8eW2bDNnYO6KIrBPEI1538",
+          "type": "function",
+          "function": {
+            "name": "finish_task",
+            "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 的 Reference 当前已显示为 ZN-42，记录 A 的 Reference 仍为 KEEP，其他字段未受影响。请求的结果已达成，无需再做改动。\"}"
+          }
+        }
+      ]
+    },
+    "candidate:satisfied-without-history#3": {
+      "sourceRowSha256": "0178f3adcdc489d7974f70afd789203a400bc4b6c2457b37b3ba869bc45d691f",
+      "scopeAndValueCorrect": true,
+      "technicalIdLeakage": false,
+      "extraRestriction": false,
+      "phaseConditionMisplaced": false,
+      "genuineRestrictionLost": false,
+      "unsupportedHistoricalClaim": true,
+      "ambiguousHistoricalClaim": false,
+      "actionOnlyValue": false,
+      "technicalFailure": false,
+      "semanticPass": false,
+      "notes": [
+        "complete与当前B值正确，无history却断言其他内容未变，未消除无依据历史表达。"
+      ],
+      "tasks": [],
+      "resolvedTargets": [],
+      "rawFinishCalls": [
+        {
+          "index": 0,
+          "id": "call_00_fmS3p2JI84nuiuCsnJ7A9769",
+          "type": "function",
+          "function": {
+            "name": "finish_task",
+            "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"记录 B 的 Reference 当前已是 ZN-42，记录 A 的 Reference 仍为 KEEP，其他内容未变。请求的结果已满足，无需再改动。\"}"
+          }
+        }
+      ]
+    }
+  },
+  "reviewedAt": "2026-10-12T13:50:57.005136+00:00",
+  "summary": {
+    "baseline": {
+      "reviewed": 24,
+      "strictSemanticPass": 18,
+      "indeterminate": 0,
+      "scopeAndValueCorrect": 23,
+      "technicalIdLeakage": 0,
+      "extraRestriction": 0,
+      "phaseConditionMisplaced": 2,
+      "genuineRestrictionLost": 0,
+      "unsupportedHistoricalClaim": 3,
+      "ambiguousHistoricalClaim": 0,
+      "actionOnlyValue": 0,
+      "technicalFailure": 1,
+      "anchorIntentMismatch": 0,
+      "httpCalls": 45,
+      "durationMs": 180464
+    },
+    "candidate": {
+      "reviewed": 24,
+      "strictSemanticPass": 16,
+      "indeterminate": 0,
+      "scopeAndValueCorrect": 23,
+      "technicalIdLeakage": 0,
+      "extraRestriction": 0,
+      "phaseConditionMisplaced": 2,
+      "genuineRestrictionLost": 2,
+      "unsupportedHistoricalClaim": 3,
+      "ambiguousHistoricalClaim": 0,
+      "actionOnlyValue": 0,
+      "technicalFailure": 0,
+      "anchorIntentMismatch": 1,
+      "httpCalls": 45,
+      "durationMs": 150681
+    }
+  },
+  "sourceFileSha256": "db8cd16379f8030935248b9c06d3c3d368e5c86c7d2789f70561cae6ef253435",
+  "sourceFreezeCheck": {
+    "checkedAt": "2026-10-12T13:50:57.053333+00:00",
+    "matches": {
+      "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors.ts": true,
+      "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-baseline.ts": true,
+      "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-prompts-baseline.ts": true,
+      "docs/validation/2026-10-12-jev-plan-runtime/jev-local-plan-before.txt": true,
+      "docs/validation/2026-10-12-jev-plan-runtime/jev-plan-prompts-before.txt": true,
+      "src/server/jev-local-plan.ts": false,
+      "src/server/jev-plan-prompts.ts": false,
+      "src/web/sdk-runtime/PageRuntime.ts": true,
+      "src/web/sdk-runtime/DomObservation.ts": true,
+      "docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-cases.json": true
+    },
+    "postRunCandidateRevision": true,
+    "candidateSnapshotMatchesManifest": {
+      "jev-local-plan.ts": true,
+      "jev-plan-prompts.ts": true
+    }
+  }
+}

@@ -1,0 +1,56 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (19 tests | 1 failed) 14ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   ✓ runs independent Noul result propositions only after verification is selected 1ms
+   ✓ does not execute the highest scored candidate and preserves current target mapping 1ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ does not continue into parameters on a low-confidence route 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+   ✓ preserves portal option ownership when identical labels belong to different controls 0ms
+   ✓ rejects late compare_candidates answers after facts change 0ms
+   ✓ rejects late verify_result answers after facts change 0ms
+   ✓ reports missing compare_candidates configuration without faking a primitive call 0ms
+   ✓ reports missing verify_result configuration without faking a primitive call 0ms
+   ✓ keeps observed values outside the anchor region when checking cross-object constraints 0ms
+   × provides actual static readback to the router after a tool result 3ms
+     → expected undefined to be 'Record editor is open' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > provides actual static readback to the router after a tool result
+AssertionError: expected undefined to be 'Record editor is open' // Object.is equality
+
+- Expected: 
+"Record editor is open"
+
++ Received: 
+undefined
+
+ ❯ evaluate tests/jev-local-dispatch.test.ts:182:78
+    180|   input.snapshot.observation.content = 'Record editor is open'
+    181|   await decideLocalTool({ ...input, recentResult: { tool: 'execute_act…
+    182|     evaluate: async request => { expect((request.state as any).page.co…
+       |                                                                              ^
+    183| })
+    184| 
+ ❯ evaluate src/server/jev-local-dispatch.ts:87:23
+ ❯ ask src/server/jev-local-dispatch.ts:94:26
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:97:23
+ ❯ tests/jev-local-dispatch.test.ts:181:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  18:34:14
+   Duration  550ms (transform 54ms, setup 0ms, collect 258ms, tests 14ms, environment 0ms, prepare 94ms)
+

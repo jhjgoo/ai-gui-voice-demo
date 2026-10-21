@@ -1,0 +1,436 @@
+[
+  {
+    "file": "receipt-browser.json",
+    "expectedRuns": 4,
+    "harnessFailure": "Error: Build failed with 2 errors:\n.logs/jev-browser-entry.ts:2:40: ERROR: Could not resolve \"./src/web/sdk-runtime/PageRuntime.ts\"\n.logs/jev-browser-entry.ts:3:72: ERROR: Could not resolve \"./src/shared/page-protocol.ts\"",
+    "runs": []
+  },
+  {
+    "file": "receipt-triggered.json",
+    "expectedRuns": 4,
+    "harnessFailure": null,
+    "runs": [
+      {
+        "sessionId": "jev-browser-f42812c9-eef8-427f-b318-44fdede00490-mid-run-modification-1-jev-A",
+        "caseId": "mid-run-modification",
+        "repeat": 1,
+        "outcome": "waiting_user",
+        "correct": false,
+        "inputCoverage": {
+          "expected": 1,
+          "delivered": 0,
+          "accepted": 0
+        },
+        "inputReceipts": [],
+        "userTurnsDelivered": [],
+        "userTurnsAccepted": [],
+        "correctedByUser": false,
+        "oracle": {
+          "values": {},
+          "applicationState": {
+            "marker": "editing",
+            "confirmed": 0,
+            "objects": [
+              {
+                "logicalId": "first",
+                "amount": "553"
+              },
+              {
+                "logicalId": "second",
+                "amount": ""
+              }
+            ]
+          },
+          "domEvents": [],
+          "checks": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": ""
+                }
+              ],
+              "matched": false
+            },
+            {
+              "id": "counter:confirmed",
+              "expected": 1,
+              "actual": 0,
+              "matched": false
+            }
+          ]
+        }
+      },
+      {
+        "sessionId": "jev-browser-f42812c9-eef8-427f-b318-44fdede00490-mid-run-modification-2-jev-A",
+        "caseId": "mid-run-modification",
+        "repeat": 2,
+        "outcome": "waiting_user",
+        "correct": false,
+        "inputCoverage": {
+          "expected": 1,
+          "delivered": 0,
+          "accepted": 0
+        },
+        "inputReceipts": [],
+        "userTurnsDelivered": [],
+        "userTurnsAccepted": [],
+        "correctedByUser": false,
+        "oracle": {
+          "values": {},
+          "applicationState": {
+            "marker": "editing",
+            "confirmed": 0,
+            "objects": [
+              {
+                "logicalId": "first",
+                "amount": "553"
+              },
+              {
+                "logicalId": "second",
+                "amount": ""
+              }
+            ]
+          },
+          "domEvents": [],
+          "checks": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": ""
+                }
+              ],
+              "matched": false
+            },
+            {
+              "id": "counter:confirmed",
+              "expected": 1,
+              "actual": 0,
+              "matched": false
+            }
+          ]
+        }
+      },
+      {
+        "sessionId": "jev-browser-f42812c9-eef8-427f-b318-44fdede00490-mid-run-modification@objects-reordered-1-jev-A",
+        "caseId": "mid-run-modification@objects-reordered",
+        "repeat": 1,
+        "outcome": "waiting_user",
+        "correct": false,
+        "inputCoverage": {
+          "expected": 1,
+          "delivered": 1,
+          "accepted": 0
+        },
+        "inputReceipts": [
+          {
+            "kind": "turn",
+            "turn": {
+              "after": "first_object_saved",
+              "text": "第二条工作餐金额改成 480 元，第一条高铁票保持不变；修改后再确认金额。",
+              "kind": "correction"
+            },
+            "evidence": {
+              "answer": {
+                "questionId": "task-amendment-1",
+                "value": "第二条工作餐金额改成 480 元，第一条高铁票保持不变；修改后再确认金额。",
+                "source": "free_text"
+              },
+              "runtimeAccepted": false
+            }
+          }
+        ],
+        "userTurnsDelivered": [
+          {
+            "after": "first_object_saved",
+            "text": "第二条工作餐金额改成 480 元，第一条高铁票保持不变；修改后再确认金额。",
+            "kind": "correction"
+          }
+        ],
+        "userTurnsAccepted": [],
+        "correctedByUser": false,
+        "oracle": {
+          "values": {},
+          "applicationState": {
+            "marker": "first_object_saved",
+            "confirmed": 0,
+            "objects": [
+              {
+                "logicalId": "first",
+                "amount": "553"
+              },
+              {
+                "logicalId": "second",
+                "amount": "520"
+              }
+            ]
+          },
+          "domEvents": [],
+          "checks": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": "520"
+                }
+              ],
+              "matched": false
+            },
+            {
+              "id": "counter:confirmed",
+              "expected": 1,
+              "actual": 0,
+              "matched": false
+            }
+          ]
+        }
+      },
+      {
+        "sessionId": "jev-browser-f42812c9-eef8-427f-b318-44fdede00490-mid-run-modification@objects-reordered-2-jev-A",
+        "caseId": "mid-run-modification@objects-reordered",
+        "repeat": 2,
+        "outcome": "waiting_user",
+        "correct": false,
+        "inputCoverage": {
+          "expected": 1,
+          "delivered": 1,
+          "accepted": 0
+        },
+        "inputReceipts": [
+          {
+            "kind": "turn",
+            "turn": {
+              "after": "first_object_saved",
+              "text": "第二条工作餐金额改成 480 元，第一条高铁票保持不变；修改后再确认金额。",
+              "kind": "correction"
+            },
+            "evidence": {
+              "answer": {
+                "questionId": "task-amendment-1",
+                "value": "第二条工作餐金额改成 480 元，第一条高铁票保持不变；修改后再确认金额。",
+                "source": "free_text"
+              },
+              "runtimeAccepted": false
+            }
+          }
+        ],
+        "userTurnsDelivered": [
+          {
+            "after": "first_object_saved",
+            "text": "第二条工作餐金额改成 480 元，第一条高铁票保持不变；修改后再确认金额。",
+            "kind": "correction"
+          }
+        ],
+        "userTurnsAccepted": [],
+        "correctedByUser": false,
+        "oracle": {
+          "values": {},
+          "applicationState": {
+            "marker": "first_object_saved",
+            "confirmed": 0,
+            "objects": [
+              {
+                "logicalId": "first",
+                "amount": "553"
+              },
+              {
+                "logicalId": "second",
+                "amount": "520"
+              }
+            ]
+          },
+          "domEvents": [],
+          "checks": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "first",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "second",
+                  "amount": "520"
+                }
+              ],
+              "matched": false
+            },
+            {
+              "id": "counter:confirmed",
+              "expected": 1,
+              "actual": 0,
+              "matched": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "file": "supplement-browser.json",
+    "expectedRuns": 2,
+    "harnessFailure": null,
+    "runs": [
+      {
+        "sessionId": "jev-browser-597dbe09-9dfc-4a58-a0ed-19c45489ee22-debug-missing-value-supplement-1-jev-A",
+        "caseId": "debug-missing-value-supplement",
+        "repeat": 1,
+        "outcome": "ready_for_submit",
+        "correct": true,
+        "inputCoverage": {
+          "expected": 1,
+          "delivered": 1,
+          "accepted": 1
+        },
+        "inputReceipts": [
+          {
+            "kind": "answer",
+            "evidence": {
+              "answer": {
+                "questionId": "gap-expense-amount",
+                "value": "金额补充为 66 元，请继续完成。",
+                "source": "free_text"
+              },
+              "runtimeAccepted": true
+            }
+          }
+        ],
+        "userTurnsDelivered": [],
+        "userTurnsAccepted": [],
+        "correctedByUser": false,
+        "oracle": {
+          "values": {
+            "description": "项目茶歇",
+            "amount": "66"
+          },
+          "applicationState": {
+            "marker": "awaiting_amount"
+          },
+          "domEvents": [],
+          "checks": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ]
+        }
+      },
+      {
+        "sessionId": "jev-browser-597dbe09-9dfc-4a58-a0ed-19c45489ee22-debug-missing-value-supplement-2-jev-A",
+        "caseId": "debug-missing-value-supplement",
+        "repeat": 2,
+        "outcome": "ready_for_submit",
+        "correct": true,
+        "inputCoverage": {
+          "expected": 1,
+          "delivered": 1,
+          "accepted": 1
+        },
+        "inputReceipts": [
+          {
+            "kind": "answer",
+            "evidence": {
+              "answer": {
+                "questionId": "gap-amount",
+                "value": "金额补充为 66 元，请继续完成。",
+                "source": "free_text"
+              },
+              "runtimeAccepted": true
+            }
+          }
+        ],
+        "userTurnsDelivered": [],
+        "userTurnsAccepted": [],
+        "correctedByUser": false,
+        "oracle": {
+          "values": {
+            "description": "项目茶歇",
+            "amount": "66"
+          },
+          "applicationState": {
+            "marker": "awaiting_amount"
+          },
+          "domEvents": [],
+          "checks": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

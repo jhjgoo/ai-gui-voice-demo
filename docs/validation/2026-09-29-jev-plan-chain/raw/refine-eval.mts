@@ -1,0 +1,9 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+const original=JSON.parse(readFileSync('.logs/jev-plan-chain-20260929/dataset.json','utf8'))
+const revise=(text:string)=>text
+ .replace('Describe the desired result, never selectors, scope IDs, transient page IDs, clicks, menus or an operation sequence.', 'Describe the desired result, not selectors, scope IDs, transient page IDs or an operation sequence. A user-requested interaction is expressed as its observable structural result, not as invented field data.')
+ .replace('Both goals and coverage contain only positive requested outcomes linked to goals or genuine gaps; do not add coverage rows for prohibitions, implementation safeguards or final review.', 'Only requested positive outcomes become goals. Each coverage row must reference its affected existing goals or genuine gaps. A user constraint can be covered by its affected goal; never create a separate prohibition goal or a coverage row with both reference arrays empty. Execution safeguards and final review are not additional user requirements.')
+ .replace('NOT additional goals, not object_state results, and not coverage rows.', 'NOT additional goals or object_state results. If included in coverage, link them to the existing goals they constrain.')
+const refined={...original,baseline:original.candidate,candidate:{...original.candidate,initial:revise(original.candidate.initial),patch:revise(original.candidate.patch)},scope:'Second development comparison: constraint candidate versus coherent outcome/coverage candidate; compatible shared schema. FILL-ONLY oracle permits independently valid field grouping.'}
+const fill=refined.cases.find((x:any)=>x.id==='FILL-ONLY');delete fill.checks.valueGroups;fill.checks.requiredValues=['Cedar','173']
+writeFileSync('.logs/jev-plan-chain-20260929/dataset-v2.json',JSON.stringify(refined,null,2)+'\n')

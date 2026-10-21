@@ -1,0 +1,21 @@
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { JevFillController, createJevControllerState } from '../../src/server/jev-fill-controller.ts';
+import { pageObservationSchema } from '../../src/shared/page-protocol.ts';
+const file = ts.createSourceFile('agent.ts', readFileSync('src/server/agent.ts', 'utf8'), ts.ScriptTarget.Latest, true);
+const names = new Set(['parsedJevCriterion','jevQuestionMetadata','jevDecisionEvidence','readableJevOutput']);
+const snippets = file.statements.filter(s => ts.isVariableStatement(s) && s.declarationList.declarations.some(d => names.has(d.name.getText(file)))).map(s => s.getText(file)).join('\n');
+const sandbox = {};
+vm.runInNewContext(ts.transpileModule(snippets + '\nglobalThis.readable = readableJevOutput;', {compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,sandbox);
+const state=createJevControllerState();
+state.material={version:1,request:'Open either editor', values:[],goals:[{id:'open',outcome:'Open either editor',objectRef:'workspace',dependsOn:[],valueRefs:[],fieldIntents:[],hints:[]}],gaps:[],coverage:[{requirement:'Open either editor',goalIds:['open'],gapIds:[]}]};
+state.taskInput=state.material.request; state.planFactsVersion=state.factsVersion;
+const output=[]; const events=[];
+const c=new JevFillController({state,model:{},taskInput:state.taskInput,onDiagnostic:d=>events.push(d),evaluate:async (request,signal,metadata)=>{
+ const response={model:'controlled',usage:{input_tokens:1,output_tokens:1},answers:Object.fromEntries(Object.keys(request.questions).map(key=>[key,key==='next_action'?{type:'choice',choice:'c0',confidence:.55,probabilities:{c0:.55,c1:.45}}:{type:'choice',choice:'yes',confidence:.95,probabilities:{yes:.95,no:.05}}]))};
+ output.push(sandbox.readable(request,response,false,metadata)); return response;
+}});
+const observation=pageObservationSchema.parse({page:{runtimeId:'r',documentId:'d',observationId:'o1',pageRevision:1,url:'https://example.com',title:'Form'},state:'ready',content:'Form',validationErrors:[],elements:['Editor A','Editor B'].map((name,i)=>({handle:{documentId:'d',observationId:'o1',pageRevision:1,elementId:`e${i}`},tagName:'button',accessibleName:name,availableActions:['click']}))});
+const decision=await c.next(observation);
+console.log(JSON.stringify({decisionKind:decision.kind,generations:output,selection:events.find(e=>e.event==='jev.selection')},null,2));

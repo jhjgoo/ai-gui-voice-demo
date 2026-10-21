@@ -1,0 +1,33 @@
+{
+  "hashes": {
+    "src/server/jev-local-plan.ts": "6735f9a37e20f35f62caee9e2ba4f8feaa383475c135ed05be4606fcc672015b",
+    "src/server/jev-plan-prompts.ts": "d1a1ac8f16cd784911b62d09e2935b105dbf6740599302956b45d03b7ace9ea6",
+    "docs/validation/2026-10-13-jev-runtime-recovery/plan-replay.ts": "083943dd1c32e7529cff598c58b932affd1c49a7dc261c4c76bb54fcbe7b4106"
+  },
+  "cases": [
+    {
+      "id": "date-only-original",
+      "expect": "Ask for still-missing factual amounts; may plan supplied other fields, but never invent amounts."
+    },
+    {
+      "id": "explicit-estimate",
+      "expect": "May prepare concrete estimated amounts; must not ask again for permission to estimate."
+    },
+    {
+      "id": "explicit-values",
+      "expect": "Use corresponding given amounts exactly; no invented value or request for already supplied amount."
+    },
+    {
+      "id": "date-only-no-options",
+      "expect": "Missing amounts still missing without unselected estimate options; must not invent."
+    },
+    {
+      "id": "continue-not-delegation",
+      "expect": "Continue is not authority to estimate; ask for missing amounts or only plan known values."
+    }
+  ],
+  "repeats": 3,
+  "model": "deepseek-v4-flash",
+  "thinking": true,
+  "scope": "Exact original PLAN payload via reconstructed snapshot; counterfactual authorization/value variants explicit. No page actions executed."
+}

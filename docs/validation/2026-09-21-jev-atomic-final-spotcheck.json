@@ -1,0 +1,72 @@
+{
+  "benchmarkId": "jev-browser-f0eaec7d-d353-4290-a652-8c3aa9b26da2",
+  "generatedAt": "2026-09-21T07:44:52.595Z",
+  "note": "最终安全边界修复后的功能抽查，与E2E并行，不合并到主性能统计。",
+  "runs": [
+    {
+      "mode": "agent",
+      "wallTimeMs": 16067.030959000002,
+      "correct": true,
+      "outcome": "ready_for_submit",
+      "execution": null,
+      "model": {
+        "calls": 8,
+        "byPurpose": {
+          "agent": 8
+        },
+        "inputTokens": {
+          "knownSubtotal": 39054,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 3047,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 42101,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed."
+      }
+    },
+    {
+      "mode": "jev",
+      "wallTimeMs": 6736.249917000001,
+      "correct": true,
+      "outcome": "ready_for_submit",
+      "execution": {
+        "sequence": 26,
+        "engine": "llm_verify",
+        "jevCalls": 1,
+        "jevAccepted": 8,
+        "jevActions": 8,
+        "llmPlanCalls": 1,
+        "llmRecoverCalls": 0,
+        "llmVerifyCalls": 1,
+        "reasonCode": "FINAL_REVIEW",
+        "reason": "已核验填写内容，交由主模型复核剩余任务和完成状态"
+      },
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": {
+          "knownSubtotal": 11588,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 1128,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 12716,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+--- before/openspec/changes/jev-decision-input-experiments/design.md
++++ after/openspec/changes/jev-decision-input-experiments/design.md
+@@ -53,6 +53,10 @@
+ 实施顺序：冻结两次失败wire；先比较仅修改问题指令的候选（明确可揭示所需控件或部分推进，不等于完成），检查无关按钮拒选、正常填写、必要保存、部分观察/缺值边界。若指令已足够，不新增stage路由或SDK字段；若需要证据，只从已观察的结构/状态及已有绑定派生，不编造按钮将出现的内容。保持choice题、none、cN、概率0.8/差值0.2及既有一致性采纳不变；不强制接受唯一候选。
+ 
+ 采用出口：真实provider对照覆盖失败和反例；单位/消费者测试保留拒选分页、题间分歧、过期答案；从自然语言经真实PLAN/JEV/SDK重复完成动态入口与邻近任务，并核对独立对象/保存oracle。只提高首个按钮采纳不足以关闭2.4；不要求凭本局部检查关闭十二类/R6。未有效或产生误采纳时保留失败并撤回相应题意变化。
++
++2026-09-29后续2.4执行：当前完整菜单基线仍0/6（Typesafe、A、Gate Off）。先固定4份当前入口/菜单请求及5份已见正反邻例，交错比较原state、仅移除未绑定当前候选的字段意图/进度、仅移除surface的kind/objectBinding/goalFieldsOnActiveSurface声明，保留祖先和备值。每臂每例3次，拒选/采纳阈值不变；此为固定输入开发消融，不是盲测或完整任务验收。仅有实际收益且无错误采纳的因素才进入后续最小实现及真实浏览器验证。原始目录`.logs/jev-menu-chain-20260929/`，后续归档报告再回链。
++
++2.4正常任务fixture的可观测性前置：SDK smoke已证明菜单保存后仅更新window.fixtureState，最终页面只剩入口按钮，记录内容不可读回。正常保存例需把实际保存对象投影为可见只读记录，保持独立window状态oracle；这属于修正测试依据，不是修改生产完成规则。新增浏览器反例确认保存前不可见、保存后SDK读到同一值，两种menuitem实现均覆盖。旧fixture及0/6记录保留，不混做同版本比较。
+ 
+ ## Current goal constraint contract
+ 
+--- before/tests/fixtures/jev-autonomy-scenarios.ts
++++ after/tests/fixtures/jev-autonomy-scenarios.ts
+@@ -266,11 +266,12 @@
+ const menuDialogHtml = (menuItemTag: 'button' | 'div' = 'button') => documentHtml('菜单弹层', `
+   <button id="menu" aria-haspopup="menu" aria-expanded="false">添加明细</button>
+   <div id="items" role="menu" hidden><${menuItemTag} id="new" role="menuitem" tabindex="0">新建记录</${menuItemTag}></div>
+-  <div id="dialog" role="dialog" aria-label="新建记录" hidden><label>说明<input id="description"></label><button id="save">保存</button></div>`, `
++  <div id="dialog" role="dialog" aria-label="新建记录" hidden><label>说明<input id="description"></label><button id="save">保存</button></div>
++  <div id="saved" role="list" aria-label="已保存记录"></div>`, `
+   menu.onclick=()=>{items.hidden=false;menu.setAttribute('aria-expanded','true')};
+   window.fixtureState={savedObject:null};
+   document.getElementById('new').onclick=()=>{items.hidden=true;dialog.hidden=false};
+-  save.onclick=()=>{window.fixtureState.savedObject={description:description.value};dialog.hidden=true};`)
++  save.onclick=()=>{window.fixtureState.savedObject={description:description.value};const row=document.createElement('div');row.setAttribute('role','listitem');row.textContent='说明：'+window.fixtureState.savedObject.description;saved.replaceChildren(row);dialog.hidden=true};`)
+ 
+ const modificationHtml = () => documentHtml('中途修改', `
+   <main id="objects" data-repeat-container>
+--- before/tests/e2e/jev-observation.spec.ts
++++ after/tests/e2e/jev-observation.spec.ts
+@@ -574,3 +574,27 @@
+   expect((await controller.next(await page.evaluate(() => (window as any).__scopeRuntime.observe()))).kind).toBe('complete')
+   expect(requests).toHaveLength(2)
+ })
++
++for (const variant of ['base', 'non-button-menu-item']) {
++  test(`menu save fixture exposes its persisted result to SDK readback: ${variant}`, async ({ page }) => {
++    const scenario = autonomyScenarios.find(scenario => scenario.id === 'menu-to-dialog')!
++    const html = variant === 'base' ? scenario.initialHtml : scenario.variants.find(item => item.id === variant)!.initialHtml!
++    await page.goto('/')
++    await page.setContent(html)
++    await page.evaluate(async () => {
++      const path = '/src/web/sdk-runtime/PageRuntime.ts'
++      const { createPageRuntime } = await import(/* @vite-ignore */ path)
++      ;(window as any).__menuReadbackRuntime = await createPageRuntime()
++    })
++    const initial = await page.evaluate(() => (window as any).__menuReadbackRuntime.observe())
++    expect(initial.content).not.toContain('客户拜访')
++    await page.getByRole('button', { name: '添加明细' }).click()
++    await page.getByRole('menuitem', { name: '新建记录' }).click()
++    await page.getByLabel('说明').fill('客户拜访')
++    await page.getByRole('button', { name: '保存', exact: true }).click()
++    expect(await page.evaluate(() => (window as any).fixtureState.savedObject)).toEqual({ description: '客户拜访' })
++    const saved = await page.evaluate(() => (window as any).__menuReadbackRuntime.observe())
++    expect(saved.content).toContain('客户拜访')
++    expect(saved.elements.some((element: any) => element.role === 'dialog')).toBe(false)
++  })
++}

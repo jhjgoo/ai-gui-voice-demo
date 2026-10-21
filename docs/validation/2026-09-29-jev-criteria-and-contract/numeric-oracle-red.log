@@ -1,0 +1,48 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-plan-eval.test.ts (18 tests | 1 failed) 10ms
+   ✓ rejects a schema-legal dangling reference instead of scoring it as a valid PLAN 3ms
+   ✓ rejects a stale patch without changing the input fixture 1ms
+   ✓ keeps semantic review pending even for structurally valid material 0ms
+   ✓ checks required object data independently of generated goal IDs and order 0ms
+   ✓ rejects semantically wrong swapped material even when its schema is valid 0ms
+   ✓ rejects semantically wrong instruction material even when its schema is valid 0ms
+   ✓ rejects semantically wrong unresolved material even when its schema is valid 0ms
+   ✓ rejects object completion for a fixture that explicitly asks only for field edits 0ms
+   ✓ checks generated value '301' against task bounds 0ms
+   ✓ checks generated value '150.5' against task bounds 0ms
+   ✓ checks generated value '100到300' against task bounds 0ms
+   ✓ checks generated value '' against task bounds 0ms
+   × checks generated value '0xB4' against task bounds 3ms
+     → expected 'pending' to be 'fail' // Object.is equality
+   ✓ checks generated value '1.8e2' against task bounds 0ms
+   ✓ checks generated value '180' against task bounds 0ms
+   ✓ checks generated value '季度检查计划' against task bounds 0ms
+   ✓ checks generated value '设备检查' against task bounds 0ms
+   ✓ does not pass a bound for a missing goal or an empty value set 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-plan-eval.test.ts > checks generated value '0xB4' against task bounds
+AssertionError: expected 'pending' to be 'fail' // Object.is equality
+
+Expected: "fail"
+Received: "pending"
+
+ ❯ tests/jev-plan-eval.test.ts:89:34
+     87|   const result = checkPlanOutput(row, [{ name: 'fill_plan', args: mate…
+     88|   expect(result.structuralValid).toBe(true)
+     89|   expect(result.semanticVerdict).toBe(valid ? 'pending' : 'fail')
+       |                                  ^
+     90| })
+     91| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  01:54:37
+   Duration  546ms (transform 88ms, setup 0ms, collect 316ms, tests 10ms, environment 0ms, prepare 36ms)
+

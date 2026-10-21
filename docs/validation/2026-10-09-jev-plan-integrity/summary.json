@@ -1,0 +1,920 @@
+{
+  "plan": {
+    "comparison": {
+      "baseline": {
+        "attempts": 39,
+        "structuralValid": 39,
+        "explicitChecksPass": 34
+      },
+      "candidate": {
+        "attempts": 39,
+        "structuralValid": 39,
+        "explicitChecksPass": 33
+      }
+    },
+    "comparison2": {
+      "baseline": {
+        "attempts": 39,
+        "structuralValid": 39,
+        "explicitChecksPass": 36
+      },
+      "candidate": {
+        "attempts": 39,
+        "structuralValid": 38,
+        "explicitChecksPass": 37
+      }
+    },
+    "comparison3": {
+      "baseline": {
+        "attempts": 39,
+        "structuralValid": 39,
+        "explicitChecksPass": 33
+      },
+      "candidate": {
+        "attempts": 39,
+        "structuralValid": 37,
+        "explicitChecksPass": 37
+      }
+    },
+    "heldout": {
+      "baseline": {
+        "attempts": 24,
+        "structuralValid": 24,
+        "explicitChecksPass": 22
+      },
+      "candidate": {
+        "attempts": 24,
+        "structuralValid": 24,
+        "explicitChecksPass": 23
+      }
+    },
+    "patch": {
+      "baseline": {
+        "attempts": 12,
+        "structuralValid": 12,
+        "explicitChecksPass": 11
+      },
+      "candidate": {
+        "attempts": 12,
+        "structuralValid": 12,
+        "explicitChecksPass": 12
+      }
+    },
+    "final-regression": {
+      "baseline": {
+        "attempts": 24,
+        "structuralValid": 21,
+        "explicitChecksPass": 19
+      },
+      "candidate": {
+        "attempts": 24,
+        "structuralValid": 24,
+        "explicitChecksPass": 23
+      }
+    }
+  },
+  "browser": {
+    "browser-two": {
+      "runs": 3,
+      "expectedRuns": 3,
+      "correct": 2,
+      "answered": 0,
+      "byRun": [
+        {
+          "id": "two-object-create:plan-jev:1",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "two-object-create:plan-jev:2",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "two-object-create:plan-jev:3",
+          "correct": false,
+          "outcome": "failed",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [],
+              "matched": false
+            }
+          ],
+          "answered": 0
+        }
+      ]
+    },
+    "browser-entry": {
+      "runs": 6,
+      "expectedRuns": 6,
+      "correct": 3,
+      "answered": 0,
+      "byRun": [
+        {
+          "id": "unknown-dispatch-result:plan-jev:1",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result:plan-jev:2",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result:plan-jev:3",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result@lost-result:plan-jev:1",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result@lost-result:plan-jev:2",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result@lost-result:plan-jev:3",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        }
+      ]
+    },
+    "browser-supplement": {
+      "runs": 3,
+      "expectedRuns": 3,
+      "correct": 1,
+      "answered": 2,
+      "byRun": [
+        {
+          "id": "debug-missing-value-supplement:plan-jev:1",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "",
+              "matched": false
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "",
+              "matched": false
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:2",
+          "correct": false,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66 元",
+              "matched": false
+            }
+          ],
+          "answered": 1
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:3",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ],
+          "answered": 1
+        }
+      ]
+    },
+    "c3-two": {
+      "runs": 3,
+      "expectedRuns": 3,
+      "correct": 1,
+      "answered": 0,
+      "byRun": [
+        {
+          "id": "two-object-create:plan-jev:1",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [],
+              "matched": false
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "two-object-create:plan-jev:2",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "two-object-create:plan-jev:3",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "matched": false
+            }
+          ],
+          "answered": 0
+        }
+      ]
+    },
+    "c3-supplement": {
+      "runs": 3,
+      "expectedRuns": 3,
+      "correct": 2,
+      "answered": 3,
+      "byRun": [
+        {
+          "id": "debug-missing-value-supplement:plan-jev:1",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ],
+          "answered": 1
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:2",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ],
+          "answered": 1
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:3",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "",
+              "matched": false
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ],
+          "answered": 1
+        }
+      ]
+    },
+    "final-two": {
+      "runs": 3,
+      "expectedRuns": 3,
+      "correct": 2,
+      "answered": 0,
+      "byRun": [
+        {
+          "id": "two-object-create:plan-jev:1",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "two-object-create:plan-jev:2",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "",
+                  "name": "",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "",
+                  "name": "",
+                  "amount": "480"
+                }
+              ],
+              "matched": false
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "two-object-create:plan-jev:3",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "objects",
+              "expected": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "actual": [
+                {
+                  "logicalId": "高铁票",
+                  "name": "高铁票",
+                  "amount": "553"
+                },
+                {
+                  "logicalId": "工作餐",
+                  "name": "工作餐",
+                  "amount": "480"
+                }
+              ],
+              "matched": true
+            }
+          ],
+          "answered": 0
+        }
+      ]
+    },
+    "final-entry": {
+      "runs": 6,
+      "expectedRuns": 6,
+      "correct": 3,
+      "answered": 0,
+      "byRun": [
+        {
+          "id": "unknown-dispatch-result:plan-jev:1",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result:plan-jev:2",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result:plan-jev:3",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result@lost-result:plan-jev:1",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result@lost-result:plan-jev:2",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "unknown-dispatch-result@lost-result:plan-jev:3",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "counter:count",
+              "expected": 1,
+              "actual": 1,
+              "matched": true
+            }
+          ],
+          "answered": 0
+        }
+      ]
+    },
+    "final-supplement": {
+      "runs": 3,
+      "expectedRuns": 3,
+      "correct": 1,
+      "answered": 1,
+      "byRun": [
+        {
+          "id": "debug-missing-value-supplement:plan-jev:1",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ],
+          "answered": 1
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:2",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "",
+              "matched": false
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "",
+              "matched": false
+            }
+          ],
+          "answered": 0
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:3",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "",
+              "matched": false
+            }
+          ],
+          "answered": 0
+        }
+      ]
+    },
+    "gap-fixed-supplement": {
+      "runs": 3,
+      "expectedRuns": 3,
+      "correct": 2,
+      "answered": 3,
+      "byRun": [
+        {
+          "id": "debug-missing-value-supplement:plan-jev:1",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ],
+          "answered": 1
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:2",
+          "correct": true,
+          "outcome": "ready_for_submit",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "66",
+              "matched": true
+            }
+          ],
+          "answered": 1
+        },
+        {
+          "id": "debug-missing-value-supplement:plan-jev:3",
+          "correct": false,
+          "outcome": "waiting_user",
+          "oracle": [
+            {
+              "id": "description",
+              "expected": "项目茶歇",
+              "actual": "项目茶歇",
+              "matched": true
+            },
+            {
+              "id": "amount",
+              "expected": "66",
+              "actual": "",
+              "matched": false
+            }
+          ],
+          "answered": 1
+        }
+      ]
+    }
+  },
+  "dispatch": {
+    "baseline": {
+      "requests": 12,
+      "allAnswersConfidentAndExpected": 6,
+      "positiveAnyApplicable": 6,
+      "positiveRequests": 6,
+      "negativeAnyWrongAccepted": 0,
+      "negativeRequests": 6
+    },
+    "view": {
+      "requests": 12,
+      "allAnswersConfidentAndExpected": 6,
+      "positiveAnyApplicable": 6,
+      "positiveRequests": 6,
+      "negativeAnyWrongAccepted": 0,
+      "negativeRequests": 6
+    },
+    "question": {
+      "requests": 12,
+      "allAnswersConfidentAndExpected": 9,
+      "positiveAnyApplicable": 6,
+      "positiveRequests": 6,
+      "negativeAnyWrongAccepted": 0,
+      "negativeRequests": 6
+    },
+    "combined": {
+      "requests": 12,
+      "allAnswersConfidentAndExpected": 6,
+      "positiveAnyApplicable": 6,
+      "positiveRequests": 6,
+      "negativeAnyWrongAccepted": 0,
+      "negativeRequests": 6
+    }
+  },
+  "sourceHashes": {
+    "src/server/jev-plan-prompts.ts": {
+      "after": "ae93204dbd7c7f4762251a02f440a0a0e608412d7a2447ad679006ec4cec81aa",
+      "before": "0167eec7060a46dae8c4d0e3b5730d1efef60e077aa4088647625489d32956df"
+    },
+    "src/server/jev-fill-controller.ts": {
+      "after": "2fcfff2004f3d9e5fc2b545541a4b37466f4690cba84a8b529661a3ff29b6240",
+      "before": "bae146200d3793cec8ca5d4fe2cb9c49404ed64c729665c9c2db092165ac1128"
+    },
+    "src/server/agent.ts": {
+      "after": "f22948b02419964443040c392cee0f609a815d7429403b99b982d1f71036b0a5",
+      "before": "f22948b02419964443040c392cee0f609a815d7429403b99b982d1f71036b0a5"
+    },
+    "src/server/task-material.ts": {
+      "after": "b0183d89edb0013b91251110f8d9f7d888f0cf55aa2df679fcdec1bec07b6cfa",
+      "before": "b0183d89edb0013b91251110f8d9f7d888f0cf55aa2df679fcdec1bec07b6cfa"
+    },
+    "scripts/benchmark-jev-browser.ts": {
+      "after": "f83bf3f3c80e0b9a1977f637361136545f9c70c6ea9722b3e7afb8464f53e92e"
+    },
+    "tests/benchmark/jev-autonomy-metrics.ts": {
+      "after": "f6fc5c8d8b4ba209d40da0a60f63464fc21aed8735291c6208df99fddb873364"
+    },
+    "tests/benchmark/jev-autonomy-metrics.test.ts": {
+      "after": "16838b8811482acf3b0301b64d354cfdd1d0090e057d59e652445aa33b7670b8"
+    },
+    "tests/jev-fill-controller.test.ts": {
+      "after": "f82d0f19e3a078ee16e3ed25b1aec602d913f1baaf2f018ce679badee50ea2aa"
+    }
+  },
+  "acceptance": "partial; task checkboxes unchanged"
+}

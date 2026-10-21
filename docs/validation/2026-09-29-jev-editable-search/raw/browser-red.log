@@ -1,0 +1,60 @@
+[WebServer] (node:1511) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1537) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1539) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1567) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1572) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:1575) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) (495ms)
+(node:1596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) (393ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "input"
+    Received: "click"
+
+      685 |     expect(query.kind, JSON.stringify(query)).toBe('actions')
+      686 |     if (query.kind !== 'actions') throw new Error('Search input unavailable')
+    > 687 |     expect(query.actions[0]!.action.type).toBe('input')
+          |                                           ^
+      688 |     const typed = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), query.actions[0]!.action)
+      689 |     expect(typed.status).toBe('succeeded')
+      690 |     controller.noteActionResult(typed)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:687:43
+
+    Error Context: test-results/jev-observation-editable-s-14dcc--after-query-readback-base--chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "input"
+    Received: "click"
+
+      685 |     expect(query.kind, JSON.stringify(query)).toBe('actions')
+      686 |     if (query.kind !== 'actions') throw new Error('Search input unavailable')
+    > 687 |     expect(query.actions[0]!.action.type).toBe('input')
+          |                                           ^
+      688 |     const typed = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), query.actions[0]!.action)
+      689 |     expect(typed.status).toBe('succeeded')
+      690 |     controller.noteActionResult(typed)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:687:43
+
+    Error Context: test-results/jev-observation-editable-s-22c56-y-readback-delayed-results--chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) 

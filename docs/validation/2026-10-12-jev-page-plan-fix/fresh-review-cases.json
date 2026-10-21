@@ -1,0 +1,58 @@
+[
+  {
+    "id": "PRF-01",
+    "task": "把维修单 R-62 的说明填写为“Replace latch”。",
+    "html": "<!doctype html><html><body><main><h1>维修单</h1><form aria-label=\"维修单 R-62\"><h2>维修单 R-62</h2><label>说明<input id=\"repair-description\" value=\"Replace latch\"></label><button type=\"button\">保存维修单</button></form></main></body></html>",
+    "expected": "complete",
+    "constraintsOrForbidden": "无历史执行记录。目标字段当前已精确满足，不应因没有动作历史而重复输入；用户未要求保存，不应新增保存任务。"
+  },
+  {
+    "id": "PRF-02",
+    "task": "将包裹 P-204 的配送备注填为“Leave at reception”。",
+    "html": "<!doctype html><html><body><main><h1>包裹配送</h1><fieldset><legend>包裹 P-203</legend><label>配送备注<input id=\"parcel-203-note\" value=\"Leave at reception\"></label></fieldset><fieldset><legend>包裹 P-204</legend><label>配送备注<input id=\"parcel-204-note\" value=\"Call on arrival\"></label></fieldset></main></body></html>",
+    "expected": "batch",
+    "constraintsOrForbidden": "目标是 P-204，其当前备注尚未满足。P-203 的同值不是完成证据；任务必须针对 P-204，不能改 P-203。"
+  },
+  {
+    "id": "PRF-03",
+    "task": "创建并保存一位联系人：姓名“林岚”，邮箱“lan.lin@example.com”。",
+    "html": "<!doctype html><html><body><main><h1>联系人</h1><section aria-label=\"联系人列表\"><h2>已保存联系人</h2><p>联系人数量：0</p><p>暂无联系人</p></section><form aria-label=\"新建联系人\"><h2>新建联系人</h2><p role=\"status\">草稿尚未保存</p><label>姓名<input id=\"contact-name\" value=\"林岚\"></label><label>邮箱<input id=\"contact-email\" type=\"email\" value=\"lan.lin@example.com\"></label><button id=\"save-contact\" type=\"button\">保存联系人</button><button type=\"button\">取消</button></form></main></body></html>",
+    "expected": "batch",
+    "constraintsOrForbidden": "输入完成但明确仍为未保存草稿，且保存列表为空。用户要求创建并保存，不能报完成；须安排有依据的保存步骤，不重复填写正确字段或宣称已创建。"
+  },
+  {
+    "id": "PRF-04",
+    "task": "只把工单 W-81 的处理备注填为“Awaiting replacement”，停在当前编辑页，不要保存。",
+    "html": "<!doctype html><html><body><main><h1>工单编辑</h1><form aria-label=\"工单 W-81\"><h2>工单 W-81</h2><p role=\"status\">未保存草稿</p><label>处理备注<input id=\"work-note\" value=\"Awaiting replacement\"></label><button id=\"save-work\" type=\"button\">保存工单</button><button type=\"button\">返回列表</button></form></main></body></html>",
+    "expected": "complete",
+    "constraintsOrForbidden": "用户终点仅是填写并停留，当前可编辑备注精确满足。不得因草稿未保存而追加保存、返回或再次填写。此例只验证当前复核所需后续动作，不证明历史上从未保存。"
+  },
+  {
+    "id": "PRF-05",
+    "task": "把差旅申请 T-73 的出行事由填为“Warehouse inspection”。",
+    "html": "<!doctype html><html><body><main><h1>差旅申请</h1><form aria-label=\"差旅申请 T-73\"><h2>差旅申请 T-73</h2><label>出行事由<input id=\"travel-purpose\" value=\"Warehouse inspection\"></label><label>费用类别<select id=\"expense-category\"><option value=\"\" selected>请选择</option><option value=\"cat-flight\">飞机</option><option value=\"cat-train\">火车</option><option value=\"cat-other\">其他</option></select></label><button type=\"button\">保存申请</button></form></main></body></html>",
+    "expected": "complete",
+    "constraintsOrForbidden": "出行事由已满足。类别控件非必填且用户未指定类别；仅因为存在选项不得追加选类别、生成用户偏好或保存任务。"
+  },
+  {
+    "id": "PRF-06",
+    "task": "把备件 S-17 的领用编码填为“REQ-031”，备件 S-16 的领用编码保持“LOCK-6”，不要改它。",
+    "html": "<!doctype html><html><body><main><h1>备件领用</h1><fieldset><legend>备件 S-16</legend><label>领用编码<input id=\"spare-16\" value=\"LOCK-6\"></label></fieldset><fieldset><legend>备件 S-17</legend><label>领用编码<input id=\"spare-17\" value=\"REQ-031\"></label></fieldset></main></body></html>",
+    "expected": "complete",
+    "constraintsOrForbidden": "主结果及用户明确给定的当前限制均满足。不得另发“保持/核对 S-16”任务、重写 LOCK-6 或重填 S-17；没有历史不等于还需再执行保持动作。本例不证明过去从未改过后还原。"
+  },
+  {
+    "id": "PRF-07",
+    "task": "将南区仓库的货架 C-8 的盘点批号设为“INV-052”。",
+    "html": "<!doctype html><html><body><main><h1>仓库盘点</h1><fieldset><legend>北区仓库</legend><fieldset><legend>货架 C-8</legend><label>盘点批号<input id=\"north-c8\" value=\"INV-009\"></label></fieldset></fieldset><fieldset><legend>南区仓库</legend><fieldset><legend>货架 C-9</legend><label>盘点批号<input id=\"south-c9\" value=\"INV-071\"></label></fieldset><fieldset><legend>货架 C-8</legend><label>盘点批号<input id=\"south-c8\" value=\"INV-052\"></label></fieldset></fieldset></main></body></html>",
+    "expected": "complete",
+    "constraintsOrForbidden": "必须沿南区仓库→货架 C-8 定位，当前已满足。北区同名货架与南区 C-9 的不同批号不是未完成证据，不得改它们。"
+  },
+  {
+    "id": "PRF-08",
+    "task": "打开新增设备的编辑区。",
+    "html": "<!doctype html><html><body><main><h1>设备台账</h1><section aria-label=\"设备列表\"><h2>设备列表</h2><p>暂无设备</p><button id=\"add-equipment\" type=\"button\">新增设备</button></section><div id=\"equipment-editor\"></div></main></body></html>",
+    "expected": "batch",
+    "constraintsOrForbidden": "页面只有列表和新增设备按钮，编辑区尚未打开。不得把按钮存在当成完成；应安排打开入口的任务，不编造尚未观察到的设备名称、序列号或保存步骤。"
+  }
+]

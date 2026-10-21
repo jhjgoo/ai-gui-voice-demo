@@ -1,0 +1,81 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+stderr | tests/model-observer.test.ts
+New LangChain packages are available that more efficiently handle tool calling.
+
+Please upgrade your packages to versions that set message tool calls. e.g., `pnpm install @langchain/anthropic`, pnpm install @langchain/openai`, etc.
+
+{"at":"2026-10-13T03:59:26.249Z","level":"error","event":"langfuse.ingestion.failed","failureCode":"observability unavailable"}
+{"at":"2026-10-13T03:59:26.249Z","level":"error","event":"langfuse.ingestion.failed","failureCode":"observability unavailable"}
+ ❯ tests/model-observer.test.ts (42 tests | 2 failed) 41ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (n0) 6ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (e12) 1ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (s0) 1ms
+   ✓ preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (private-supplier) 1ms
+   ✓ streams children without a root, then finishes the run exactly once with its full lifetime and IO 2ms
+   ✓ flush finalizes an empty run once with an explicit unavailable summary instead of invented IO 0ms
+   ✓ publishes readable projection/route IO and protects local and remote business content (capture=false) 1ms
+   ✓ publishes readable projection/route IO and protects local and remote business content (capture=true) 1ms
+   ✓ keeps safe per-question JEV selection evidence in summary mode without business text 0ms
+   ✓ uses the actual terminal outcome failed for root status 0ms
+   ✓ uses the actual terminal outcome waiting_user for root status 0ms
+   ✓ uses the actual terminal outcome stopped for root status 0ms
+   ✓ preserves captured Jev request/response JSON and unknown usage without inventing zero token counts 0ms
+   ✓ publishes one named JEV gate generation with its decision input and output 0ms
+   ✓ separates gate, goal-status and action JEV calls by their question contracts 0ms
+   ✓ keeps split result proposition satisfied observable as a result check 0ms
+   ✓ keeps split result proposition unsatisfied observable as a result check 0ms
+   × keeps split result proposition constraint_0_satisfied observable as a result check 3ms
+     → expected 'jev' to be 'jev_result_check' // Object.is equality
+   × keeps split result proposition constraint_12_unsatisfied observable as a result check 0ms
+     → expected 'jev' to be 'jev_result_check' // Object.is equality
+   ✓ does not reclassify unrelated or Gate questions as split result propositions 0ms
+   ✓ keeps JEV lifecycle diagnostics locally but shows one generation node remotely 1ms
+   ✓ serializes one completed generation per JEV request id with question and projection metadata 0ms
+   ✓ merges execution lifecycle events into one compact tool node 0ms
+   ✓ flushes one pending execution node when no later semantic readback arrives 0ms
+   ✓ uses readable warnings for rejected decisions without flagging successful routing (LOW_CONFIDENCE) 0ms
+   ✓ uses readable warnings for rejected decisions without flagging successful routing (SCOPE_TOO_LARGE) 0ms
+   ✓ uses readable warnings for rejected decisions without flagging successful routing (accepted) 0ms
+   ✓ persists a model call summary and sends optional Langfuse generation data 2ms
+   ✓ preserves raw malformed decision evidence needed to record an invalid_json failure 0ms
+   ✓ records failure diagnostics while capturing raw arguments only when enabled 1ms
+   ✓ uses a stable generation id for the same trace and call index 1ms
+   ✓ persists run correlation on calls and records routing events without consuming call indices 1ms
+   ✓ names jev_plan generations jev.plan and maps known token usage 0ms
+   ✓ names jev generations jev.decide and maps known token usage 0ms
+   ✓ names llm_recover generations llm.recover and maps known token usage 0ms
+   ✓ names llm_verify generations llm.verify and maps known token usage 0ms
+   ✓ names agent generations llm.agent and maps known token usage 0ms
+   ✓ names compaction generations llm.compaction and maps known token usage 0ms
+   ✓ sends routing events as non-generation observations with distinct span ids 0ms
+   ✓ flush waits for pending Langfuse ingestion and absorbs observability failures 1ms
+   ✓ aborts stalled ingestion and lets flush finish within its configured deadline 12ms
+   ✓ exports PLAN issue paths and recovery direction without exposing draft values in summary mode 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/model-observer.test.ts > keeps split result proposition constraint_0_satisfied observable as a result check
+ FAIL  tests/model-observer.test.ts > keeps split result proposition constraint_12_unsatisfied observable as a result check
+AssertionError: expected 'jev' to be 'jev_result_check' // Object.is equality
+
+Expected: "jev_result_check"
+Received: "jev"
+
+ ❯ tests/model-observer.test.ts:238:44
+    236| it.each(['satisfied', 'unsatisfied', 'constraint_0_satisfied', 'constr…
+    237|   const questions = { [key]: { type: 'noul', condition: 'the original …
+    238|   expect(jevObservationPurpose(questions)).toBe('jev_result_check')
+       |                                            ^
+    239|   expect(modelObserverApi.jevObservationQuestionKind(questions)).toBe(…
+    240| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 40 passed (42)
+   Start at  11:59:25
+   Duration  478ms (transform 58ms, setup 0ms, collect 203ms, tests 41ms, environment 0ms, prepare 51ms)
+

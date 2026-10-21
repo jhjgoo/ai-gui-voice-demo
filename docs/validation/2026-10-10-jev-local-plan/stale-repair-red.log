@@ -1,0 +1,43 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-plan.test.ts (17 tests | 1 failed) 9ms
+   ✓ current-observation local task contract > binds each exact value to its own observed anchor with host-owned identity 1ms
+   ✓ current-observation local task contract > accepts an observed structural anchor with no value without guessing one from intent 0ms
+   ✓ current-observation local task contract > rejects unknown target before any execution 0ms
+   ✓ current-observation local task contract > rejects empty intent before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned version before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned identity before any execution 0ms
+   ✓ current-observation local task contract > rejects empty batch before any execution 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > does not normalize the literal value or silently accept the old reference graph 0ms
+   ✓ local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch 1ms
+   ✓ local PLAN invocation and repair boundary > does not accept a late planner response after a user amendment 0ms
+   ✓ local PLAN invocation and repair boundary > returns repeat-invalid output as a typed failure without infinite repair or dropping tasks 0ms
+   ✓ local PLAN invocation and repair boundary > does not treat provider failure as an invalid plan or call content repair 0ms
+   ✓ local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits 0ms
+   × does not issue repair against stale facts even when the old model response is malformed 2ms
+     → expected "spy" to be called 1 times, but got 2 times
+   ✓ rejects ambiguous observed IDs rather than choosing the first field 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-plan.test.ts > does not issue repair against stale facts even when the old model response is malformed
+AssertionError: expected "spy" to be called 1 times, but got 2 times
+ ❯ tests/jev-local-plan.test.ts:101:20
+     99|   const p = modelWith({ tool_calls: [] }, response(draft()))
+    100|   await expect(planLocalTasks({ model: p.model, taskInput: 'Set refere…
+    101|   expect(p.invoke).toHaveBeenCalledTimes(1)
+       |                    ^
+    102| })
+    103| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  17:13:00
+   Duration  596ms (transform 32ms, setup 0ms, collect 301ms, tests 9ms, environment 0ms, prepare 32ms)
+

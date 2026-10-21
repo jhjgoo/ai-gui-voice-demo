@@ -1,0 +1,86 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (49 tests | 1 failed) 21ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   ✓ runs independent Noul result propositions only after verification is selected 1ms
+   ✓ does not execute the highest scored candidate and preserves current target mapping 1ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   × preserves missing versus supplied content in the JEV wire (undefined) 4ms
+     → expected { …(3) } to not have property "value"
+   ✓ preserves missing versus supplied content in the JEV wire () 0ms
+   ✓ preserves missing versus supplied content in the JEV wire (007) 0ms
+   ✓ preserves an explicit empty literal as a clear-input argument 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ executes a legal action despite low route probability and a close argument vote 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+   ✓ preserves portal option ownership when identical labels belong to different controls 0ms
+   ✓ rejects late compare_candidates answers after facts change 0ms
+   ✓ rejects late verify_result answers after facts change 0ms
+   ✓ reports missing compare_candidates configuration without faking a primitive call 0ms
+   ✓ reports missing verify_result configuration without faking a primitive call 0ms
+   ✓ keeps observed values outside the anchor region when checking cross-object constraints 0ms
+   ✓ provides actual static readback to the router after a tool result 0ms
+   ✓ resolves a rotating execution handle through the SDK instance, without label matching 0ms
+   ✓ does not rebind a recreated same-label control through an old handle or row 0ms
+   ✓ projects an unambiguous native selected label without treating a combobox query as selection 0ms
+   ✓ distinguishes existing static results before any tool has run 0ms
+   ✓ distinguishes preservation histories with identical current fields and text 1ms
+   ✓ accepts route probability 0.699 and a formerly rejected action 0ms
+   ✓ accepts route probability 0.7 and a formerly rejected action 0ms
+   ✓ accepts route probability 0.7929660677909851 and a formerly rejected action 0ms
+   ✓ preserves an explicit refusal even when its probability is low 0ms
+   ✓ does not execute a malformed unknown-option answer 0ms
+   ✓ does not execute a malformed invalid-probability answer 0ms
+   ✓ keeps a newly opened sibling editor and its ancestors 0ms
+   ✓ keeps an existing element when only its parent changes 0ms
+   ✓ keeps an existing element when only its owner changes 0ms
+   ✓ does not broaden the region for observation handle churn alone 0ms
+   ✓ exposes new controls to argument selection as well as tool routing 0ms
+   ✓ ignores changed owner handles when the owner instance remains the same 0ms
+   ✓ keeps an option when its owner instance changes behind a reused handle 0ms
+   ✓ retains the surviving parent after a child disappears outside the old anchor 0ms
+   ✓ checks the result immediately after a page action without competing tool choices 0ms
+   ✓ keeps the model satisfied verdict after an action and resumes free routing after consumption 0ms
+   ✓ keeps the model unsatisfied verdict after an action and resumes free routing after consumption 0ms
+   ✓ rejects a post-action result response after the batch changes 0ms
+   ✓ returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route 0ms
+   ✓ returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route 0ms
+   ✓ returns a 'RESULT_UNKNOWN' result to PLAN without another verification route 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > preserves missing versus supplied content in the JEV wire (undefined)
+AssertionError: expected { …(3) } to not have property "value"
+
+- Expected: 
+undefined
+
++ Received: 
+null
+
+ ❯ tests/jev-local-dispatch.test.ts:93:58
+     91|   const evaluate = vi.fn(async (request: JevRequest) => {
+     92|     const wire = JSON.parse(JSON.stringify(request))
+     93|     if (value === undefined) expect(wire.state.task).not.toHavePropert…
+       |                                                          ^
+     94|     else expect(wire.state.task.value).toBe(value)
+     95|     return choose(request, 'return_plan')
+ ❯ evaluate src/server/jev-local-dispatch.ts:150:23
+ ❯ ask src/server/jev-local-dispatch.ts:157:26
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:163:23
+ ❯ tests/jev-local-dispatch.test.ts:97:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 48 passed (49)
+   Start at  22:41:58
+   Duration  689ms (transform 70ms, setup 0ms, collect 419ms, tests 21ms, environment 0ms, prepare 47ms)
+

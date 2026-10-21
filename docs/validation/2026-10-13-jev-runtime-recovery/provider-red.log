@@ -1,0 +1,313 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (50 tests | 1 failed) 24ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   ✓ runs independent Noul result propositions only after verification is selected 1ms
+   ✓ does not execute the highest scored candidate and preserves current target mapping 1ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ preserves missing versus supplied content in the JEV wire (undefined) 0ms
+   ✓ preserves missing versus supplied content in the JEV wire () 0ms
+   ✓ preserves missing versus supplied content in the JEV wire (007) 0ms
+   ✓ preserves an explicit empty literal as a clear-input argument 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ executes a legal action despite low route probability and a close argument vote 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 1ms
+   ✓ preserves portal option ownership when identical labels belong to different controls 0ms
+   ✓ rejects late compare_candidates answers after facts change 0ms
+   ✓ rejects late verify_result answers after facts change 0ms
+   ✓ reports missing compare_candidates configuration without faking a primitive call 0ms
+   ✓ reports missing verify_result configuration without faking a primitive call 0ms
+   ✓ keeps observed values outside the anchor region when checking cross-object constraints 0ms
+   ✓ provides actual static readback to the router after a tool result 0ms
+   ✓ resolves a rotating execution handle through the SDK instance, without label matching 0ms
+   ✓ does not rebind a recreated same-label control through an old handle or row 0ms
+   ✓ projects an unambiguous native selected label without treating a combobox query as selection 0ms
+   ✓ distinguishes existing static results before any tool has run 0ms
+   ✓ distinguishes preservation histories with identical current fields and text 1ms
+   ✓ accepts route probability 0.699 and a formerly rejected action 0ms
+   ✓ accepts route probability 0.7 and a formerly rejected action 0ms
+   ✓ accepts route probability 0.7929660677909851 and a formerly rejected action 0ms
+   ✓ preserves an explicit refusal even when its probability is low 0ms
+   ✓ does not execute a malformed unknown-option answer 0ms
+   ✓ does not execute a malformed invalid-probability answer 0ms
+   ✓ keeps a newly opened sibling editor and its ancestors 0ms
+   ✓ keeps an existing element when only its parent changes 0ms
+   ✓ keeps an existing element when only its owner changes 0ms
+   ✓ does not broaden the region for observation handle churn alone 0ms
+   ✓ exposes new controls to argument selection as well as tool routing 0ms
+   ✓ ignores changed owner handles when the owner instance remains the same 0ms
+   ✓ keeps an option when its owner instance changes behind a reused handle 0ms
+   ✓ retains the surviving parent after a child disappears outside the old anchor 0ms
+   ✓ checks the result immediately after a page action without competing tool choices 0ms
+   ✓ keeps the model satisfied verdict after an action and resumes free routing after consumption 0ms
+   ✓ keeps the model unsatisfied verdict after an action and resumes free routing after consumption 0ms
+   ✓ rejects a post-action result response after the batch changes 0ms
+   ✓ returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route 0ms
+   ✓ returns a 'CONSTRAINT_VIOLATED' result to PLAN without another verification route 0ms
+   ✓ returns a 'RESULT_UNKNOWN' result to PLAN without another verification route 0ms
+   × omits only redundant node actions from argument state while keeping every candidate and node fact 6ms
+     → expected { state: 'ready', anchor: 'n1', …(3) } to deeply equal { state: 'ready', anchor: 'n1', …(3) }
+ ❯ tests/jev-client.test.ts (41 tests | 8 failed) 1034ms
+   ✓ sends a bounded typed request and returns validated token usage 4ms
+   ✓ uses the Bocha endpoint, key and model when selected 0ms
+   ✓ retries one short Bocha rate limit before returning a decision  1002ms
+   ✓ rejects malformed answers without leaking secret or response details 1ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ bounds requests even when transport ignores abort 7ms
+   ✓ cancels in-flight requests and does not retry 1ms
+   ✓ rejects missing credentials immediately before any planner work 0ms
+   ✓ classifies HTTP 401 safely 0ms
+   ✓ classifies HTTP 403 safely 0ms
+   ✓ classifies HTTP 503 safely 0ms
+   ✓ classifies timeouts independently of caller cancellation 6ms
+   ✓ classifies HTTP 422 without exposing the provider response body 1ms
+   ✓ classifies HTTP 413 without exposing the provider response body 0ms
+   ✓ classifies HTTP 429 without exposing the provider response body 0ms
+   ✓ classifies structured HTTP 422 too_short without confusing request shape with input size 0ms
+   ✓ classifies structured HTTP 422 too_long without confusing request shape with input size 0ms
+   ✓ classifies malformed provider responses separately from service availability 0ms
+   ✓ preserves a native Score distribution and weighted score through the Bocha adapter 0ms
+   ✓ rejects Score out of range instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score inconsistent mean instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score missing level instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score invalid distribution instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score wrong legend instead of treating it as a choice or valid ranking 0ms
+   ✓ uses Aliyun credentials and compatible endpoint, preserving provider metadata and distributions 0ms
+   ✓ uses an explicitly configured Aliyun workspace endpoint without falling back to another provider 0ms
+   ✓ requires the Aliyun key even when other providers are configured 0ms
+   ✓ does not invent Aliyun input usage or hide invalid usage {"output_tokens":0} 0ms
+   ✓ does not invent Aliyun input usage or hide invalid usage {"input_tokens":-1} 0ms
+   ✓ does not invent Aliyun input usage or hide invalid usage {"input_tokens":1,"output_tokens":null} 0ms
+   ✓ preserves server-configured Typesafe aliases when adding another provider 0ms
+   × retains safe input-limit diagnostics for HTTP 400 5ms
+     → expected Error: Jev evaluation failed { …(1) } to match object { …(2) }
+   × retains safe input-limit diagnostics for HTTP 422 1ms
+     → expected Error: Jev evaluation failed { …(1) } to match object { …(2) }
+   × does not echo arbitrary provider codes, strings or invalid numeric diagnostics 1ms
+     → expected undefined to deeply equal { httpStatus: 422 }
+   × preserves HTTP 401 in safe details even without JSON 0ms
+     → expected undefined to deeply equal { httpStatus: 401 }
+   × preserves HTTP 403 in safe details even without JSON 0ms
+     → expected undefined to deeply equal { httpStatus: 403 }
+   × preserves HTTP 413 in safe details even without JSON 0ms
+     → expected undefined to deeply equal { httpStatus: 413 }
+   × preserves HTTP 429 in safe details even without JSON 0ms
+     → expected undefined to deeply equal { httpStatus: 429 }
+   × preserves HTTP 503 in safe details even without JSON 0ms
+     → expected undefined to deeply equal { httpStatus: 503 }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-client.test.ts > retains safe input-limit diagnostics for HTTP 400
+ FAIL  tests/jev-client.test.ts > retains safe input-limit diagnostics for HTTP 422
+AssertionError: expected Error: Jev evaluation failed { …(1) } to match object { …(2) }
+
+- Expected
++ Received
+
+- {
+-   "message": "Jev evaluation failed",
+-   "reasonCode": "PROVIDER_INPUT_TOO_LARGE",
++ JevProviderError {
++   "reasonCode": "PROVIDER_UNAVAILABLE",
+  }
+
+ ❯ tests/jev-client.test.ts:197:19
+    195|     vi.stubGlobal('fetch', fetch);
+    196|     const error = await createJevEvaluator()(request).catch(error => e…
+    197|     expect(error).toMatchObject({ reasonCode: 'PROVIDER_INPUT_TOO_LARG…
+       |                   ^
+    198|     expect(error.details).toEqual(details);
+    199|     expect(JSON.stringify(error)).not.toMatch(/private|secret|Authoriz…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/jev-client.test.ts > does not echo arbitrary provider codes, strings or invalid numeric diagnostics
+AssertionError: expected undefined to deeply equal { httpStatus: 422 }
+
+- Expected: 
+{
+  "httpStatus": 422,
+}
+
++ Received: 
+undefined
+
+ ❯ tests/jev-client.test.ts:209:27
+    207|     const error = await createJevEvaluator()(request).catch(error => e…
+    208|     expect(error.reasonCode).toBe('PROVIDER_CONFIGURATION');
+    209|     expect(error.details).toEqual({ httpStatus: 422 });
+       |                           ^
+    210|     expect(JSON.stringify(error)).not.toMatch(/private|secret/);
+    211| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/jev-client.test.ts > preserves HTTP 401 in safe details even without JSON
+AssertionError: expected undefined to deeply equal { httpStatus: 401 }
+
+- Expected: 
+{
+  "httpStatus": 401,
+}
+
++ Received: 
+undefined
+
+ ❯ tests/jev-client.test.ts:216:27
+    214|     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('pri…
+    215|     const error = await createJevEvaluator()(request).catch(error => e…
+    216|     expect(error.details).toEqual({ httpStatus: status });
+       |                           ^
+    217|     expect(JSON.stringify(error)).not.toContain('private diagnostic');
+    218| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/jev-client.test.ts > preserves HTTP 403 in safe details even without JSON
+AssertionError: expected undefined to deeply equal { httpStatus: 403 }
+
+- Expected: 
+{
+  "httpStatus": 403,
+}
+
++ Received: 
+undefined
+
+ ❯ tests/jev-client.test.ts:216:27
+    214|     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('pri…
+    215|     const error = await createJevEvaluator()(request).catch(error => e…
+    216|     expect(error.details).toEqual({ httpStatus: status });
+       |                           ^
+    217|     expect(JSON.stringify(error)).not.toContain('private diagnostic');
+    218| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/jev-client.test.ts > preserves HTTP 413 in safe details even without JSON
+AssertionError: expected undefined to deeply equal { httpStatus: 413 }
+
+- Expected: 
+{
+  "httpStatus": 413,
+}
+
++ Received: 
+undefined
+
+ ❯ tests/jev-client.test.ts:216:27
+    214|     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('pri…
+    215|     const error = await createJevEvaluator()(request).catch(error => e…
+    216|     expect(error.details).toEqual({ httpStatus: status });
+       |                           ^
+    217|     expect(JSON.stringify(error)).not.toContain('private diagnostic');
+    218| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/jev-client.test.ts > preserves HTTP 429 in safe details even without JSON
+AssertionError: expected undefined to deeply equal { httpStatus: 429 }
+
+- Expected: 
+{
+  "httpStatus": 429,
+}
+
++ Received: 
+undefined
+
+ ❯ tests/jev-client.test.ts:216:27
+    214|     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('pri…
+    215|     const error = await createJevEvaluator()(request).catch(error => e…
+    216|     expect(error.details).toEqual({ httpStatus: status });
+       |                           ^
+    217|     expect(JSON.stringify(error)).not.toContain('private diagnostic');
+    218| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/jev-client.test.ts > preserves HTTP 503 in safe details even without JSON
+AssertionError: expected undefined to deeply equal { httpStatus: 503 }
+
+- Expected: 
+{
+  "httpStatus": 503,
+}
+
++ Received: 
+undefined
+
+ ❯ tests/jev-client.test.ts:216:27
+    214|     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('pri…
+    215|     const error = await createJevEvaluator()(request).catch(error => e…
+    216|     expect(error.details).toEqual({ httpStatus: status });
+       |                           ^
+    217|     expect(JSON.stringify(error)).not.toContain('private diagnostic');
+    218| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > omits only redundant node actions from argument state while keeping every candidate and node fact
+AssertionError: expected { state: 'ready', anchor: 'n1', …(3) } to deeply equal { state: 'ready', anchor: 'n1', …(3) }
+
+- Expected
++ Received
+
+@@ -2,10 +2,13 @@
+    "anchor": "n1",
+    "content": "Items",
+    "coverage": "All currently observed elements; unobserved page content is unknown.",
+    "nodes": [
+      {
++       "actions": [
++         "input",
++       ],
+        "choices": undefined,
+        "id": "n0",
+        "inputType": undefined,
+        "name": "Reference",
+        "owners": undefined,
+@@ -15,10 +18,13 @@
+        "selectedOption": undefined,
+        "state": undefined,
+        "value": "",
+      },
+      {
++       "actions": [
++         "input",
++       ],
+        "choices": undefined,
+        "id": "n1",
+        "inputType": undefined,
+        "name": "Reference",
+        "owners": undefined,
+
+ ❯ tests/jev-local-dispatch.test.ts:485:24
+    483|     const state = r.state as any
+    484|     expect(state.task).toEqual(route.state.task)
+    485|     expect(state.page).toEqual({ ...route.state.page, nodes: route.sta…
+       |                        ^
+    486|     expect(route.state.page.nodes.every((n: any) => Array.isArray(n.ac…
+    487|     const candidates = Object.entries(r.questions.arguments!.criteria!…
+ ❯ evaluate src/server/jev-local-dispatch.ts:150:23
+ ❯ ask src/server/jev-local-dispatch.ts:157:26
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:232:27
+ ❯ tests/jev-local-dispatch.test.ts:491:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  9 failed | 82 passed (91)
+   Start at  10:48:52
+   Duration  1.36s (transform 101ms, setup 0ms, collect 479ms, tests 1.06s, environment 0ms, prepare 86ms)
+

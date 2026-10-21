@@ -1,0 +1,71 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-plan-eval.test.ts (16 tests | 6 failed) 9ms
+   ✓ rejects a schema-legal dangling reference instead of scoring it as a valid PLAN 2ms
+   ✓ rejects a stale patch without changing the input fixture 1ms
+   ✓ keeps semantic review pending even for structurally valid material 0ms
+   ✓ checks required object data independently of generated goal IDs and order 1ms
+   ✓ rejects semantically wrong swapped material even when its schema is valid 0ms
+   ✓ rejects semantically wrong instruction material even when its schema is valid 0ms
+   ✓ rejects semantically wrong unresolved material even when its schema is valid 0ms
+   ✓ rejects object completion for a fixture that explicitly asks only for field edits 0ms
+   × checks generated value '301' against task bounds 3ms
+     → expected 'pending' to be 'fail' // Object.is equality
+   × checks generated value '150.5' against task bounds 0ms
+     → expected 'pending' to be 'fail' // Object.is equality
+   × checks generated value '100到300' against task bounds 0ms
+     → expected 'pending' to be 'fail' // Object.is equality
+   × checks generated value '' against task bounds 0ms
+     → expected 'pending' to be 'fail' // Object.is equality
+   ✓ checks generated value '180' against task bounds 0ms
+   × checks generated value '季度检查计划' against task bounds 0ms
+     → expected 'pending' to be 'fail' // Object.is equality
+   ✓ checks generated value '设备检查' against task bounds 0ms
+   × does not pass a bound for a missing goal or an empty value set 0ms
+     → expected 'pending' to be 'fail' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-plan-eval.test.ts > checks generated value '301' against task bounds
+ FAIL  tests/jev-plan-eval.test.ts > checks generated value '150.5' against task bounds
+ FAIL  tests/jev-plan-eval.test.ts > checks generated value '100到300' against task bounds
+ FAIL  tests/jev-plan-eval.test.ts > checks generated value '' against task bounds
+ FAIL  tests/jev-plan-eval.test.ts > checks generated value '季度检查计划' against task bounds
+AssertionError: expected 'pending' to be 'fail' // Object.is equality
+
+Expected: "fail"
+Received: "pending"
+
+ ❯ tests/jev-plan-eval.test.ts:87:34
+     85|   const result = checkPlanOutput(row, [{ name: 'fill_plan', args: mate…
+     86|   expect(result.structuralValid).toBe(true)
+     87|   expect(result.semanticVerdict).toBe(valid ? 'pending' : 'fail')
+       |                                  ^
+     88| })
+     89| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/jev-plan-eval.test.ts > does not pass a bound for a missing goal or an empty value set
+AssertionError: expected 'pending' to be 'fail' // Object.is equality
+
+Expected: "fail"
+Received: "pending"
+
+ ❯ tests/jev-plan-eval.test.ts:94:108
+     92|     valueBounds: [{ goalId: 'missing', maxLength: 4 }],
+     93|   } }
+     94|   expect(checkPlanOutput(row, [{ name: 'fill_plan', args: data.fixture…
+       |                                                                                                            ^
+     95| })
+     96| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 10 passed (16)
+   Start at  01:31:47
+   Duration  663ms (transform 87ms, setup 0ms, collect 440ms, tests 9ms, environment 0ms, prepare 47ms)
+

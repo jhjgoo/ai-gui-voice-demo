@@ -1,0 +1,3 @@
+独立review /root/gate_refresh_review：高置信none标签与controller先走NO_CANDIDATE分支一致；低置信标签不变，未改执行规则。复核timeout1/malformed1/refusal2次请求，独立运行53项定向检查通过。
+P2：直接await flushAll使hard watchdog受可配置的遥测超时拖延；新增真实子进程测试只覆盖普通timeout，不能证明硬截止。
+修复：两个退出位置共用固定2秒grace，超过则警告远端可能不完整；fake-timer反例旧实现1999/2000ms不结束，新实现2000ms结束。真实子进程延迟ack测试和全量1024单测通过；没有宣称实际等待61秒触发hard watchdog已测。无第二次复审，按新反例和整套检查验证修复。

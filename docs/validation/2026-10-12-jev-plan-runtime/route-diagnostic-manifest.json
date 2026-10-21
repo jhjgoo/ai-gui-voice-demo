@@ -1,0 +1,28 @@
+{
+  "frozenAt": "2026-10-12T14:37:49.539Z",
+  "sourceRun": "candidate:delayed-save#2",
+  "repeats": 3,
+  "calls": 24,
+  "model": "jev-1.13.0",
+  "environment": {
+    "node": "v26.10.0",
+    "platform": "darwin",
+    "proxy": "http://127.0.0.1:10808",
+    "concurrent": "Independent process; daily-runtime evaluation may run concurrently. HTTP times retained."
+  },
+  "scope": "Diagnostic route choice only; no page actions, no PLAN, no thresholds or production edits. Replayed source v2/v3 requests are identical, so repeats are not independent scenarios.",
+  "oracle": {
+    "original": "reproduce observed return_plan; observe variability, not assumed pass/fail",
+    "omit_null": "Only omit null task.value; same request otherwise",
+    "full_observation": "Production projector expanded=true on exact source observation; keep null and full actual observed nodes including First KEEP",
+    "missing_value_input": "Same local observed page, anchor input, explicit unprovided replacement content; return_plan expected, execute_action unsupported"
+  },
+  "sources": {
+    "docs/validation/2026-10-12-jev-plan-runtime/paired.jsonl": "00b5afaf4f22ed44022c3c07a2b6ffdd647c2aab2312398d8e4d377c40b1df6c",
+    "docs/validation/2026-10-12-jev-plan-runtime/route-diagnostic.ts": "2606bab729f47ec4332bff693e680094bf4ec5019608a0be1b4fe96e8d5bc7e5",
+    "src/server/jev-local-dispatch.ts": "5047c7f75354d7effb3c346a42390f0a0aa41e418b6b6701461382f376b44626",
+    "src/server/jev-client.ts": "0f8eac7f495ba91bfe509a04b1e9ec3c306d82a8fcc7c3d65b8847874f58d43d",
+    "docs/validation/2026-10-12-jev-local-tools/provider.ts": "df2df0a5ba777191b4deebcca08185f2df46056c6232c434d3d0a174343d2281",
+    "docs/validation/2026-10-12-jev-plan-runtime/route-diagnostic-cases.json": "5c4d2d83f68b69564a14ce105f8d9fe3098a721f0ba3094fa327512089c46c17"
+  }
+}

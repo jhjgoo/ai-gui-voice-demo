@@ -1,0 +1,40 @@
+[WebServer] (node:2400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2427) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2429) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2455) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2463) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) (623ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 
+
+    Error: {"selection":{"kind":"actions","operationId":"supplier","actions":[{"action":{"type":"click","target":{"documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"elementId":"handle-7"},"expectedEffect":{"kind":"value","target":{"documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"elementId":"handle-5"},"equals":"上海示例供应商"}},"reason":"为供应商选择已准备的值"}],"decisionOrigin":"code"},"selected":{"status":"succeeded","message":"Current page already satisfies this action","observation":{"page":{"runtimeId":"f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"url":"http://127.0.0.1:59339/","title":"异步搜索","temporalContext":{"localDate":"2026-09-29","timeZone":"Asia/Shanghai"}},"state":"ready","content":"供应商\n上海示例供应商","elements":[{"handle":{"documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"elementId":"handle-5"},"instanceId":"dom-1","tagName":"input","inputType":"text","role":"combobox","accessibleName":"供应商","value":"上海示例供应商","state":{"disabled":false,"readOnly":false,"expanded":true,"required":false},"affordances":[{"action":"click","source":"native","evidence":[{"kind":"native-element"}]},{"action":"input","source":"native","evidence":[{"kind":"native-editable"}]},{"action":"focus","source":"native","evidence":[{"kind":"native-element"}]},{"action":"click","source":"declared","evidence":[{"kind":"aria-widget-role"},{"kind":"aria-interaction-state"}]},{"action":"input","source":"declared","evidence":[{"kind":"aria-widget-role"},{"kind":"aria-interaction-state"}]}],"availableActions":["click","input","focus"],"control":{"id":"control-1","label":"供应商","value":"上海示例供应商"}},{"handle":{"documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"elementId":"handle-6"},"instanceId":"dom-2","tagName":"div","role":"listbox","parentHandle":{"documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"elementId":"handle-5"},"relation":"controls","affordances":[{"action":"pressKey","source":"declared","evidence":[{"kind":"aria-widget-role"}]}],"availableActions":["pressKey"]},{"handle":{"documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"elementId":"handle-7"},"instanceId":"dom-3","tagName":"button","role":"option","accessibleName":"上海示例供应商","parentHandle":{"documentId":"document-f2d036f5-c9ac-43fa-a8ee-f05d59b0454a","observationId":"observation-3","pageRevision":3,"elementId":"handle-6"},"relation":"contains","state":{"disabled":false},"affordances":[{"action":"click","source":"native","evidence":[{"kind":"native-element"}]},{"action":"focus","source":"native","evidence":[{"kind":"native-element"}]},{"action":"click","source":"declared","evidence":[{"kind":"aria-widget-role"}]},{"action":"pressKey","source":"declared","evidence":[{"kind":"aria-widget-role"}]},{"action":"focus","source":"declared","evidence":[{"kind":"aria-widget-role"},{"kind":"tab-focusable"}]},{"action":"click","source":"declared","evidence":[{"kind":"onclick-property"}]}],"availableActions":["click","focus","pressKey"],"optionFor":"control-1"}],"validationErrors":[]},"dispatch":"not-sent","effect":"satisfied","evidence":[{"kind":"already-satisfied"}]}}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "supplier-shanghai-example"
+    Received: null
+
+      699 |     expect(selected.status).toBe('succeeded')
+      700 |     controller.noteActionResult(selected)
+    > 701 |     expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier), JSON.stringify({ selection, selected })).toBe('supplier-shanghai-example')
+          |                                                                                                                                        ^
+      702 |     expect(await controller.next(await observe())).toMatchObject({ kind: 'complete' })
+      703 |   })
+      704 | }
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:701:136
+
+    Error Context: test-results/jev-observation-editable-s-14dcc--after-query-readback-base--chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 

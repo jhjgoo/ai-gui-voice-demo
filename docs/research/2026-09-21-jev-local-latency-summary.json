@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-09-21",
+  "source": ".logs/model-calls.jsonl",
+  "total_rows": 26715,
+  "date_min": "2026-09-09T03:29:35.223Z",
+  "date_max": "2026-09-18T05:22:03.300Z",
+  "limitations": [
+    "Mixed logs include near-zero-duration test/mock calls. duration >= 500 ms is only a descriptive filter, not a verified real-API classifier.",
+    "No billing token fields occur in these JSONL records. Bytes are not tokens.",
+    "Selected trace contains only action decisions; no task completion evidence is present in this source.",
+    "Selected trace is a diagnostic sample, not a representative successful-task benchmark."
+  ],
+  "filtered_by_model": {
+    "deepseek-v4-flash": {
+      "filter": "durationMs >= 500",
+      "count": 1613,
+      "duration_ms_p50": 2157,
+      "duration_ms_p90": 2951,
+      "input_bytes_p50": 47960
+    },
+    "deepseek-v4-pro": {
+      "filter": "durationMs >= 500",
+      "count": 114,
+      "duration_ms_p50": 4844.5,
+      "duration_ms_p90": 6111,
+      "input_bytes_p50": 44303.0
+    }
+  },
+  "diagnostic_trace": {
+    "trace_id": "ff4fdded-ff97-4bc8-aab9-dbcec954ad95",
+    "selection_reason": "Recent long sequential trace with 31 calls; selected for bottleneck diagnosis, not randomly sampled.",
+    "model": "deepseek-v4-flash",
+    "calls": 31,
+    "started_at": "2026-09-18T05:19:06.524Z",
+    "last_call_ended_at": "2026-09-18T05:20:29.345Z",
+    "call_window_ms": 82821.0,
+    "model_duration_sum_ms": 71977,
+    "model_share_of_call_window": 0.8690670240639451,
+    "unattributed_inter_call_ms": 10844.0,
+    "input_bytes_sum": 2574071,
+    "input_bytes_first": 39552,
+    "input_bytes_last": 139605,
+    "action_type_counts": {
+      "click": 30,
+      "input": 1
+    },
+    "decision_kind_counts": {
+      "actions": 31
+    }
+  }
+}

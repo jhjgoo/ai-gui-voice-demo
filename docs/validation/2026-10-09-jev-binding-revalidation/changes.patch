@@ -1,0 +1,177 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -57,6 +57,7 @@
+     targetIdentity: string;
+     pathLeaf?: boolean;
+     selectionPending?: boolean;
++    requiresGoalReview?: boolean;
+ };
+ type GoalExpectedEffect = RuntimePageAction['expectedEffect'] | {
+     kind: 'object_values';
+@@ -374,24 +375,25 @@
+         this.state.plan = undefined;
+         this.state.planVersion = result.material.version;
+         this.state.planFactsVersion = this.state.factsVersion;
+-        for (const goalId of result.changedGoalIds) {
+-            const oldGoal = previousMaterial.goals.find(goal => goal.id === goalId);
+-            const newGoal = result.material.goals.find(goal => goal.id === goalId);
+-            const onlyRelaxedConstraints = Boolean(oldGoal && newGoal
+-                && (newGoal.constraints?.length ?? 0) < (oldGoal.constraints?.length ?? 0)
+-                && canonicalMaterial({ ...oldGoal, constraints: [] }) === canonicalMaterial({ ...newGoal, constraints: [] })
+-                && (newGoal.constraints ?? []).every(constraint => (oldGoal.constraints ?? [])
+-                    .some(previous => canonicalMaterial(previous) === canonicalMaterial(constraint)))
+-                && newGoal.valueRefs.every(id => canonicalMaterial(previousMaterial.values.find(value => value.id === id))
+-                    === canonicalMaterial(result.material.values.find(value => value.id === id))));
+-            this.clearChangedGoalState(goalId, Boolean(oldGoal && newGoal && (oldGoal.objectRef !== newGoal.objectRef
+-                || canonicalMaterial(oldGoal.constraints ?? []) !== canonicalMaterial(newGoal.constraints ?? []))), onlyRelaxedConstraints);
+-        }
++        for (const goalId of result.changedGoalIds)
++            this.clearChangedGoalState(goalId, previousMaterial, result.material, result.changedGoalIds);
+         for (const gapId of patch.resolvedGapIds) this.state.resolvedGaps.add(gapId);
+         this.diagnostic('jev.material.patched', undefined, { materialVersion: result.material.version, changedGoalIds: result.changedGoalIds });
+         return result;
+     }
+-    private clearChangedGoalState(goalId: string, clearObjectBinding = false, preserveIntentBindings = false): void {
++    private clearChangedGoalState(goalId: string, previous: TaskMaterial | undefined, current: TaskMaterial, changedGoalIds: readonly string[]): void {
++        const oldGoal = previous?.goals.find(goal => goal.id === goalId);
++        const newGoal = current.goals.find(goal => goal.id === goalId);
++        const descriptionChanged = Boolean(oldGoal && newGoal && (oldGoal.outcome !== newGoal.outcome
++            || canonicalMaterial(oldGoal.hints) !== canonicalMaterial(newGoal.hints)));
++        const preserveIntentBindings = Boolean(oldGoal && newGoal
++            && canonicalMaterial({ ...oldGoal, outcome: '', hints: [], constraints: [] })
++                === canonicalMaterial({ ...newGoal, outcome: '', hints: [], constraints: [] })
++            && newGoal.dependsOn.every(id => !changedGoalIds.includes(id))
++            && (newGoal.constraints ?? []).every(constraint => (oldGoal.constraints ?? [])
++                .some(prior => canonicalMaterial(prior) === canonicalMaterial(constraint)))
++            && newGoal.valueRefs.every(id => canonicalMaterial(previous?.values.find(value => value.id === id))
++                === canonicalMaterial(current.values.find(value => value.id === id))));
+         this.completed.delete(goalId);
+         this.state.goalEvidence.delete(goalId);
+         this.state.goalDispatches.delete(goalId);
+@@ -399,10 +401,14 @@
+         this.state.materialCursors.delete(goalId);
+         for (const key of this.state.blockedEvidence.keys())
+             if (key.startsWith(`material:${goalId}:`)) this.state.blockedEvidence.delete(key);
+-        // Retained field locations still require fresh values and the current constraints to be checked.
+-        if (!preserveIntentBindings) for (const [key, binding] of this.state.intentBindings)
+-            if (binding.goalId === goalId) this.state.intentBindings.delete(key);
+-        if (clearObjectBinding) this.options.objectJournal?.clearObjectBinding(goalId);
++        // A retained location is not proof that a rewritten goal is satisfied.
++        for (const [key, binding] of this.state.intentBindings) if (binding.goalId === goalId) {
++            if (!preserveIntentBindings) this.state.intentBindings.delete(key);
++            else if (descriptionChanged) binding.requiresGoalReview = true;
++        }
++        if (oldGoal && newGoal && (!preserveIntentBindings || descriptionChanged
++            || canonicalMaterial(oldGoal.constraints ?? []) !== canonicalMaterial(newGoal.constraints ?? [])))
++            this.options.objectJournal?.clearObjectBinding(goalId);
+     }
+     async patchMaterial(observation: PageObservation, reasonCode: string, reason: string, goalId?: string): Promise<void> {
+         const material = this.state.material;
+@@ -681,12 +687,7 @@
+             for (let n = 0; n < material.goals.length; n++) {
+                 for (const goal of material.goals) if (goal.dependsOn.some(id => changed.has(id))) changed.add(goal.id);
+             }
+-            for (const id of changed) {
+-                const oldGoal = previous?.goals.find(goal => goal.id === id);
+-                const newGoal = material.goals.find(goal => goal.id === id);
+-                this.clearChangedGoalState(id, Boolean(oldGoal && newGoal && (oldGoal.objectRef !== newGoal.objectRef
+-                    || canonicalMaterial(oldGoal.constraints ?? []) !== canonicalMaterial(newGoal.constraints ?? []))));
+-            }
++            for (const id of changed) this.clearChangedGoalState(id, previous, material, [...changed]);
+             this.state.material = material;
+             this.state.plan = undefined;
+             this.state.planVersion = material.version;
+@@ -1840,7 +1841,9 @@
+                 && previousDispatch?.resultStatus === 'uncertain' && previousDispatch.beforeContent !== undefined
+                 && (previousDispatch.actionType === 'click' || previousDispatch.actionType === 'pressKey')
+                 && hasFreshPostActionObservation && expectedEffectReadback === true;
+-            if (completionReadback && goal.constraints?.length || reconcileUnknownResult) {
++            const requiresGoalReview = [...this.state.intentBindings.values()]
++                .some(binding => binding.goalId === goal.id && binding.requiresGoalReview);
++            if (completionReadback && (goal.constraints?.length || requiresGoalReview) || reconcileUnknownResult) {
+                 // Mechanical value equality cannot establish semantic scope restrictions.
+                 // Keep this readback question separate from choosing a page action or Gate risk.
+                 const matchingElements = goal.valueRefs.length
+@@ -1865,7 +1868,8 @@
+                             before: { content: previousDispatch.beforeContent },
+                             current: { content: observation.content },
+                         } : {
+-                        goal: { outcome: goal.outcome, objectRef: goal.objectRef, completion: goal.completion, constraints: goal.constraints },
++                        goal: { outcome: goal.outcome, objectRef: goal.objectRef, completion: goal.completion, constraints: goal.constraints,
++                            ...(requiresGoalReview && goal.hints.length ? { hints: goal.hints } : {}) },
+                         values: material.values.filter(value => goal.valueRefs.includes(value.id)).map(({ id, value }) => ({ id, value })),
+                         readback,
+                         ...(recentAction ? { recentAction } : {}),
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -5108,6 +5108,70 @@
+     },
+ );
+ 
++it.each((['patch', 'plan'] as const).flatMap(route =>
++    (['outcome', 'hints', 'rejected', 'low', 'unavailable', 'edited-page', 'new-document', 'missing-target', 'consecutive'] as const).map(change => ({ route, change })),
++))('revalidates retained field locations after a $route description revision: $change', async ({ route, change }) => {
++    const state = createJevControllerState();
++    state.material = scopedProfileMaterial(); state.taskInput = state.material.request; state.planFactsVersion = 0;
++    const requests: JevRequest[] = [];
++    const invoke = vi.fn();
++    const controller = new JevFillController({ state, taskInput: state.material.request,
++        model: { bindTools: () => ({ invoke }) } as unknown as BaseChatModel,
++        evaluate: async request => {
++            requests.push(request);
++            if (request.questions.readback_matches_goal && state.material!.version > 1) {
++                if (change === 'unavailable') throw new Error('Provider unavailable');
++                if (change === 'low') return { ...result(request, () => 'yes'), answers: { readback_matches_goal: {
++                    type: 'choice' as const, choice: 'yes', confidence: 0.55, probabilities: { yes: 0.55, no: 0.45 },
++                } } };
++                return result(request, () => change === 'rejected' ? 'no' : 'yes');
++            }
++            return result(request, key => key === 'readback_matches_goal' ? 'yes' : 'c0');
++        },
++    });
++    const observed = (revision: number, value: string) => page(revision, [
++        { tagName: 'label', role: 'label', accessibleName: 'Name', availableActions: ['click'] },
++        { accessibleName: 'Name', value },
++    ]);
++    expect((await controller.next(observed(1, ''))).kind).toBe('actions');
++    controller.noteActionResult({ status: 'succeeded', effect: 'satisfied' });
++    expect((await controller.next(observed(2, 'Nora'))).kind).toBe('complete');
++    const goal = structuredClone(state.material.goals[0]!);
++    goal.constraints = [];
++    if (change === 'hints') goal.hints = ['Name is the supplied profile name'];
++    else goal.outcome = change === 'rejected' ? 'Create a verified profile for Nora' : 'The profile name field contains Nora';
++    requests.length = 0;
++    if (route === 'patch') {
++        controller.applyPatch({ baseVersion: 1, goals: [goal], values: [], gaps: [], resolvedGapIds: [] });
++        expect(state.completed.has(goal.id)).toBe(false);
++    } else {
++        invoke.mockResolvedValue({ tool_calls: [{ name: 'fill_plan', args: { ...state.material, version: 2, goals: [goal] } }] });
++        state.factsVersion++;
++    }
++    const after = observed(3, change === 'edited-page' ? 'Mira' : 'Nora');
++    if (change === 'new-document') {
++        after.page.documentId = 'other-document';
++        after.elements.forEach(element => { element.handle.documentId = 'other-document'; });
++    }
++    if (change === 'missing-target') after.elements.splice(1, 1);
++    const decision = await controller.next(after);
++    const expectedComplete = ['outcome', 'hints', 'consecutive'].includes(change);
++    expect(decision.kind === 'complete', `${route}/${change}`).toBe(expectedComplete);
++    expect(state.completed.has(goal.id), `${route}/${change}`).toBe(expectedComplete);
++    const completionRequests = requests.filter(request => request.questions.readback_matches_goal);
++    expect(completionRequests.length, `${route}/${change}`).toBe(['edited-page', 'new-document', 'missing-target'].includes(change) ? 0 : 1);
++    if (completionRequests.length) {
++        expect(Object.keys(completionRequests[0]!.questions)).toEqual(['readback_matches_goal']);
++        expect(completionRequests[0]!.state).toMatchObject({ goal: { outcome: goal.outcome, ...(change === 'hints' ? { hints: goal.hints } : {}) } });
++    }
++    if (change === 'consecutive') {
++        controller.applyPatch({ baseVersion: 2, goals: [{ ...goal, hints: ['Use the profile name'] }], values: [], gaps: [], resolvedGapIds: [] });
++        requests.length = 0;
++        expect((await controller.next(observed(4, 'Nora'))).kind).toBe('complete');
++        expect(requests.map(request => Object.keys(request.questions))).toEqual([['readback_matches_goal']]);
++    }
++});
++
+ it.each(['occupied', 'completed', 'old-document', 'field-state', 'other-owner', 'shared-owner', 'value-revision', 'missing-target'] as const)(
+     'keeps independent object goals from writing into the same unfinished editor: %s', async variant => {
+         const state = createJevControllerState();

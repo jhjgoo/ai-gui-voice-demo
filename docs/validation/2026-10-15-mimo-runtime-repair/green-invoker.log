@@ -1,0 +1,48 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/agent-decision-invoker.test.ts (22 tests | 1 failed | 5 skipped) 25ms
+   ✓ AgentDecisionInvoker > accepts the captured MiMo question without repairing omitted recommendation flags 3ms
+   ✓ AgentDecisionInvoker > rejects an invalid recommendation flag null 1ms
+   ✓ AgentDecisionInvoker > rejects an invalid recommendation flag false 0ms
+   ✓ AgentDecisionInvoker > preserves explicit false and rejects missing answer labels 1ms
+   ✓ AgentDecisionInvoker > does not turn the captured MiMo plain-text repair into a tool call 0ms
+   ✓ AgentDecisionInvoker > decodes a valid agent_decision tool call from raw arguments 1ms
+   ✓ AgentDecisionInvoker > classifies missing_tool_call failures 0ms
+   ✓ AgentDecisionInvoker > classifies invalid_json failures 0ms
+   ✓ AgentDecisionInvoker > classifies wire_schema failures 0ms
+   ✓ AgentDecisionInvoker > classifies domain_schema failures 0ms
+   ✓ AgentDecisionInvoker > reads malformed arguments from invalid_tool_calls and provider additional_kwargs 0ms
+   ✓ AgentDecisionInvoker > repairs once with bounded error evidence and the same single tool binding 1ms
+   ✓ AgentDecisionInvoker > bounds the complete repair feedback for a large malformed wire decision 14ms
+   ↓ preserves the captured application intent before and after conflicting model history
+   ↓ Agent prompt contract evaluation > deepseek-v4-pro satisfies prompt contract properties
+   ↓ Agent prompt contract evaluation > deepseek-v4-flash satisfies prompt contract properties
+   ↓ Agent prompt contract evaluation > glm-5.3-flashx satisfies prompt contract properties
+   ↓ Agent prompt contract evaluation > mimo-v2.6-pro-ultraspeed satisfies prompt contract properties
+   ✓ AgentDecisionInvoker thinking-compatible tool binding > forces agent_decision by default so non-thinking callers keep the old request shape 0ms
+   ✓ AgentDecisionInvoker thinking-compatible tool binding > uses auto when the caller reports thinking is enabled 0ms
+   × AgentDecisionInvoker thinking-compatible tool binding > uses auto only for a missing-tool-call repair while keeping first calls named 3ms
+     → expected "spy" to be called 2 times, but got 1 times
+   ✓ AgentDecisionInvoker thinking-compatible tool binding > still rejects a thinking-mode response without the decision tool instead of executing it 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-decision-invoker.test.ts > AgentDecisionInvoker thinking-compatible tool binding > uses auto only for a missing-tool-call repair while keeping first calls named
+AssertionError: expected "spy" to be called 2 times, but got 1 times
+ ❯ tests/agent-decision-invoker.test.ts:482:23
+    480|     await invoker.repair([new HumanMessage('decide')], first.failure!)
+    481| 
+    482|     expect(bindTools).toHaveBeenCalledTimes(2)
+       |                       ^
+    483|     expect(invoke).toHaveBeenCalledTimes(2)
+    484|     expect(invoke.mock.calls[1]![1]).toMatchObject({ tool_choice: 'aut…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed | 5 skipped (22)
+   Start at  11:11:03
+   Duration  782ms (transform 211ms, setup 0ms, collect 503ms, tests 25ms, environment 0ms, prepare 31ms)
+

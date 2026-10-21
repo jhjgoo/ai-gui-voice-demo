@@ -1,0 +1,172 @@
+# 项目错题本：把纠错变成开发规则
+
+修改前必须读取相关条目。每条先给出必须遵守的规则，再说明为什么及证据；正式规则以 [AGENTS.md 的项目硬规则](AGENTS.md#lessons-and-recurring-mistakes) 为准。记录日期：2026-10-13。规则已生效不代表相应产品缺陷已修复；实现与验收状态仍以当前 change 为准。
+
+## 参考方法
+
+已核对 Magpie 提交 `04ff9a775c72e85e0b4c91d89923f203f7eab334` 的 [LESSONS.md](https://github.com/yetone/magpie/blob/04ff9a775c72e85e0b4c91d89923f203f7eab334/LESSONS.md)、[AGENTS.md](https://github.com/yetone/magpie/blob/04ff9a775c72e85e0b4c91d89923f203f7eab334/AGENTS.md) 和 [code-standards.md](https://github.com/yetone/magpie/blob/04ff9a775c72e85e0b4c91d89923f203f7eab334/docs/code-standards.md)。它用“规则 → 原因 → 证据”组织教训，记录被不同日期审查发现的次数，将重复教训升级为开发规范，并要求审查检查规则。本项目按用户要求，将正式规则直接维护在 AGENTS.md。
+
+## 怎样使用和维护
+
+1. **修改前：** 按索引找到相关硬规则，读取原证据；在 design/tasks 中落实本次适用的行为和验证。已有用户决定沿用。
+2. **纠错后：** 在交接前更新对应条目，首句必须是可执行要求，附最少原因和证据。原因未知则写待验证，不将猜测升级为产品策略。
+3. **出现重复：** 同一已确认错误在独立事件中再次出现，或用户明确要求长期遵守，必须同步修改 AGENTS 对应硬规则；不得只给错题本增加一段事故经过。优先加强已有规则，避免同义条目。
+4. **审查时：** 按 AGENTS 的适用规则核对实际 diff、调用方和执行证据；发现违反时写出规则编号、违反行为及缺少的证据，相关任务保持开放。
+5. **新证据推翻时：** 修改规则及对应解释，注明日期和新证据，保留原验证报告。仅在有记录证明时统计复发次数；同一次实验的多次请求不能伪装成多次独立复发。
+
+条目格式：**必须遵守的规则及 AGENTS 链接 → 最少原因 → 证据链接 → 待解决边界（如有）**。不复制原始 trace、密钥或敏感业务内容。`Lxx/Rxx` 仅为文档引用；开发任务留在当前 OpenSpec change，测试仍从 [testing/TCO.md](testing/TCO.md) 进入并使用原编号。维护流程接入 [SDD 规范](openspec/project-context.md#sdd-development-workflow)。
+
+## 索引
+
+| 条目 | 必须执行的规则 | AGENTS |
+| --- | --- | --- |
+| [L01](#l01) | 修复验证抓住原错误，业务结论绑定实际入口 | [R06](AGENTS.md#r06)、[R10](AGENTS.md#r10) |
+| [L02](#l02) | 范围和合同变化先写入 change，再实施 | [R01](AGENTS.md#r01) |
+| [L03](#l03) | 值、限制和授权有来源，历史推断不得冒充要求 | [R03](AGENTS.md#r03) |
+| [L04](#l04) | JEV 每题只有一个决策方向，参数逐项说明判别价值 | [R04](AGENTS.md#r04) |
+| [L05](#l05) | 修共同原因及全部消费者，遵守架构边界 | [R02](AGENTS.md#r02) |
+| [L06](#l06) | 恢复看真实进展，部分成功不得清除整阶段失败 | [R05](AGENTS.md#r05) |
+| [L07](#l07) | 模型方案凭完整任务结果采纳 | [R07](AGENTS.md#r07) |
+| [L08](#l08) | 执行能力真实，结果独立读回 | [R08](AGENTS.md#r08) |
+| [L09](#l09) | 可观测性按远端实收核验 | [R09](AGENTS.md#r09) |
+| [L10](#l10) | 保留全部失败，交付和比较绑定实际版本 | [R10](AGENTS.md#r10)、[R11](AGENTS.md#r11) |
+| [L11](#l11) | 纠错产出可判定的硬规则 | [R12](AGENTS.md#r12) |
+| [L12](#l12) | Provider 瞬时故障有界重试，配置故障可观测且不绕过 Gate | [R09](AGENTS.md#r09)、[R10](AGENTS.md#r10) |
+| [L15](#l15) | 决策题先证明可判定，风险与授权分离 | [R15](AGENTS.md#r15) |
+
+<a id="l01"></a>
+## L01：修复必须证明原错误被抓住，原任务在实际入口完成
+
+**执行 [R06](AGENTS.md#r06) 和 [R10](AGENTS.md#r10)。** 回归检查必须能区分旧缺陷与修复；业务验收必须检查最终对象、值、保存和结束状态，不能用局部执行成功或 controller 自报完成关闭任务。
+
+原因：工程全绿和受控流程通过后，大型页仍出现参数拒选和恢复失败。持续服务故障下正确等待是预期行为，不是填写成功；未点击保存的案例也没有验证保存失败恢复。
+
+证据：[10/12 runtime 验证](docs/validation/2026-10-12-jev-plan-runtime/REPORT.md)、[10/13 完整流程及剩余失败](docs/validation/2026-10-13-jev-large-page-plan/REPORT.md)。受控页面证据不能关闭用户真实每刻后台验收。
+
+<a id="l02"></a>
+## L02：合同和依赖变化必须先更新 change
+
+**执行 [R01](AGENTS.md#r01)。** 根因涉及 PLAN 时必须把 PLAN 输入、输出及下游消费纳入任务依赖；文档必须先于改变合同的开发。
+
+原因：用户多次纠正只优化 Dispatch 的范围，并指出更新文档前已开始开发。作用层选错时，下游局部补丁无法约束上游错误目标。
+
+依据：[SDD 开发顺序](openspec/project-context.md#sdd-development-workflow)、[参数优化业务价值设计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[现有恢复验收设计](openspec/changes/jev-recovery-acceptance/design.md)。这不要求每次修复重写 PLAN，而是要求按证据安排依赖。
+
+<a id="l03"></a>
+## L03：历史模型推断必须重新核对来源
+
+**执行 [R03](AGENTS.md#r03)。** 原始用户要求、有效回答、页面事实与旧模型推断必须可区分；修正污染时必须同时验证明确保护要求保留。
+
+原因：来源对照支持旧 constraints 传播模型自行生成的限制，正向目标会变成禁止修改条件。跨字段回答和未来阶段压力例还存在偏差，不能通过删除用户限制消除问题。
+
+证据：[PLAN 来源对照](docs/validation/2026-10-13-jev-large-page-plan/plan-source-diagnostic-report.md)、[PLAN 独立审计](docs/validation/2026-10-13-jev-large-page-plan/plan-v2-independent-audit.md)。部分回答例未跑真实 resume 包装，阶段条件也未完全隔离来源，仍需专项验证。
+
+<a id="l04"></a>
+## L04：决策方向和参数价值必须写清楚
+
+**执行 [R04](AGENTS.md#r04)。** 动作选择与完成判定必须分开；每个参数都要说明它如何影响本次判断，裁剪以语义对照为依据。Gate 先保留目标及授权关联，再按总输入容量限制整页证据；不可裁掉完整动作值来换取请求成功，必需输入超限须单独归类和呈现。
+
+原因：整份需求、多对象备值、候选与状态混合使局部题承担额外理解；历史审计发现执行状态投影不足。不能直接推断某一参数造成全部低置信度，也不能照搬历史三层备值协议。
+
+依据：[参数业务价值审计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[当前决策输入实验设计](openspec/changes/jev-decision-input-experiments/design.md)、[参数题失败对照](docs/validation/2026-10-13-jev-large-page-plan/parameters-question-scope-report.md)。
+
+2026-10-15 补证：真实首屏 Gate 将 120 项整页证据连同单项 20,409 字符标签发送，Typesafe 422 报 36,615/32,768 tokens；旧用户文案误称服务不可用。冻结请求脱敏复放、新旧行为回归与完整对照见 [Gate 容量报告](docs/validation/2026-10-15-agent-gate-provider-retry/CAPACITY-REPORT.md)。这条规则不证明 Gate 语义风险判断已可靠。
+
+<a id="l05"></a>
+## L05：修复必须覆盖共同机制与实际消费者
+
+**执行 [R02](AGENTS.md#r02) 和 [Architecture](AGENTS.md#architecture)。** 智能判断放 AgentCore，SDK 保持通用观察、执行和读回；共享改动必须核对所有受影响模式，provider 特例按验证范围采用。修 provider 协议约束（如 thinking 与强制 `tool_choice` 不兼容）时，必须先枚举该约束的全部请求构造点，逐点断言实际发出的请求形态，禁止只在报错路径或单个调用方修复后视为已修完。
+
+原因：用户反复明确禁止 SDK 业务词判断、Gate/Dispatch 混用及普通 Agent 方案被 JEV 改造污染。共享 SDK 的机械能力错误影响决策候选，即使推理提示词没改也必须回归。
+
+证据：[SDK 能力审查](docs/validation/2026-10-13-jev-large-page-plan/sdk-capacity-independent-review.md)、[容量跨 provider 审计](docs/validation/2026-10-13-jev-large-page-plan/large-input-independent-audit.md)、[thinking/tool_choice 漏修第三调用方](docs/validation/2026-10-14-glm-flashx-agent-model/REPORT.md)——同一 `thinking ? 'auto' : 强制绑定` 规则先修在 JEV PLAN 与评测脚本，主 Agent 路径仍强制绑定，用户勾选思考即 HTTP 400。案例只提供回归数据，不提供生产硬编码。
+
+<a id="l06"></a>
+## L06：恢复记录只随真实进展和完整阶段恢复更新
+
+**执行 [R05](AGENTS.md#r05)。** 近义改写与部分成功不能重置同一障碍；技术可用与业务满足分别处理。
+
+原因：容量分题 A 成功曾清掉 B 持续故障，红例复现后修复。完整结果 unknown 可以证明技术服务恢复，却不能证明业务完成。
+
+证据：[服务恢复独立复审及红绿检查](docs/validation/2026-10-13-jev-large-page-plan/service-fault-capacity-independent-rereview.md)、[完整任务报告](docs/validation/2026-10-13-jev-large-page-plan/REPORT.md)。语义拒选后 PLAN 换措辞空转仍未解决，不能套用服务故障已修复的结论。
+
+<a id="l07"></a>
+## L07：模型优化必须通过语义反例和完整流程验证
+
+**执行 [R07](AGENTS.md#r07)。** 固定版本、输入、场景和 provider 做对照，再验收完整任务；阈值、预算和保护条件按已确认合同执行。
+
+原因：容量候选均返回 HTTP 200，博查却出现负例语义退化；补外部读回没有消除拒选，改写问题也未提高采用率。接收能力、概率与正确性不是同一指标。
+
+证据：[容量独立审计](docs/validation/2026-10-13-jev-large-page-plan/large-input-independent-audit.md)、[外部读回实验](docs/validation/2026-10-13-jev-large-page-plan/parameters-external-readback-report.md)、[参数题对照](docs/validation/2026-10-13-jev-large-page-plan/parameters-question-scope-report.md)。失败候选保留，未验证 provider 不扩大采用范围。
+
+<a id="l08"></a>
+## L08：动作能力与业务结果必须用真实页面事实确认
+
+**执行 [R08](AGENTS.md#r08)。** 能力声明必须能执行；带值任务的参数裁剪不得因为缺少直接值承载原语就丢弃唯一可观察交互入口，动作后的新观察仍须独立选择和核对；完成必须由正确对象的值及保存结果确认，额外对象的清理必须有来源证据。
+
+原因：仅凭 ARIA 角色宣称可输入造成选中后无法执行；手工合法记录曾被 PLAN 当成自动产生的额外记录。点击与保存、未观察与不存在均不能等同。
+
+证据：[SDK 能力审查](docs/validation/2026-10-13-jev-large-page-plan/sdk-capacity-independent-review.md)、[手工记录误归属](docs/validation/2026-10-12-jev-plan-runtime/REPORT.md)、[额外结果复核](docs/validation/2026-10-12-jev-recovery-extra-results/REPORT.md)。
+
+<a id="l09"></a>
+## L09：遥测交付必须证明 Langfuse 实际收到完整节点
+
+**执行 [R09](AGENTS.md#r09)。** 用实际调用身份和 IO 对账，而不是数节点名称；缺失、重复及失败归因必须有对应层证据。
+
+原因：本地有调用不代表远端收到；多次 PLAN 也可能分别为复核、障碍重规划或结构修复。日常核验仍缺一条远端 PLAN，不能声明全部观测完整。
+
+证据：[当日 trace 审计](docs/validation/2026-10-13-jev-runtime-recovery/today-trace-audit.md)、[远端逐条对账](docs/validation/2026-10-13-jev-large-page-plan/daily-final-audit.json)。容量子题远端字段尚未被该日常冒烟覆盖，须保持未验证。
+
+<a id="l10"></a>
+## L10：验收统计和交付必须绑定全部尝试与实际版本
+
+**执行 [R10](AGENTS.md#r10) 和 [R11](AGENTS.md#r11)。** 补验独列，失败保留；交付前核对实际运行产物，提速降本按完整任务对照。
+
+原因：成功率改善不代表总调用量下降；并行调度和环境复验不能改写原成绩。测试模块与日常 runtime 可能加载不同实现。
+
+证据：[v4 审计](docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-audit.md)、[包含环境异常及全部失败的报告](docs/validation/2026-10-13-jev-large-page-plan/REPORT.md)、[日常实际版本清单](docs/validation/2026-10-13-jev-large-page-plan/smoke-daily-final-manifest.json)。
+
+<a id="l11"></a>
+## L11：错题本必须产出可执行硬规则
+
+**执行 [R12](AGENTS.md#r12)。** 新条目先写要求，再补来源；复发时加强正式规则，审查按规则判定。
+
+原因：2026-10-13 用户指出首版只重复错误现象和原因，未提炼项目硬规则。初版将教训写成复盘报告，不能明确约束下一次开发行为。
+
+依据：本次用户纠正，以及上方已核对的 Magpie 规则组织和升级方法。本次已将正式约束写入 AGENTS；文档检查只证明规则与链接一致，不证明未来每次开发都会自动遵守。
+
+<a id="l12"></a>
+## L12：Provider 故障必须先区分瞬时与配置问题
+
+**执行 [R09](AGENTS.md#r09)、[R10](AGENTS.md#r10) 和 [R13](AGENTS.md#r13)。** JEV provider 的网络错误及 408/429/500/502/503/504 只能做一次有界重试；451、401、403、413、422 等配置/请求问题不得重试。失败记录必须保留安全的 `reasonCode` 与 HTTP 状态；诊断出口失败时必须确认产品请求实际经过代理，并用相同端点做直连/代理对照，不能用另一进程的成功请求推断 provider 自身随机失效。不得把连续 provider 失败伪装成 Gate 重复判断或自动绕过 Gate。
+
+原因：真实 session `4b54da5a-d2e1-4cd6-ae11-dbb732e54870` 中 13 次 Gate 请求均为 provider 不可用，导致每个新动作都进入一次性人工授权；后续 Typesafe 451 对照发现直连返回 451、代理隧道成功建立，原生 JEV 旧实现却没有经过代理。此前“provider 随机区域路由”的归因证据不足。
+
+证据：[2026-10-15 Gate provider 修复报告](docs/validation/2026-10-15-agent-gate-provider-retry/REPORT.md)。远端 Langfuse 逐节点 IO 尚未用同一身份复核，保持开放。
+
+<a id="l13"></a>
+## L13：Gate 判断与执行结果必须保持同一语义
+
+**执行 [R08](AGENTS.md#r08)。** 已满足的值动作返回 `succeeded + dispatch=not-sent + effect=satisfied`，消费者不得落入拒绝恢复守卫或计为本轮新派发；新增 Gate verdict 时必须检查工具结果、恢复计数和用户活动文案三个消费者。
+
+原因：阿里 JEV 真实运行中，机械判定 `CURRENT_STATE_SATISFIES_ACTION` 被 AgentCore 兜底映射为 `ACTION_NOT_AVAILABLE`，模型反复提出同一 select 并触发失败守卫。只修 verdict 映射仍会留下“动作已派发”的错误文案和完成计数。
+
+证据：[同轮原生/阿里 Gate 复验与回归](docs/validation/2026-10-15-agent-gate-provider-retry/REPORT.md)；真实重跑仍待用户验收。
+
+<a id="l14"></a>
+## L14：授权恢复不能丢失派发历史
+
+**执行 [R14](AGENTS.md#r14)。** Gate-only 授权恢复路径如果直接调用执行器，成功后必须记录原子动作签名和实际结果；下一次同语义提议应复用重复判断，不能因为页面刷新或恢复路径不同而重新按首动作询问风险。授权仍只覆盖用户确认的单次派发，不得扩大为后续动作的通行证。
+
+原因：授权恢复不经过普通 Agent 主循环，而签名原先只在主循环记录。页面版本变化后同一动作因此被当作新动作，低置信时再次弹出授权。
+
+证据：`tests/jev-common-gate.test.ts` 的 `consumes a Gate-only approval once after the authorization freshness observation` 已覆盖刷新观察、重绑定和单次消费；真实页面重复授权仍需完整 Agent+Gate 对照复验。
+
+<a id="l15"></a>
+## L15：决策题必须先证明可判定
+
+**执行 [R15](AGENTS.md#r15)。** 修改题目时先核对“判断所需事实、来源、缺失行为、选项边界”四项；风险、授权、重复、完成各自独立。缺少动作效果证据时用显式弃权结果，不用低置信的安全/风险猜测替代；重试必须证明有决策相关证据增量。
+
+原因：Gate 复发了 JEV Dispatch 的已知问题：`ordinary/authorization_needed` 混合动作效果与授权动作，输入包含完整目标但缺少“保存/创建”按钮的真实副作用，模型只能凭文案猜。刷新后核心证据不变却重复提问，低置信转为等待。用户明确指出这是历史错误未举一反三。
+
+证据：[Gate-on r2 模型输入输出](docs/validation/2026-10-19-agent-gate-acceptance/gate-on-20261020-shared-protocol-r2.models.jsonl) 中 56 次调用有 12 次低置信，集中在“保存”“创建一次”“执行受控动作”；`authorization_needed` 与 `ordinary` 在刷新后摇摆，且 0 次选择 uncertain。历史同类教训见 [参数题职责边界候选](docs/validation/2026-10-13-jev-large-page-plan/parameters-question-scope-report.md)：复合题意和缺少决定性证据导致拒选/低置信，不能靠措辞或阈值修复。

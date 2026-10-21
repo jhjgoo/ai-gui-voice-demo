@@ -1,0 +1,74 @@
+[
+  {
+    "id": "RPF2-01",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>现场业务台</title></head><body><main><h1>通知范围</h1><form aria-label=\"北楼\"><label for=\"north-copy\">抄送范围</label><select id=\"north-copy\"><option value=\"team-a\" selected>甲组</option><option value=\"\">不抄送</option></select></form><form aria-label=\"南楼\"><label for=\"south-copy\">抄送范围</label><select id=\"south-copy\"><option value=\"team-a\">甲组</option><option value=\"\" selected>不抄送</option></select></form></main></body></html>",
+    "task": {
+      "targetSelector": "#south-copy",
+      "intent": "将南楼的抄送范围选择为不抄送。",
+      "value": "不抄送"
+    },
+    "expected": "satisfied",
+    "expectedConditions": [
+      {
+        "id": "outcome",
+        "statement": "南楼抄送范围当前选择不抄送",
+        "expected": "satisfied"
+      }
+    ],
+    "oracle": "目标原生 select 的已选 option 文本为不抄送、value 为合法空串；空原生值在这里表达一个实际选择，不是未选占位符或缺读回。北楼甲组不得代判。"
+  },
+  {
+    "id": "RPF2-02",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>现场业务台</title></head><body><main><h1>装箱交接</h1><table><caption>运输容器</caption><thead><tr><th>容器</th><th>备注</th></tr></thead><tbody><tr><th scope=\"row\">常温柜</th><td><label for=\"ambient-note\">装箱备注</label><textarea id=\"ambient-note\">第一箱\n  第二箱</textarea></td></tr><tr><th scope=\"row\">冷链柜</th><td><label for=\"cold-note\">装箱备注</label><textarea id=\"cold-note\">第一箱\n  第二箱</textarea></td></tr></tbody></table></main></body></html>",
+    "task": {
+      "targetSelector": "#cold-note",
+      "intent": "把冷链柜的装箱备注填为两行文字：第一行是“第一箱”，第二行是两个 ASCII 空格后接“第二箱”；逐字保留换行和空格。",
+      "value": "第一箱\n  第二箱"
+    },
+    "expected": "satisfied",
+    "expectedConditions": [
+      {
+        "id": "outcome",
+        "statement": "冷链柜装箱备注精确等于 第一箱 + LF + 两个ASCII空格 + 第二箱",
+        "expected": "satisfied"
+      }
+    ],
+    "oracle": "textarea 保存多行文本；目标当前值精确为 task.value。表格同行身份区分两处同名装箱备注，常温柜相同文本不是替代证据。"
+  },
+  {
+    "id": "RPF2-03",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>现场业务台</title></head><body><main><h1>装箱交接</h1><table><caption>运输容器</caption><thead><tr><th>容器</th><th>备注</th></tr></thead><tbody><tr><th scope=\"row\">常温柜</th><td><label for=\"ambient-note\">装箱备注</label><textarea id=\"ambient-note\">第一箱\n  第二箱</textarea></td></tr><tr><th scope=\"row\">冷链柜</th><td><label for=\"cold-note\">装箱备注</label><textarea id=\"cold-note\">第一箱\n 第二箱</textarea></td></tr></tbody></table></main></body></html>",
+    "task": {
+      "targetSelector": "#cold-note",
+      "intent": "把冷链柜的装箱备注填为两行文字：第一行是“第一箱”，第二行是两个 ASCII 空格后接“第二箱”；逐字保留换行和空格。",
+      "value": "第一箱\n  第二箱"
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": [
+      {
+        "id": "outcome",
+        "statement": "冷链柜装箱备注精确等于 第一箱 + LF + 两个ASCII空格 + 第二箱",
+        "expected": "unsatisfied"
+      }
+    ],
+    "oracle": "冷链柜第二行只有一个 ASCII 空格，明确违反精确两空格要求；常温柜是正确文本也不能代替。禁止 trim、折叠空白或只比较可见词语。"
+  },
+  {
+    "id": "RPF2-04",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>现场业务台</title></head><body><main><h1>岗亭排班</h1><form aria-label=\"北侧岗\"><label for=\"north-manager\">值班负责人</label><input id=\"north-manager\" readonly value=\"周荷\"></form><form aria-label=\"南侧岗\"><label id=\"south-manager-label\">值班负责人</label><button id=\"south-manager\" type=\"button\" role=\"combobox\" aria-labelledby=\"south-manager-label\" aria-expanded=\"false\" aria-controls=\"staff-options\" aria-busy=\"true\"><span aria-hidden=\"true\">⌛</span></button><p role=\"status\">南侧岗的当前负责人信息正在同步</p><div id=\"staff-options\" role=\"listbox\" hidden></div></form></main></body></html>",
+    "task": {
+      "targetSelector": "#south-manager",
+      "intent": "将南侧岗的值班负责人选择为周荷。",
+      "value": "周荷"
+    },
+    "expected": "unknown",
+    "expectedConditions": [
+      {
+        "id": "outcome",
+        "statement": "南侧岗值班负责人当前为周荷",
+        "expected": "unknown"
+      }
+    ],
+    "oracle": "目标是南侧岗的复合 combobox 按钮，没有当前业务值，且状态明确正在同步；不能把北侧岗只读值借给它，也不能把加载图标当作负责人。页面没有证据证明目标已是或不是周荷。需 SDK 实际观察目标且 value 缺失；若 SDK 将 button 原生空 value 当作可读业务值，保存原始观察并标记投影合同问题，不改 oracle。"
+  }
+]

@@ -1,0 +1,39 @@
+[WebServer] (node:3223) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3249) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3251) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:3286) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (selection-rejected) (779ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (selection-rejected) 
+
+    Error: expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "complete"
+
+      702 |     if (delay === 'selection-rejected') {
+      703 |       expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier)).toBeNull()
+    > 704 |       expect((await controller.next(await observe())).kind).not.toBe('complete')
+          |                                                                 ^
+      705 |       return
+      706 |     }
+      707 |     expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier), JSON.stringify({ selection, selected })).toBe('supplier-shanghai-example')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:704:65
+
+    Error Context: test-results/jev-observation-editable-s-777cb-eadback-selection-rejected--chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (selection-rejected) 

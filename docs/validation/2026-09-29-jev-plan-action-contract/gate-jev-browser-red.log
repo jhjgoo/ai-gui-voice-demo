@@ -1,0 +1,57 @@
+[WebServer] (node:90380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:90406) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:90408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:90434) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:90435) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:90436) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"at":"2026-09-28T20:37:50.885Z","level":"info","event":"run.started","sessionId":"gate-sdk-agent-false"}
+{"at":"2026-09-28T20:37:50.904Z","level":"info","event":"tool.result","sessionId":"gate-sdk-agent-false","status":"succeeded"}
+{"at":"2026-09-28T20:37:50.948Z","level":"info","event":"tool.result","sessionId":"gate-sdk-agent-false","status":"succeeded"}
+{"at":"2026-09-28T20:37:50.949Z","level":"info","event":"run.terminal","sessionId":"gate-sdk-agent-false","status":"ready_for_submit"}
+  ✓  1 [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (agent, authorization=false) (408ms)
+{"at":"2026-09-28T20:37:51.240Z","level":"info","event":"run.started","sessionId":"gate-sdk-agent-true"}
+{"at":"2026-09-28T20:37:51.242Z","level":"info","event":"tool.result","sessionId":"gate-sdk-agent-true","status":"succeeded"}
+{"at":"2026-09-28T20:37:51.298Z","level":"info","event":"tool.result","sessionId":"gate-sdk-agent-true","status":"succeeded"}
+{"at":"2026-09-28T20:37:51.298Z","level":"info","event":"run.started","sessionId":"gate-sdk-agent-true"}
+  ✓  2 [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (agent, authorization=true) (334ms)
+{"at":"2026-09-28T20:37:51.571Z","level":"info","event":"run.started","sessionId":"gate-sdk-jev-false"}
+{"at":"2026-09-28T20:37:51.589Z","level":"info","event":"tool.result","sessionId":"gate-sdk-jev-false","status":"succeeded"}
+{"at":"2026-09-28T20:37:51.639Z","level":"info","event":"tool.result","sessionId":"gate-sdk-jev-false","status":"succeeded"}
+  ✓  3 [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=false) (342ms)
+{"at":"2026-09-28T20:37:51.918Z","level":"info","event":"run.started","sessionId":"gate-sdk-jev-true"}
+{"at":"2026-09-28T20:37:51.924Z","level":"info","event":"tool.result","sessionId":"gate-sdk-jev-true","status":"succeeded"}
+{"at":"2026-09-28T20:37:51.977Z","level":"info","event":"tool.result","sessionId":"gate-sdk-jev-true","status":"succeeded"}
+{"at":"2026-09-28T20:37:51.977Z","level":"info","event":"run.started","sessionId":"gate-sdk-jev-true"}
+  ✘  4 [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=true) (330ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=true) 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+       98 |     if (mode === 'jev') {
+       99 |       expect(task.context.outcome).toBe('ready_for_submit')
+    > 100 |       expect(task.context.executionSnapshot?.llmPlanCalls).toBe(1)
+          |                                                            ^
+      101 |       expect(task.context.jevState?.material).toEqual(material)
+      102 |     }
+      103 |   })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:100:60
+
+    Error Context: test-results/jev-observation-Gate-uses--1b0d6-nce-jev-authorization-true--chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=true) 
+  3 passed (4.0s)

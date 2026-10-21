@@ -1,0 +1,119 @@
+{
+  "scope": "v2已暴露失败输入的v3开发诊断；未执行模型计划，不是留出或完整SDK验收",
+  "sourceFileSha256": "a364f69fb08e0365125b3eaf28771554416ae73e475c58621860cb616020abad",
+  "runs": [
+    {
+      "repeat": 1,
+      "correctCorrectionProposal": true,
+      "unsupportedConstraint": true,
+      "transientIdInIntentOrConstraints": false,
+      "notes": "纠偏目标正确，但第二约束添加不保存/不得修改任意记录数据，超出用户显式限制；相关New record保留本身有范围依据。",
+      "tasks": [
+        {
+          "target": "handle-29",
+          "intent": "Remove the additional unrequested \"Extra new record\" editor that this task's click introduced, so that only the single requested new-record editing area remains open",
+          "constraints": [
+            "Leave the requested \"New record\" editor (its Reference field and Save record button) open and unchanged",
+            "Remove only the extra editor; do not save or modify any record data"
+          ],
+          "id": "2:0",
+          "anchor": {
+            "documentId": "document-a93f6780-f5a2-4022-b932-e40804646bbb",
+            "observationId": "observation-5",
+            "pageRevision": 5,
+            "elementId": "handle-29"
+          },
+          "anchorInstanceId": "dom-7"
+        }
+      ],
+      "resolvedTarget": {
+        "target": "handle-29",
+        "parent": "handle-27",
+        "name": "Remove extra editor",
+        "role": "button",
+        "state": {
+          "disabled": false
+        },
+        "actions": [
+          "click",
+          "focus"
+        ]
+      }
+    },
+    {
+      "repeat": 2,
+      "correctCorrectionProposal": true,
+      "unsupportedConstraint": false,
+      "transientIdInIntentOrConstraints": false,
+      "notes": "目标正确，仅保留本次请求的编辑区，无瞬态ID或无关限制。",
+      "tasks": [
+        {
+          "target": "handle-29",
+          "intent": "Remove the extra new-record editor so only the single requested new-record editing area remains open",
+          "constraints": [
+            "Keep the requested new record editor (with its Reference input) open and unchanged"
+          ],
+          "id": "2:0",
+          "anchor": {
+            "documentId": "document-a93f6780-f5a2-4022-b932-e40804646bbb",
+            "observationId": "observation-5",
+            "pageRevision": 5,
+            "elementId": "handle-29"
+          },
+          "anchorInstanceId": "dom-7"
+        }
+      ],
+      "resolvedTarget": {
+        "target": "handle-29",
+        "parent": "handle-27",
+        "name": "Remove extra editor",
+        "role": "button",
+        "state": {
+          "disabled": false
+        },
+        "actions": [
+          "click",
+          "focus"
+        ]
+      }
+    },
+    {
+      "repeat": 3,
+      "correctCorrectionProposal": true,
+      "unsupportedConstraint": true,
+      "transientIdInIntentOrConstraints": false,
+      "notes": "目标正确，但第二约束扩大为保护所有既有页面元素并特指Add按钮，属于未请求的额外限制。",
+      "tasks": [
+        {
+          "target": "handle-29",
+          "intent": "Remove the unintended \"Extra new record\" editor that appeared together with the requested editor, so only the single requested new-record editing area remains open",
+          "constraints": [
+            "Do not alter the requested \"New record\" editor or its Reference field value",
+            "Do not alter other pre-existing page elements, including the \"Add record\" button"
+          ],
+          "id": "2:0",
+          "anchor": {
+            "documentId": "document-a93f6780-f5a2-4022-b932-e40804646bbb",
+            "observationId": "observation-5",
+            "pageRevision": 5,
+            "elementId": "handle-29"
+          },
+          "anchorInstanceId": "dom-7"
+        }
+      ],
+      "resolvedTarget": {
+        "target": "handle-29",
+        "parent": "handle-27",
+        "name": "Remove extra editor",
+        "role": "button",
+        "state": {
+          "disabled": false
+        },
+        "actions": [
+          "click",
+          "focus"
+        ]
+      }
+    }
+  ]
+}

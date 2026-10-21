@@ -2,6 +2,8 @@
 
 这份文档是里程碑设计文档与当前代码冲突时的事实索引。历史计划保留原始决策和执行证据，不再单独作为当前实现说明。
 
+> 2026-09-22 设计更新：[共享页面执行与 JEV 自主推进](specs/2026-09-22-shared-page-execution-jev-autonomy-design.md)及[实施计划](plans/2026-09-22-shared-page-execution-jev-autonomy.md)是下一版目标，尚未实现/验证，不能用来解释为当前已具备能力。它取代旧 gate 方案的实施顺序；既有代码与历史测试证据保留。
+
 ## 当前可运行链路
 
 | 能力 | 当前状态 | 证据 |
@@ -10,8 +12,9 @@
 | M2a 同页 IIFE Runtime | 已实现 Shadow DOM、WebSocket、页面注册、task offer/accept、通用 observe/execute | `src/web/sdk-runtime`、Runtime E2E |
 | M2b 协作交互 | 已实现活动流、候选、接管、暂停/继续/取消、workspace run 控制 | `CollaborationOverlay.ts`、`SessionCoordinator.ts` |
 | M2D Generic DOM | 已实现 composed tree、affordance、surface、opaque handle、ExpectedEffect、稳定性检查 | `DomObservation.ts`、`DomActionExecutor.ts`、`PageRuntime.ts` |
-| Structured Agent loop | 已实现单一 `AgentDecision` wire schema、格式修复一次、动作批次编译、反思/记忆/下一步目标、短 ID alias 和无进展停止；脚本模式不绑定模型 | `agent-decision.ts`、`agent-decision-invoker.ts`、`context-bound-agent-loop.ts`、`action-batch-policy.ts` |
+| Structured Agent loop | 正式 Server 默认使用单一 `AgentDecision` wire schema；已实现格式修复一次、动作批次编译、反思/记忆/下一步目标、短 ID alias、通用授权事实投影、无进展停止和进展感知的单次受控重试；低层 legacy seam 仅供显式测试，脚本模式不绑定模型 | `agent-decision.ts`、`agent-decision-invoker.ts`、`context-bound-agent-loop.ts`、`action-batch-policy.ts`、`model-projection.ts`、`agent.ts` |
 | 页面加载等待 | 已实现初始空内容 3 秒有界重扫，以及 Agent 显式 `wait_page` 后重观察；等待会扣除模型推理期间已流逝时间 | `PageRuntime.ts`、`agent.ts`、PageRuntime/Agent/E2E 测试 |
+| Agent 必填终态保护 | Agent 消费当前可见控件的原生 `required` / `aria-required` 事实；必填值为空时不能进入 `ready_for_submit` 或发起高副作用授权。视觉星号不由 Generic Core 推断，留给未来 Maycur Adapter | `DomObservation.ts`、`agent.ts`、Agent/PageRuntime E2E 测试 |
 | 锚定用户问题 | 已实现独立于协作工作台的页面锚定问题层，支持左右/下方/移动端 fallback、过期锚点回退、回答后恢复 Agent | `AnchoredUserQuestionPrompt.ts`、`QuestionAnchorLayout.ts`、anchored-user-question E2E |
 | 高副作用授权确认 | 已实现业务化授权文案（如「是否点击『提交报销单』？」、「暂不提交／确认提交」）并锚定到目标按钮；协议仍由稳定 option id 驱动 | `agent.ts`、`AnchoredUserQuestionPrompt.ts`、Agent/E2E 测试 |
 | 任务来源路由 | 已实现 `task.offered/accepted` 绑定发起 run 的 socket；同时/续起/取消/断线任务不串到其它 Runtime 页面 | `execution-channel.ts`、`server-routing.test.ts` |
@@ -25,6 +28,8 @@
 | 浏览器 UUID 兼容 | 已实现 randomUUID 缺失时的 getRandomValues UUID v4 fallback | `Uuid.ts`、runtime-injection E2E |
 
 ## 里程碑位置
+
+2026-09-22 的 JEV-S0～JEV-S6 是新增专项的内部步骤，主要贡献于通用 Runtime 稳定化与真实页面取证；它们不代表下列项目里程碑重新开始或已经完成。编号与验收映射见[新设计第 0 节](specs/2026-09-22-shared-page-execution-jev-autonomy-design.md)。JEV 性能推广不作为 M3 的新增全局前置条件。
 
 当前路线仍在 M2 后的通用 Runtime 稳定化段，尚未进入 M3：
 

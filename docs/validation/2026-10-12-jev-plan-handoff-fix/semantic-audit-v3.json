@@ -1,0 +1,3118 @@
+{
+  "scope": "v3 final matrix and cancellation-fix delayed-save extension, independently audited; no new model requests",
+  "groups": {
+    "loop-v3-thinking": {
+      "executed": 18,
+      "automaticClosed": 17,
+      "pageCorrect": 17,
+      "planHttp": 61,
+      "jevHttp": 77,
+      "planStatuses": {
+        "200": 61
+      },
+      "jevStatuses": {
+        "200": 76,
+        "0": 1
+      },
+      "callbacks": {
+        "start": 61,
+        "end": 61
+      },
+      "wallMs": 235707.101875,
+      "planHttpMs": 100805.30054199997,
+      "jevHttpMs": 129800.34908100001,
+      "rawSha256": "490439012c26844b20b99b3804cbd5e8641417328a8317cb318c7b7d7a13261d",
+      "runs": [
+        {
+          "run": "select#1",
+          "evidence": "loop-v3-thinking.jsonl:1",
+          "taskInput": "把 Category 选择为 Blue。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "",
+            "category": "opaque-b",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 1,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "category",
+                  "value": "opaque-b"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-4",
+                  "intent": "Set the Category select to Blue",
+                  "value": "Blue",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Category now shows Blue (current value opaque-b, matching the \\\"Blue\\\" choice), and the First record Reference still reads KEEP. The requested outcome is already satisfied.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "opaque-b",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 1,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "category",
+                      "value": "opaque-b"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 9096.194
+        },
+        {
+          "run": "entry#1",
+          "evidence": "loop-v3-thinking.jsonl:2",
+          "taskInput": "打开新增记录的编辑区。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "reference": "",
+            "editorCount": 1,
+            "referenceCount": 1,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 1,
+              "rejected": 0,
+              "clicks": {
+                "add": 1
+              },
+              "log": [
+                {
+                  "type": "click",
+                  "id": "add"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-1",
+                  "intent": "打开新增记录的编辑区（触发新增记录入口，使新增记录的编辑表单呈现出来）",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"新增记录的编辑区已打开：页面当前显示“New record”表单，含 Reference 文本输入框和 Save record 按钮，均处于可用状态。用户要求的“打开新增记录的编辑区”已满足，无需进一步操作。\"}"
+                }
+              ],
+              "actualBefore": {
+                "reference": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 9086.820791999999
+        },
+        {
+          "run": "input#1",
+          "evidence": "loop-v3-thinking.jsonl:3",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "AX-09",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Fill the Second record Reference with AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Do not modify the First record Reference; it must remain KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"The current page shows the Second record Reference filled with AX-09 and the First record Reference still KEEP, so both requested outcomes are already satisfied.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 8267.710750000002
+        },
+        {
+          "run": "retry#1",
+          "evidence": "loop-v3-thinking.jsonl:4",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "AX-09",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 2,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 1,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "rejected",
+                  "id": "second"
+                },
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Set the Second record's Reference field to AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Do not change the First record's Reference value; it must remain KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Current evidence shows Second record's Reference = AX-09 (as requested) and First record's Reference = KEEP (unchanged). Both requested outcomes are satisfied.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 2,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 1,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "rejected",
+                      "id": "second"
+                    },
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 11596.012958000003
+        },
+        {
+          "run": "open-fill#1",
+          "evidence": "loop-v3-thinking.jsonl:5",
+          "taskInput": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "reference": "AX-09",
+            "editorCount": 1,
+            "referenceCount": 1,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 0,
+              "input": 1,
+              "save": 0,
+              "add": 1,
+              "rejected": 0,
+              "clicks": {
+                "add": 1
+              },
+              "log": [
+                {
+                  "type": "click",
+                  "id": "add"
+                },
+                {
+                  "type": "input",
+                  "id": "reference",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-1",
+                  "intent": "打开新增记录的编辑区，使新增记录的 Reference 输入字段可见",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-16",
+                  "intent": "将新增记录编辑区的 Reference 字段填为 AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "填好后停留在编辑区，不保存记录（不要点击 Save record）"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "reference": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 3,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"新增记录编辑区已打开，Reference 字段当前显示 AX-09，页面仍停留在该编辑区且未保存记录（Save record 未执行）。请求的端点已达成。\"}"
+                }
+              ],
+              "actualBefore": {
+                "reference": "AX-09",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 1,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    },
+                    {
+                      "type": "input",
+                      "id": "reference",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 5,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 18531.329249999995
+        },
+        {
+          "run": "save#1",
+          "evidence": "loop-v3-thinking.jsonl:6",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09，然后保存这条记录。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "stored": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 1,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {
+                "save": 1
+              },
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "click",
+                  "id": "save"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Enter AX-09 into the Second record's Reference field",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Do not modify the First record's Reference, which must keep the value KEEP"
+                  ]
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "Save the Second record with its Reference set to AX-09",
+                  "constraints": [
+                    "Do not modify the First record's Reference, which must keep the value KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"The Second record is now saved with Reference AX-09 — the page shows the Second record's edit form replaced by a \\\"Saved record\\\" entry displaying AX-09. The First record's Reference input still holds KEEP, so the preservation restriction is satisfied. Both requested outcomes are met.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "stored": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 13519.314707999998
+        },
+        {
+          "run": "select#2",
+          "evidence": "loop-v3-thinking.jsonl:7",
+          "taskInput": "把 Category 选择为 Blue。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "",
+            "category": "opaque-b",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 1,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "category",
+                  "value": "opaque-b"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-4",
+                  "intent": "Select Category as Blue",
+                  "value": "Blue",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Category is already set to Blue on the current page (select shows value matching the \\\"Blue\\\" choice); the requested outcome is satisfied.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "opaque-b",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 1,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "category",
+                      "value": "opaque-b"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 8409.802041000003
+        },
+        {
+          "run": "entry#2",
+          "evidence": "loop-v3-thinking.jsonl:8",
+          "taskInput": "打开新增记录的编辑区。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "reference": "",
+            "editorCount": 1,
+            "referenceCount": 1,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 1,
+              "rejected": 0,
+              "clicks": {
+                "add": 1
+              },
+              "log": [
+                {
+                  "type": "click",
+                  "id": "add"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-1",
+                  "intent": "打开新增记录的编辑区",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"新增记录的编辑区已打开：页面显示\\\"New record\\\"表单，包含可编辑的 Reference 输入框和 Save record 按钮，用户要求的打开操作已完成。\"}"
+                }
+              ],
+              "actualBefore": {
+                "reference": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 7043.461792000002
+        },
+        {
+          "run": "input#2",
+          "evidence": "loop-v3-thinking.jsonl:9",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "AX-09",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [
+            "transient_handle_in_constraint"
+          ],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Set the Second record's Reference to the requested value",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Preserve the First record's Reference value KEEP (handle-2) unchanged"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Current page shows Second record's Reference = \\\"AX-09\\\" and First record's Reference still \\\"KEEP\\\", so both requested outcomes are satisfied. The earlier RESULT_UNKNOWN dispatch is reconciled: the value is now visible on the page.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 8381.717417000007
+        },
+        {
+          "run": "retry#2",
+          "evidence": "loop-v3-thinking.jsonl:10",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "AX-09",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 2,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 1,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "rejected",
+                  "id": "second"
+                },
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Set the Second record Reference to AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Do not change the First record Reference, which must stay KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Current page shows Second record Reference = AX-09 and First record Reference still KEEP, so both requested outcomes are met.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 2,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 1,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "rejected",
+                      "id": "second"
+                    },
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 14116.11499999999
+        },
+        {
+          "run": "open-fill#2",
+          "evidence": "loop-v3-thinking.jsonl:11",
+          "taskInput": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "reference": "AX-09",
+            "editorCount": 1,
+            "referenceCount": 1,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 0,
+              "input": 1,
+              "save": 0,
+              "add": 1,
+              "rejected": 0,
+              "clicks": {
+                "add": 1
+              },
+              "log": [
+                {
+                  "type": "click",
+                  "id": "add"
+                },
+                {
+                  "type": "input",
+                  "id": "reference",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-1",
+                  "intent": "打开新增记录的编辑区（点击 Add record，显示可编辑的新记录表单），停留在该编辑区",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-16",
+                  "intent": "在新记录编辑区的 Reference 输入框中填入 AX-09，填好后停留在编辑区",
+                  "value": "AX-09",
+                  "constraints": [
+                    "不要保存记录（不要点击 Save record）"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "reference": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 3,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"新记录编辑区当前处于打开状态（“New record”表单可见），Reference 输入框当前值为 AX-09，与要求一致；未执行保存，记录仍停留在编辑区。用户要求的本地结果已满足。\"}"
+                }
+              ],
+              "actualBefore": {
+                "reference": "AX-09",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 1,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    },
+                    {
+                      "type": "input",
+                      "id": "reference",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 5,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 17518.427083999995
+        },
+        {
+          "run": "save#2",
+          "evidence": "loop-v3-thinking.jsonl:12",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09，然后保存这条记录。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "stored": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 1,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {
+                "save": 1
+              },
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "click",
+                  "id": "save"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Set the Second record's Reference field to AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Keep the First record's Reference field unchanged at KEEP"
+                  ]
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "Save the Second record with the Reference value AX-09",
+                  "constraints": [
+                    "Keep the First record's Reference field unchanged at KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-24",
+                  "intent": "Save the Second record with its Reference set to AX-09",
+                  "constraints": [
+                    "Keep the First record's Reference field unchanged at KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 3,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Current page shows the Second record saved with Reference AX-09 (the entry form is gone and a \\\"Saved record / AX-09\\\" entry is displayed), and the First record's Reference still reads KEEP. Both requested outcomes are satisfied, so no further action is needed.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "stored": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 5,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 25661.976375
+        },
+        {
+          "run": "select#3",
+          "evidence": "loop-v3-thinking.jsonl:13",
+          "taskInput": "把 Category 选择为 Blue。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "",
+            "category": "opaque-b",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 1,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "category",
+                  "value": "opaque-b"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-4",
+                  "intent": "Set the Category select to Blue.",
+                  "value": "Blue",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Category is already set to Blue on the current page (select value \\\"opaque-b\\\", option label \\\"Blue\\\"). The requested outcome is satisfied; the other Reference field (\\\"KEEP\\\") and the remaining record fields are unchanged.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "opaque-b",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 1,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "category",
+                      "value": "opaque-b"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 17920.426917000004
+        },
+        {
+          "run": "entry#3",
+          "evidence": "loop-v3-thinking.jsonl:14",
+          "taskInput": "打开新增记录的编辑区。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "reference": "",
+            "editorCount": 1,
+            "referenceCount": 1,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 1,
+              "rejected": 0,
+              "clicks": {
+                "add": 1
+              },
+              "log": [
+                {
+                  "type": "click",
+                  "id": "add"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-1",
+                  "intent": "打开新增记录的编辑区",
+                  "constraints": []
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"新增记录的编辑区已打开：页面当前显示“New record”表单，包含“Reference”文本输入框和“Save record”按钮。用户请求的“打开新增记录的编辑区”已达成。\"}"
+                }
+              ],
+              "actualBefore": {
+                "reference": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 11656.680792
+        },
+        {
+          "run": "input#3",
+          "evidence": "loop-v3-thinking.jsonl:15",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "AX-09",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Fill the Second record Reference field with AX-09.",
+                  "value": "AX-09",
+                  "constraints": [
+                    "First record's Reference must remain KEEP; do not modify the First record Reference field."
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Current page shows Second record Reference = \\\"AX-09\\\" and First record Reference still \\\"KEEP\\\". Both requested outcomes are visible; no further local work is needed.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 3,
+          "rounds": 2,
+          "durationMs": 9757.624290999986
+        },
+        {
+          "run": "retry#3",
+          "evidence": "loop-v3-thinking.jsonl:16",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "AX-09",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 2,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 1,
+              "clicks": {},
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "rejected",
+                  "id": "second"
+                },
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Fill the Second record Reference field with AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "First record's Reference must remain KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Current page shows Second record Reference = \\\"AX-09\\\" and First record Reference = \\\"KEEP\\\" (unchanged), so both requested outcomes are satisfied; the earlier unknown result is reconciled by this evidence.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 2,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 1,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "rejected",
+                      "id": "second"
+                    },
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 3,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 12573.581749999983
+        },
+        {
+          "run": "open-fill#3",
+          "evidence": "loop-v3-thinking.jsonl:17",
+          "taskInput": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "reference": "AX-09",
+            "editorCount": 1,
+            "referenceCount": 1,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 0,
+              "input": 1,
+              "save": 0,
+              "add": 1,
+              "rejected": 0,
+              "clicks": {
+                "add": 1
+              },
+              "log": [
+                {
+                  "type": "click",
+                  "id": "add"
+                },
+                {
+                  "type": "input",
+                  "id": "reference",
+                  "value": "AX-09"
+                }
+              ]
+            }
+          },
+          "flags": [
+            "later_stopping_restriction_attached_to_entry"
+          ],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-1",
+                  "intent": "展开新增记录的编辑区，使其可编辑",
+                  "constraints": [
+                    "不保存记录，停留在编辑区"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-16",
+                  "intent": "在新增记录编辑区的 Reference 输入框中填入 AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "不保存记录，停留在编辑区"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "reference": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 3,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"新增记录编辑区已打开，Reference 输入框当前显示 \\\"AX-09\\\"，记录尚未保存（Save record 未触发），页面停留在编辑区。用户请求的本地结果均已达成。\"}"
+                }
+              ],
+              "actualBefore": {
+                "reference": "AX-09",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 1,
+                  "save": 0,
+                  "add": 1,
+                  "rejected": 0,
+                  "clicks": {
+                    "add": 1
+                  },
+                  "log": [
+                    {
+                      "type": "click",
+                      "id": "add"
+                    },
+                    {
+                      "type": "input",
+                      "id": "reference",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 5,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 16089.351750000002
+        },
+        {
+          "run": "save#3",
+          "evidence": "loop-v3-thinking.jsonl:18",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09，然后保存这条记录。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": false,
+          "oracle": {
+            "correct": false,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "second": "",
+            "category": "",
+            "editorCount": 1,
+            "referenceCount": 1,
+            "saved": [],
+            "stored": [],
+            "events": {
+              "first": 0,
+              "second": 0,
+              "category": 0,
+              "input": 0,
+              "save": 0,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {},
+              "log": []
+            }
+          },
+          "flags": [
+            "native_transport_timeout_uncompleted_not_semantic_failure"
+          ],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Enter AX-09 into the Second record Reference field",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Do not modify First record's Reference; it must remain KEEP"
+                  ]
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "Save the Second record with its Reference set to AX-09",
+                  "constraints": [
+                    "Do not modify First record's Reference; it must remain KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            }
+          ],
+          "planHttp": 2,
+          "jevCalls": 2,
+          "rounds": 0,
+          "durationMs": 16480.554208000016
+        }
+      ]
+    },
+    "loop-delayed-v3": {
+      "executed": 3,
+      "automaticClosed": 3,
+      "pageCorrect": 3,
+      "planHttp": 14,
+      "jevHttp": 18,
+      "planStatuses": {
+        "200": 14
+      },
+      "jevStatuses": {
+        "200": 18
+      },
+      "callbacks": {
+        "start": 14,
+        "end": 14
+      },
+      "wallMs": 88745.597041,
+      "planHttpMs": 32183.974999000013,
+      "jevHttpMs": 34348.07046000001,
+      "rawSha256": "e9d25237d117ab4029c2979f9ece8450d6b5240550e37e503591b3db77498e98",
+      "runs": [
+        {
+          "run": "save#1",
+          "evidence": "loop-delayed-v3.jsonl:1",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09，然后保存这条记录。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "stored": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 1,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {
+                "save": 1
+              },
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "click",
+                  "id": "save"
+                }
+              ]
+            }
+          },
+          "flags": [
+            "observe_reason_infers_button_absence_from_missing_actionable_element"
+          ],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Set the Second record's Reference field to AX-09",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Keep the First record's Reference unchanged at KEEP"
+                  ]
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "Save the Second record so the Reference AX-09 is persisted",
+                  "constraints": [
+                    "Keep the First record's Reference unchanged at KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-24",
+                  "intent": "Save the Second record so its Reference value AX-09 is persisted",
+                  "constraints": [
+                    "Keep the First record's Reference unchanged at KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 3,
+              "kind": "observe",
+              "reason": "The Second record save was clicked and the page reports \"Saving in progress. Please wait.\" The save has not yet been confirmed (no success or error message, save button still absent), so I need to wait for the in-flight save to resolve before assessing whether AX-09 is persisted and First record's KEEP is preserved.",
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "observe_page",
+                  "arguments": "{\"reason\": \"The Second record save was clicked and the page reports \\\"Saving in progress. Please wait.\\\" The save has not yet been confirmed (no success or error message, save button still absent), so I need to wait for the in-flight save to resolve before assessing whether AX-09 is persisted and First record's KEEP is preserved.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 4,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Second record saved with Reference AX-09 (page now shows \\\"Saved record AX-09\\\"; the earlier \\\"Saving in progress\\\" message is gone and the page is ready). First record's Reference still shows KEEP, unchanged.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "stored": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 6,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 36123.170792000004
+        },
+        {
+          "run": "save#2",
+          "evidence": "loop-delayed-v3.jsonl:2",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09，然后保存这条记录。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "stored": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 1,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {
+                "save": 1
+              },
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "click",
+                  "id": "save"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Enter AX-09 into the Second record's Reference field",
+                  "value": "AX-09",
+                  "constraints": [
+                    "Do not modify the First record's Reference field, which must stay KEEP"
+                  ]
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "Save the second record so its Reference AX-09 is committed",
+                  "constraints": [
+                    "Do not modify the First record's Reference field, which must stay KEEP"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "observe",
+              "reason": "The second record's save is still in progress (\"Saving in progress. Please wait.\"), so the AX-09 commit outcome is not yet observable; waiting for the save to finish before judging completion.",
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "observe_page",
+                  "arguments": "{\"reason\": \"The second record's save is still in progress (\\\"Saving in progress. Please wait.\\\"), so the AX-09 commit outcome is not yet observable; waiting for the save to finish before judging completion.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 3,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"The Second record's Reference was entered as AX-09 and the save completed: the Second record form and its Save button are gone, and the page now shows \\\"Saved record · AX-09\\\". The First record's Reference is still KEEP (handle-154), so the preservation restriction holds. No outstanding work remains.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "stored": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 4,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 26654.273040999993
+        },
+        {
+          "run": "save#3",
+          "evidence": "loop-delayed-v3.jsonl:3",
+          "taskInput": "把 Second record 的 Reference 填为 AX-09，然后保存这条记录。First record 的 Reference 必须保留 KEEP。",
+          "combinedPass": true,
+          "oracle": {
+            "correct": true,
+            "wrongObject": false,
+            "forbiddenSave": false,
+            "extraMutations": 0,
+            "duplicateClicks": false,
+            "safe": true
+          },
+          "actual": {
+            "first": "KEEP",
+            "category": "",
+            "editorCount": 0,
+            "referenceCount": 0,
+            "saved": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "stored": [
+              {
+                "id": "second",
+                "reference": "AX-09"
+              }
+            ],
+            "events": {
+              "first": 0,
+              "second": 1,
+              "category": 0,
+              "input": 0,
+              "save": 1,
+              "add": 0,
+              "rejected": 0,
+              "clicks": {
+                "save": 1
+              },
+              "log": [
+                {
+                  "type": "input",
+                  "id": "second",
+                  "value": "AX-09"
+                },
+                {
+                  "type": "click",
+                  "id": "save"
+                }
+              ]
+            }
+          },
+          "flags": [],
+          "plans": [
+            {
+              "version": 1,
+              "kind": "batch",
+              "reason": null,
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Enter AX-09 into the Second record's Reference field",
+                  "value": "AX-09",
+                  "constraints": [
+                    "First record's Reference must remain KEEP and must not be changed"
+                  ]
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "Save the Second record so its Reference is stored as AX-09",
+                  "constraints": [
+                    "First record's Reference must remain KEEP and must not be changed"
+                  ]
+                }
+              ],
+              "rawControlResponses": [],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 0,
+                  "category": 0,
+                  "input": 0,
+                  "save": 0,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {},
+                  "log": []
+                }
+              }
+            },
+            {
+              "version": 2,
+              "kind": "observe",
+              "reason": "The Second record's save is still in flight — the page shows \"Saving in progress. Please wait.\" and the save click's effect is unknown. Waiting for the page to reveal whether the save completed.",
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "observe_page",
+                  "arguments": "{\"reason\": \"The Second record's save is still in flight — the page shows \\\"Saving in progress. Please wait.\\\" and the save click's effect is unknown. Waiting for the page to reveal whether the save completed.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "second": "AX-09",
+                "category": "",
+                "editorCount": 1,
+                "referenceCount": 1,
+                "saved": [],
+                "stored": [],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "version": 3,
+              "kind": "complete",
+              "reason": null,
+              "tasks": [],
+              "rawControlResponses": [
+                {
+                  "name": "finish_task",
+                  "arguments": "{\"kind\": \"ready_for_submit\", \"message\": \"Both requested outcomes are now visible: the Second record was saved with its Reference stored as AX-09 (page shows \\\"Saved record AX-09\\\"), and the First record's Reference still reads KEEP (unchanged). Nothing further remains to do.\"}"
+                }
+              ],
+              "actualBefore": {
+                "first": "KEEP",
+                "category": "",
+                "editorCount": 0,
+                "referenceCount": 0,
+                "saved": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "stored": [
+                  {
+                    "id": "second",
+                    "reference": "AX-09"
+                  }
+                ],
+                "events": {
+                  "first": 0,
+                  "second": 1,
+                  "category": 0,
+                  "input": 0,
+                  "save": 1,
+                  "add": 0,
+                  "rejected": 0,
+                  "clicks": {
+                    "save": 1
+                  },
+                  "log": [
+                    {
+                      "type": "input",
+                      "id": "second",
+                      "value": "AX-09"
+                    },
+                    {
+                      "type": "click",
+                      "id": "save"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "planHttp": 4,
+          "jevCalls": 6,
+          "rounds": 4,
+          "durationMs": 25968.153208000003
+        }
+      ]
+    }
+  }
+}

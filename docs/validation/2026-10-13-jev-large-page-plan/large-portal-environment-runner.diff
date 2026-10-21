@@ -1,0 +1,15 @@
+--- runtime-live.ts
++++ large-portal-environment-live.ts
+@@ -15,10 +15,11 @@
+ const suite=process.argv.find(a=>a.startsWith('--suite='))?.slice(8)??'all'
+ assert(['all','original','large'].includes(suite))
+ const kinds:Array<typeof originalKinds[number]|LargeKind>=suite==='original'?originalKinds:suite==='large'?[...largeKinds]:[...originalKinds,...largeKinds]
++kinds.splice(0,kinds.length,'large-portal')
+ const repeats=3
+ const readActual=(page:import('@playwright/test').Page,kind:string)=>isLarge(kind)?actualLarge(page):actual(page)
+ const baseKind=(kind:string):Kind => kind.startsWith('route-')||kind==='result-too-large'?'input':kind==='manual-add'?'entry':kind as Kind
+-const sourceFiles=[...['src/server','src/shared','src/web/sdk-runtime'].flatMap(root=>readdirSync(root,{recursive:true}).filter(p=>String(p).endsWith('.ts')).map(p=>`${root}/${p}`)), 'dist/ai-page-runtime.iife.js', ...['runtime-live.ts','runtime-fixtures.ts','large-fixtures.ts','large-frame-audit.ts'].map(p=>`${dir}/${p}`)]
++const sourceFiles=[...['src/server','src/shared','src/web/sdk-runtime'].flatMap(root=>readdirSync(root,{recursive:true}).filter(p=>String(p).endsWith('.ts')).map(p=>`${root}/${p}`)), 'dist/ai-page-runtime.iife.js', ...['runtime-live.ts','runtime-fixtures.ts','large-fixtures.ts','large-frame-audit.ts','large-portal-environment-live.ts'].map(p=>`${dir}/${p}`)]
+ const sources=()=>Object.fromEntries(sourceFiles.sort().map(p=>[p,createHash('sha256').update(readFileSync(p)).digest('hex')]))
+ for(const suffix of ['.jsonl','-manifest.json','-http.jsonl','-models.jsonl','-server.jsonl','-health.json'])assert(!existsSync(`${outputDir}/${stem}${suffix}`),`Existing evidence: ${stem}${suffix}`);const frozen=sources()
+ process.env.DEMO_RUNTIME_AUTH='disabled';process.env.DEMO_ALLOW_ANY_ORIGIN='1';process.env.MODEL_LOG_FILE=`${outputDir}/${stem}-models.jsonl`

@@ -1,0 +1,29 @@
+{
+  "status": "resolved",
+  "finding": "P2: successful capacity child cleared persistent same-stage service fault",
+  "blockingFindings": [],
+  "hashes": {
+    "src/server/agent.ts": "0a25dd9be6bab02cebd8ffb8210f2f52d011d0ac13431e51298760ad5b985ab1",
+    "tests/jev-local-runtime.test.ts": "fb131b7938e2efe31b99d3398ce3f6ed16e75720c1236a377e228765eeb934d6",
+    "src/server/jev-local-plan.ts": "2c6f3c22ad7f497ab72b7424b536cf162bf9951b793e6e22ecae8eb8f162377f",
+    "src/server/jev-plan-prompts.ts": "5444231055ce35d46c4b2c63d93f22a08b700b4db32681aaec587d455725f742",
+    "src/server/jev-action-gate.ts": "b055b7eacee1b11ae04b1f42b54990a206f127241da74fb77e734ddeb476edf0"
+  },
+  "allFreezeHashesMatch": true,
+  "oldReviewPreserved": {
+    "mdSha256": "a5a88b0c8cf53b68325bb0c4b0a1cb7bd13e933e65550e7e596184930e6b8edf",
+    "jsonSha256": "ccebf8d4b57d44866c4349e150fdb6813b43bbef6a54600fa5d443eceb4d21d7"
+  },
+  "evidence": {
+    "red": "service-fault-capacity-red.log",
+    "green": "service-fault-capacity-green.log",
+    "typecheck": "service-fault-capacity-typecheck.log",
+    "redResult": "61 passed / 1 failed; actual B failures 3 vs expected 2",
+    "greenResult": "141 passed / 4 files",
+    "oppositeCase": "complete unknown result clears stage; subsequent new failure recovers and fourth round completes"
+  },
+  "reviewerExecutedTests": false,
+  "modelCalls": 0,
+  "productChanges": false,
+  "limitation": "Static review and existing harness logs; real runtime acceptance remains separate."
+}

@@ -1,0 +1,302 @@
+{
+  "input": {
+    "task": {
+      "intent": "Set the Reference field of the second record to 007",
+      "value": "007",
+      "constraints": [
+        "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+      ]
+    },
+    "before": {
+      "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+      "nodes": [
+        {
+          "id": "p0",
+          "role": "fieldset",
+          "actions": []
+        },
+        {
+          "id": "p1",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "First recordReference",
+          "value": "KEEP",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ],
+          "parent": "p0"
+        },
+        {
+          "id": "p2",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "Second recordReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ],
+          "parent": "p0"
+        },
+        {
+          "id": "p3",
+          "name": "Category",
+          "role": "select",
+          "row": "RecordsFirst recordReference Second recordReference Category",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "required": false
+          },
+          "actions": [
+            "select",
+            "focus",
+            "click"
+          ],
+          "choices": [
+            {
+              "text": "Choose",
+              "value": "",
+              "disabled": false
+            },
+            {
+              "text": "Blue",
+              "value": "opaque-b",
+              "disabled": false
+            }
+          ],
+          "selectedOption": {
+            "text": "Choose",
+            "value": ""
+          },
+          "parent": "p0"
+        }
+      ]
+    },
+    "conditions": [
+      "outcome",
+      "constraint_0"
+    ],
+    "source": "../2026-10-12-jev-local-tools/loop.jsonl input/repeat1/native first result_check"
+  },
+  "select": {
+    "task": {
+      "intent": "Set the Category select to the Blue option",
+      "value": "opaque-b",
+      "constraints": [
+        "Do not modify any other fields",
+        "Keep the first record's Reference value as-is (KEEP)"
+      ]
+    },
+    "before": {
+      "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+      "nodes": [
+        {
+          "id": "p0",
+          "role": "fieldset",
+          "actions": []
+        },
+        {
+          "id": "p1",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "First recordReference",
+          "value": "KEEP",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ],
+          "parent": "p0"
+        },
+        {
+          "id": "p2",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "Second recordReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ],
+          "parent": "p0"
+        },
+        {
+          "id": "p3",
+          "name": "Category",
+          "role": "select",
+          "row": "RecordsFirst recordReference Second recordReference Category",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "required": false
+          },
+          "actions": [
+            "select",
+            "focus",
+            "click"
+          ],
+          "choices": [
+            {
+              "text": "Choose",
+              "value": "",
+              "disabled": false
+            },
+            {
+              "text": "Blue",
+              "value": "opaque-b",
+              "disabled": false
+            }
+          ],
+          "selectedOption": {
+            "text": "Choose",
+            "value": ""
+          },
+          "parent": "p0"
+        }
+      ]
+    },
+    "conditions": [
+      "outcome",
+      "constraint_0",
+      "constraint_1"
+    ],
+    "source": "../2026-10-12-jev-local-tools/loop.jsonl select/repeat1/native first result_check"
+  },
+  "entry": {
+    "task": {
+      "intent": "Open the edit area for adding a new record by activating the Add record control.",
+      "value": null
+    },
+    "before": {
+      "state": "ready",
+      "anchor": "n4",
+      "nodes": [
+        {
+          "id": "n0",
+          "role": "fieldset",
+          "actions": []
+        },
+        {
+          "id": "n1",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "First recordReference",
+          "value": "KEEP",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ],
+          "parent": "n0"
+        },
+        {
+          "id": "n2",
+          "name": "Reference",
+          "role": "input",
+          "inputType": "text",
+          "row": "Second recordReference",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "readOnly": false,
+            "required": false
+          },
+          "actions": [
+            "click",
+            "input",
+            "focus"
+          ],
+          "parent": "n0"
+        },
+        {
+          "id": "n3",
+          "name": "Category",
+          "role": "select",
+          "row": "Records First recordReference Second recordReference Category",
+          "value": "",
+          "state": {
+            "disabled": false,
+            "required": false
+          },
+          "actions": [
+            "select",
+            "focus",
+            "click"
+          ],
+          "choices": [
+            {
+              "text": "Choose",
+              "value": "",
+              "disabled": false
+            },
+            {
+              "text": "Blue",
+              "value": "opaque-b",
+              "disabled": false
+            }
+          ],
+          "selectedOption": {
+            "text": "Choose",
+            "value": ""
+          },
+          "parent": "n0"
+        },
+        {
+          "id": "n4",
+          "name": "Add record",
+          "role": "button",
+          "row": "Records First recordReference Second recordReference Category",
+          "state": {
+            "disabled": false
+          },
+          "actions": [
+            "click",
+            "focus"
+          ],
+          "parent": "n0"
+        }
+      ],
+      "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue\n Add record",
+      "coverage": "All currently observed elements; unobserved page content is unknown."
+    },
+    "conditions": [
+      "outcome"
+    ],
+    "source": "../2026-10-12-jev-local-tools/plans.jsonl baseline1 and ../2026-10-10-jev-result-observables/development.json before"
+  }
+}

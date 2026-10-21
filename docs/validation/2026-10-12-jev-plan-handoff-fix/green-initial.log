@@ -1,0 +1,194 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-plan.test.ts (37 tests | 3 failed) 16ms
+   ✓ current-observation local task contract > preserves a current same-origin iframe handle for task and question anchors 2ms
+   ✓ current-observation local task contract > binds each exact value to its own observed anchor with host-owned identity 1ms
+   ✓ current-observation local task contract > accepts an observed structural anchor with no value without guessing one from intent 0ms
+   ✓ current-observation local task contract > rejects unknown target before any execution 0ms
+   ✓ current-observation local task contract > rejects empty intent before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned version before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned identity before any execution 0ms
+   ✓ current-observation local task contract > rejects empty batch before any execution 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > does not normalize the literal value or silently accept the old reference graph 0ms
+   × local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch 4ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ local PLAN invocation and repair boundary > does not accept a late planner response after a user amendment 1ms
+   ✓ local PLAN invocation and repair boundary > returns repeat-invalid output as a typed failure without infinite repair or dropping tasks 0ms
+   ✓ local PLAN invocation and repair boundary > does not treat provider failure as an invalid plan or call content repair 0ms
+   × local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits 1ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ does not issue repair against stale facts even when the old model response is malformed 0ms
+   ✓ rejects ambiguous observed IDs rather than choosing the first field 0ms
+   ✓ dedicated PLAN control exits > distinguishes opposite static result evidence even when the interactive controls are identical 0ms
+   ✓ dedicated PLAN control exits > keeps an observed control label when no accessible name was returned 0ms
+   ✓ dedicated PLAN control exits > retains loading and validation evidence needed to avoid false global completion 0ms
+   ✓ dedicated PLAN control exits > accepts a real question using host identity and a current target handle 0ms
+   ✓ dedicated PLAN control exits > returns a fresh global review exit without pretending an empty batch is completion 0ms
+   ✓ dedicated PLAN control exits > does not accept a stale completion or repair it against an older request 0ms
+   × dedicated PLAN control exits > repairs an unanswerable question and preserves the original requirement 1ms
+     → Cannot read properties of undefined (reading 'tool_calls')
+   ✓ does not forward caller completion claims as observed facts 0ms
+   ✓ presents receipt success separately from actual readback and the previous values 0ms
+   ✓ marks execution under old facts/documents as historical and omits unlinked action evidence 0ms
+   ✓ does not combine an unrelated wrong-document receipt with a valid current readback 0ms
+   ✓ does not combine an unrelated future-receipt receipt with a valid current readback 0ms
+   ✓ does not combine an unrelated before-action receipt with a valid current readback 0ms
+   ✓ omits readback whose observation is before-action 0ms
+   ✓ omits readback whose observation is after-current 0ms
+   ✓ retains a navigation history across documents without treating old user facts as current 0ms
+   ✓ renders completion status without forwarding invented action history 0ms
+   ✓ reviews a batch against original evidence before exposing it to Dispatch 0ms
+   ✓ rejects facts changed during semantic review instead of dispatching the earlier draft 0ms
+ ❯ tests/jev-local-dispatch.test.ts (36 tests | 4 failed) 21ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 6ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   ✓ runs independent Noul result propositions only after verification is selected 1ms
+   ✓ does not execute the highest scored candidate and preserves current target mapping 1ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   × does not continue into parameters on a low-confidence route 5ms
+     → expected { kind: 'tool', …(2) } to match object { kind: 'blocked', …(1) }
+(1 matching property omitted from actual)
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+   ✓ preserves portal option ownership when identical labels belong to different controls 0ms
+   ✓ rejects late compare_candidates answers after facts change 0ms
+   ✓ rejects late verify_result answers after facts change 0ms
+   ✓ reports missing compare_candidates configuration without faking a primitive call 0ms
+   ✓ reports missing verify_result configuration without faking a primitive call 0ms
+   ✓ keeps observed values outside the anchor region when checking cross-object constraints 0ms
+   ✓ provides actual static readback to the router after a tool result 0ms
+   ✓ resolves a rotating execution handle through the SDK instance, without label matching 0ms
+   ✓ does not rebind a recreated same-label control through an old handle or row 0ms
+   ✓ projects an unambiguous native selected label without treating a combobox query as selection 0ms
+   ✓ distinguishes existing static results before any tool has run 0ms
+   ✓ distinguishes preservation histories with identical current fields and text 1ms
+   × accepts tool routing at 0.7 without accepting an uncertain action argument 1ms
+     → expected { kind: 'tool', …(2) } to match object { kind: 'blocked', …(1) }
+(1 matching property omitted from actual)
+   × accepts tool routing at 0.7929660677909851 without accepting an uncertain action argument 0ms
+     → expected { kind: 'tool', …(2) } to match object { kind: 'blocked', …(1) }
+(1 matching property omitted from actual)
+   × still rejects tool routing below 0.70 before asking for action arguments 0ms
+     → expected { kind: 'tool', …(2) } to match object { kind: 'blocked', …(1) }
+(1 matching property omitted from actual)
+   ✓ keeps a newly opened sibling editor and its ancestors 0ms
+   ✓ keeps an existing element when only its parent changes 0ms
+   ✓ keeps an existing element when only its owner changes 0ms
+   ✓ does not broaden the region for observation handle churn alone 0ms
+   ✓ exposes new controls to argument selection as well as tool routing 0ms
+   ✓ ignores changed owner handles when the owner instance remains the same 0ms
+   ✓ keeps an option when its owner instance changes behind a reused handle 0ms
+   ✓ retains the surviving parent after a child disappears outside the old anchor 0ms
+   ✓ checks the result immediately after a page action without competing tool choices 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > does not continue into parameters on a low-confidence route
+AssertionError: expected { kind: 'tool', …(2) } to match object { kind: 'blocked', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "blocked",
++   "kind": "tool",
+    "reason": "LOW_CONFIDENCE",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:94:59
+     92| it('does not continue into parameters on a low-confidence route', asyn…
+     93|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, 'execute_a…
+     94|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+     95|   expect(evaluate).toHaveBeenCalledTimes(1)
+     96| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > accepts tool routing at 0.7 without accepting an uncertain action argument
+ FAIL  tests/jev-local-dispatch.test.ts > accepts tool routing at 0.7929660677909851 without accepting an uncertain action argument
+AssertionError: expected { kind: 'tool', …(2) } to match object { kind: 'blocked', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "blocked",
++   "kind": "tool",
+    "reason": "LOW_CONFIDENCE",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:282:59
+    280|     return choose(r, key, .79)
+    281|   })
+    282|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+    283|   expect(evaluate).toHaveBeenCalledTimes(2)
+    284|   expect(evaluate.mock.calls[1]![0].questions.arguments).toBeDefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > still rejects tool routing below 0.70 before asking for action arguments
+AssertionError: expected { kind: 'tool', …(2) } to match object { kind: 'blocked', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "blocked",
++   "kind": "tool",
+    "reason": "LOW_CONFIDENCE",
+  }
+
+ ❯ tests/jev-local-dispatch.test.ts:288:59
+    286| it('still rejects tool routing below 0.70 before asking for action arg…
+    287|   const evaluate = vi.fn(async (r: JevRequest) => choose(r, 'execute_a…
+    288|   expect(await decideLocalTool({ ...setup(), evaluate })).toMatchObjec…
+       |                                                           ^
+    289|   expect(evaluate).toHaveBeenCalledTimes(1)
+    290| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:157:20
+
+ ❯ planLocalTasks src/server/jev-local-plan.ts:132:18
+ ❯ tests/jev-local-plan.test.ts:74:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:157:20
+
+ ❯ planLocalTasks src/server/jev-local-plan.ts:132:18
+ ❯ tests/jev-local-plan.test.ts:102:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/jev-local-plan.test.ts > dedicated PLAN control exits > repairs an unanswerable question and preserves the original requirement
+TypeError: Cannot read properties of undefined (reading 'tool_calls')
+ ❯ invokeLocalPlan src/server/jev-local-plan.ts:157:20
+
+ ❯ tests/jev-local-plan.test.ts:171:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 66 passed (73)
+   Start at  17:33:17
+   Duration  585ms (transform 81ms, setup 0ms, collect 525ms, tests 37ms, environment 0ms, prepare 67ms)
+

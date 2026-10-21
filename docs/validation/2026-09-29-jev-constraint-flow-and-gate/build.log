@@ -1,0 +1,12 @@
+
+> build
+> tsc --noEmit && vite build && vite build --mode iife && VERIFY_BUILD_OUTPUT=1 vitest run tests/build-output.test.ts
+
+scripts/benchmark-jev-browser.ts(474,20): error TS2322: Type '{ type: "click"; target: string | { documentId: string; observationId: string; pageRevision: number; elementId: string; }; } | { type: "input"; target: string | { documentId: string; observationId: string; pageRevision: number; elementId: string; }; value: string; } | { ...; } | { ...; } | { ...; } | { ...; }' is not assignable to type '{ type: "click"; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; expectedEffect?: { kind: "value"; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; equals: string; } | { ...; } | { ...; } | undefined; } | ... 4 more ... ...'.
+  Type '{ type: "click"; target: string | { documentId: string; observationId: string; pageRevision: number; elementId: string; }; }' is not assignable to type '{ type: "click"; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; expectedEffect?: { kind: "value"; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; equals: string; } | { ...; } | { ...; } | undefined; } | ... 4 more ... ...'.
+    Type '{ type: "click"; target: string | { documentId: string; observationId: string; pageRevision: number; elementId: string; }; }' is not assignable to type '{ type: "click"; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; expectedEffect?: { kind: "value"; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; equals: string; } | { ...; } | { ...; } | undefined; }'.
+      Types of property 'target' are incompatible.
+        Type 'string | { documentId: string; observationId: string; pageRevision: number; elementId: string; }' is not assignable to type '{ documentId: string; observationId: string; pageRevision: number; elementId: string; }'.
+          Type 'string' is not assignable to type '{ documentId: string; observationId: string; pageRevision: number; elementId: string; }'.
+scripts/benchmark-jev-browser.ts(594,12): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.

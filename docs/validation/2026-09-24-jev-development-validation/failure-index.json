@@ -1,0 +1,77 @@
+{
+  "generatedAt": "2026-09-25",
+  "containsRawModelIo": false,
+  "expectedStateSentToModel": false,
+  "records": [
+    {
+      "category": "provider_error",
+      "providerModel": "bocha/bocha-jev-v1",
+      "count": 34,
+      "code": "PROVIDER_INPUT_TOO_LARGE",
+      "breakdown": { "A": 26, "B": 8 },
+      "evidenceFiles": ["jev-dispatch-ab-debug-bocha.json", "jev-dispatch-ab-debug-bocha.json.jev-browser-7dc0a2d2-4b66-4bfe-b06b-c97ed34e19de.models.jsonl"],
+      "relatedIds": ["full-debug:dispatch-A", "full-debug:dispatch-B"]
+    },
+    {
+      "category": "low_confidence",
+      "providerModel": "typesafe/jev-1.13.0",
+      "count": 19,
+      "breakdown": { "ARejectedSelections": 6, "BRejectedSelections": 13 },
+      "evidenceFiles": ["jev-dispatch-ab-debug.json"],
+      "relatedIds": ["full-debug:dispatch-A", "full-debug:dispatch-B"]
+    },
+    {
+      "category": "low_confidence",
+      "providerModel": "typesafe/jev-1.13.0",
+      "count": 4,
+      "status": "targeted-regression-did-not-dispatch",
+      "evidenceFiles": ["jev-regression-typesafe-lost-result.json"],
+      "relatedIds": ["unknown-dispatch-result:dispatch-A:1", "unknown-dispatch-result:dispatch-B:1", "unknown-dispatch-result@lost-result:dispatch-A:1", "unknown-dispatch-result@lost-result:dispatch-B:1"]
+    },
+    {
+      "category": "wrong_selection",
+      "providerModel": "typesafe/jev-1.13.0",
+      "countUpperBound": 8,
+      "breakdown": { "A": 7, "B": 1 },
+      "evidenceFiles": ["jev-dispatch-ab-debug.json"],
+      "relatedIds": ["full-debug:dispatch-A", "full-debug:dispatch-B"]
+    },
+    {
+      "category": "wrong_selection",
+      "providerModel": "bocha/bocha-jev-v1",
+      "countUpperBound": 2,
+      "breakdown": { "A": 0, "B": 2 },
+      "evidenceFiles": ["jev-dispatch-ab-debug-bocha.json"],
+      "relatedIds": ["full-debug:dispatch-B"]
+    },
+    {
+      "category": "candidate_not_recalled",
+      "count": 0,
+      "status": "not-proven",
+      "evidenceFiles": ["jev-dispatch-ab-debug.json", "jev-dispatch-ab-debug-bocha.json"],
+      "relatedIds": ["large-candidate-set:dispatch-A:1", "large-candidate-set:dispatch-B:1"]
+    },
+    {
+      "category": "execution_readback",
+      "status": "product-bug-fixed",
+      "description": "finish_task was accepted while a combobox option list remained expanded",
+      "evidenceFiles": ["jev-regression-typesafe-async-search.json"],
+      "relatedIds": ["async-search:dispatch-A:1", "async-search:dispatch-B:1", "async-search@delayed-results:dispatch-A:1", "async-search@delayed-results:dispatch-B:1"]
+    },
+    {
+      "category": "oracle",
+      "status": "remaining-provider-recovery-failure",
+      "description": "post-fix async regression no longer false-completes, but selectedEntity remains absent in all four arms",
+      "count": 4,
+      "evidenceFiles": ["jev-regression-typesafe-async-search.json"],
+      "relatedIds": ["async-search:dispatch-A:1", "async-search:dispatch-B:1", "async-search@delayed-results:dispatch-A:1", "async-search@delayed-results:dispatch-B:1"]
+    },
+    {
+      "category": "execution_readback",
+      "status": "integration-fixed-provider-not-exercised",
+      "description": "execute acknowledgement timeout is reconciled as sent-unknown by fresh observation; the real provider regression made no dispatch",
+      "evidenceFiles": ["jev-regression-typesafe-lost-result.json"],
+      "relatedIds": ["unknown-dispatch-result@lost-result:dispatch-A:1", "unknown-dispatch-result@lost-result:dispatch-B:1"]
+    }
+  ]
+}

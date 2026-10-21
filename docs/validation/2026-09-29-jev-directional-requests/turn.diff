@@ -1,0 +1,112 @@
+--- before/openspec/changes/jev-decision-input-experiments/design.md
++++ after/openspec/changes/jev-decision-input-experiments/design.md
+@@ -41,10 +41,10 @@
+ | 当前目标的事实包 | 保留当前goal.outcome/objectRef、显式intents及其引用值；不删当前对象用于区分的其他goal.valueRefs。保留现有page结构和coverage计数，本轮不做激进按动作类型裁剪 | 本包2.2 |
+ | 可信进度 | 给每个当前intent投影status及已确认归属的currentValue；不复制全局completed目标列表。采用对象包的同一三态判断 | 本包2.2 |
+ | 最近执行结果 | 最多取现有goalDispatches中当前goal的一条，投影动作/目标/预期值/实际status/effect；匹配document与值版本，旧用户事实失效后省略。未知回包保持unknown，不推断成功 | 本包2.2 |
+-| 执行消费者与观测 | 保留已有cN绝对映射、分页、题型和采纳逻辑；验证真实evaluate输入、generation及最终派发/读回的关联 | 本包2.3 |
++| 执行消费者与观测 | 保留已有cN绝对映射和分页；旧题型/采纳冻结为对照，同向请求变更按后文授权验证；追踪真实evaluate输入、generation及最终派发/读回 | 本包2.3 |
+ | 验收与回退 | 完整任务先验证结果，再评价效率；未通过不推广。对照与消融用于定位退化/证明收益，不是所有编码的前置关卡 | 本包3.1/3.2与恢复包 |
+ 
+-**本轮不做：** 新短引用编码（已有cN先复用）、进一步压缩page/coverage、改confidence/超时、强制切换当前A/B配置、开发C或新实验平台。需要这些变化时沿下方原假设表补证，再更新本change，不悄悄扩范围。C沿原定义为“区域检索＋局部A/B”，不是“能力→目标”两跳。
++**本轮不做：** 新短引用编码（已有cN先复用）、进一步压缩page/coverage、改confidence/超时、未经同向请求对照验证就切换当前A/B配置、开发C或新实验平台。需要这些变化时沿下方原假设表补证，再更新本change，不悄悄扩范围。C沿原定义为“区域检索＋局部A/B”，不是“能力→目标”两跳。
+ 
+ 投影的新增字段形态固定为：`progress: [{ intentId, status: 'satisfied' | 'unsatisfied' | 'unknown', currentValue?: string }]`、`recentAction?: { actionType?: string, target: string, expectedValue?: string, resultStatus: string, effect?: string }`。字段名称是待实现合同；status直接来自共同读回，currentValue仅在对象与字段归属明确时存在；resultStatus缺失用unknown。字段未应用时可以unsatisfied，不能因执行回包success写satisfied。
+ 
+@@ -101,7 +101,7 @@
+ | [参数比较](../../../docs/research/2026-09-28-jev-open-source-parameter-comparison.md)：jev-ultrafast 的 full goal、短元素、近期动作/page_changed、外部 type_text | 当前状态与实际动作后果能减少重复无效选择 | “近期效果”单因素实验；上游也用完整 goal，不能由其推导必须拆树；不复制其 DONE/BLOCKED 混合选项或固定历史条数 |
+ | 同文：jev-browser 的 caller goal/values、当前值、near context、last_change | 目标值、当前值和区分路径一起支持实体选择 | 值呈现与对象目标分别实验；不将其分组阈值视为通用参数，不独立选 target/value 后随意拼接 |
+ | [19项目综述](../../../docs/research/2026-09-24-jev-browser19-review.md)：共享短表、外部 planner、绑定 text slots | 去重可以减负，但引用必须可逆、内容生成独立 | 短引用对照验证关系/分页/过期；不复制硬 top-K、不把唯一剩余候选当正确 |
+-| 同文：多问题批处理与封闭选项 | 独立问题可共用事实，不能假定同一次请求的题目依次执行 | A/B 保留独立题目语义和一致性消费者；若后续增加顺序问题必须实际分调用并计入总开销；不将其称为既有C |
++| 同文：多问题批处理与封闭选项 | 独立问题可共用事实，不能假定同一次请求的题目依次执行 | 旧A/B保留为对照；新请求保持同方向，跨阶段必须顺序请求；若增加顺序问题必须实际分调用并计入总开销；不将其称为既有C |
+ | [707c决策价值审查](../../../docs/validation/2026-09-28-jev-707c-decision-value-review.md)及[逃逸分析](../../../docs/validation/2026-09-28-jev-development-test-escape-analysis.md) | 单题通过、结构通过不能代表完成用户任务 | 先验证独立 oracle，真实 PLAN 起跑，保留所有失败、实际 JEV 采用和用户终点 |
+ 
+ ## Existing seams and proposed changes
+@@ -142,7 +142,7 @@
+ 4. 当前集合拒选且尚有未展示候选，继续分页/补观察；不能解析成 complete。新鲜候选仍无法决策时按既有局部恢复/等待处理，不盲发。
+ 5. SDK 读回更新目标证据；缺备值/语义材料交 PLAN patch，技术服务错误由技术恢复处理，未知效果先对账。输入优化不改变这些责任。
+ 
+-A 当前包含 next_action 及条件存在的 candidate_feasible（含 none），同次答案有一致性采纳和特定低置信救济分支；B 包含 operation_capability 及按固定能力询问的 target_*。**冻结整套采纳逻辑，不只记录一个阈值。** C保持原方案“区域检索＋局部A/B”，仅预算/覆盖证据证明必要时另行细化，本轮不实现。不能假装并行题目知道前题答案。完成判定与动作决策仍分离，不增加“每轮先答 complete 才能行动”的全局屏障。
++A 当前包含 next_action 及条件存在的 candidate_feasible（含 none），同次答案有一致性采纳和特定低置信救济分支；B 包含 operation_capability 及按固定能力询问的 target_*。**此为旧基线冻结规则；2026-09-29用户已确认下文“同向请求”变更，对照明确记录消费者差异，不再把旧一致性逻辑作为新题型的禁止条件。** C保持原方案“区域检索＋局部A/B”，仅预算/覆盖证据证明必要时另行细化，本轮不实现。不能假装并行题目知道前题答案。完成判定与动作决策仍分离，不增加“每轮先答 complete 才能行动”的全局屏障。
+ 
+ ## Follow-up hypotheses and implementation dependencies
+ 
+@@ -246,3 +246,19 @@
+ 输入事实复核：asyncSearchHtml仅oninput加载结果，初始click只聚焦；因此该固定例的有效推进oracle为input，不能把click称为已经证明有效的备选。现有describeGoalCandidate给click combobox与input同样的value/valueRef，容易把“目标所需值”与“此动作实际写入值”混淆。下一隔离对照只把非取值click的value从动作描述中移除（goal.values仍保留全部备值，valueRef/intent关系保留，真实option click仍保留选择值），不裁候选、不改题型/采纳。先验证这种更准确的参数语义是否改善，不把此前expectedEffect中推断的展开效果当已观测事实。异步提出的逐候选二分类仍待确认，尚未实施。
+ 
+ Click-value对照结果：12例×3轮，原输入33/36正确支持、候选36/36，均无误采纳；新增失败搜索由0/3至3/3，其他邻例不退化。局部接入describeGoalCandidate的投影修正：非option且无expectedValue的click省略value，保留valueRef和state.values；只改变wire描述，不改变内部动作/读回合同、候选全集或采纳。加入实际请求断言并跑自然语言搜索回归；样本改善不等于矩阵验收。
++
++## 同向请求：2026-09-29用户确认的边界
++
++用户明确每次JEV判断的信息方向一致，不能混合“是否完成”和“填哪个字段”。这个约束以一次provider请求为单位，不是只拆question名称；同批可有多个独立问题，但必须同类且不依赖该批其他答案。Gate风险/授权独立，不能进入Dispatch请求。普通Agent ReAct及其提示词保持。
++
++原两道多选一动作题同时做排序与适用判断，合法候选会分摊概率。先做以下同向原型对照，不以未验证设计直接宣布替代：
++
++1. **可执行性请求**：当前子目标/对象/约束、相关备值与进度、现场完整候选及必要结构/近期效果。对每个候选分别问当前是否与目标相关且得到现场证据支持，每题yes/no；不比较哪个更好、不判断目标完成、不做风险授权。批内题目完全独立。保留所有候选及原分页可达性。
++2. **下一动作请求**：仅在多个候选独立通过后发出，选择下一步最直接推进的一个动作；该请求不再询问是否可执行/是否完成。唯一候选已通过JEV语义判定时可直接派发，不再加一次单选题。保留所有排除/未知候选的原始结果，不把后续排序投影等同前置启发式剪枝。
++3. **完成请求**：SDK执行和新观察之后，沿现有目标读回路径按需单独判断是否达到该子目标；没有动作选择题，不增加每步必做完成题的全局屏障。PLAN备值/修订和Gate继续走自己的路径。
++
++旧A为固定版本基线。新可执行性yes/no维持p>=0.8和margin>=0.2，不拿provider confidence替代既有合同；排序维持原已证明适用动作的p>=0.5救济下限，不能降低。多个合法动作任一均可通过oracle，不强求唯一脚本顺序。若各题高置信no则当前页拒选/继续后页；没有yes且存在低置信则是未知而非no/complete，保留现有取证路径。缺题/错ID/重复或不合法概率属于协议问题，不补默认yes。两阶段之间重验材料、观察、取消和候选映射；过期答案不能派发。
++
++验证必须记录每阶段实际input/output、候选全集→通过集合→选定候选、阈值及总请求数/token/时延。首轮同一事实固定对照包括旧失败、只读入口、匹配选项、无关按钮拒选、多个独立合法字段；随后消费者缺答/冲突/陈旧/分页和真实PLAN→JEV→SDK分别验证。正确性或误采纳退化不采用；请求拆分成本也需计入，不能只比较最后一问耗时。
++
++本节授权替代前文“禁止改题型/冻结一致性”的限制，仅用于同向决策链；不授权删候选、降低数值门槛、硬编码业务或扩大Gate职责。仍按3.1/3.2与关联恢复/对象任务验收，不另造里程碑编号。
+--- before/openspec/changes/jev-decision-input-experiments/proposal.md
++++ after/openspec/changes/jev-decision-input-experiments/proposal.md
+@@ -9,7 +9,7 @@
+ - 从专用PLAN的输入、提示词及工具契约开始，修通当前目标约束的生成、局部修订、投影和消费；恢复包1.3/2.2负责上游，本包2.5负责执行消费，对象包2.3负责约束变化后的局部失效。
+ - 本轮落实一版确定实现：复用当前子目标，移出指定管理字段，加入可信字段进度和当前目标最近执行效果；相关值保留显式引用，不新增业务裁剪规则。
+ - 对象归属共同读回由相邻包修正；本包直接接入JEV路径，普通Agent、Gate和scripted保持职责。
+-- 保留现有实际A/B配置、采纳逻辑、cN映射和分页；短引用再设计、A/B择优与原C区域检索不作为本轮开发前置。
++- 保留cN映射、完整候选覆盖与分页。2026-09-29用户确认同次请求只问同一方向；按design新增分阶段题型对照，旧A/B作为版本冻结基线。保留数值门槛，不将短引用再设计或C区域检索变成开发前置。
+ - 2026-09-28用户追加授权：优化动态入口的题意与证据呈现，保留题型、候选集、拒选、阈值和采纳规则；先固定失败输入做对照，再验证真实任务。
+ - 工程行为通过即可记录实现任务完成；完整任务/真实业务与效率收益另外验收。十二类矩阵及八类复用条件保留，不用单测替代真实结果。
+ - 原单因素假设和溯源保留为后续效果归因依据；不再要求跑完全部消融才修已确认问题。
+--- before/openspec/changes/jev-decision-input-experiments/specs/jev-dispatch/spec.md
++++ after/openspec/changes/jev-decision-input-experiments/specs/jev-dispatch/spec.md
+@@ -50,7 +50,7 @@
+ 
+ #### Scenario: Candidate feasibility consumed by pagination
+ - **WHEN** 改动 candidate_feasible 或 A/B 题型
+-- **THEN** 同时验证 none 后分页、缺答、两题冲突、既有一致性采纳及错误高置信路径，不仅检查请求 JSON
++- **THEN** 同时验证拒选后分页、缺答、阶段间引用冲突、对应版本的采纳合同及错误高置信路径，不仅检查请求 JSON
+ 
+ #### Scenario: A visible entry can reveal the required controls
+ - **WHEN** 当前目标字段尚未显示，页面有与该目标相关的真实入口候选
+@@ -75,3 +75,19 @@
+ #### Scenario: Compatible evidence covers several classes
+ - **WHEN** 一个版本和初态相容的完整任务实际触发多个场景类，且各类有独立观察证据
+ - **THEN** 可在覆盖表复用该 run，分别核对每类重复次数；总成本和任务结果分母只计一次。
++
++### Requirement: Each provider request has one decision purpose
++
++Dispatch SHALL 分别请求候选可执行性、下一动作选择及按需目标完成判定。单次请求可以批量处理同类独立问题，但 MUST NOT 混入另一决策阶段，也不能假设同次其他问题已回答。Gate风险授权保持独立。
++
++#### Scenario: Several actions are independently applicable
++- **WHEN** 两个字段都能合法推进当前子目标
++- **THEN** 分别判断各自可执行性，不要求二者争夺同题概率；下一动作排序另发请求，任一合法次序都能被验收。
++
++#### Scenario: Execution has produced fresh readback
++- **WHEN** SDK读回后需要语义判断子目标完成
++- **THEN** 请求仅呈现完成判断所需事实，不同时要求选择待填写字段；完成不从动作可执行性答案推导。
++
++#### Scenario: Feasibility answers are uncertain or stale
++- **WHEN** 没有高置信适用候选、响应缺失，或两阶段之间材料/观察已变化
++- **THEN** 不默认适用、不把未知当完成；按既有取证/协议/陈旧保护处理，并保留原始证据。
+--- before/openspec/changes/jev-decision-input-experiments/tasks.md
++++ after/openspec/changes/jev-decision-input-experiments/tasks.md
+@@ -37,7 +37,7 @@
+ 
+ ## Global constraints
+ 
+-保持当前运行实际生效的dispatchShape和整套采纳条件，不改confidence、超时或普通Agent prompt。不加入业务词表/固定金额，不重新发明状态机、短引用编码、runner或常驻开关。保留dirty工作区，按当前文件hash冻结；原JEV-R/S/TCON不重编号。测试先证明旧行为/新缺口，再最小修改和回归；有实证的工程项可以先关闭，不必等效率收益证明。
++旧dispatchShape和采纳作为冻结对照；用户已授权按design“同向请求”验证分阶段消费者，验证通过才替换。数值confidence门槛、超时和普通Agent prompt不变。不加入业务词表/固定金额，不重新发明状态机、短引用编码、runner或常驻开关。保留dirty工作区，按当前文件hash冻结；原JEV-R/S/TCON不重编号。测试先证明旧行为/新缺口，再最小修改和回归；有实证的工程项可以先关闭，不必等效率收益证明。
+ 
+ ## Review focus
+ 
+@@ -151,3 +151,5 @@
+ 3.1本轮继续：同一editable控件的input/click竞争按design的Direct progress wording follow-up做固定输入对照；不删候选、不调整阈值，负例和必要入口不得退化，真实闭环后才采用。
+ 
+ 2026-09-29本轮证据：[页面取证/候选参数/PLAN兼容](../../../docs/validation/2026-09-29-jev-gap-effect/REPORT.md)。未勾选额外任务；局部模型样本不能替代完整矩阵、语义审查与R6。
++
++3.1同向决策追加（用户已确认，先文档再代码）：固定旧A版本为基线，按design“同向请求”完成逐候选yes/no可执行性→独立下一动作→独立完成判定的对照。先保存失败与多合法/拒选邻例、两阶段全部请求和成本；通过后修改共同消费者并红绿验证陈旧/缺答/拒选分页、普通Agent/Gate隔离及实际provider请求类别。再真实自然语言闭环，未通过不替换旧实现或勾选3.1。原末尾“二分类待确认”记录已由本次用户回复解除，原历史报告保持原样。

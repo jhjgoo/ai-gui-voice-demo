@@ -1,0 +1,232 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -56,6 +56,7 @@
+     objectIdentity: string;
+     targetIdentity: string;
+     pathLeaf?: boolean;
++    selectionPending?: boolean;
+ };
+ type GoalExpectedEffect = RuntimePageAction['expectedEffect'] | {
+     kind: 'object_values';
+@@ -935,7 +936,7 @@
+                     const hierarchicalExactLeaf = exactLeaf
+                         && ['treeitem', 'menuitem', 'menuitemradio', 'menuitemcheckbox'].includes(element.role ?? '')
+                         && (owner.role === 'combobox' || owner.tagName.toLocaleLowerCase() === 'select' || Boolean(owner.choices?.length));
+-                    const expectedEffect: GoalExpectedEffect = hierarchicalExactLeaf
++                    const expectedEffect: GoalExpectedEffect = hierarchicalExactLeaf || exactLeaf && owner.role === 'combobox'
+                         ? { kind: 'owned_option_value', target: owner.handle, equals: value.value,
+                             ownerLabel: this.semanticLabel(owner) }
+                         : exactLeaf ? { kind: 'value', target: owner.handle, equals: value.value }
+@@ -956,7 +957,9 @@
+                         targetIdentity: index.targetIdentity(owner),
+                         action: { action: {
+                             type: 'click', target: element.handle,
+-                            ...(exactLeaf ? { expectedEffect: {
++                            // Query text can already equal the option label before selection.
++                            // Do not let SDK pre-satisfaction skip the actual option click.
++                            ...(exactLeaf && valueOf(owner) !== value.value ? { expectedEffect: {
+                                 kind: 'value' as const, target: owner.handle, equals: value.value,
+                             } } : {}),
+                         }, reason: exactLeaf
+@@ -983,7 +986,8 @@
+                             : undefined;
+                         const pathLeafReadback = Boolean(value && binding?.pathLeaf && boundTarget === element
+                             && hierarchicalPathLeafMatches(current, value.value));
+-                        if (!value || !expectedEffect || current === value.value || pathLeafReadback) continue;
++                        const pendingSelection = boundTarget === element && binding?.selectionPending;
++                        if (!value || !expectedEffect || current === value.value && !pendingSelection || pathLeafReadback) continue;
+                         candidates.push({
+                             goalId: goal.id, element, actionKind: 'click', intentId: intent.id,
+                             valueRef: value.id, valueRevision: value.revision, value: value.value,
+@@ -992,7 +996,7 @@
+                         });
+                     }
+                 }
+-                continue;
++                if (!supports(element, 'input') || element.state?.readOnly) continue;
+             }
+             const clickAdvances = supports(element, 'click')
+                 && !fieldLike;
+@@ -1291,6 +1295,10 @@
+         if (binding) {
+             if (binding.valueRevision !== value.revision || binding.documentId !== observation.page.documentId) return unknown;
+             const target = index.targetByIdentity(binding.targetIdentity, binding.objectIdentity);
++            if (binding.selectionPending) {
++                const currentValue = target && valueOf(target.element);
++                return typeof currentValue === 'string' ? { status: 'unsatisfied', currentValue } : unknown;
++            }
+             return target ? assess(target.element, binding.pathLeaf) : unknown;
+         }
+         // A verified binding can establish the same goal's structural owner for another intent.
+@@ -1361,6 +1369,12 @@
+             const current = valueOf(owner);
+             const pathLeaf = hierarchicalPathLeafMatches(current, effect.equals);
+             if (current !== effect.equals && !pathLeaf) return false;
++            const binding = dispatch.intentId && this.state.intentBindings.get(`${goalId}:${dispatch.intentId}`);
++            if (binding && binding.selectionPending && owner.state?.expanded !== false
++                && !allElements.some(element => element.optionFor
++                    && (element.optionFor === owner.control?.id || element.optionFor === owner.handle.elementId)
++                    && element.state?.selected === true
++                    && (valueOf(element) ?? element.accessibleName) === effect.equals)) return false;
+             if (dispatch.intentId && dispatch.valueRevision !== undefined) {
+                 this.state.intentBindings.set(`${goalId}:${dispatch.intentId}`, {
+                     goalId,
+@@ -1451,6 +1465,9 @@
+         this.state.materialCursors.delete(goal.id);
+         this.state.goalEvidence.set(goal.id, jevFingerprint([actionKey, choice, context.scopeIdentity]));
+         if (candidate.intentId && candidate.valueRevision !== undefined) {
++            const previous = this.state.intentBindings.get(`${goal.id}:${candidate.intentId}`);
++            const selectionPending = candidate.element.role === 'combobox' && actionType === 'input'
++                || Boolean(previous?.selectionPending);
+             this.state.intentBindings.set(`${goal.id}:${candidate.intentId}`, {
+                 goalId: goal.id,
+                 intentId: candidate.intentId,
+@@ -1458,6 +1475,7 @@
+                 documentId: observation.page.documentId,
+                 objectIdentity: candidate.objectIdentity,
+                 targetIdentity: candidate.targetIdentity,
++                ...(selectionPending ? { selectionPending: true } : {}),
+             });
+         }
+         if (candidate.valueRef) {
+--- before/openspec/changes/jev-object-progress-evidence/tasks.md
++++ after/openspec/changes/jev-object-progress-evidence/tasks.md
+@@ -1,4 +1,6 @@
+ # Tasks：对象进度证据
++
++2026-09-29搜索链路：修复editable combobox输入候选、query/选择读回、同值选项SDK提前跳过和收起后重展开；37浏览器、1055单元（5跳过）及构建通过。真实两变体各3次仅2/6完整，其余为1次PLAN虚构page_evidence gap与3次input/click概率分散；原阈值不变，全部任务状态保持。[报告与全部原始结果](../../../docs/validation/2026-09-29-jev-editable-search/REPORT.md)。
+ 
+ 2026-09-29菜单时序与列表读回闭环：固定输入48调用正确支持9/24→24/24，完成证据36调用6/18→18/18，反例均拒绝；真实菜单最终6/6、双对象3/3正常完成，均每次1 PLAN且无recover/fallback。首版SDK名称回归已修正，所有失败保留。1055单测（5跳过）、115浏览器及构建通过；参数2.4局部出口关闭，3.x与恢复完整验收继续开放。[证据](../../../docs/validation/2026-09-29-jev-transition-list-readback/REPORT.md)。
+ 
+--- before/openspec/changes/jev-object-progress-evidence/design.md
++++ after/openspec/changes/jev-object-progress-evidence/design.md
+@@ -1,4 +1,6 @@
+ # 对象进度证据设计
++
++2026-09-29搜索链路：修复editable combobox输入候选、query/选择读回、同值选项SDK提前跳过和收起后重展开；37浏览器、1055单元（5跳过）及构建通过。真实两变体各3次仅2/6完整，其余为1次PLAN虚构page_evidence gap与3次input/click概率分散；原阈值不变，全部任务状态保持。[报告与全部原始结果](../../../docs/validation/2026-09-29-jev-editable-search/REPORT.md)。
+ 
+ 2026-09-29菜单时序与列表读回闭环：固定输入48调用正确支持9/24→24/24，完成证据36调用6/18→18/18，反例均拒绝；真实菜单最终6/6、双对象3/3正常完成，均每次1 PLAN且无recover/fallback。首版SDK名称回归已修正，所有失败保留。1055单测（5跳过）、115浏览器及构建通过；参数2.4局部出口关闭，3.x与恢复完整验收继续开放。[证据](../../../docs/validation/2026-09-29-jev-transition-list-readback/REPORT.md)。
+ 
+--- before/openspec/changes/jev-decision-input-experiments/tasks.md
++++ after/openspec/changes/jev-decision-input-experiments/tasks.md
+@@ -1,4 +1,6 @@
+ # JEV 决策输入实施任务
++
++2026-09-29搜索链路：修复editable combobox输入候选、query/选择读回、同值选项SDK提前跳过和收起后重展开；37浏览器、1055单元（5跳过）及构建通过。真实两变体各3次仅2/6完整，其余为1次PLAN虚构page_evidence gap与3次input/click概率分散；原阈值不变，全部任务状态保持。[报告与全部原始结果](../../../docs/validation/2026-09-29-jev-editable-search/REPORT.md)。
+ 
+ 2026-09-29完整场景查漏：现有18项SDK冒烟全部通过，但debug真实PLAN/JEV/SDK仅5/15完整；原补值成功未触发真实gap回答，测试修正后独立3/3通过（真实问题ID→resume→fill_plan_patch）。已定位PLAN终点/虚构缺口、搜索input候选缺失、主动修改被gap校验拒绝等断点。产品src本轮未改；参数仍7/9、对象5/8、恢复0/10，完整矩阵保持开放。[证据](../../../docs/validation/2026-09-29-jev-matrix-audit/REPORT.md)，[覆盖差集](../../../docs/validation/2026-09-29-jev-matrix-audit/COVERAGE.md)。
+ 
+@@ -124,6 +126,8 @@
+ 
+ - [ ] 3.1 验证组合交互和十二类完整任务。（依赖2.1～2.5实现与检查通过、对象/恢复机制就绪；Browser experiments preserve the historical coverage matrix；TCON-JEV-01/02/05/08/09/12）
+ 
++  本轮确定修复：按design的Editable search follow-up，修复可输入combobox候选遗漏，并防止query同值被当作实体选择完成。先真实SDK机制红绿（延迟/同值未选择/只读邻例），再原async-search两变体各3次真实PLAN/JEV/SDK。原始gap失败保留并交恢复2.2；不得改oracle、阈值或用完美PLAN计真实成功。
++
+   执行前置：按design的Matrix execution follow-up补已有fixture的通用select冒烟并固定十二类差集；debug各1次仅作诊断，不替代正式三次对照。
+ 
+   1. 按[覆盖表](design.md#browser-coverage-and-evidence-reuse)把原八类恢复证据逐条映射：版本、初态、真实触发、oracle和比较组相容才复用；至少补级联、异步拒绝后恢复、大页面/折叠/虚拟列表等差集，不把当前 `--case all` 当十二类证明。
+--- before/openspec/changes/jev-decision-input-experiments/design.md
++++ after/openspec/changes/jev-decision-input-experiments/design.md
+@@ -1,4 +1,6 @@
+ # JEV 决策输入实施设计与验收合同
++
++2026-09-29搜索链路：修复editable combobox输入候选、query/选择读回、同值选项SDK提前跳过和收起后重展开；37浏览器、1055单元（5跳过）及构建通过。真实两变体各3次仅2/6完整，其余为1次PLAN虚构page_evidence gap与3次input/click概率分散；原阈值不变，全部任务状态保持。[报告与全部原始结果](../../../docs/validation/2026-09-29-jev-editable-search/REPORT.md)。
+ 
+ 2026-09-29完整场景查漏：现有18项SDK冒烟全部通过，但debug真实PLAN/JEV/SDK仅5/15完整；原补值成功未触发真实gap回答，测试修正后独立3/3通过（真实问题ID→resume→fill_plan_patch）。已定位PLAN终点/虚构缺口、搜索input候选缺失、主动修改被gap校验拒绝等断点。产品src本轮未改；参数仍7/9、对象5/8、恢复0/10，完整矩阵保持开放。[证据](../../../docs/validation/2026-09-29-jev-matrix-audit/REPORT.md)，[覆盖差集](../../../docs/validation/2026-09-29-jev-matrix-audit/COVERAGE.md)。
+ 
+@@ -216,3 +218,16 @@
+ ## 2026-09-29执行证据更新
+ 
+ [PLAN角色与菜单报告](../../../docs/validation/2026-09-29-jev-plan-role-and-menu/REPORT.md)记录本轮最小实现及未解决项。角色候选仅作本地验证，第二因素的绑定说明无收益而未采用；菜单命令候选过滤已修复，可执行性题低置信度仍独立存在。旧通过线与任务范围不变，不以结构有效替代语义正确，不以当前fixture的冲突期望固化产品约束。普通Agent/SDK/Gate及采纳门槛不变。
++
++
++## Editable search follow-up
++
++2026-09-29矩阵的async-search失败已定位到goalCandidates：role=combobox无条件进入点击分支并continue，丢弃SDK已提供的input能力。沿3.1修复共同候选生成：只读/不可输入的选择器沿原点击路径；可输入选择器保留备值input与可用展开动作，仍由现有选择机制决定，不按供应商/法人等名称写分支。PLAN错误page_evidence gap另归恢复2.2，分别冻结验证，不将两种失败混称低置信。
++
++输入搜索文本只证明query生效，不证明实体已选择。复用当前intentBinding记录待确认选择，保留于普通展开动作，只有关联选项选择及新观察确认后才恢复完成读回；材料修订/失效沿既有binding清理。SDK保持通用，不能读取fixture隐藏业务ID用于生产决策。测试独立读取实体ID，覆盖延迟候选、同值未选择、只读选择器与原普通输入；机制测试可控制PLAN/JEV以隔离候选缺失，真实验收必须自然语言→真实PLAN/JEV→SDK。
++
++真实SDK红测进一步定位：同值选项click携带owner.value相等的expectedEffect，会被PageRuntime.alreadySatisfied合法判为not-sent。Dispatch生成同值选项动作时不能以该同值作为足够后置条件；省去这项SDK可提前满足的断言，保留controller新观察读回与实际选择验证。不得关闭SDK共同alreadySatisfied机制。
++
++补充读回反例：选项click返回失败或页面仍保留未选择列表时，不能在派发时清除selectionPending。复用owned_option_value读回，仅成功回执及新观察的控件收起/关联选项selected证据确认后清除；同值文本本身不证明选择已被页面接受。
++
++独立审查补充：有效pending绑定的同值查询仍允许重新展开已收起控件，不能因current==value同时删去输入与展开导致死路。自由输入型combobox没有可选项时的语义完成仍需PLAN/Dispatch合同验证，本轮选择型局部成功不能外推其覆盖。
+--- before/tests/e2e/jev-observation.spec.ts
++++ after/tests/e2e/jev-observation.spec.ts
+@@ -648,3 +648,76 @@
+   expect(result.status).toBe('succeeded')
+   await expect(page.getByRole('listitem')).toHaveText('Opened')
+ })
++
++for (const delay of ['base', 'delayed-results', 'selection-rejected', 'collapsed-results'] as const) {
++  test(`editable search selects an entity after query readback (${delay})`, async ({ page }) => {
++    const fixture = autonomyScenarios.find(scenario => scenario.id === 'async-search')!
++    await page.goto('/')
++    await page.setContent(delay === 'delayed-results' ? fixture.variants[0]!.initialHtml! : fixture.initialHtml)
++    const observe = () => page.evaluate(() => (window as any).__searchRuntime.observe())
++    await page.evaluate(async () => {
++      const path = '/src/web/sdk-runtime/PageRuntime.ts'
++      const { createPageRuntime } = await import(/* @vite-ignore */ path)
++      ;(window as any).__searchRuntime = await createPageRuntime()
++    })
++    const { JevFillController, createJevControllerState } = await import('../../src/server/jev-fill-controller.js')
++    const state = createJevControllerState()
++    state.material = { version: 1, request: fixture.task,
++      values: [{ id: 'supplier', revision: 1, value: '上海示例供应商', source: 'user-request' }],
++      goals: [{ id: 'supplier', objectRef: '供应商', outcome: fixture.task, dependsOn: [], valueRefs: ['supplier'],
++        completion: 'field_state', hints: [], fieldIntents: [{ id: 'supplier', meaning: '供应商', valueRef: 'supplier' }] }],
++      gaps: [], coverage: [{ requirement: fixture.task, goalIds: ['supplier'], gapIds: [] }] }
++    state.taskInput = fixture.task; state.planFactsVersion = state.factsVersion
++    const controller = new JevFillController({ state, taskInput: fixture.task, model: {} as never,
++      evaluate: async request => {
++        const candidates = (request.state as { candidates: Record<string, { action: string; role?: string }> }).candidates
++        const choice = Object.entries(candidates).find(([, c]) => c.action === 'input' || c.role === 'option')?.[0]
++        expect(choice, JSON.stringify(candidates)).toBeDefined()
++        return { model: 'controlled-search', usage: { input_tokens: 0, output_tokens: 0 },
++          answers: Object.fromEntries(Object.entries(request.questions).map(([id, q]) => [id,
++            { type: 'choice', choice: choice!, confidence: 1,
++              probabilities: Object.fromEntries(Object.keys(q.criteria ?? {}).map(key => [key, key === choice ? 1 : 0])) }])) }
++      } })
++    const initial = await observe()
++    const field = initial.elements.find((e: any) => e.role === 'combobox')!
++    expect(field.availableActions).toContain('input')
++    const query = await controller.next(initial)
++    expect(query.kind, JSON.stringify(query)).toBe('actions')
++    if (query.kind !== 'actions') throw new Error('Search input unavailable')
++    expect(query.actions[0]!.action.type).toBe('input')
++    const typed = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), query.actions[0]!.action)
++    expect(typed.status).toBe('succeeded')
++    controller.noteActionResult(typed)
++    await expect(page.locator('#supplier')).toHaveValue('上海示例供应商')
++    expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier)).toBeNull()
++    await expect(page.getByRole('option')).toBeVisible()
++    if (delay === 'collapsed-results') {
++      await page.evaluate(() => {
++        const field = document.querySelector('[role=combobox]')!
++        const list = document.querySelector('[role=listbox]') as HTMLElement
++        list.hidden = true; field.setAttribute('aria-expanded', 'false')
++        ;(field as HTMLElement).onclick = () => { list.hidden = false; field.setAttribute('aria-expanded', 'true') }
++      })
++      const reopen = await controller.next(await observe())
++      expect(reopen.kind, JSON.stringify(reopen)).toBe('actions')
++      if (reopen.kind !== 'actions') throw new Error('Pending choice cannot reopen')
++      const reopened = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), reopen.actions[0]!.action)
++      controller.noteActionResult(reopened)
++    }
++    const selection = await controller.next(await observe())
++    expect(selection.kind, JSON.stringify(selection)).toBe('actions')
++    if (selection.kind !== 'actions') throw new Error('Query text was treated as entity completion')
++    expect(selection.actions[0]!.action.type).toBe('click')
++    if (delay === 'selection-rejected') await page.getByRole('option').evaluate(element => { (element as HTMLElement).onclick = () => {} })
++    const selected = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), selection.actions[0]!.action)
++    expect(selected.status).toBe('succeeded')
++    controller.noteActionResult(selected)
++    if (delay === 'selection-rejected') {
++      expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier)).toBeNull()
++      expect((await controller.next(await observe())).kind).not.toBe('complete')
++      return
++    }
++    expect(await page.evaluate(() => (window as any).fixtureState.selectedEntities.supplier), JSON.stringify({ selection, selected })).toBe('supplier-shanghai-example')
++    expect(await controller.next(await observe())).toMatchObject({ kind: 'complete' })
++  })
++}

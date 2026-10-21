@@ -1,0 +1,22 @@
+# OpenSpec 变更归档索引
+
+本目录存放已停止作为当前开发入口的 OpenSpec change。归档表示该工作包不再 active，不代表功能完成、产品验收通过或未完成任务被取消。归档时保留原有复选框、未完成项和证据；未采纳的 delta spec 不自动合并到主规格。
+
+## 2026-10-20 暂停的 JEV / Gate 工作
+
+以下四个 change 按用户决定归档，所有 delta spec 均未同步到现行主规格。未完成任务保持未勾选：
+
+| Change | 归档时进度 | 未完成 | 归档内容 |
+|---|---:|---:|---|
+| [agent-gate-primary-mode](./2026-10-20-agent-gate-primary-mode/proposal.md) | 3/16 | 13 | Agent + Gate 对照；Gate 后续暂缓，先改善普通 Agent |
+| [jev-decision-input-experiments](./2026-10-20-jev-decision-input-experiments/proposal.md) | 43/61 | 18 | JEV 决策输入、剪枝与局部工具实验 |
+| [jev-object-progress-evidence](./2026-10-20-jev-object-progress-evidence/proposal.md) | 5/10 | 5 | JEV 对象进度、归属及独立读回实验 |
+| [jev-recovery-acceptance](./2026-10-20-jev-recovery-acceptance/proposal.md) | 52/81 | 29 | JEV PLAN、恢复和完整任务验收 |
+
+上述 change 共保留 65 项未完成任务。归档时没有勾选未完成任务、改写验证结论或合并 delta spec。目录移动后，仅修正了归档文档中因层级变化而失效的本地相对链接；历史任务与验证内容仍按原样保留。
+
+## 仍按原路径保留的历史材料
+
+`docs/superpowers/plans/`、`docs/superpowers/specs/`、`docs/research/`、`docs/validation/`、`testing/requirements/` 和 `openspec/migration/` 下的历史 JEV 研究、计划、评审、测试条件及失败报告均保留原路径，作为来源和证据，不代表当前待实施项。文档来源与迁移去向见[迁移总表](../../migration/README.md)、[JEV 逐文审阅](../../migration/jev-review.md)、[未闭合历史项](../../migration/open-items.md)。
+
+JEV 自治填单、独立 Gate 与 JEV 参数实验目前不作为开发主线。普通 Agent ReAct 的速率与稳定性优化由新的 active change 跟踪；待有完整任务证据后，再决定是否恢复 JEV/Gate。

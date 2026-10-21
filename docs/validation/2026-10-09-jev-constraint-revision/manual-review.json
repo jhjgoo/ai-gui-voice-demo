@@ -1,0 +1,29 @@
+{
+  "method": "manual review of actual merged goal constraints, not a keyword grader or overall semantic pass",
+  "firstCandidate": {
+    "actualCases": {
+      "baselineClearedOldWait": 1,
+      "candidateClearedOldWait": 4,
+      "perArm": 6
+    },
+    "notAdoptedBecause": [
+      "Two stale constraints survived; one result replaced the stale wait with another goal value as a constraint.",
+      "No-new-fact heldout output sometimes changed constraints."
+    ]
+  },
+  "secondCandidate": {
+    "actualCases": {
+      "baselineClearedOldWait": 2,
+      "candidateClearedOldWait": 5,
+      "perArm": 6
+    },
+    "limits": [
+      "H01 candidate repetition 1 retains a satisfied quantity wait on g_note.",
+      "H03 candidate repetition 1 retains a resolved user_fact gap.",
+      "H05 candidate repetition 1 is structurally invalid.",
+      "F08 candidate repetitions 0 and 1 remove waiting text without new user facts; the data gap and no-save endpoint remain.",
+      "Manual observations here certify these checks only, not all semantics."
+    ]
+  },
+  "adoptionBasis": "Second candidate has bounded evidence of cross-goal condition-update improvement: frozen initial plan with real patch+Bocha+SDK 4/6 baseline vs 6/6 candidate. Natural input still 2/3 complete; no overall acceptance."
+}

@@ -1,0 +1,84 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+{"at":"2026-10-12T13:40:57.711Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.716Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.726Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.727Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.730Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.730Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.731Z","level":"info","event":"tool.result","sessionId":"local","status":"uncertain"}
+{"at":"2026-10-12T13:40:57.732Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.732Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.733Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.733Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.734Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.736Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.736Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.738Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.738Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.742Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.742Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.746Z","level":"info","event":"run.terminal","sessionId":"local","status":"ready_for_submit"}
+{"at":"2026-10-12T13:40:57.747Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.747Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.747Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.748Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.748Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.750Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.750Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.751Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:40:57.751Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.753Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:40:57.753Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+ ❯ tests/jev-local-runtime.test.ts (9 tests | 2 failed) 45ms
+   ✓ daily JEV uses local PLAN, route, arguments and result check, then fresh global endpoint review 20ms
+   ✓ unknown execution receipts are freshly observed and retained before final review 3ms
+   ✓ PLAN question answers invalidate the old batch and resume through local PLAN 5ms
+   ✓ native provider errors park progress without ordinary Agent fallback or another PLAN 2ms
+   × observer names local route, arguments and outcome generations distinctly 3ms
+     → expected 'jev' to be 'jev_tool_route' // Object.is equality
+   × an amended task cancels an in-flight route and only the replacement batch can execute 5ms
+     → Session must be waiting_user before resume
+   ✓ a stale answer cannot revive an answered local question 2ms
+   ✓ the real local entry honors the independent Gate switch (false) 3ms
+   ✓ the real local entry honors the independent Gate switch (true) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > observer names local route, arguments and outcome generations distinctly
+AssertionError: expected 'jev' to be 'jev_tool_route' // Object.is equality
+
+Expected: "jev_tool_route"
+Received: "jev"
+
+ ❯ tests/jev-local-runtime.test.ts:82:47
+     80| it('observer names local route, arguments and outcome generations dist…
+     81|   const { jevObservationPurpose, jevObservationQuestionKind } = await …
+     82|   expect(jevObservationPurpose({ tool: {} })).toBe('jev_tool_route')
+       |                                               ^
+     83|   expect(jevObservationPurpose({ arguments: {} })).toBe('jev_tool_argu…
+     84|   expect(jevObservationPurpose({ satisfied: {}, unsatisfied: {} })).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > an amended task cancels an in-flight route and only the replacement batch can execute
+Error: Session must be waiting_user before resume
+ ❯ SessionCoordinator.resume src/server/session-coordinator.ts:31:55
+     29| 
+     30|   resume(): RuntimeSession {
+     31|     if (this.session.status !== 'waiting_user') throw new Error('Sessi…
+       |                                                       ^
+     32|     return this.transition('executing')
+     33|   }
+ ❯ AgentCore.resumeRuntimeTask src/server/agent.ts:1010:30
+ ❯ tests/jev-local-runtime.test.ts:99:25
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+   Start at  21:40:57
+   Duration  762ms (transform 184ms, setup 0ms, collect 464ms, tests 45ms, environment 0ms, prepare 47ms)
+

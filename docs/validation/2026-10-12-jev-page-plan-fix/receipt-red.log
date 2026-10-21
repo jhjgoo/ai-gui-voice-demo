@@ -1,0 +1,196 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-plan.test.ts (31 tests | 3 failed) 17ms
+   ✓ current-observation local task contract > preserves a current same-origin iframe handle for task and question anchors 2ms
+   ✓ current-observation local task contract > binds each exact value to its own observed anchor with host-owned identity 0ms
+   ✓ current-observation local task contract > accepts an observed structural anchor with no value without guessing one from intent 0ms
+   ✓ current-observation local task contract > rejects unknown target before any execution 0ms
+   ✓ current-observation local task contract > rejects empty intent before any execution 1ms
+   ✓ current-observation local task contract > rejects model-owned version before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned identity before any execution 0ms
+   ✓ current-observation local task contract > rejects empty batch before any execution 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > does not normalize the literal value or silently accept the old reference graph 0ms
+   ✓ local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch 2ms
+   ✓ local PLAN invocation and repair boundary > does not accept a late planner response after a user amendment 1ms
+   ✓ local PLAN invocation and repair boundary > returns repeat-invalid output as a typed failure without infinite repair or dropping tasks 0ms
+   ✓ local PLAN invocation and repair boundary > does not treat provider failure as an invalid plan or call content repair 0ms
+   ✓ local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits 0ms
+   ✓ does not issue repair against stale facts even when the old model response is malformed 0ms
+   ✓ rejects ambiguous observed IDs rather than choosing the first field 0ms
+   ✓ dedicated PLAN control exits > distinguishes opposite static result evidence even when the interactive controls are identical 0ms
+   ✓ dedicated PLAN control exits > keeps an observed control label when no accessible name was returned 0ms
+   ✓ dedicated PLAN control exits > retains loading and validation evidence needed to avoid false global completion 0ms
+   ✓ dedicated PLAN control exits > accepts a real question using host identity and a current target handle 0ms
+   ✓ dedicated PLAN control exits > returns a fresh global review exit without pretending an empty batch is completion 0ms
+   ✓ dedicated PLAN control exits > does not accept a stale completion or repair it against an older request 0ms
+   ✓ dedicated PLAN control exits > repairs an unanswerable question and preserves the original requirement 0ms
+   ✓ does not forward caller completion claims as observed facts 0ms
+   ✓ presents receipt success separately from actual readback and the previous values 0ms
+   ✓ marks execution under old facts/documents as historical and omits unlinked action evidence 0ms
+   × does not combine an unrelated wrong-document receipt with a valid current readback 5ms
+     → expected [ { factsVersion: 1, …(8) } ] to deeply equal []
+   × does not combine an unrelated future-receipt receipt with a valid current readback 1ms
+     → expected [ { factsVersion: 1, …(8) } ] to deeply equal []
+   × does not combine an unrelated before-action receipt with a valid current readback 1ms
+     → expected [ { factsVersion: 1, …(8) } ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-plan.test.ts > does not combine an unrelated wrong-document receipt with a valid current readback
+ FAIL  tests/jev-local-plan.test.ts > does not combine an unrelated future-receipt receipt with a valid current readback
+ FAIL  tests/jev-local-plan.test.ts > does not combine an unrelated before-action receipt with a valid current readback
+AssertionError: expected [ { factsVersion: 1, …(8) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "action": {
++       "target": {
++         "documentId": "doc",
++         "elementId": "input-1",
++         "observationId": "obs-2",
++         "pageRevision": 2,
++       },
++       "type": "input",
++       "value": "wanted",
++     },
++     "after": {
++       "content": "Records",
++       "elements": [
++         {
++           "actions": [],
++           "choices": undefined,
++           "inputType": undefined,
++           "name": "Items",
++           "optionFor": undefined,
++           "parent": undefined,
++           "role": "section",
++           "row": undefined,
++           "state": undefined,
++           "target": "section",
++           "value": undefined,
++         },
++         {
++           "actions": [
++             "input",
++           ],
++           "choices": undefined,
++           "inputType": undefined,
++           "name": "Reference",
++           "optionFor": undefined,
++           "parent": undefined,
++           "role": "input",
++           "row": undefined,
++           "state": undefined,
++           "target": "input-1",
++           "value": "",
++         },
++         {
++           "actions": [
++             "input",
++           ],
++           "choices": undefined,
++           "inputType": undefined,
++           "name": "Reference",
++           "optionFor": undefined,
++           "parent": undefined,
++           "role": "input",
++           "row": undefined,
++           "state": undefined,
++           "target": "input-2",
++           "value": "",
++         },
++       ],
++       "state": "ready",
++       "temporalContext": undefined,
++       "title": "Records",
++       "validationErrors": [],
++     },
++     "afterObservation": "obs-4",
++     "before": {
++       "content": "Records",
++       "elements": [
++         {
++           "actions": [],
++           "choices": undefined,
++           "inputType": undefined,
++           "name": "Items",
++           "optionFor": undefined,
++           "parent": undefined,
++           "role": "section",
++           "row": undefined,
++           "state": undefined,
++           "target": "section",
++           "value": undefined,
++         },
++         {
++           "actions": [
++             "input",
++           ],
++           "choices": undefined,
++           "inputType": undefined,
++           "name": "Reference",
++           "optionFor": undefined,
++           "parent": undefined,
++           "role": "input",
++           "row": undefined,
++           "state": undefined,
++           "target": "input-1",
++           "value": "",
++         },
++         {
++           "actions": [
++             "input",
++           ],
++           "choices": undefined,
++           "inputType": undefined,
++           "name": "Reference",
++           "optionFor": undefined,
++           "parent": undefined,
++           "role": "input",
++           "row": undefined,
++           "state": undefined,
++           "target": "input-2",
++           "value": "",
++         },
++       ],
++       "state": "ready",
++       "temporalContext": undefined,
++       "title": "Records",
++       "validationErrors": [],
++     },
++     "beforeObservation": "obs-2",
++     "currentUserFacts": true,
++     "factsVersion": 1,
++     "receipt": {
++       "dispatch": "sent",
++       "effect": "satisfied",
++       "message": "Sent",
++       "status": "succeeded",
++     },
++     "sameCurrentDocument": true,
++   },
++ ]
+
+ ❯ tests/jev-local-plan.test.ts:221:107
+    219|     action: { type: 'input', target: before.elements[1]!.handle, value…
+    220|     result: { status: 'succeeded', dispatch: 'sent', effect: 'satisfie…
+    221|   expect(localPlanInput('Fill wanted', { observation: after, factsVers…
+       |                                                                                                           ^
+    222| })
+    223| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 28 passed (31)
+   Start at  16:10:49
+   Duration  498ms (transform 46ms, setup 0ms, collect 238ms, tests 17ms, environment 0ms, prepare 32ms)
+

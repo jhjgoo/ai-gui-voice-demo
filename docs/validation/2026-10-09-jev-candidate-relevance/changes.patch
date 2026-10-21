@@ -1,0 +1,110 @@
+--- before/scripts/benchmark-jev-browser.ts
++++ after/scripts/benchmark-jev-browser.ts
+@@ -541,6 +541,16 @@
+   }
+ }
+ 
++// Runtime acceptance is separate from delivery and from a successful PLAN/page update.
++export function resumeBenchmarkAnswer(core: AgentCore, task: RuntimeTask, channel: RuntimeTaskChannel, answer: RuntimeUserAnswer) {
++  const evidence = { answer, runtimeAccepted: false }
++  const running = core.resumeRuntimeTask(task, { ...channel, resume: sessionId => {
++    evidence.runtimeAccepted = true
++    channel.resume(sessionId)
++  } }, undefined, answer)
++  return { evidence, running }
++}
++
+ async function liveRun(page: Page, scenario: JevScenarioRun, mode: 'agent' | 'jev', pair: number, cli: Cli, benchmarkId: string, presetMaterial?: TaskMaterial, send: ScenarioDispatch = dispatch, dispatchShape?: DispatchShape) {
+   const sessionId = `${benchmarkId}-${scenario.runId}-${pair}-${mode}${dispatchShape ? `-${dispatchShape}` : ''}`
+   const events: AgentEvent[] = []
+@@ -557,7 +567,9 @@
+   type PendingInput = { kind: 'turn'; turn: (typeof remainingTurns)[number] }
+     | { kind: 'answer'; question: RuntimeUserQuestion; answer: (typeof remainingAnswers)[number] }
+   const pendingInputs: PendingInput[] = []
+-  const appliedTurns: typeof remainingTurns = []
++  const deliveredTurns: typeof remainingTurns = []
++  const inputReceipts: Array<{ kind: PendingInput['kind']; turn?: (typeof remainingTurns)[number];
++    evidence: ReturnType<typeof resumeBenchmarkAnswer>['evidence'] }> = []
+   const answeredQuestions: Array<{ question: RuntimeUserQuestion; answer: RuntimeUserAnswer }> = []
+   let wakeTurn: (() => void) | undefined
+   const waitForTurn = () => pendingInputs.length
+@@ -644,9 +656,9 @@
+       const waitStarted = performance.now()
+       let answer: RuntimeUserAnswer
+       if (input.kind === 'turn') {
+-        appliedTurns.push(input.turn)
++        deliveredTurns.push(input.turn)
+         answer = {
+-          questionId: `task-amendment-${appliedTurns.length}`,
++          questionId: `task-amendment-${deliveredTurns.length}`,
+           value: input.turn.text,
+           source: 'free_text',
+         }
+@@ -659,7 +671,9 @@
+         }
+         answeredQuestions.push({ question: input.question, answer })
+       }
+-      running = core.resumeRuntimeTask(task, resumeChannel, undefined, answer)
++      const receipt = resumeBenchmarkAnswer(core, task, resumeChannel, answer)
++      inputReceipts.push({ kind: input.kind, ...(input.kind === 'turn' ? { turn: input.turn } : {}), evidence: receipt.evidence })
++      running = receipt.running
+       userWaitMs += performance.now() - waitStarted
+       continue
+     }
+@@ -680,15 +694,21 @@
+   const outcome = context.outcome ?? (context.waitingForUser ? 'waiting_user' : result === 'timeout' ? 'timed_out' : 'incomplete')
+   const initialObservation = runtime.find(record => record.result?.type === 'page.observe.result')?.result?.payload.result.observation
+   const observedNames = initialObservation?.elements.map(element => element.accessibleName ?? '') ?? []
++  const acceptedTurns = inputReceipts.flatMap(receipt => receipt.turn && receipt.evidence.runtimeAccepted ? [receipt.turn] : [])
++  const inputCoverage = { expected: scenario.userTurns.length + (scenario.userAnswers?.length ?? 0),
++    delivered: inputReceipts.length, accepted: inputReceipts.filter(receipt => receipt.evidence.runtimeAccepted).length }
+   return { sessionId, mode, pair, wallTimeMs: performance.now() - started, outcome, timedOut: result === 'timeout', failure,
+-    correct: result === 'completed' && outcome === 'ready_for_submit' && oracle.checks.every(check => check.matched),
++    correct: result === 'completed' && outcome === 'ready_for_submit' && oracle.checks.every(check => check.matched)
++      && inputCoverage.accepted === inputCoverage.expected,
+     pollution: { marker: pollutionMarker, pollutedNameCount: observedNames.filter(name => name.includes(pollutionMarker)).length,
+       maxNameBytes: Math.max(0, ...observedNames.map(name => Buffer.byteLength(name, 'utf8'))) },
+     execution: snapshots.at(-1)?.execution,
+-    userTurnsApplied: appliedTurns,
++    userTurnsDelivered: deliveredTurns,
++    userTurnsAccepted: acceptedTurns,
++    inputReceipts, inputCoverage,
+     answeredQuestions,
+     userWaitMs,
+-    correctedByUser: hasCorrectionTurn(appliedTurns),
++    correctedByUser: hasCorrectionTurn(acceptedTurns),
+     objectBindings: context.journal.objectBindingHistory(),
+     oracle, snapshots, events, runtime }
+ }
+--- before/tests/jev-agent.test.ts
++++ after/tests/jev-agent.test.ts
+@@ -8,6 +8,7 @@
+ import type { JevEvaluator, JevRequest, JevResponse } from '../src/server/jev-client.js'
+ import type { ExecutionSnapshot } from '../src/shared/runtime-protocol.js'
+ import { ModelObserver } from '../src/server/model-observer.js'
++import { resumeBenchmarkAnswer } from '../scripts/benchmark-jev-browser.js'
+ 
+ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+ 
+@@ -868,7 +869,9 @@
+   await form.core.run(form.context)
+   expect(form.context.waitingForUser).toBe(true)
+   for (const [index, value] of ['Alice', 'Please estimate the amount for me', 'Paris'].entries()) {
+-    await form.core.resumeRuntimeTask(form.task, channel, undefined, { questionId: gaps[index]!.id, source: 'free_text', value })
++    const receipt = resumeBenchmarkAnswer(form.core, form.task, channel, { questionId: gaps[index]!.id, source: 'free_text', value })
++    await receipt.running
++    expect(receipt.evidence.runtimeAccepted).toBe(true)
+     expect(form.values.slice(0, index + 1)).toEqual(['Alice', '001.2300', 'Paris'].slice(0, index + 1))
+   }
+   expect(form.task.context.outcome).toBe('ready_for_submit')
+@@ -927,7 +930,9 @@
+   const before = form.executeRequests.length
+   const calls = form.task.context.jevState!.plannerCalls
+   const channel = { sendStatus: () => true, resume: () => {}, pause: () => {}, sendActivity: () => {} } as unknown as RuntimeTaskChannel
+-  await form.core.resumeRuntimeTask(form.task, channel, undefined, { questionId: reason === 'cancel' ? 'gap-name' : 'obsolete-question', value: 'overwrite', source: reason === 'cancel' ? 'cancel' : 'free_text' })
++  const receipt = resumeBenchmarkAnswer(form.core, form.task, channel, { questionId: reason === 'cancel' ? 'gap-name' : 'obsolete-question', value: 'overwrite', source: reason === 'cancel' ? 'cancel' : 'free_text' })
++  await receipt.running
++  expect(receipt.evidence.runtimeAccepted).toBe(false)
+   expect(form.task.context.jevState!.plannerCalls).toBe(calls)
+   expect(form.executeRequests).toHaveLength(before)
+ })

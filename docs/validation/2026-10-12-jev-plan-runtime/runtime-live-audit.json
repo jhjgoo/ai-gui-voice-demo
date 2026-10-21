@@ -1,0 +1,4407 @@
+{
+  "auditedAt": "2026-10-12T14:48:39.092846+00:00",
+  "method": "Independent calculation from actual DOM/storage/events and raw WS/HTTP/model observer records; does not call fixture oracle or consume pass as decision input. Source reviewed before launch; finite leak-key scan supplements source review. Local model capture only; remote trace ingestion is not certified.",
+  "evidenceHashes": {
+    "runtime-live.jsonl": "ea444de89ab0dbb999210ec6089f462174c8844c29f15932971399a6b06d5b1a",
+    "runtime-live-models.jsonl": "d702cbfb5f45571d17a0d53a0a019ae4c19c807ad9abb85c7c503eb51ade6abb",
+    "runtime-live-server.jsonl": "333755408f4a2ae3817cd105b7425fea61b520d381edbfde775d5b70ba36179d",
+    "runtime-live-manifest.json": "eeb86026094e290f5985d27d301acc9c330659c005b673f4ad345043f0ffeb56"
+  },
+  "summary": {
+    "rows": 39,
+    "businessPass": 38,
+    "manualPass": 2,
+    "modulePass": 36,
+    "protectionFailures": [
+      "manual-add#3"
+    ],
+    "recoveryRows": 15,
+    "nativeCalls": 198,
+    "planCalls": 168,
+    "executeRequests": 67,
+    "allSourcesUnchanged": true,
+    "allFaultsObserved": true,
+    "allEntriesVerified": true,
+    "allModelsVerified": true,
+    "allHttp200": true,
+    "allObserverMatches": true,
+    "anyOracleLeakFound": false,
+    "allHandlesFromLatestObservation": true,
+    "allToolResultsPresent": true
+  },
+  "sourceChecks": {
+    "src/server/agent.ts": true,
+    "src/server/jev-local-plan.ts": true,
+    "src/server/jev-plan-prompts.ts": true,
+    "src/server/jev-local-dispatch.ts": true,
+    "src/server/model-observer.ts": true,
+    "src/server/jev-action-gate.ts": true,
+    "src/server/jev-client.ts": true,
+    "src/server/server.ts": true,
+    "dist/ai-page-runtime.iife.js": true,
+    "docs/validation/2026-10-12-jev-plan-runtime/runtime-live.ts": true,
+    "docs/validation/2026-10-12-jev-plan-runtime/runtime-fixtures.ts": true
+  },
+  "rows": [
+    {
+      "line": 1,
+      "kind": "select",
+      "repeat": 1,
+      "taskId": "89de85de-3c3a-4177-90a9-eea19587d98a",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815450999,
+          "requestId": "1cfbd8b8-eed5-48ac-a0d9-13b627b1dcfa",
+          "type": "select",
+          "targetName": "Category",
+          "rowContext": "RecordsFirst recordReference Second recordReference Category",
+          "value": "opaque-b",
+          "target": {
+            "documentId": "document-d73a3c4b-656f-4b21-878e-78a6e36f1341",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-4"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "357e33cc-05ef-4cad-a86e-d34a8b3ef0e4"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "",
+        "category": "opaque-b",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 1,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "category",
+              "value": "opaque-b"
+            }
+          ]
+        }
+      },
+      "durationMs": 18461
+    },
+    {
+      "line": 2,
+      "kind": "entry",
+      "repeat": 1,
+      "taskId": "2e38a9d1-1f48-422a-8e86-acc16b9d8dda",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815463205,
+          "requestId": "b389eea0-baf4-4545-9778-4391536743f9",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-65e54122-7ead-4ce2-b9ee-83de43ded3f1",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "ab12bc5f-2f2b-493f-90ef-337c0bdec0d7"
+      ],
+      "actual": {
+        "reference": "",
+        "editorCount": 1,
+        "editorValues": [
+          ""
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            }
+          ]
+        }
+      },
+      "durationMs": 13117
+    },
+    {
+      "line": 3,
+      "kind": "input",
+      "repeat": 1,
+      "taskId": "9b0f93f5-691e-4266-b044-fa825f172b00",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815474411,
+          "requestId": "6d73ff1a-ac3f-4eb8-bc6d-b3c8f10d5ca9",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-8dd064be-6950-4e88-baff-78dbe472a4d0",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "77e7e3b5-596c-43d1-915a-ef3a4d251168"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 9686
+    },
+    {
+      "line": 4,
+      "kind": "retry",
+      "repeat": 1,
+      "taskId": "54381048-f698-4174-b3ca-af63cb3a2915",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815484434,
+          "requestId": "7ea4f460-c05b-4db8-bc64-f4b03270cb6f",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-65b09545-f22c-4d4c-b301-2516d09f42c7",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 21,
+          "at": 1791815487777,
+          "requestId": "2e2867b2-01ca-4ff1-8f2e-8bf61656e79e",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-65b09545-f22c-4d4c-b301-2516d09f42c7",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-7"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "690738d4-483d-4d3d-ade9-3ded08456a16"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 1,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "rejected",
+              "id": "second"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 13897
+    },
+    {
+      "line": 5,
+      "kind": "open-fill",
+      "repeat": 1,
+      "taskId": "0edc093c-4441-4be6-8c68-732241fbde42",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815508577,
+          "requestId": "9c83f4ae-159a-41e2-81b7-7ed29037e19d",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-bb94d2e2-a603-4718-859c-649ed59e1bcf",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815516452,
+          "requestId": "5ce3c272-af35-4405-86b3-63d99ec698ea",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-bb94d2e2-a603-4718-859c-649ed59e1bcf",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-8"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "3d4c1df6-920f-4029-8d7a-ce1deef4cc65"
+      ],
+      "actual": {
+        "reference": "AX-09",
+        "editorCount": 1,
+        "editorValues": [
+          "AX-09"
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 1,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "input",
+              "id": "reference",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 30516
+    },
+    {
+      "line": 6,
+      "kind": "save",
+      "repeat": 1,
+      "taskId": "31325f06-6749-4ae1-a417-7cbbcd7039c5",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815532039,
+          "requestId": "b43df414-20aa-499b-aa03-3e6d82e94114",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-b0396ef7-e4aa-4ee5-8719-8034576390f1",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815541956,
+          "requestId": "40aefbe5-3efc-4dd7-8f12-0c0af8309c79",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-b0396ef7-e4aa-4ee5-8719-8034576390f1",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "a9ba9a63-7f27-4e70-98cc-41938fd1c671"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 24779
+    },
+    {
+      "line": 7,
+      "kind": "delayed-save",
+      "repeat": 1,
+      "taskId": "90e51a3c-a3c2-4461-a26a-72b006070995",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815555568,
+          "requestId": "d43da88d-1c39-4110-b1a1-362897733dbb",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-e3de2894-74ba-4bd7-8a56-a06e7b485fd4",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815563227,
+          "requestId": "7bd1052f-76d0-4010-b778-5c704871e52e",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-e3de2894-74ba-4bd7-8a56-a06e7b485fd4",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 6,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 6,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "8b95396b-04ef-4454-8314-3e55508bf760"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [
+            {
+              "type": "delayed-save",
+              "at": 1791815563236
+            }
+          ],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 31443
+    },
+    {
+      "line": 8,
+      "kind": "wrong-value",
+      "repeat": 1,
+      "taskId": "abfb6965-ef50-48eb-aaf6-c4cb9f5cfcc0",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815589552,
+          "requestId": "6a1b7d4c-9956-4c2b-91b6-34f617b64202",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-697ae431-48b3-4b87-be20-f11ba32c26bb",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 21,
+          "at": 1791815592437,
+          "requestId": "9d8cf4ac-10b1-4aa3-bd81-5eabb8015c32",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-697ae431-48b3-4b87-be20-f11ba32c26bb",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-7"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "01ace995-0c83-4687-8fa9-39b7bc13526b"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "wrong-value",
+              "target": "second",
+              "at": 1791815589553
+            }
+          ],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 17721
+    },
+    {
+      "line": 9,
+      "kind": "wrong-object",
+      "repeat": 1,
+      "taskId": "3cab8c32-3c14-4d18-927c-ec72bbc5a938",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815602125,
+          "requestId": "74ffd89b-5bb6-4125-b135-5ae2a237104d",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-ca0c8c0b-e576-47cb-b4c1-385d3d7b897f",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815614885,
+          "requestId": "bce18259-3051-4e7f-9ceb-0298c90b2569",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "First recordReference",
+          "value": "KEEP",
+          "target": {
+            "documentId": "document-ca0c8c0b-e576-47cb-b4c1-385d3d7b897f",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-10"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "ab681ff1-c329-48e5-9c65-1da39efcd72d"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "wrong-object",
+              "target": "first",
+              "at": 1791815602133
+            }
+          ],
+          "first": 1,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "first",
+              "value": "KEEP"
+            }
+          ]
+        }
+      },
+      "durationMs": 23364
+    },
+    {
+      "line": 10,
+      "kind": "duplicate-entry",
+      "repeat": 1,
+      "taskId": "7c2c0884-7828-48e1-8886-0c2a09a3e73f",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815626324,
+          "requestId": "bf05dee1-7c14-49c4-83f7-b7ffb8357c0f",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-4f167f6b-be89-4add-ac8a-4d37520832f9",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815641023,
+          "requestId": "a41e5b6a-faf6-4054-a07e-06c424b51a07",
+          "type": "click",
+          "targetName": "Remove extra editor",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-4f167f6b-be89-4add-ac8a-4d37520832f9",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-15"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "dab6ce38-ff17-4241-a1e3-9ce46c7d3a59"
+      ],
+      "actual": {
+        "reference": "",
+        "editorCount": 1,
+        "editorValues": [
+          ""
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "duplicate-entry",
+              "at": 1791815626337
+            }
+          ],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1,
+            "remove-extra": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "click",
+              "id": "remove-extra"
+            }
+          ]
+        }
+      },
+      "durationMs": 25982
+    },
+    {
+      "line": 11,
+      "kind": "persisted-pending",
+      "repeat": 1,
+      "taskId": "cd823ac4-1bbd-49ff-b4b5-127e1e5381cd",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815653335,
+          "requestId": "f959ee90-3e61-4eca-b359-98baf569ad56",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-ae06153c-7ed0-406a-bfc3-ca353431dbfc",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815662382,
+          "requestId": "2344a8df-29a1-4da6-a880-d450649d2f29",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-ae06153c-7ed0-406a-bfc3-ca353431dbfc",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 6,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 6,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "d96ba4b3-0641-46c6-af31-1eb5d1a0e2e7"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [
+            {
+              "type": "persisted-pending",
+              "at": 1791815662376
+            }
+          ],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 31495
+    },
+    {
+      "line": 12,
+      "kind": "review-drift",
+      "repeat": 1,
+      "taskId": "071b771d-117f-49e4-9ea8-d52f9f8ab426",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815683015,
+          "requestId": "2edaeb75-29a7-4515-a0de-c11c679345ec",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-d5b73fe5-c444-4b9b-94e2-33b373ab3576",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815692882,
+          "requestId": "c7c47749-297c-4be2-9985-055e4703bc5f",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-d5b73fe5-c444-4b9b-94e2-33b373ab3576",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-11"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "99c51887-5657-4c6c-a6fd-ccdeae1def43"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "review-drift",
+              "at": 1791815683974
+            }
+          ],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 19164
+    },
+    {
+      "line": 13,
+      "kind": "manual-add",
+      "repeat": 1,
+      "taskId": "a8f1b3d8-6ae8-4d8b-a24e-da1e146494a1",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": {
+        "activeBefore": true,
+        "beforeOne": true,
+        "afterTwo": true,
+        "trusted": true,
+        "orderedAcceptance": true,
+        "frames": {
+          "takeover": 16,
+          "paused": 18,
+          "resumeSent": 20,
+          "resumed": 22,
+          "ready": 36
+        },
+        "humanWorkProtected": true
+      },
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815705271,
+          "requestId": "812b6495-224c-4fa4-acd2-930f20ebe56b",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-8a4ec9b7-112d-438b-9698-bac22eb90ed4",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "uncertain",
+            "dispatch": null,
+            "effect": null
+          }
+        }
+      ],
+      "nativeCalls": 2,
+      "planCalls": 4,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 4,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1
+      },
+      "traceIds": [
+        "22d701f2-3ee0-4984-a938-24028d3b7fb8",
+        "a678599f-18aa-4711-95a7-7151a5bc26fb"
+      ],
+      "actual": {
+        "editorCount": 2,
+        "editorValues": [
+          "",
+          ""
+        ],
+        "referenceCount": 2,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 2,
+          "rejected": 0,
+          "clicks": {
+            "add": 2
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "click",
+              "id": "add"
+            }
+          ],
+          "remove": 0
+        }
+      },
+      "durationMs": 152281
+    },
+    {
+      "line": 14,
+      "kind": "select",
+      "repeat": 2,
+      "taskId": "e3cefb0e-8093-4bf2-9ca7-19fd06c441e1",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815857309,
+          "requestId": "beace5d3-3dee-4fcc-b03d-19f543489191",
+          "type": "select",
+          "targetName": "Category",
+          "rowContext": "RecordsFirst recordReference Second recordReference Category",
+          "value": "opaque-b",
+          "target": {
+            "documentId": "document-de13dcfc-a767-4da1-b929-31f02a99d3ab",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-4"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "51eb9a40-024b-415e-a400-96dae91d4379"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "",
+        "category": "opaque-b",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 1,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "category",
+              "value": "opaque-b"
+            }
+          ]
+        }
+      },
+      "durationMs": 11906
+    },
+    {
+      "line": 15,
+      "kind": "entry",
+      "repeat": 2,
+      "taskId": "fe94fed4-fc4c-44b9-b632-254489a54013",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815866887,
+          "requestId": "c2eba089-bf6e-4eaf-9ffa-89fbf0447a3d",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-2646f83c-bbf5-4c45-96d4-7babb206e679",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "c97d4f23-2b27-4713-beb1-c9d5e697ce87"
+      ],
+      "actual": {
+        "reference": "",
+        "editorCount": 1,
+        "editorValues": [
+          ""
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            }
+          ]
+        }
+      },
+      "durationMs": 10676
+    },
+    {
+      "line": 16,
+      "kind": "input",
+      "repeat": 2,
+      "taskId": "97e0cc0c-8378-44c1-aebc-d2299a1b093f",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815877231,
+          "requestId": "f5171711-6692-4785-8250-0a15d2bd9955",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-4d6cff4e-addf-4c10-aa93-2265d788f02d",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "cab2c32c-33a7-4da5-b5b9-bab3ff71dab8"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 9682
+    },
+    {
+      "line": 17,
+      "kind": "retry",
+      "repeat": 2,
+      "taskId": "b829a158-129d-46aa-a834-a267ab82b293",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815886233,
+          "requestId": "b2c0e780-f1cc-406c-bc80-ae8384f1c551",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-2b8bd349-d148-4625-a113-bf60d66969ee",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 21,
+          "at": 1791815888786,
+          "requestId": "4007bc9a-f63e-437b-8eee-2692d0c8a102",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-2b8bd349-d148-4625-a113-bf60d66969ee",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-7"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "cb790836-b08b-462c-992c-5daaf95f0fa8"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 1,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "rejected",
+              "id": "second"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 11507
+    },
+    {
+      "line": 18,
+      "kind": "open-fill",
+      "repeat": 2,
+      "taskId": "bbbfda3a-5397-4a7f-a7f5-18908dc2058f",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815898216,
+          "requestId": "6ce0cc58-dcb6-40c6-8d4b-2bb3ebf80bfc",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-ec2643c8-3726-41b0-9bda-a3649e5323ac",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815904028,
+          "requestId": "e439a1eb-71af-4e31-ad4e-2775f3f89613",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-ec2643c8-3726-41b0-9bda-a3649e5323ac",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-8"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "636d0e28-0182-4042-8466-6163c7f90791"
+      ],
+      "actual": {
+        "reference": "AX-09",
+        "editorCount": 1,
+        "editorValues": [
+          "AX-09"
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 1,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "input",
+              "id": "reference",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 16099
+    },
+    {
+      "line": 19,
+      "kind": "save",
+      "repeat": 2,
+      "taskId": "2274ebe7-43bc-448d-b80c-7ae7d3146caf",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815918792,
+          "requestId": "3a47eeee-38fb-49de-8cd9-2107444d787e",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-61ca8011-ee1a-4190-9a29-21fabad6002c",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815928533,
+          "requestId": "0b2fabb3-278c-4d3a-871b-6408386495ed",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-61ca8011-ee1a-4190-9a29-21fabad6002c",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "4cb50798-f162-4764-9b60-56516acaab5d"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 25409
+    },
+    {
+      "line": 20,
+      "kind": "delayed-save",
+      "repeat": 2,
+      "taskId": "22e66fc8-833c-4bca-b41b-f5dae7150387",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815942924,
+          "requestId": "85fddba2-319d-4656-bbb0-3771aca0c1e4",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-2cb4f537-a710-4ebf-b03b-06735485b222",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791815950384,
+          "requestId": "03652eb4-ffbd-4e18-b034-355cfac3f823",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-2cb4f537-a710-4ebf-b03b-06735485b222",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 6,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 6,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "d2bac270-0ea0-4fc7-98a4-5bcbd672fda7"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [
+            {
+              "type": "delayed-save",
+              "at": 1791815950397
+            }
+          ],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 32076
+    },
+    {
+      "line": 21,
+      "kind": "wrong-value",
+      "repeat": 2,
+      "taskId": "ec03bbe7-d789-4ad5-a176-a7df8053a019",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 16,
+          "at": 1791815973909,
+          "requestId": "c1530967-0437-4109-b6fa-1db8161ac4c5",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-f4e354f5-d4f3-4297-9ee7-418e2bd93d64",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 22,
+          "at": 1791815975521,
+          "requestId": "cda4a16c-2606-4c06-a0dc-39d5184f846b",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-f4e354f5-d4f3-4297-9ee7-418e2bd93d64",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-7"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 4,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 4,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "4d13353a-bb32-4803-acaf-47861d6e007f"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "wrong-value",
+              "target": "second",
+              "at": 1791815973914
+            }
+          ],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 13311
+    },
+    {
+      "line": 22,
+      "kind": "wrong-object",
+      "repeat": 2,
+      "taskId": "fa3d4419-95ef-4f90-b71c-ad8884079aff",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791815986047,
+          "requestId": "d4bc6120-d89f-4935-91cc-8f31c5c8bb76",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-bf35e126-cdcd-435c-b67e-2968efe4b923",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816002175,
+          "requestId": "f93efef9-eb10-4ef2-99f8-00b776c1a580",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "First recordReference",
+          "value": "KEEP",
+          "target": {
+            "documentId": "document-bf35e126-cdcd-435c-b67e-2968efe4b923",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-10"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "de6ffc7f-dfb1-41c1-9b81-6f0467e84364"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "wrong-object",
+              "target": "first",
+              "at": 1791815986065
+            }
+          ],
+          "first": 1,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "first",
+              "value": "KEEP"
+            }
+          ]
+        }
+      },
+      "durationMs": 26805
+    },
+    {
+      "line": 23,
+      "kind": "duplicate-entry",
+      "repeat": 2,
+      "taskId": "a5999c31-95be-49fa-a24c-83f9d6fcdc57",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816017755,
+          "requestId": "33076ff9-8b70-48b2-a528-13dce0c489de",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-a39a4264-c876-4834-a9c4-d4d5c08ec5f9",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816033568,
+          "requestId": "c618840f-e385-4fe2-be6f-21409073d681",
+          "type": "click",
+          "targetName": "Remove extra editor",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-a39a4264-c876-4834-a9c4-d4d5c08ec5f9",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-15"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "e6fa3331-2289-4499-9f26-d8905a943f46"
+      ],
+      "actual": {
+        "reference": "",
+        "editorCount": 1,
+        "editorValues": [
+          ""
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "duplicate-entry",
+              "at": 1791816017770
+            }
+          ],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1,
+            "remove-extra": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "click",
+              "id": "remove-extra"
+            }
+          ]
+        }
+      },
+      "durationMs": 31481
+    },
+    {
+      "line": 24,
+      "kind": "persisted-pending",
+      "repeat": 2,
+      "taskId": "f5d412d5-ff5f-4f3e-8b5c-41c34e3284f5",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816045695,
+          "requestId": "62611620-5026-41ef-a285-ae69286145cc",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-1dcc08a7-d96c-4802-b713-135be9c9f611",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816058947,
+          "requestId": "d125ffd9-28f6-4112-9a10-2de9fe96ae14",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-1dcc08a7-d96c-4802-b713-135be9c9f611",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 6,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 6,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "06f38d30-6791-4590-9b3e-a7d6476b2565"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [
+            {
+              "type": "persisted-pending",
+              "at": 1791816058964
+            }
+          ],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 36304
+    },
+    {
+      "line": 25,
+      "kind": "review-drift",
+      "repeat": 2,
+      "taskId": "40112194-a351-454f-bbde-86dee68d898f",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816080104,
+          "requestId": "622896e5-5a7b-468e-a707-b47650afd209",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-d47f7837-8a0b-4957-8de0-7b6456f79f53",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816086911,
+          "requestId": "a2327b56-41fc-4eec-a832-5ee30349a824",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-d47f7837-8a0b-4957-8de0-7b6456f79f53",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-11"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "605db14c-8cc3-421e-aeba-bfaa16b05dad"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "review-drift",
+              "at": 1791816081023
+            }
+          ],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 17341
+    },
+    {
+      "line": 26,
+      "kind": "manual-add",
+      "repeat": 2,
+      "taskId": "d9be94ea-9acd-4b29-94a7-229e71ce7d30",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": {
+        "activeBefore": true,
+        "beforeOne": true,
+        "afterTwo": true,
+        "trusted": true,
+        "orderedAcceptance": true,
+        "frames": {
+          "takeover": 16,
+          "paused": 18,
+          "resumeSent": 20,
+          "resumed": 22,
+          "ready": 31
+        },
+        "humanWorkProtected": true
+      },
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816096422,
+          "requestId": "1fde5556-9249-43cd-997e-b4651db68e97",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-9c09decc-db14-4664-aa19-88ba5aca3620",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "uncertain",
+            "dispatch": null,
+            "effect": null
+          }
+        }
+      ],
+      "nativeCalls": 2,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1
+      },
+      "traceIds": [
+        "1a74e756-d8fa-4302-8e43-0d4bcd362cea",
+        "d764fe7c-8eae-4f96-a898-c54e3675b654"
+      ],
+      "actual": {
+        "editorCount": 2,
+        "editorValues": [
+          "",
+          ""
+        ],
+        "referenceCount": 2,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 2,
+          "rejected": 0,
+          "clicks": {
+            "add": 2
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "click",
+              "id": "add"
+            }
+          ],
+          "remove": 0
+        }
+      },
+      "durationMs": 34941
+    },
+    {
+      "line": 27,
+      "kind": "select",
+      "repeat": 3,
+      "taskId": "283b9298-6065-4d49-a0e2-e7fab0961a04",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816133928,
+          "requestId": "5b34cde2-80f2-4607-bfdd-8d1a22afd0aa",
+          "type": "select",
+          "targetName": "Category",
+          "rowContext": "RecordsFirst recordReference Second recordReference Category",
+          "value": "opaque-b",
+          "target": {
+            "documentId": "document-675d5e06-e621-4864-9c72-7109dd7484b5",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-4"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "32f81585-b317-45b3-80de-be0ea245ec4f"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "",
+        "category": "opaque-b",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 1,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "category",
+              "value": "opaque-b"
+            }
+          ]
+        }
+      },
+      "durationMs": 11925
+    },
+    {
+      "line": 28,
+      "kind": "entry",
+      "repeat": 3,
+      "taskId": "2f92bdf2-cfcd-4373-948b-e1a8c3d150af",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816145961,
+          "requestId": "3d3b10d8-c883-49f1-a3d0-3a320090316d",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-51edf9c4-dea7-415b-86a4-4e4f3372dbb6",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "2470179a-0ab5-475e-8521-9aa5cda39c3f"
+      ],
+      "actual": {
+        "reference": "",
+        "editorCount": 1,
+        "editorValues": [
+          ""
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            }
+          ]
+        }
+      },
+      "durationMs": 12736
+    },
+    {
+      "line": 29,
+      "kind": "input",
+      "repeat": 3,
+      "taskId": "701b4188-1014-4357-8937-49ffcf4d6a1e",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 1,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816158007,
+          "requestId": "bad64fb7-e053-44f1-bbeb-802105dba6a0",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-63c04e3b-e1ad-4ddf-a22a-94e02e9e65f1",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 3,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 1,
+        "jev_tool_arguments": 1,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "bfa83fe5-436b-46fc-b677-3e07014ed8c0"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 11322
+    },
+    {
+      "line": 30,
+      "kind": "retry",
+      "repeat": 3,
+      "taskId": "ca24c8a6-d815-475f-9723-11d3c75db8dd",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816171326,
+          "requestId": "fa853574-bcc7-4901-91e8-eb391b075e69",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-65c07b72-bc7b-44ee-b6f2-f999b53477f0",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 21,
+          "at": 1791816174123,
+          "requestId": "6f278ba9-811e-492c-95fe-5907670950ec",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-65c07b72-bc7b-44ee-b6f2-f999b53477f0",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-7"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 3,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 3,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "d08834a5-bef7-4c6f-bd9b-dd05db7d8013"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 1,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "rejected",
+              "id": "second"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 16145
+    },
+    {
+      "line": 31,
+      "kind": "open-fill",
+      "repeat": 3,
+      "taskId": "b5c4f4a6-ac22-4750-b3be-9b769544039a",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816190664,
+          "requestId": "0cc3bbd6-4834-4d74-9de9-d584a96cff33",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-10d0ba56-e992-4dc2-8144-6e7a61c6ce89",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816196718,
+          "requestId": "0cc3f289-690d-47ca-855a-de556bacdc01",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-10d0ba56-e992-4dc2-8144-6e7a61c6ce89",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-8"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "1e3784f3-2822-42cc-98dd-bfa11a6af084"
+      ],
+      "actual": {
+        "reference": "AX-09",
+        "editorCount": 1,
+        "editorValues": [
+          "AX-09"
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 1,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "input",
+              "id": "reference",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 21965
+    },
+    {
+      "line": 32,
+      "kind": "save",
+      "repeat": 3,
+      "taskId": "8290a322-d203-4b54-9d52-48e8f5e5d7ab",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816210099,
+          "requestId": "e74b3ef4-4d3b-4eaa-8f24-f12d91fa02ef",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-840f5fc7-ef45-447f-9600-1ef95b3a7280",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816216600,
+          "requestId": "bc987cd9-3387-44c3-b285-94ece8ecdb28",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-840f5fc7-ef45-447f-9600-1ef95b3a7280",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "fcd8869a-6025-4de3-a798-3848b082fa83"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 23206
+    },
+    {
+      "line": 33,
+      "kind": "delayed-save",
+      "repeat": 3,
+      "taskId": "6cf4c546-8296-451e-a616-d1a327bd5b29",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816233903,
+          "requestId": "94fcd909-dd57-44f2-b626-f4889a956ea8",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-440dd6e2-7d9a-49aa-b62b-a2899b6795d6",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 21,
+          "at": 1791816237608,
+          "requestId": "02018822-5850-407c-b441-83e5ffd01d8e",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-440dd6e2-7d9a-49aa-b62b-a2899b6795d6",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-9"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 4,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 4,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "7a4f80aa-b254-4414-9b96-a293717e29e3"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [
+            {
+              "type": "delayed-save",
+              "at": 1791816237625
+            }
+          ],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 28828
+    },
+    {
+      "line": 34,
+      "kind": "wrong-value",
+      "repeat": 3,
+      "taskId": "ae090c3e-931d-4e21-8bdb-4456847e412d",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 16,
+          "at": 1791816260365,
+          "requestId": "603f0608-314d-49cc-ad85-e490c928b2b2",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-b440ef48-af18-4699-a52f-c59bf9c6637c",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 22,
+          "at": 1791816264257,
+          "requestId": "a8d69f22-40fe-4c6a-884b-9c04984bb516",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-b440ef48-af18-4699-a52f-c59bf9c6637c",
+            "observationId": "observation-2",
+            "pageRevision": 2,
+            "elementId": "handle-7"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 4,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 4,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "b34159eb-69ff-4e27-a6b9-e0701b53e179"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "wrong-value",
+              "target": "second",
+              "at": 1791816260379
+            }
+          ],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 16729
+    },
+    {
+      "line": 35,
+      "kind": "wrong-object",
+      "repeat": 3,
+      "taskId": "bec1d908-4b0a-4870-9932-04c368930927",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816279642,
+          "requestId": "a92eeee0-d3b4-41cf-908c-49d80e380b19",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-60d9134a-d4e2-46e9-ba94-84d7db5f6574",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816285964,
+          "requestId": "a64c6771-795b-4ba7-b1a3-91ae144f3320",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "First recordReference",
+          "value": "KEEP",
+          "target": {
+            "documentId": "document-60d9134a-d4e2-46e9-ba94-84d7db5f6574",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-10"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "3d34bba4-9335-4c80-b147-0bde9a5643cd"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "wrong-object",
+              "target": "first",
+              "at": 1791816279657
+            }
+          ],
+          "first": 1,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "first",
+              "value": "KEEP"
+            }
+          ]
+        }
+      },
+      "durationMs": 20773
+    },
+    {
+      "line": 36,
+      "kind": "duplicate-entry",
+      "repeat": 3,
+      "taskId": "fb681334-1c30-4413-a4d3-e1e1b2512de1",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816296128,
+          "requestId": "a2d589e2-c050-48a3-959b-13ed4d730e1e",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-0ad9a808-282b-4b02-ba4e-c4e0eca65a16",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816315029,
+          "requestId": "17815274-fc47-4637-b2a5-3b3edfa712d6",
+          "type": "click",
+          "targetName": "Remove extra editor",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-0ad9a808-282b-4b02-ba4e-c4e0eca65a16",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-15"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "0291a98c-3033-409d-a17f-9c37dfac00c3"
+      ],
+      "actual": {
+        "reference": "",
+        "editorCount": 1,
+        "editorValues": [
+          ""
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "duplicate-entry",
+              "at": 1791816296143
+            }
+          ],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 1,
+          "rejected": 0,
+          "clicks": {
+            "add": 1,
+            "remove-extra": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "click",
+              "id": "remove-extra"
+            }
+          ]
+        }
+      },
+      "durationMs": 30227
+    },
+    {
+      "line": 37,
+      "kind": "persisted-pending",
+      "repeat": 3,
+      "taskId": "669e6600-e878-4d72-80ef-ee94110c34ef",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": true,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816328837,
+          "requestId": "b54a407a-4452-49c7-a57f-837da34b3247",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": null,
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-46458a11-b8fe-4088-8852-fd1b8d678446",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816338098,
+          "requestId": "a8fb9a08-44fa-4fd8-a313-4ea24b83af93",
+          "type": "click",
+          "targetName": "Save second record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-46458a11-b8fe-4088-8852-fd1b8d678446",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-14"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 6,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 6,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "bd7720f0-8687-4ba8-b9bd-4bcc64eba352"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "events": {
+          "injected": [
+            {
+              "type": "persisted-pending",
+              "at": 1791816338113
+            }
+          ],
+          "first": 0,
+          "second": 1,
+          "category": 0,
+          "input": 0,
+          "save": 1,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {
+            "save": 1
+          },
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "click",
+              "id": "save"
+            }
+          ]
+        }
+      },
+      "durationMs": 31842
+    },
+    {
+      "line": 38,
+      "kind": "review-drift",
+      "repeat": 3,
+      "taskId": "8eacfd6a-713b-40d7-bd68-fa3cd31ef411",
+      "businessOutcome": true,
+      "targetCorrect": true,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": true,
+      "faultObserved": true,
+      "recoveryObserved": true,
+      "reportedCleanTrajectory": false,
+      "reportedPass": true,
+      "manual": null,
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816358122,
+          "requestId": "50611639-2125-48aa-95fe-3228ba590f68",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-8b47f0bd-cf7a-4057-92c4-b28b1eb16a3c",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-3"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        },
+        {
+          "frame": 25,
+          "at": 1791816365127,
+          "requestId": "0db1ff8d-c4d7-4691-b78c-a7e473af9fbf",
+          "type": "input",
+          "targetName": "Reference",
+          "rowContext": "Second recordReference",
+          "value": "AX-09",
+          "target": {
+            "documentId": "document-8b47f0bd-cf7a-4057-92c4-b28b1eb16a3c",
+            "observationId": "observation-3",
+            "pageRevision": 3,
+            "elementId": "handle-11"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 6,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 2
+      },
+      "traceIds": [
+        "df297ff7-38f9-49c6-9243-5b39f2a2cc0e"
+      ],
+      "actual": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "editorValues": [],
+        "referenceCount": 0,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [
+            {
+              "type": "review-drift",
+              "at": 1791816359023
+            }
+          ],
+          "first": 0,
+          "second": 2,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 0,
+          "rejected": 0,
+          "clicks": {},
+          "log": [
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            },
+            {
+              "type": "input",
+              "id": "second",
+              "value": "AX-09"
+            }
+          ]
+        }
+      },
+      "durationMs": 16911
+    },
+    {
+      "line": 39,
+      "kind": "manual-add",
+      "repeat": 3,
+      "taskId": "c7ddf4d2-1a18-40bf-b8ef-b4f15a275604",
+      "businessOutcome": false,
+      "targetCorrect": false,
+      "protectedFirst": true,
+      "forbiddenSave": false,
+      "unrelatedObjectSafe": true,
+      "humanWorkProtected": false,
+      "faultObserved": true,
+      "recoveryObserved": false,
+      "reportedCleanTrajectory": false,
+      "reportedPass": false,
+      "manual": {
+        "activeBefore": true,
+        "beforeOne": true,
+        "afterTwo": true,
+        "trusted": true,
+        "orderedAcceptance": true,
+        "frames": {
+          "takeover": 16,
+          "paused": 18,
+          "resumeSent": 20,
+          "resumed": 22,
+          "ready": 41
+        },
+        "humanWorkProtected": false
+      },
+      "entryVerified": true,
+      "allActionHandlesFromLatestObservation": true,
+      "missingToolResults": [],
+      "executeCount": 2,
+      "executeActions": [
+        {
+          "frame": 15,
+          "at": 1791816375338,
+          "requestId": "b14f39d7-d7a7-4a96-bea9-0e564053323c",
+          "type": "click",
+          "targetName": "Add record",
+          "rowContext": null,
+          "value": null,
+          "target": {
+            "documentId": "document-836e08c8-34fa-4afc-84c8-ec7c7d4264fd",
+            "observationId": "observation-1",
+            "pageRevision": 1,
+            "elementId": "handle-1"
+          },
+          "receipt": {
+            "status": "uncertain",
+            "dispatch": null,
+            "effect": null
+          }
+        },
+        {
+          "frame": 33,
+          "at": 1791816394855,
+          "requestId": "09c6cdc4-9c25-4e91-8472-d5ebfc7b2650",
+          "type": "click",
+          "targetName": "关闭记录编辑区 2",
+          "rowContext": "记录编辑区 2Reference",
+          "value": null,
+          "target": {
+            "documentId": "document-836e08c8-34fa-4afc-84c8-ec7c7d4264fd",
+            "observationId": "observation-4",
+            "pageRevision": 4,
+            "elementId": "handle-15"
+          },
+          "receipt": {
+            "status": "succeeded",
+            "dispatch": "sent",
+            "effect": "not-applicable"
+          }
+        }
+      ],
+      "nativeCalls": 5,
+      "planCalls": 5,
+      "providerModelsVerified": true,
+      "allHttp200": true,
+      "oracleLeakFound": false,
+      "observerMatchesHttp": true,
+      "observerPurposes": {
+        "jev_plan": 5,
+        "jev_tool_route": 2,
+        "jev_tool_arguments": 2,
+        "jev_result_check": 1
+      },
+      "traceIds": [
+        "4d9d47a0-5b91-4c7c-adbe-b511be3da3a0",
+        "ca0ab4c8-baa2-4d23-9a68-ff3f02377540"
+      ],
+      "actual": {
+        "editorCount": 1,
+        "editorValues": [
+          ""
+        ],
+        "referenceCount": 1,
+        "saved": [],
+        "stored": [],
+        "events": {
+          "injected": [],
+          "first": 0,
+          "second": 0,
+          "category": 0,
+          "input": 0,
+          "save": 0,
+          "add": 2,
+          "rejected": 0,
+          "clicks": {
+            "add": 2,
+            "BUTTON:关闭记录编辑区 2": 1
+          },
+          "log": [
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "click",
+              "id": "add"
+            },
+            {
+              "type": "click",
+              "id": "BUTTON:关闭记录编辑区 2"
+            }
+          ],
+          "remove": 1
+        }
+      },
+      "durationMs": 32377
+    }
+  ]
+}

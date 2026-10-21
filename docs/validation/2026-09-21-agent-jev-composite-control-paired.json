@@ -1,0 +1,176 @@
+{
+  "benchmarkId": "jev-browser-d448097a-01f1-4720-9706-babd50e21faf",
+  "generatedAt": "2026-09-21T14:29:37.849Z",
+  "fixture": "chinese-five-field-owned-combobox",
+  "pairs": 1,
+  "model": "deepseek-v4-flash",
+  "thinking": false,
+  "browser": {
+    "channel": "chrome",
+    "version": "153.0.8010.50"
+  },
+  "limitations": [
+    "Synthetic HTML in real Chrome exercises real DOM observation/events/execution, not Maycur UAT or production networking.",
+    "Only title, decimal amount and three declared readonly owned dropdowns are covered; dates, dynamic rows and unsupported components are not.",
+    "Agent/JEV order alternates by pair; this is descriptive paired evidence, not randomized statistical proof.",
+    "Dry-run exercises the SDK and wire bridge only, not AgentCore planning or real provider quality.",
+    "Missing/failed provider usage is retained as unknown; cache billing categories and cost are not established.",
+    "Runs stop on timeout; incomplete pairs and failures remain in the report. No retries are added by the harness."
+  ],
+  "runs": [
+    {
+      "pair": 1,
+      "mode": "agent",
+      "wallTimeMs": 15570.41825,
+      "correct": true,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "oracle": {
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "runtime": {
+        "requests": 8,
+        "byType": {
+          "page.observe.request": 1,
+          "page.execute.batch.request": 1,
+          "page.execute.request": 6
+        }
+      },
+      "model": {
+        "calls": 8,
+        "byPurpose": {
+          "agent": 8
+        },
+        "inputTokens": {
+          "knownSubtotal": 39731,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 3135,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 42866,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed."
+      }
+    },
+    {
+      "pair": 1,
+      "mode": "jev",
+      "wallTimeMs": 5685.788166999999,
+      "correct": true,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "execution": {
+        "sequence": 26,
+        "engine": "llm_verify",
+        "jevCalls": 1,
+        "jevAccepted": 5,
+        "jevActions": 8,
+        "jevDispatched": 8,
+        "jevReadbacks": 8,
+        "jevFallbacks": 0,
+        "llmPlanCalls": 1,
+        "llmRecoverCalls": 0,
+        "llmVerifyCalls": 1,
+        "reasonCode": "FINAL_REVIEW",
+        "reason": "已核验填写内容，交由主模型复核剩余任务和完成状态"
+      },
+      "oracle": {
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "runtime": {
+        "requests": 9,
+        "byType": {
+          "page.observe.request": 1,
+          "page.execute.request": 8
+        }
+      },
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": {
+          "knownSubtotal": 12346,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 1268,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 13614,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed."
+      }
+    }
+  ]
+}

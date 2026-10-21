@@ -1,0 +1,167 @@
+{
+  "changeName": "jev-decision-input-experiments",
+  "changeDir": "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/openspec/changes/jev-decision-input-experiments",
+  "schemaName": "spec-driven",
+  "contextFiles": {
+    "proposal": [
+      "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/openspec/changes/jev-decision-input-experiments/proposal.md"
+    ],
+    "specs": [
+      "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/openspec/changes/jev-decision-input-experiments/specs/jev-dispatch/spec.md"
+    ],
+    "design": [
+      "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/openspec/changes/jev-decision-input-experiments/design.md"
+    ],
+    "tasks": [
+      "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/openspec/changes/jev-decision-input-experiments/tasks.md"
+    ]
+  },
+  "progress": {
+    "total": 26,
+    "complete": 13,
+    "remaining": 13
+  },
+  "tasks": [
+    {
+      "id": "1",
+      "description": "1.1 固定受影响链和可还原基线。原实现/证据保留；新循环仍须在4.1重新冻结版本。（JEV-R0/R5、TCON-JEV-06/09/10）",
+      "done": true
+    },
+    {
+      "id": "2",
+      "description": "1.2 补独立对象/终点oracle区分性回归。已有oracle复用，新工具错误路径由各实现任务补反例。（TCON-JEV-02/03/09/12）",
+      "done": true
+    },
+    {
+      "id": "3",
+      "description": "2.1 管理信息移至宿主诊断。旧最终wire/非突变检查已交付，新工具请求在2.6复验。（TCON-JEV-06/09/10）",
+      "done": true
+    },
+    {
+      "id": "4",
+      "description": "2.2 当前目标可信进度/最近结果投影。旧证据保留，新批次语义由对象4.x及本包2.6接入。（TCON-JEV-02/05/06/09）",
+      "done": true
+    },
+    {
+      "id": "5",
+      "description": "2.3 完整候选映射、新鲜度及消费观测。新工具分阶段覆盖由4.1～4.3复验。（TCON-JEV-04/06/09/10）",
+      "done": true
+    },
+    {
+      "id": "6",
+      "description": "2.4 动态入口题意与结构证据的局部出口。历史完成不保证新路由端到端通过。（TCON-JEV-01/04/12）",
+      "done": true
+    },
+    {
+      "id": "7",
+      "description": "2.5 有效目标约束的执行消费。原合同已交付，新任务constraints按2.6/对象4.1接入，不沿用旧三表作为模型要求。（TCON-JEV-05/08/09）",
+      "done": true
+    },
+    {
+      "id": "8",
+      "description": "2.6 为所选工具构造最小相关参数与语义消歧。（依赖恢复1.3、本包4.1；Tool choice precedes semantic argument construction、Decision facts have traceable relevance；TCON-JEV-02/04/06/09）",
+      "done": false
+    },
+    {
+      "id": "9",
+      "description": "2.7 实现Choice/Score/Noul区别消费，并完成Bocha能力与阈值校准。（可先做能力探针；集成依赖2.6；Decision primitives preserve their own result meaning、Each provider request has one decision purpose；TCON-JEV-06/09/10/12）",
+      "done": false
+    },
+    {
+      "id": "10",
+      "description": "3.1 完成十二类矩阵及独立全链验收。（依赖2.6/2.7、4.x、恢复PLAN与对象新链；Question improvements are attributable to actual task outcomes、Browser experiments preserve the historical coverage matrix；JEV-R5/R6、TCON-JEV-01～12）",
+      "done": false
+    },
+    {
+      "id": "11",
+      "description": "3.2 对账采用/回退及交付范围。（依赖3.1和恢复3.3的R6；JEV-R6、TCON-JEV-12）",
+      "done": false
+    },
+    {
+      "id": "12",
+      "description": "4.1 接入JEV先选工具的固定入口。（依赖恢复1.3；Tool choice precedes semantic argument construction；JEV-R2、TCON-JEV-04/06/09）",
+      "done": false
+    },
+    {
+      "id": "13",
+      "description": "4.2 接入观察—工具执行—读回的局部自治循环。（依赖2.6/2.7、对象4.1/4.2；与恢复4.1联调；Bounded autonomous action selection、Readback governs progress；TCON-JEV-01/02/04/05/09）",
+      "done": false
+    },
+    {
+      "id": "14",
+      "description": "4.3 为工具循环提供精简但完整的真实观测。（依赖4.2；与恢复2.3共用验收；TCON-JEV-06/10）",
+      "done": false
+    },
+    {
+      "id": "15",
+      "description": "4.4 接入阿里云decision-model-preview：共享枚举/Runtime选择→AgentCore独立凭据与端点→Choice/Noul/Score验证与观测/未知费用；保护Typesafe与博查。出口：定向回归与build、真实API三原语及同输入10例×3路由报告，真实业务/完整循环不随此勾选。设计见「Aliyun provider integration」，证据目录docs/validation/2026-10-10-aliyun-decision。",
+      "done": true
+    },
+    {
+      "id": "16",
+      "description": "更新proposal/design/spec与当前清单，冻结本轮输入及独立判定依据。",
+      "done": true
+    },
+    {
+      "id": "17",
+      "description": "增加能复现遗漏/误导事实的失败测试，再修复产品模块；记录红绿证据。",
+      "done": true
+    },
+    {
+      "id": "18",
+      "description": "运行定向、全量单元、适用浏览器测试和build；保留所有首次失败。",
+      "done": true
+    },
+    {
+      "id": "19",
+      "description": "用真实原生JEV、真实PLAN及真实SDK复验新增入口、输入、下拉、拒绝后重试；核对最终页面、错对象及额外修改。",
+      "done": true
+    },
+    {
+      "id": "20",
+      "description": "PLAN另测完整/未完整/错对象/未保存/额外未请求字段；历史错误完成摘要与实际观察相反时不得假完成，已满足限制不得变成独立任务。",
+      "done": false
+    },
+    {
+      "id": "21",
+      "description": "独立审阅证据与范围，更新报告及本包状态；未通过项如实保留，不用重试成功覆盖首次失败。",
+      "done": true
+    },
+    {
+      "id": "22",
+      "description": "冻结上一轮失败输入及当前版本，对照结果事实表示和PLAN生成位置，保存全部真实输出。",
+      "done": false
+    },
+    {
+      "id": "23",
+      "description": "最小产品实现及红绿回归；不改阈值，不以业务规则删除PLAN任务。",
+      "done": false
+    },
+    {
+      "id": "24",
+      "description": "原生结果正/反/未知、独立新结构及PLAN拆分/复核语义验证，逐例记录，不能只统计返回类型。",
+      "done": false
+    },
+    {
+      "id": "25",
+      "description": "完整自然PLAN→原生JEV→实际SDK循环：入口、下拉、指定对象填写、拒绝后重试、多批/保存终点；独立DOM及事件计数，原始请求不变换。",
+      "done": false
+    },
+    {
+      "id": "26",
+      "description": "全量工程回归、独立审查和报告回写；只勾实际达到出口的任务，其他失败保持开放。",
+      "done": false
+    }
+  ],
+  "taskTrackingConfigured": true,
+  "state": "ready",
+  "instruction": "Read context files, work through pending tasks, mark complete as you go.\nPause if you hit blockers or need clarification.",
+  "context": "使用简体中文；保留 OpenSpec 英文结构标题与 SHALL/MUST。\n项目是 TypeScript 页面操作 Agent：Node AgentCore + 同 document IIFE/Shadow DOM SDK + WebSocket。\n先读 openspec/README.md、project-context.md、roadmap.md 和相关 specs，再读 active change。\n开发流程遵循 openspec/project-context.md 的 SDD development workflow；默认按阶段使用 Superpowers、Ponytail、ask-matt、test-privateer，无须用户重复引用，不另建平行计划。\nOpenSpec 生命周期按该文档 OpenSpec routing 使用已安装的 explore/propose/update-change/apply-change/sync-specs/archive-change 技能；技能入口不等于同名 CLI 子命令，先读取 status/instructions。\n现有能力与采纳合同在 specs；已知实现出入和证据层级在 project-context/migration，不将合同视为验收通过。\nSDK 只观察、机械执行、读回；智能推理、业务决策在 agent-core。禁止按业务词/case/trace编执行分支。\nscripted 保持确定性；agent 保持原 ReAct/prompt；jev 专用 PLAN备值+自治Dispatch。Gate独立可开关，非Dispatch。\n普通Agent可使用独立Gate，不使用JEV PLAN/Dispatch；不得用隐式ReAct接管掩盖JEV失败。\n复用 PageActionIndex、controller、journal、ModelObserver 和现有测试，不新增工作流平台。TaskMaterial保留旧会话/证据兼容；新JEV PLAN局部任务协议以active change为准，不强制模型继续输出旧三表。\n保留 M、I、JEV-S、JEV-R、TCON 编号。旧 docs/superpowers 文档原路径保留，不按checkbox重写完成状态。\n唯一测试上下文是 testing/TCO.md；其历史状态须结合后续验证报告，不能以单测替代真实模型/业务验收。\n代码发现优先 codebase-memory-mcp；索引不足/过期再读源码。工作区已有改动，禁止覆盖/清理。\n",
+  "operationGuidance": [
+    "先核对现有工作区实现及source/prompt/schema/SDK/config身份，再按任务执行；保留既有用户改动。"
+  ],
+  "root": {
+    "path": "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo",
+    "source": "nearest"
+  }
+}

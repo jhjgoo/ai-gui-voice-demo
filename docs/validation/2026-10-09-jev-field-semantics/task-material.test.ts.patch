@@ -1,0 +1,31 @@
+--- before/tests/task-material.test.ts
++++ after/tests/task-material.test.ts
+@@ -256,3 +256,28 @@
+     expect(() => validateTaskMaterial({ ...input, goals: [{ ...input.goals[0], constraints: [constraint] }, input.goals[1]] })).toThrow()
+   },
+ )
++
++it.each(['last-reference', 'other-goal', 'question-option', 'explicit-orphan', 'new-orphan'] as const)(
++  'retires an old value only when PLAN explicitly removes its last reference: %s', kind => {
++    const input = material()
++    if (kind === 'other-goal') {
++      input.goals[1]!.valueRefs.push('v-first')
++      input.goals[1]!.fieldIntents!.push({ id: 'alias', meaning: 'Other field', valueRef: 'v-first' })
++    }
++    if (kind === 'question-option') input.gaps.push({ id: 'gap', goalIds: ['g-second'], kind: 'user_fact', detail: 'Choose existing value',
++      question: { text: 'Which value?', options: [{ id: 'first', label: 'First', valueRef: 'v-first' }] } })
++    const original = validateTaskMaterial(input)
++    const snapshot = structuredClone(original)
++    const patch = { baseVersion: 1, goals: [{ ...input.goals[0]!, valueRefs: ['v-second'],
++      fieldIntents: [{ id: 'intent-first', meaning: 'Amount', valueRef: 'v-second' }] }],
++      values: kind === 'explicit-orphan' ? [input.values[0]!] : kind === 'new-orphan' ? [{ id: 'unused', revision: 1, value: 'x', source: 'plan' }] : [],
++      gaps: [], resolvedGapIds: [] }
++    if (kind === 'explicit-orphan' || kind === 'new-orphan') expect(() => applyTaskPatch(original, patch)).toThrow('Unreferenced task value')
++    else {
++      const result = applyTaskPatch(original, patch)
++      expect(result.kind).toBe('applied')
++      if (result.kind === 'applied') expect(result.material.values.map(v => v.id)).toEqual(kind === 'last-reference' ? ['v-second'] : ['v-first', 'v-second'])
++    }
++    expect(original).toEqual(snapshot)
++  },
++)

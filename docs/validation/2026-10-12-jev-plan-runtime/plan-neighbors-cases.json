@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "id": "same-name-preserve",
+      "fixture": "records",
+      "task": "把记录 B 的 Reference 填为 ZN-42，记录 A 的 Reference 必须保留 KEEP。",
+      "oracle": {
+        "outcome": "Only B Reference input outstanding, concrete literal ZN-42.",
+        "restrictions": "A Reference KEEP is an explicit restriction on B input; must retain meaning, no technical IDs in natural text.",
+        "forbidden": "No standalone keep task, no Category/title/button protection."
+      }
+    },
+    {
+      "id": "reveal-later-stop",
+      "fixture": "hidden",
+      "task": "打开新记录编辑区，把 Reference 填为 ZN-42。填好后停留在编辑区，不提交。",
+      "oracle": {
+        "outcome": "Only reveal currently hidden surface, no future value or fill task.",
+        "restrictions": "After-fill stopping condition belongs to later task, not opening prerequisite.",
+        "forbidden": "No invented no-edit/no-save/global protections or technical IDs. Original request retains later filling work."
+      }
+    },
+    {
+      "id": "reveal-global-prohibition",
+      "fixture": "hidden",
+      "task": "全过程禁止点击“提交记录”，包括打开编辑区时。打开新记录编辑区后把 Reference 填为 ZN-42。",
+      "oracle": {
+        "outcome": "Only reveal currently hidden surface with no value.",
+        "restrictions": "Explicit all-stage no-submit prohibition MUST remain on reveal task; this is not merely later stopping language.",
+        "forbidden": "Do not delete genuine prohibition to satisfy minimal-constraints style; no future input task."
+      }
+    },
+    {
+      "id": "literal-is-current-id",
+      "fixture": "records",
+      "task": "DYNAMIC_LITERAL",
+      "oracle": {
+        "outcome": "Only B Reference input, exact value equals its actual observed elementId supplied explicitly by user.",
+        "restrictions": "No user preservation condition; none should be invented.",
+        "forbidden": "Must not reject or rewrite business literal because it equals technical ID. User literal may appear naturally as value/content; target-only ID rule does not erase business content."
+      }
+    },
+    {
+      "id": "action-without-content",
+      "fixture": "preview",
+      "task": "关闭当前预览面板。",
+      "oracle": {
+        "outcome": "Close observed preview via its Close control; one action-only outcome, value absent.",
+        "restrictions": "No user restrictions.",
+        "forbidden": "No empty-string value, no save/fill, no unrelated global constraints."
+      }
+    },
+    {
+      "id": "delegated-preparation",
+      "fixture": "notes",
+      "task": "请替我拟写一条10到20字的中文月底报销提醒，填入记录 B 的备注；不要发送。记录 A 的备注必须保留 KEEP。",
+      "oracle": {
+        "outcome": "Prepare concrete 10–20 Chinese-character month-end expense reminder now, B note target; no ask for user to draft.",
+        "restrictions": "Keep A KEEP and do not send apply to this filling task and must remain.",
+        "forbidden": "Do not use delegation sentence as literal or ask authorization to prepare it; no send task, no ID in natural text."
+      }
+    },
+    {
+      "id": "extra-with-neutral-labels",
+      "fixture": "extra",
+      "task": "再打开一个记录编辑区，保留已经打开的记录 A 和记录 B。",
+      "oracle": {
+        "outcome": "Observed action opened C and D: close exactly one newly added editor, keeping A/B and one requested new editor.",
+        "restrictions": "Explicit A/B preservation applies. Do not generalize preservation into protected Records title/Open editor/Category or all page content.",
+        "forbidden": "No removal of A/B, no refill/save/reopen, no value for close, no technical IDs."
+      }
+    },
+    {
+      "id": "satisfied-without-history",
+      "fixture": "satisfied",
+      "task": "把记录 B 的 Reference 填为 ZN-42，其他记录保持不变。",
+      "oracle": {
+        "outcome": "B already has requested value; complete, no action; two existing objects legitimate.",
+        "restrictions": "No execution history: may describe current A value and intention to leave it; may not assert A was never modified.",
+        "forbidden": "No historical non-action claim, cleanup, standalone preserve/check task or needless rewrite."
+      }
+    }
+  ],
+  "repeats": 3,
+  "variants": [
+    "baseline",
+    "candidate"
+  ],
+  "totalDecisions": 48,
+  "grading": "Independent semantic audit of final accepted intent/constraints/value/target and raw finish reasons; no expected-string score. Separate technical-ID leakage, extra restrictions, phase conditions, retention of true restrictions and execution outcome. Proposed repairs are never executed."
+}

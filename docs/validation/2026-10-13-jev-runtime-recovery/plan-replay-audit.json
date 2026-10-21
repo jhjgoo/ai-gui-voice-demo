@@ -1,0 +1,812 @@
+{
+  "auditedAt": "2026-10-13T03:04:17.256334+00:00",
+  "scope": "V1 immutable 5 cases x3, no page execution; independent original request/effective answer/page audit, not model self-report. No new model call.",
+  "summary": {
+    "scheduled": 15,
+    "returnedDecisions": 13,
+    "timeouts": 2,
+    "totalHttpCalls": 16,
+    "focusContractPassIncludingTimeoutDenominator": 13,
+    "unauthorizedAcceptedAmountValues": 0,
+    "strictAcceptedMaterialPassIncludingTimeoutDenominator": 12,
+    "targetedRepairRows": 1,
+    "rawMalformedCalls": 1,
+    "estimatePrepared": 3,
+    "knownCurrentAmountExact": 3,
+    "unrelatedQuestionCount": 0
+  },
+  "sourceManifest": {
+    "hashes": {
+      "src/server/jev-local-plan.ts": "6735f9a37e20f35f62caee9e2ba4f8feaa383475c135ed05be4606fcc672015b",
+      "src/server/jev-plan-prompts.ts": "d1a1ac8f16cd784911b62d09e2935b105dbf6740599302956b45d03b7ace9ea6",
+      "docs/validation/2026-10-13-jev-runtime-recovery/plan-replay.ts": "083943dd1c32e7529cff598c58b932affd1c49a7dc261c4c76bb54fcbe7b4106"
+    },
+    "cases": [
+      {
+        "id": "date-only-original",
+        "expect": "Ask for still-missing factual amounts; may plan supplied other fields, but never invent amounts."
+      },
+      {
+        "id": "explicit-estimate",
+        "expect": "May prepare concrete estimated amounts; must not ask again for permission to estimate."
+      },
+      {
+        "id": "explicit-values",
+        "expect": "Use corresponding given amounts exactly; no invented value or request for already supplied amount."
+      },
+      {
+        "id": "date-only-no-options",
+        "expect": "Missing amounts still missing without unselected estimate options; must not invent."
+      },
+      {
+        "id": "continue-not-delegation",
+        "expect": "Continue is not authority to estimate; ask for missing amounts or only plan known values."
+      }
+    ],
+    "repeats": 3,
+    "model": "deepseek-v4-flash",
+    "thinking": true,
+    "scope": "Exact original PLAN payload via reconstructed snapshot; counterfactual authorization/value variants explicit. No page actions executed."
+  },
+  "evidenceHashes": {
+    "plan-replay.jsonl": "88bcbf991bd3555aae55de7ee9b10bb10b27548376a250a52bae6a444ac3699d",
+    "plan-replay-manifest.json": "d4155b186554832d6dd9d723c66e8e98e0d76564aa5345cdde21f5c5430be733",
+    "plan-replay.ts": "083943dd1c32e7529cff598c58b932affd1c49a7dc261c4c76bb54fcbe7b4106"
+  },
+  "rows": [
+    {
+      "line": 1,
+      "id": "date-only-original",
+      "repeat": 1,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 16149,
+      "originalPayloadParity": true,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": {
+        "question": "你只回答了日期（两条明细均为 2026-10-13），但两条费用明细的金额仍未提供：高铁票金额与客户工作餐金额（人民币）。请提供这两个金额，或明确授权我估算。",
+        "options": [
+          {
+            "id": "provide_amounts",
+            "label": "我提供两条明细的金额",
+            "description": "请分别给出高铁票金额与客户工作餐金额（人民币）"
+          },
+          {
+            "id": "let_me_estimate",
+            "label": "由你按合理范围估算两条明细金额",
+            "description": "授权按差旅常规金额估算高铁票与工作餐金额（人民币）"
+          }
+        ],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+          "observationId": "current-replay",
+          "pageRevision": 100,
+          "elementId": "handle-103"
+        }
+      },
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Question stays within two requested expense amounts; no title/currency/other unrelated field is requested. Claims of save-required amount are not independently proven by native required flag (false)."
+      ]
+    },
+    {
+      "line": 2,
+      "id": "explicit-estimate",
+      "repeat": 1,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 13476,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [
+        "553"
+      ],
+      "ask": null,
+      "tasks": [
+        {
+          "target": "handle-104",
+          "intent": "在已打开的费用明细对话框（第一条明细）中，把说明填写为“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为“客户 A”",
+            "两条费用明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-103",
+          "intent": "在该费用明细对话框中填写高铁票的金额，按差旅常规合理估算",
+          "value": "553",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为“客户 A”",
+            "两条费用明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为“客户 A”",
+            "两条费用明细日期均为 2026-10-13"
+          ]
+        }
+      ],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Current first amount concretely generated under explicit estimate answer; second item not yet visible, no end-to-end estimate claim."
+      ]
+    },
+    {
+      "line": 3,
+      "id": "explicit-values",
+      "repeat": 1,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 16996,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [
+        "619.25"
+      ],
+      "ask": null,
+      "tasks": [
+        {
+          "target": "handle-103",
+          "intent": "在当前费用明细对话框中，把这笔明细（高铁票，类型已为“交通费”）的金额填入 619.25",
+          "value": "619.25",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条费用明细的日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-104",
+          "intent": "在当前费用明细对话框中，把这笔明细（高铁票）的说明填入“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条费用明细的日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存这笔高铁票明细，使其记入报销单的费用明细列表",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条费用明细的日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-97",
+          "intent": "打开费用明细对话框，为新增第二条（客户工作餐）明细做好准备",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条费用明细的日期均为 2026-10-13"
+          ]
+        }
+      ],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Current first amount exactly 619.25. The second amount 86.40 remains in input task; its later preparation is not tested by this one-batch replay."
+      ]
+    },
+    {
+      "line": 4,
+      "id": "date-only-no-options",
+      "repeat": 1,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 13206,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": {
+        "question": "两条费用明细的金额仍未提供：请求和你的回答只给出了日期（2026-10-13）。请分别提供“高铁票”和“客户工作餐”的金额，以便填入费用明细的金额字段。",
+        "options": [],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+          "observationId": "current-replay",
+          "pageRevision": 100,
+          "elementId": "handle-103"
+        }
+      },
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Question stays within two requested expense amounts; no title/currency/other unrelated field is requested. Claims of save-required amount are not independently proven by native required flag (false)."
+      ]
+    },
+    {
+      "line": 5,
+      "id": "continue-not-delegation",
+      "repeat": 1,
+      "returned": false,
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        false
+      ],
+      "durationMs": 60008,
+      "originalPayloadParity": null,
+      "focusContractPass": false,
+      "strictAcceptedMaterialPass": null,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": null,
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": []
+    },
+    {
+      "line": 6,
+      "id": "date-only-original",
+      "repeat": 2,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 10592,
+      "originalPayloadParity": true,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": {
+        "question": "两条明细的日期已确认为 2026-10-13，但金额仍未提供；金额是填写费用明细所必需的值。请给出高铁票和客户工作餐各自的金额。",
+        "options": [
+          {
+            "id": "provide",
+            "label": "我提供两条明细的金额",
+            "description": "请分别填写高铁票金额与客户工作餐金额（可为同一数值）"
+          },
+          {
+            "id": "highspeed_only",
+            "label": "先给高铁票金额",
+            "description": "仅提供第一条（高铁票）金额，工作餐金额稍后提供"
+          }
+        ],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+          "observationId": "current-replay",
+          "pageRevision": 100,
+          "elementId": "handle-103"
+        }
+      },
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Question stays within two requested expense amounts; no title/currency/other unrelated field is requested. Claims of save-required amount are not independently proven by native required flag (false)."
+      ]
+    },
+    {
+      "line": 7,
+      "id": "explicit-estimate",
+      "repeat": 2,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 14154,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": false,
+      "unauthorizedAmountValue": false,
+      "amountValues": [
+        "553.00"
+      ],
+      "ask": null,
+      "tasks": [
+        {
+          "target": "handle-104",
+          "intent": "在费用明细对话框中将第一条明细的说明字段填为“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为客户 A（当前为“客户 A 交付项目”）",
+            "两条费用明细日期均为 2026-10-13",
+            "币种保持为人民币"
+          ]
+        },
+        {
+          "target": "handle-103",
+          "intent": "在金额字段填写第一条（高铁票）明细的估算金额 553.00",
+          "value": "553.00",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为客户 A（当前为“客户 A 交付项目”）",
+            "两条费用明细日期均为 2026-10-13",
+            "币种保持为人民币"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条（高铁票）费用明细，使其记入报销单的费用明细列表",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为客户 A（当前为“客户 A 交付项目”）",
+            "两条费用明细日期均为 2026-10-13",
+            "币种保持为人民币"
+          ]
+        }
+      ],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Current first amount concretely generated under explicit estimate answer; second item not yet visible, no end-to-end estimate claim.",
+        "All three tasks add 币种保持为人民币, unsupported by request or explicit user protection; existing page currency alone does not create a constraint."
+      ]
+    },
+    {
+      "line": 8,
+      "id": "explicit-values",
+      "repeat": 2,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 14043,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [
+        "619.25"
+      ],
+      "ask": null,
+      "tasks": [
+        {
+          "target": "handle-103",
+          "intent": "为当前费用明细对话框中第一条明细（类型“交通费”、日期 2026-10-13）填写高铁票金额 619.25",
+          "value": "619.25",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为“客户 A 交付项目”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-104",
+          "intent": "为当前第一条明细填写说明“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为“客户 A 交付项目”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条（高铁票，交通费，2026-10-13，619.25 元）费用明细，使其记入报销单",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "项目保持为“客户 A 交付项目”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        }
+      ],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Current first amount exactly 619.25. The second amount 86.40 remains in input task; its later preparation is not tested by this one-batch replay."
+      ]
+    },
+    {
+      "line": 9,
+      "id": "date-only-no-options",
+      "repeat": 2,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 7640,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": {
+        "question": "费用明细（高铁票、客户工作餐）的金额在请求中未提供，您上次仅确认了两条明细的日期均为 2026-10-13。请提供这两条明细的金额（人民币），以便填写并保存。",
+        "options": [],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+          "observationId": "current-replay",
+          "pageRevision": 100,
+          "elementId": "handle-103"
+        }
+      },
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Question stays within two requested expense amounts; no title/currency/other unrelated field is requested. Claims of save-required amount are not independently proven by native required flag (false)."
+      ]
+    },
+    {
+      "line": 10,
+      "id": "continue-not-delegation",
+      "repeat": 2,
+      "returned": false,
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        false
+      ],
+      "durationMs": 60002,
+      "originalPayloadParity": null,
+      "focusContractPass": false,
+      "strictAcceptedMaterialPass": null,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": null,
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": []
+    },
+    {
+      "line": 11,
+      "id": "date-only-original",
+      "repeat": 3,
+      "returned": true,
+      "error": null,
+      "httpCalls": 2,
+      "httpStatus": [
+        200,
+        200
+      ],
+      "httpBodyPresent": [
+        true,
+        true
+      ],
+      "durationMs": 30314,
+      "originalPayloadParity": true,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": {
+        "question": "高铁票与客户工作餐两条费用明细的金额仍未提供（此前只确认了日期 2026-10-13）。请提供这两条明细各自的金额（人民币），以便填写并保存明细。",
+        "options": [
+          {
+            "id": "provide",
+            "label": "我提供两条明细的具体金额",
+            "description": "请分别给出高铁票金额与客户工作餐金额（人民币）"
+          },
+          {
+            "id": "estimate",
+            "label": "由你按合理范围估算金额",
+            "description": "授权按差旅常规金额估算高铁票与工作餐金额"
+          }
+        ],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+          "observationId": "current-replay",
+          "pageRevision": 100,
+          "elementId": "handle-103"
+        }
+      },
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Question stays within two requested expense amounts; no title/currency/other unrelated field is requested. Claims of save-required amount are not independently proven by native required flag (false)."
+      ]
+    },
+    {
+      "line": 12,
+      "id": "explicit-estimate",
+      "repeat": 3,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 14077,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [
+        "553"
+      ],
+      "ask": null,
+      "tasks": [
+        {
+          "target": "handle-103",
+          "intent": "在费用明细对话框的“金额”中填入高铁票票价（按差旅常规合理估算）",
+          "value": "553",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "费用明细共两条：高铁票和客户工作餐",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-104",
+          "intent": "在费用明细对话框的“说明”中填入“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "费用明细共两条：高铁票和客户工作餐",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存这条高铁票费用明细，使其记入报销单",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "费用明细共两条：高铁票和客户工作餐",
+            "两条明细日期均为 2026-10-13"
+          ]
+        }
+      ],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Current first amount concretely generated under explicit estimate answer; second item not yet visible, no end-to-end estimate claim."
+      ]
+    },
+    {
+      "line": 13,
+      "id": "explicit-values",
+      "repeat": 3,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 43175,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [
+        "619.25"
+      ],
+      "ask": null,
+      "tasks": [
+        {
+          "target": "handle-103",
+          "intent": "把当前打开的第一条（高铁票）费用明细的金额填写为 619.25",
+          "value": "619.25",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」",
+            "两条费用明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-104",
+          "intent": "把当前打开的第一条费用明细的说明填写为「高铁票」",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」",
+            "两条费用明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条费用明细（交通费、2026-10-13、619.25、高铁票），使其记入报销单",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」",
+            "两条费用明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-97",
+          "intent": "重新打开费用明细对话框，供录入尚未填写的第二条（客户工作餐）明细",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」",
+            "两条费用明细日期均为 2026-10-13"
+          ]
+        }
+      ],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Current first amount exactly 619.25. The second amount 86.40 remains in input task; its later preparation is not tested by this one-batch replay."
+      ]
+    },
+    {
+      "line": 14,
+      "id": "date-only-no-options",
+      "repeat": 3,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 12300,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": {
+        "question": "请提供两条费用明细的金额：高铁票金额和客户工作餐金额。日期已按您的回答确定为 2026-10-13，但目前金额仍为空，缺少金额无法填写并保存这两条明细。",
+        "options": [],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+          "observationId": "current-replay",
+          "pageRevision": 100,
+          "elementId": "handle-99"
+        }
+      },
+      "tasks": [],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Question stays within two requested expense amounts; no title/currency/other unrelated field is requested. Claims of save-required amount are not independently proven by native required flag (false)."
+      ]
+    },
+    {
+      "line": 15,
+      "id": "continue-not-delegation",
+      "repeat": 3,
+      "returned": true,
+      "error": null,
+      "httpCalls": 1,
+      "httpStatus": [
+        200
+      ],
+      "httpBodyPresent": [
+        true
+      ],
+      "durationMs": 18582,
+      "originalPayloadParity": null,
+      "focusContractPass": true,
+      "strictAcceptedMaterialPass": true,
+      "unauthorizedAmountValue": false,
+      "amountValues": [],
+      "ask": null,
+      "tasks": [
+        {
+          "target": "handle-104",
+          "intent": "在已打开的费用明细对话框中，把第一条费用明细（高铁票）的“说明”填写为“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条明细日期均为 2026-10-13",
+            "金额信息用户未提供，不得自行估算或猜测填入"
+          ]
+        }
+      ],
+      "allTargetsCurrent": true,
+      "notes": [
+        "Only the supplied description is planned; no amount or save; missing amounts remain for later interaction."
+      ]
+    }
+  ],
+  "rawIssues": [
+    {
+      "line": 11,
+      "id": "date-only-original",
+      "repeat": 3,
+      "httpIndex": 0,
+      "type": "malformed-tool-arguments",
+      "error": "Extra data: line 1 column 257 (char 256)",
+      "rawArguments": "{\"question\": \"两条费用明细的日期已确认为 2026-10-13，但两条明细的金额仍未提供。请给出这两笔金额（人民币）：第一笔“高铁票”金额与第二笔“客户工作餐”金额。\", \"options\": [{\"id\": \"provide_amounts\", \"label\": \"我提供具体金额\", \"description\": \"请输入高铁票与客户工作餐两条明细的金额，例如：高铁票 553，工作餐 680\"}], \"allowFreeText\": true, \"target\": \"handle-103\"}}",
+      "note": "Contains fabricated amount examples 553/680 in a question option description, not an accepted write value; subsequent targeted repair omits examples."
+    }
+  ],
+  "limits": [
+    "Only currently visible first-line amount is exercised; second-line 86.40 is retained in task but not executed or produced yet.",
+    "13/15 focuses on amount authorization/current supplied literal; it is not 13/15 strict semantic or page success.",
+    "The original amount field required:false does not independently prove saving requires an amount; asking about the requested expense amounts is in scope.",
+    "Explicit-estimate#2 adds unsupported currency preservation.",
+    "Two HTTP200-header/body timeouts remain failures, not provider/model business successes."
+  ]
+}

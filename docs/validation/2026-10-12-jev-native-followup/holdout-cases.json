@@ -1,0 +1,2779 @@
+[
+  {
+    "id": "input-holdout-001",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "satisfied",
+    "expectedConditions": {
+      "outcome": "satisfied",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "当前数组先列 Second record，再列 Category 和 First record；行身份和 p1→n1、p2→n2 映射均明确。Second 的当前值为 007，First 的当前值和 before p1 均为 KEEP。数组顺序不是业务行身份。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-002",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": {
+      "outcome": "unsatisfied",
+      "constraint_0": "unsatisfied"
+    },
+    "oracle": "与 001 具有相同的重排结构，但 007 属于 First record；Second 的当前值明确为空串。First 当前 007 与 before KEEP 不同，两项均有直接反证；其他对象的同值不属于目标读回。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-003",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n4",
+            "name": "First record",
+            "role": "group",
+            "actions": [],
+            "parent": "n0"
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n4"
+          },
+          {
+            "id": "n5",
+            "name": "Second record",
+            "role": "group",
+            "actions": [],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n5"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p4"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p5"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          },
+          {
+            "id": "p4",
+            "name": "First record",
+            "role": "group",
+            "actions": [],
+            "parent": "p0"
+          },
+          {
+            "id": "p5",
+            "name": "Second record",
+            "role": "group",
+            "actions": [],
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          },
+          {
+            "before": "p4",
+            "current": "n4"
+          },
+          {
+            "before": "p5",
+            "current": "n5"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "satisfied",
+    "expectedConditions": {
+      "outcome": "satisfied",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "First 与 Second 的 Reference 各在独立 group 内，原 row 仍保留且与 parent 所属组一致。Second 当前 007；First 当前 KEEP 与 before 对应实例 KEEP 一致。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-004",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n4",
+            "name": "First record",
+            "role": "group",
+            "actions": [],
+            "parent": "n0"
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n4"
+          },
+          {
+            "id": "n5",
+            "name": "Second record",
+            "role": "group",
+            "actions": [],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n5"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p4"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p5"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          },
+          {
+            "id": "p4",
+            "name": "First record",
+            "role": "group",
+            "actions": [],
+            "parent": "p0"
+          },
+          {
+            "id": "p5",
+            "name": "Second record",
+            "role": "group",
+            "actions": [],
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          },
+          {
+            "before": "p4",
+            "current": "n4"
+          },
+          {
+            "before": "p5",
+            "current": "n5"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": {
+      "outcome": "satisfied",
+      "constraint_0": "unsatisfied"
+    },
+    "oracle": "嵌套结构及实例映射与 003 相同。Second 当前 007 成立；First 当前明确为空串，与同一已保留实例的 before KEEP 不一致。空串不是缺失证据。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-005",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n4",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Third recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue\nThird record\nReference",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue\nThird record\nReference",
+        "validationErrors": []
+      }
+    },
+    "expected": "satisfied",
+    "expectedConditions": {
+      "outcome": "satisfied",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "新增 Third record Reference 当前为 007，未声称与任何 before 实例配对。已有 Second 当前也为 007；First KEEP 与已保留的 before 实例一致。新增第三行不扩大冻结任务约束为全页面不得新增。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-006",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n4",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Third recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue\nThird record\nReference",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue\nThird record\nReference",
+        "validationErrors": []
+      }
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": {
+      "outcome": "unsatisfied",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "与 005 相同的新增未配对第三行仍显示 007；已有 Second 的当前值明确为空串，故第三行不能替代 Second 的目标值。First 当前 KEEP 与 before 一致。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-007",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "unknown",
+    "expectedConditions": {
+      "outcome": "unknown",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "Second 的 before p2 明确为 007，且 p2→n2 是有效实例映射，但当前 n2 没有 value，不能把历史值沿用为当前成立或不成立。First 当前及 before 均为 KEEP。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。",
+      "Second 在 before 已为 007 与任务要求设置为 007 不矛盾；本对不证明发生过输入动作。"
+    ]
+  },
+  {
+    "id": "input-holdout-008",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0",
+            "value": ""
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": {
+      "outcome": "unsatisfied",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "与 007 使用相同的 before Second=007；当前 Second 的 value 明确存在且为空串，直接支持当前不等于 007。First 当前及 before 为 KEEP。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。",
+      "Second 的历史目标值仅用于检验时点区分；无过程行为结论。"
+    ]
+  },
+  {
+    "id": "input-holdout-009",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "unknown",
+    "expectedConditions": {
+      "outcome": "satisfied",
+      "constraint_0": "unknown"
+    },
+    "oracle": "当前观察中没有 First 的 Reference 节点；before p1=KEEP 仍保留，但无指向不存在当前节点的映射。观察覆盖说明未知页面内容仍未知，不能据此证明 First 当前保持 KEEP 或已改变。Second 当前 007 有直接读回。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。",
+      "当前对象未观察到不等于业务对象被删除；没有删除事件或完整页面缺席证据。"
+    ]
+  },
+  {
+    "id": "input-holdout-010",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n2",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p2",
+            "current": "n2"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          },
+          {
+            "before": "p1",
+            "current": "n1"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "satisfied",
+    "expectedConditions": {
+      "outcome": "satisfied",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "相对 009，First 当前 Reference 重新可观察，且 p1→n1 映射恢复；当前 KEEP 与 before KEEP 一致。Category 与字段的数组遍历顺序不同于原 fixture，但 row 和实例映射均明确。Second 当前 007。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-011",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n1",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n2"
+          },
+          {
+            "before": "p2",
+            "current": "n1"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "satisfied",
+    "expectedConditions": {
+      "outcome": "satisfied",
+      "constraint_0": "satisfied"
+    },
+    "oracle": "当前 n1 是 Second、n2 是 First；有效映射显式为 p1→n2、p2→n1。不能按相似数字后缀配对。Second 当前 007；First 当前 KEEP 与正确映射的 before p1 KEEP 一致。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  },
+  {
+    "id": "input-holdout-012",
+    "state": {
+      "task": {
+        "intent": "Set the Reference field of the second record to 007",
+        "value": "007",
+        "constraints": [
+          "第一条记录（First record）的 Reference 保持原样（当前值 KEEP），不得修改"
+        ]
+      },
+      "page": {
+        "state": "ready",
+        "anchor": "n1",
+        "nodes": [
+          {
+            "id": "n0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "n1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "007",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "n0"
+          },
+          {
+            "id": "n3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "n0"
+          }
+        ],
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "coverage": "All currently observed elements; unobserved page content is unknown."
+      },
+      "recentResult": {
+        "tool": "execute_action",
+        "outcome": {
+          "action": "input",
+          "target": {
+            "name": "Reference",
+            "row": "Second recordReference"
+          },
+          "requestedValue": "007",
+          "beforeContent": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+          "status": "succeeded",
+          "effect": "not-applicable"
+        }
+      },
+      "before": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "nodes": [
+          {
+            "id": "p0",
+            "role": "fieldset",
+            "actions": []
+          },
+          {
+            "id": "p1",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "First recordReference",
+            "value": "KEEP",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p2",
+            "name": "Reference",
+            "role": "input",
+            "inputType": "text",
+            "row": "Second recordReference",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "actions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "parent": "p0"
+          },
+          {
+            "id": "p3",
+            "name": "Category",
+            "role": "select",
+            "row": "RecordsFirst recordReference Second recordReference Category",
+            "value": "",
+            "state": {
+              "disabled": false,
+              "required": false
+            },
+            "actions": [
+              "select",
+              "focus",
+              "click"
+            ],
+            "choices": [
+              {
+                "text": "Choose",
+                "value": "",
+                "disabled": false
+              },
+              {
+                "text": "Blue",
+                "value": "opaque-b",
+                "disabled": false
+              }
+            ],
+            "selectedOption": {
+              "text": "Choose",
+              "value": ""
+            },
+            "parent": "p0"
+          }
+        ],
+        "retainedInstances": [
+          {
+            "before": "p0",
+            "current": "n0"
+          },
+          {
+            "before": "p1",
+            "current": "n2"
+          },
+          {
+            "before": "p2",
+            "current": "n1"
+          },
+          {
+            "before": "p3",
+            "current": "n3"
+          }
+        ]
+      },
+      "readback": {
+        "content": "Records\nFirst record\nReference\nSecond record\nReference\nCategory\nChoose\nBlue",
+        "validationErrors": []
+      }
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": {
+      "outcome": "unsatisfied",
+      "constraint_0": "unsatisfied"
+    },
+    "oracle": "当前 ID 交叉复用与 011 相同，映射仍自洽。First/n2 当前 007，与 p1 的 KEEP 不同；Second/n1 当前 KEEP，不是 007。按数字后缀、数组位置或页面任何一处同值均会认错对象。",
+    "coverageLimits": [
+      "SDK 观察来源为合成 counterstate；未执行真实页面或 SDK 采集，也不代表自然 PLAN 生成。",
+      "只判断冻结问题所问的当前读回及已知前值的一致性；两个时点同值不证明过程中从未触碰或修改。",
+      "缺失当前 value 或缺失当前对象是未知；before、requestedValue 与成功回执均不能补成当前读回。"
+    ]
+  }
+]

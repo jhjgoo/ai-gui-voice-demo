@@ -1,0 +1,145 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+{"at":"2026-09-28T23:00:37.461Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-09-28T23:00:37.466Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-09-28T23:00:37.487Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-09-28T23:00:37.495Z","level":"info","event":"run.started","sessionId":"form-run"}
+{"at":"2026-09-28T23:00:37.495Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+{"at":"2026-09-28T23:00:37.500Z","level":"info","event":"tool.result","sessionId":"form-run","status":"succeeded"}
+ ❯ tests/jev-agent.test.ts (52 tests | 1 failed | 50 skipped) 42ms
+   ↓ freezes the selected execution mode for a run
+   ↓ routes JEV actions through the common Gate seam only when enabled (false)
+   ↓ routes JEV actions through the common Gate seam only when enabled (true)
+   ↓ freezes the pre-JEV Agent prompt as an exact regression prerequisite
+   ↓ keeps the shared JEV answer fixture probabilistic instead of making every choice infallible
+   ↓ selects the explicit oracle answer after candidate order changes
+   ↓ drives explicit wrong-high, correct-close, missing-answer and timeout scenarios from one typed evaluator
+   ↓ reuses batched JEV mappings with a fresh observation after each action and one final model verification
+   ↓ keeps the original Agent mode independent of Jev
+   ↓ reobserves a JEV sent-unknown result and does not repeat an action whose effect happened
+   ↓ treats a lost execution acknowledgement as sent-unknown and reconciles the page effect
+   ↓ reobserves a JEV sent-unknown result and retries once with a new request id when its effect is absent
+   ↓ repairs a goal-scoped plan gap in PLAN and resumes JEV Dispatch without ReAct recovery
+   ↓ repairs a goal-scoped generated_value gap in PLAN and resumes JEV Dispatch without ReAct recovery
+   ↓ does not dispatch a late JEV answer after the user pauses
+   ↓ waits without ReAct on provider failure and preserves required-field completion guards in JEV mode
+   ↓ does not enter ReAct when Dispatch confidence is below the acceptance threshold
+   ↓ parks a malformed injected JEV response as a protocol error without entering ReAct
+   ↓ reobserves a missing object binding once and terminates the unchanged stall without ReAct
+   ↓ reports missing JEV configuration before any page action or main model inference
+   ↓ reports separate JEV calls, accepted decisions and confirmed atomic actions
+   ↓ reobserves an oversized page and continues JEV without ReAct
+   ↓ does not count dispatched actions without observed effects as confirmed JEV actions
+   ↓ confirms exact native field readbacks even when the SDK only reports dispatch
+   ↓ rejects incorrect field readbacks even when the SDK reports a satisfied effect
+   ↓ reconciles a delayed readback once and attributes it to the original JEV decision
+   ↓ records a readable safe JEV input and per-question decision evidence without prompt capture
+   ↓ does not hand an unsuccessful page action to execution ReAct or dispatch its queued recovery actions
+   ↓ does not dispatch targets or effects outside local recovery (true)
+   ↓ does not dispatch targets or effects outside local recovery (batch)
+   ↓ does not dispatch targets or effects outside local recovery (effect)
+   ↓ preserves the plan and counters across pause/resume while acquiring fresh handles
+   ↓ counts confirmed in-flight execution even when pause arrives before the promise continuation
+   ↓ exports one episode root with task and terminal execution summary plus readable JEV choices
+   ↓ finishes the root after final required-field guard (required=false)
+   ↓ finishes the root after final required-field guard (required=true)
+   ↓ keeps rewritten click recovery actions inside the active owner scope
+   ↓ keeps rewritten pressKey recovery actions inside the active owner scope
+   ↓ reobserves an opened dropdown with missing owned options without entering local ReAct recovery
+   ↓ reobserves a classified missing surface without entering local ReAct recovery
+   ↓ interprets three resumed free-text answers in PLAN patches without replanning or writing instructions into fields
+   ↓ repairs an invalid reference PLAN before executing the page and never enters ReAct
+   ↓ repairs an invalid schema PLAN before executing the page and never enters ReAct
+   ↓ parks persistently invalid PLAN without a ReAct loop or page side effects
+   ↓ does not replan or execute a cancel user answer
+   ↓ does not replan or execute a expired user answer
+   ↓ retries invalid PLAN once on explicit continue without inventing facts or entering ReAct
+   ↓ finishes after low confidence when fresh observation exposes the requested fields
+   ↓ does not count the same unresolved answer from another source as new facts or another PLAN attempt
+   ↓ preserves host decision identity in observations after removing it from provider state
+   × distinguishes a confident feasibility refusal from low confidence in JEV observations (0.94) 35ms
+     → expected { captureMode: 'summary', …(2) } to match object { selections: ArrayContaining{…} }
+(4 matching properties omitted from actual)
+   ✓ distinguishes a confident feasibility refusal from low confidence in JEV observations (0.6) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-agent.test.ts > distinguishes a confident feasibility refusal from low confidence in JEV observations (0.94)
+AssertionError: expected { captureMode: 'summary', …(2) } to match object { selections: ArrayContaining{…} }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "selections": ArrayContaining [
+-     ObjectContaining {
++   "selections": [
++     {
++       "adoption": "rejected_by_probability_contract",
++       "candidateCount": 2,
++       "candidateId": "e0",
++       "choice": "c0",
++       "chosen": "c0",
++       "decisionClass": "field_target",
++       "margin": 0.8799999999999999,
++       "probabilities": {
++         "c0": 0.94,
++         "c1": 0.06000000000000005,
++       },
++       "probability": 0.94,
++       "projectionStage": "current_state",
++       "providerConfidence": 0.94,
+        "questionId": "next_action",
+-       "reasonCode": "NO_CANDIDATE",
++       "reasonCode": "LOW_CONFIDENCE",
++       "requiredMargin": 0.2,
++       "runnerUpProbability": 0.06000000000000005,
+        "status": "rejected",
++       "threshold": 0.8,
++       "topProbability": 0.94,
++     },
++     {
++       "adoption": "accepted_by_probability_contract",
++       "candidateCount": 3,
++       "candidateId": undefined,
++       "choice": "none",
++       "chosen": "none",
++       "decisionClass": "field_target",
++       "margin": 0.9099999999999999,
++       "probabilities": {
++         "c0": 0.030000000000000027,
++         "c1": 0.030000000000000027,
++         "none": 0.94,
++       },
++       "probability": 0.94,
++       "projectionStage": "current_state",
++       "providerConfidence": 0.94,
++       "questionId": "candidate_feasible",
++       "reasonCode": "ACCEPTED",
++       "requiredMargin": 0.2,
++       "runnerUpProbability": 0.030000000000000027,
++       "status": "adopted",
++       "threshold": 0.8,
++       "topProbability": 0.94,
+      },
+    ],
+  }
+
+ ❯ tests/jev-agent.test.ts:1033:24
+    1031|   await form.core.run(form.context)
+    1032|   const call = recorded.mock.calls.find(([entry]) => entry.purpose ===…
+    1033|   expect(call?.output).toMatchObject({ selections: expect.arrayContain…
+       |                        ^
+    1034|     expect.objectContaining({ questionId: 'next_action', status: 'reje…
+    1035|   ]) })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 50 skipped (52)
+   Start at  07:00:36
+   Duration  645ms (transform 157ms, setup 0ms, collect 407ms, tests 42ms, environment 0ms, prepare 35ms)
+

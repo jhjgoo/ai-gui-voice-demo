@@ -1,0 +1,27 @@
+{
+  "group": "baseline",
+  "frozen": {
+    "src/server/jev-local-plan.ts": "2c6f3c22ad7f497ab72b7424b536cf162bf9951b793e6e22ecae8eb8f162377f",
+    "src/server/jev-plan-prompts.ts": "5444231055ce35d46c4b2c63d93f22a08b700b4db32681aaec587d455725f742",
+    "docs/validation/2026-10-13-jev-semantic-recovery/baseline-plan/jev-local-plan.ts": "5f8ba9629412fc993b2b42fb0153964904d8d800d0d7487d5a1a3437a25b4270",
+    "docs/validation/2026-10-13-jev-semantic-recovery/baseline-plan/jev-plan-prompts.ts": "5444231055ce35d46c4b2c63d93f22a08b700b4db32681aaec587d455725f742",
+    "docs/validation/2026-10-13-jev-semantic-recovery/plan-cases.json": "f115d9fb272fbdf4a6bad0a515fa282533a5468904c5cd01ef2fbe41759aa93d",
+    "docs/validation/2026-10-13-jev-semantic-recovery/plan-probe.ts": "64af307e0996cad99d44be5c28182d775aecba65742a985079ace27497b39646"
+  },
+  "cases": [
+    "D2-explicit-protection",
+    "D3-all-stage-ban",
+    "D4-prior-future-condition",
+    "D5-extra-effect",
+    "D6-wrong-object",
+    "D7-typed-unrelated-answer",
+    "D8-typed-reference-answer"
+  ],
+  "repeats": 3,
+  "total": 21,
+  "model": "deepseek-v4-flash",
+  "thinking": true,
+  "timeoutMs": 60000,
+  "maxRetries": 0,
+  "scope": "Real production PLAN calls on frozen diagnostic snapshots, no SDK execution. D7/D8 are constructed typed answers, not production resume evidence. Oracles remain only in the case file, outside model input. Sequential groups; timing is not an interleaved performance comparison."
+}

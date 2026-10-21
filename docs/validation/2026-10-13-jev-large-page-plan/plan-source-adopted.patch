@@ -1,0 +1,11 @@
+--- frozen-v2/src/server/jev-local-plan.ts
++++ source-projection/src/server/jev-local-plan.ts
+@@ -98,7 +98,7 @@
+       ? { dispatchFeedback: { reason: context.dispatchFeedback.reason, ...(context.dispatchFeedback.stage ? { stage: context.dispatchFeedback.stage, executed: context.dispatchFeedback.executed, providerDetails: context.dispatchFeedback.providerDetails } : {}), task: context.previousBatch.tasks.find(task => task.id === context.dispatchFeedback!.taskId)!.intent } } : {}),
+     ...(context?.userFacts === undefined ? {} : { userFacts: context.userFacts }),
+     // Previous plans describe intended work, not its fulfillment. Do not spread arbitrary context.
+-    ...(context?.previousBatch ? { previousBatch: { tasks: context.previousBatch.tasks.map(({ intent, value, constraints }) => ({ intent, value, constraints })) } } : {}),
++    ...(context?.previousBatch ? { previousBatch: { tasks: context.previousBatch.tasks.map(({ intent, value }) => ({ intent, value })) } } : {}),
+     ...(context?.execution ? { execution: context.execution.filter(({ action, result, before, after }) => {
+       // Check only mechanical contradictions; navigation may change documents.
+       const ordered = (a: PageObservation, b: PageObservation) => a.page.runtimeId === b.page.runtimeId

@@ -1,0 +1,1812 @@
+{
+  "generatedAt": "2026-09-21T04:00:59.394Z",
+  "pairs": 5,
+  "model": "deepseek-v4-flash",
+  "thinking": false,
+  "limitations": [
+    "Synthetic observations and deterministic tool results do not represent real DOM discovery, browser settling, network conditions, or Maycur business-page correctness.",
+    "The provider-anomaly JEV failure is simulated and labeled; all other model calls use configured providers.",
+    "Token usage is reported only when providers return it. Missing usage is not zero.",
+    "No dollar cost is calculated because provider billing and cache prices are not established by this benchmark."
+  ],
+  "fixtures": [
+    {
+      "id": "simple-independent",
+      "class": "simple independent fields"
+    },
+    {
+      "id": "large-nav-form",
+      "class": "large navigation to small form"
+    },
+    {
+      "id": "dependent-fields",
+      "class": "dependent fields"
+    },
+    {
+      "id": "unresolved-value",
+      "class": "known independent plus unresolved required value"
+    },
+    {
+      "id": "duplicate-fields",
+      "class": "duplicate labels in separate scopes"
+    },
+    {
+      "id": "provider-anomaly",
+      "class": "simulated JEV provider anomaly"
+    }
+  ],
+  "completedRuns": 60,
+  "expectedRuns": 60,
+  "runs": [
+    {
+      "sessionId": "benchmark-simple-independent-1-agent",
+      "pair": 1,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3210,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5144,
+        "outputTokens": 730,
+        "totalTokens": 5874,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-1-jev",
+      "pair": 1,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3383,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 3,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4762,
+        "outputTokens": 722,
+        "totalTokens": 5484,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-1-agent",
+      "pair": 1,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4067,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 13935,
+        "outputTokens": 932,
+        "totalTokens": 14867,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-1-jev",
+      "pair": 1,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4105,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "llm_recover": 1,
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 12145,
+        "outputTokens": 762,
+        "totalTokens": 12907,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-1-agent",
+      "pair": 1,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 4422,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 8033,
+        "outputTokens": 999,
+        "totalTokens": 9032,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-1-jev",
+      "pair": 1,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 4396,
+      "jevCalls": 2,
+      "jevAccepted": 2,
+      "confirmedActions": 2,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_recover": 1
+        },
+        "inputTokens": 5417,
+        "outputTokens": 670,
+        "totalTokens": 6087,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-1-agent",
+      "pair": 1,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "agent",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3391,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4910,
+        "outputTokens": 691,
+        "totalTokens": 5601,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-1-jev",
+      "pair": 1,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "jev",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3980,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_recover": 1
+        },
+        "inputTokens": 4109,
+        "outputTokens": 650,
+        "totalTokens": 4759,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-1-agent",
+      "pair": 1,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3548,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5025,
+        "outputTokens": 704,
+        "totalTokens": 5729,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-1-jev",
+      "pair": 1,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3341,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4392,
+        "outputTokens": 601,
+        "totalTokens": 4993,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-1-agent",
+      "pair": 1,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 2947,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4802,
+        "outputTokens": 633,
+        "totalTokens": 5435,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-1-jev",
+      "pair": 1,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "jev",
+      "anomaly": "simulated PROVIDER_UNAVAILABLE",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 3521,
+      "jevCalls": 2,
+      "jevAccepted": 0,
+      "confirmedActions": 0,
+      "model": {
+        "calls": 5,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_recover": 2
+        },
+        "inputTokens": 5521,
+        "outputTokens": 730,
+        "totalTokens": 6251,
+        "usageUnavailable": true
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-2-jev",
+      "pair": 2,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3812,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 3,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_recover": 1
+        },
+        "inputTokens": 4773,
+        "outputTokens": 701,
+        "totalTokens": 5474,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-2-agent",
+      "pair": 2,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3245,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5111,
+        "outputTokens": 752,
+        "totalTokens": 5863,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-2-jev",
+      "pair": 2,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4093,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "llm_recover": 1,
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 12161,
+        "outputTokens": 789,
+        "totalTokens": 12950,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-2-agent",
+      "pair": 2,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4312,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 13903,
+        "outputTokens": 891,
+        "totalTokens": 14794,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-2-jev",
+      "pair": 2,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 3927,
+      "jevCalls": 2,
+      "jevAccepted": 2,
+      "confirmedActions": 2,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_verify": 1
+        },
+        "inputTokens": 5304,
+        "outputTokens": 564,
+        "totalTokens": 5868,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-2-agent",
+      "pair": 2,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 4269,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 8003,
+        "outputTokens": 950,
+        "totalTokens": 8953,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-2-jev",
+      "pair": 2,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "jev",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3541,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_recover": 1
+        },
+        "inputTokens": 4084,
+        "outputTokens": 560,
+        "totalTokens": 4644,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-2-agent",
+      "pair": 2,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "agent",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 2653,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4891,
+        "outputTokens": 626,
+        "totalTokens": 5517,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-2-jev",
+      "pair": 2,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3737,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4389,
+        "outputTokens": 651,
+        "totalTokens": 5040,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-2-agent",
+      "pair": 2,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3026,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5012,
+        "outputTokens": 671,
+        "totalTokens": 5683,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-2-jev",
+      "pair": 2,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "jev",
+      "anomaly": "simulated PROVIDER_UNAVAILABLE",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 4308,
+      "jevCalls": 2,
+      "jevAccepted": 0,
+      "confirmedActions": 0,
+      "model": {
+        "calls": 5,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_recover": 2
+        },
+        "inputTokens": 5542,
+        "outputTokens": 790,
+        "totalTokens": 6332,
+        "usageUnavailable": true
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-2-agent",
+      "pair": 2,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 3076,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4803,
+        "outputTokens": 630,
+        "totalTokens": 5433,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-3-agent",
+      "pair": 3,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3088,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5114,
+        "outputTokens": 720,
+        "totalTokens": 5834,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-3-jev",
+      "pair": 3,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3330,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 3,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4825,
+        "outputTokens": 751,
+        "totalTokens": 5576,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-3-agent",
+      "pair": 3,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4470,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 13925,
+        "outputTokens": 908,
+        "totalTokens": 14833,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-3-jev",
+      "pair": 3,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4072,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "llm_recover": 1,
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 12154,
+        "outputTokens": 771,
+        "totalTokens": 12925,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-3-agent",
+      "pair": 3,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 4365,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 7980,
+        "outputTokens": 906,
+        "totalTokens": 8886,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-3-jev",
+      "pair": 3,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 7016,
+      "jevCalls": 3,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 6,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 3,
+          "llm_recover": 2
+        },
+        "inputTokens": 7988,
+        "outputTokens": 865,
+        "totalTokens": 8853,
+        "usageUnavailable": true
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-3-agent",
+      "pair": 3,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "agent",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 2874,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4885,
+        "outputTokens": 615,
+        "totalTokens": 5500,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-3-jev",
+      "pair": 3,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "jev",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3495,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_recover": 1
+        },
+        "inputTokens": 4079,
+        "outputTokens": 530,
+        "totalTokens": 4609,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-3-agent",
+      "pair": 3,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 2788,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5006,
+        "outputTokens": 649,
+        "totalTokens": 5655,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-3-jev",
+      "pair": 3,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 2673,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4372,
+        "outputTokens": 581,
+        "totalTokens": 4953,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-3-agent",
+      "pair": 3,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 2905,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4800,
+        "outputTokens": 614,
+        "totalTokens": 5414,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-3-jev",
+      "pair": 3,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "jev",
+      "anomaly": "simulated PROVIDER_UNAVAILABLE",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 3727,
+      "jevCalls": 2,
+      "jevAccepted": 0,
+      "confirmedActions": 0,
+      "model": {
+        "calls": 5,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_recover": 2
+        },
+        "inputTokens": 5526,
+        "outputTokens": 805,
+        "totalTokens": 6331,
+        "usageUnavailable": true
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-4-jev",
+      "pair": 4,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3377,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 3,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4802,
+        "outputTokens": 729,
+        "totalTokens": 5531,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-4-agent",
+      "pair": 4,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3662,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5130,
+        "outputTokens": 753,
+        "totalTokens": 5883,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-4-jev",
+      "pair": 4,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4664,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "llm_recover": 1,
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 12136,
+        "outputTokens": 767,
+        "totalTokens": 12903,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-4-agent",
+      "pair": 4,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 5176,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 13899,
+        "outputTokens": 938,
+        "totalTokens": 14837,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-4-jev",
+      "pair": 4,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 4529,
+      "jevCalls": 2,
+      "jevAccepted": 2,
+      "confirmedActions": 2,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_verify": 1
+        },
+        "inputTokens": 5320,
+        "outputTokens": 553,
+        "totalTokens": 5873,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-4-agent",
+      "pair": 4,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 4458,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 7980,
+        "outputTokens": 925,
+        "totalTokens": 8905,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-4-jev",
+      "pair": 4,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "jev",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3745,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_recover": 1
+        },
+        "inputTokens": 4094,
+        "outputTokens": 560,
+        "totalTokens": 4654,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-4-agent",
+      "pair": 4,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "agent",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3083,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4883,
+        "outputTokens": 643,
+        "totalTokens": 5526,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-4-jev",
+      "pair": 4,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3211,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4374,
+        "outputTokens": 608,
+        "totalTokens": 4982,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-4-agent",
+      "pair": 4,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3028,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5010,
+        "outputTokens": 676,
+        "totalTokens": 5686,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-4-jev",
+      "pair": 4,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "jev",
+      "anomaly": "simulated PROVIDER_UNAVAILABLE",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 3820,
+      "jevCalls": 2,
+      "jevAccepted": 0,
+      "confirmedActions": 0,
+      "model": {
+        "calls": 5,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_recover": 2
+        },
+        "inputTokens": 5514,
+        "outputTokens": 708,
+        "totalTokens": 6222,
+        "usageUnavailable": true
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-4-agent",
+      "pair": 4,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 3306,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4818,
+        "outputTokens": 663,
+        "totalTokens": 5481,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-5-agent",
+      "pair": 5,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3271,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5133,
+        "outputTokens": 748,
+        "totalTokens": 5881,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-simple-independent-5-jev",
+      "pair": 5,
+      "fixtureId": "simple-independent",
+      "fixtureClass": "simple independent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 3,
+      "expectedFieldCount": 3,
+      "finalValues": {
+        "name": "Alice",
+        "amount": "001.2300",
+        "city": "Paris"
+      },
+      "wallTimeMs": 3859,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 3,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4896,
+        "outputTokens": 819,
+        "totalTokens": 5715,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-5-agent",
+      "pair": 5,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4413,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 13913,
+        "outputTokens": 910,
+        "totalTokens": 14823,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-large-nav-form-5-jev",
+      "pair": 5,
+      "fixtureId": "large-nav-form",
+      "fixtureClass": "large navigation to small form",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "title": "Synthetic trip"
+      },
+      "wallTimeMs": 4878,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "llm_recover": 1,
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 12165,
+        "outputTokens": 819,
+        "totalTokens": 12984,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-5-agent",
+      "pair": 5,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 4122,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "agent": 3
+        },
+        "inputTokens": 8004,
+        "outputTokens": 955,
+        "totalTokens": 8959,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-dependent-fields-5-jev",
+      "pair": 5,
+      "fixtureId": "dependent-fields",
+      "fixtureClass": "dependent fields",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "department": "Sales",
+        "project": "Atlas"
+      },
+      "wallTimeMs": 3884,
+      "jevCalls": 2,
+      "jevAccepted": 2,
+      "confirmedActions": 2,
+      "model": {
+        "calls": 4,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_verify": 1
+        },
+        "inputTokens": 5325,
+        "outputTokens": 598,
+        "totalTokens": 5923,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-5-agent",
+      "pair": 5,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "agent",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3114,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4906,
+        "outputTokens": 631,
+        "totalTokens": 5537,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-unresolved-value-5-jev",
+      "pair": 5,
+      "fixtureId": "unresolved-value",
+      "fixtureClass": "known independent plus unresolved required value",
+      "mode": "jev",
+      "outcome": "waiting_user",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "title": "Known request",
+        "cost-center": ""
+      },
+      "wallTimeMs": 3509,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_recover": 1
+        },
+        "inputTokens": 4103,
+        "outputTokens": 580,
+        "totalTokens": 4683,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-5-agent",
+      "pair": 5,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3219,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 5015,
+        "outputTokens": 700,
+        "totalTokens": 5715,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-duplicate-fields-5-jev",
+      "pair": 5,
+      "fixtureId": "duplicate-fields",
+      "fixtureClass": "duplicate labels in separate scopes",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 2,
+      "expectedFieldCount": 2,
+      "finalValues": {
+        "work-email": "work@example.test",
+        "personal-email": ""
+      },
+      "wallTimeMs": 3668,
+      "jevCalls": 1,
+      "jevAccepted": 1,
+      "confirmedActions": 1,
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 4363,
+        "outputTokens": 600,
+        "totalTokens": 4963,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-5-agent",
+      "pair": 5,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 3075,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 4804,
+        "outputTokens": 592,
+        "totalTokens": 5396,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-provider-anomaly-5-jev",
+      "pair": 5,
+      "fixtureId": "provider-anomaly",
+      "fixtureClass": "simulated JEV provider anomaly",
+      "mode": "jev",
+      "anomaly": "simulated PROVIDER_UNAVAILABLE",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 1,
+      "expectedFieldCount": 1,
+      "finalValues": {
+        "reference": "SYN-FAIL"
+      },
+      "wallTimeMs": 4331,
+      "jevCalls": 2,
+      "jevAccepted": 0,
+      "confirmedActions": 0,
+      "model": {
+        "calls": 5,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_recover": 2
+        },
+        "inputTokens": 5558,
+        "outputTokens": 794,
+        "totalTokens": 6352,
+        "usageUnavailable": true
+      }
+    }
+  ]
+}

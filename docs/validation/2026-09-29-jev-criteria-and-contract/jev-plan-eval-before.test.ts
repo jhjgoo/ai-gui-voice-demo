@@ -1,0 +1,68 @@
+import { expect, it } from 'vitest'
+import data from '../testing/requirements/2026-09-21-jev-mode/2026-09-28-jev-plan-eval.json'
+import { checkPlanOutput } from '../scripts/evaluate-jev-plan.js'
+
+it('rejects a schema-legal dangling reference instead of scoring it as a valid PLAN', () => {
+  const row = data.cases.find(c => c.id === 'PLAN-EVAL-21')!
+  const result = checkPlanOutput(row, [{ name: 'fill_plan', args: row.payload.invalidDraft }], data.fixtures)
+  expect(result.structuralValid).toBe(false)
+  expect(result.issues?.some(issue => issue.path.includes('question.options'))).toBe(true)
+})
+it('rejects a stale patch without changing the input fixture', () => {
+  const row = data.cases.find(c => c.id === 'PLAN-EVAL-13')!
+  const before = structuredClone(data.fixtures)
+  const result = checkPlanOutput(row, [{ name: 'fill_plan_patch', args: { baseVersion: 1, values: [], goals: [], gaps: [], resolvedGapIds: [] } }], data.fixtures)
+  expect(result.structuralValid).toBe(false)
+  expect(data.fixtures).toEqual(before)
+})
+it('keeps semantic review pending even for structurally valid material', () => {
+  const row = data.cases.find(c => c.id === 'PLAN-EVAL-01')!
+  const result = checkPlanOutput(row, [{ name: 'fill_plan', args: data.fixtures.two_items }], data.fixtures)
+  expect(result.structuralValid).toBe(true)
+  expect(result.semanticVerdict).toBe('pending')
+})
+
+it('checks required object data independently of generated goal IDs and order', () => {
+  const material = structuredClone(data.fixtures.two_items)
+  const row = { id: 'object-data', stage: 'initial', payload: {}, checks: { valueGroups: [['Item Alpha', '120'], ['Item Beta', '240']] } }
+  // The object labels still appear in prose but are missing from executable data.
+  material.goals[0]!.objectRef = 'Item Alpha'; material.goals[1]!.objectRef = 'Item Beta'
+  expect(checkPlanOutput(row, [{ name: 'fill_plan', args: material }], {}).semanticVerdict).toBe('fail')
+  material.values.push({ id: 'name_a', revision: 1, value: 'Item Alpha', source: 'user-request' },
+    { id: 'name_b', revision: 1, value: 'Item Beta', source: 'user-request' })
+  material.goals.forEach((goal, index) => {
+    const valueRef = index ? 'name_b' : 'name_a'
+    goal.valueRefs.push(valueRef); goal.fieldIntents.push({ id: valueRef, meaning: 'Name', valueRef })
+  })
+  material.goals.reverse()
+  expect(checkPlanOutput(row, [{ name: 'fill_plan', args: material }], {}).semanticVerdict).toBe('pending')
+  const first = material.goals[0]!, second = material.goals[1]!
+  first.valueRefs.push(...second.valueRefs); first.fieldIntents.push(...second.fieldIntents)
+  material.goals.splice(1); material.coverage = [{ requirement: 'Create both items', goalIds: [first.id], gapIds: [] }]
+  expect(checkPlanOutput(row, [{ name: 'fill_plan', args: material }], {}).semanticVerdict).toBe('fail')
+})
+
+
+it.each(['swapped', 'instruction', 'unresolved'])('rejects semantically wrong %s material even when its schema is valid', kind => {
+  const material = structuredClone(data.fixtures.two_items)
+  const row = { id: 'semantic-check', stage: 'initial', payload: {}, checks: {
+    goalValues: { g_a: ['120'], g_b: ['240'] }, forbiddenValues: ['Please estimate it'], absentGapIds: ['unresolved'],
+  } }
+  if (kind === 'swapped') material.goals.forEach(goal => { goal.valueRefs = goal.id === 'g_a' ? ['v_b'] : ['v_a']; goal.fieldIntents = goal.fieldIntents.map(intent => ({ ...intent, valueRef: goal.valueRefs[0]! })) })
+  else if (kind === 'instruction') material.values[0]!.value = 'Please estimate it'
+  else material.gaps.push({ id: 'unresolved', kind: 'generated_value', goalIds: ['g_a'], detail: 'Still blocked' } as never)
+  const result = checkPlanOutput(row, [{ name: 'fill_plan', args: material }], {})
+  expect(result.structuralValid).toBe(true)
+  expect(result.semanticVerdict).toBe('fail')
+  expect(result.semanticFailures?.length).toBeGreaterThan(0)
+})
+
+
+it('rejects object completion for a fixture that explicitly asks only for field edits', () => {
+  const material = structuredClone(data.fixtures.two_items)
+  material.goals[0]!.completion = 'object_state'
+  const result = checkPlanOutput({ id: 'field-edits-only', stage: 'initial', payload: {}, checks: { allowedCompletions: ['field_state'] } }, [{ name: 'fill_plan', args: material }], {})
+  expect(result.structuralValid).toBe(true)
+  expect(result.semanticVerdict).toBe('fail')
+  expect(result.semanticFailures).toContain('completion:g_a')
+})

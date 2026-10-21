@@ -1,0 +1,292 @@
+{
+  "provider": "bocha",
+  "model": "bocha-jev-v1",
+  "scope": "per-process JEV_MODEL override; no global provider config change",
+  "complete": 3,
+  "total": 12,
+  "jev_generations": 30,
+  "cost_usable": false,
+  "cost_reason": "Existing benchmark applies Typesafe pricing; not Bocha billing evidence",
+  "runs": [
+    {
+      "id": "two-object-create:plan-jev:1",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "objects",
+          "expected": [
+            {
+              "logicalId": "高铁票",
+              "name": "高铁票",
+              "amount": "553"
+            },
+            {
+              "logicalId": "工作餐",
+              "name": "工作餐",
+              "amount": "480"
+            }
+          ],
+          "actual": [
+            {
+              "logicalId": "",
+              "name": "",
+              "amount": "553"
+            },
+            {
+              "logicalId": "",
+              "name": "",
+              "amount": "480"
+            }
+          ],
+          "matched": false
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "two-object-create:plan-jev:2",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "objects",
+          "expected": [
+            {
+              "logicalId": "高铁票",
+              "name": "高铁票",
+              "amount": "553"
+            },
+            {
+              "logicalId": "工作餐",
+              "name": "工作餐",
+              "amount": "480"
+            }
+          ],
+          "actual": [
+            {
+              "logicalId": "",
+              "name": "",
+              "amount": "553"
+            },
+            {
+              "logicalId": "",
+              "name": "",
+              "amount": "480"
+            }
+          ],
+          "matched": false
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "two-object-create:plan-jev:3",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "oracle": [
+        {
+          "id": "objects",
+          "expected": [
+            {
+              "logicalId": "高铁票",
+              "name": "高铁票",
+              "amount": "553"
+            },
+            {
+              "logicalId": "工作餐",
+              "name": "工作餐",
+              "amount": "480"
+            }
+          ],
+          "actual": [
+            {
+              "logicalId": "高铁票",
+              "name": "高铁票",
+              "amount": "553"
+            },
+            {
+              "logicalId": "工作餐",
+              "name": "工作餐",
+              "amount": "480"
+            }
+          ],
+          "matched": true
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "debug-missing-value-supplement:plan-jev:1",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "description",
+          "expected": "项目茶歇",
+          "actual": "项目茶歇",
+          "matched": true
+        },
+        {
+          "id": "amount",
+          "expected": "66",
+          "actual": "",
+          "matched": false
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "debug-missing-value-supplement:plan-jev:2",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "oracle": [
+        {
+          "id": "description",
+          "expected": "项目茶歇",
+          "actual": "项目茶歇",
+          "matched": true
+        },
+        {
+          "id": "amount",
+          "expected": "66",
+          "actual": "66",
+          "matched": true
+        }
+      ],
+      "answeredQuestions": [
+        {
+          "question": {
+            "questionId": "gap-amount",
+            "question": "费用金额是多少？（可稍后提供）",
+            "options": [],
+            "allowFreeText": true
+          },
+          "answer": {
+            "questionId": "gap-amount",
+            "value": "金额补充为 66 元，请继续完成。",
+            "source": "free_text"
+          }
+        }
+      ]
+    },
+    {
+      "id": "debug-missing-value-supplement:plan-jev:3",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "description",
+          "expected": "项目茶歇",
+          "actual": "",
+          "matched": false
+        },
+        {
+          "id": "amount",
+          "expected": "66",
+          "actual": "",
+          "matched": false
+        }
+      ],
+      "answeredQuestions": [
+        {
+          "question": {
+            "questionId": "gap-expense-amount",
+            "question": "费用金额填多少？如暂无，可回复“稍后补充”。",
+            "options": [],
+            "allowFreeText": true
+          },
+          "answer": {
+            "questionId": "gap-expense-amount",
+            "value": "金额补充为 66 元，请继续完成。",
+            "source": "free_text"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown-dispatch-result:plan-jev:1",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "counter:count",
+          "expected": 1,
+          "actual": 0,
+          "matched": false
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "unknown-dispatch-result:plan-jev:2",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "counter:count",
+          "expected": 1,
+          "actual": 1,
+          "matched": true
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "unknown-dispatch-result:plan-jev:3",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "oracle": [
+        {
+          "id": "counter:count",
+          "expected": 1,
+          "actual": 1,
+          "matched": true
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "unknown-dispatch-result@lost-result:plan-jev:1",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "counter:count",
+          "expected": 1,
+          "actual": 1,
+          "matched": true
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "unknown-dispatch-result@lost-result:plan-jev:2",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "counter:count",
+          "expected": 1,
+          "actual": 1,
+          "matched": true
+        }
+      ],
+      "answeredQuestions": []
+    },
+    {
+      "id": "unknown-dispatch-result@lost-result:plan-jev:3",
+      "outcome": "waiting_user",
+      "correct": false,
+      "oracle": [
+        {
+          "id": "counter:count",
+          "expected": 1,
+          "actual": 0,
+          "matched": false
+        }
+      ],
+      "answeredQuestions": []
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "scope": "Read-only review of service-fault-agent.patch against frozen v3; no source changes, no new tests or model calls",
+  "freezeHashesMatchAtReview": {
+    "src/server/agent.ts": true,
+    "tests/jev-local-runtime.test.ts": true,
+    "src/server/jev-local-plan.ts": true,
+    "src/server/jev-plan-prompts.ts": true,
+    "src/server/jev-action-gate.ts": true
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "file": "src/server/agent.ts",
+      "line": 1795,
+      "title": "One successful capacity subquestion clears another persistently failing subquestion obstacle",
+      "evidence": [
+        "Service identity contains progress, stage and model, but not propositionId (1783-1785).",
+        "Any successful response removes all three service reason entries for that same identity (1795).",
+        "Capacity fallback sends several calls with result_check stage but separate propositionId (jev-local-dispatch.ts:212-213).",
+        "A success for proposition A followed by persistent service failure for B therefore clears the obstacle for B on each unchanged-page retry."
+      ],
+      "reproductionStatus": "Statically reachable sequence, not executed in this read-only review",
+      "impact": "Can repeat PLAN recovery and child HTTPs until the existing outer runtime budget despite an unchanged persistently failing proposition; no partial-result execution was found.",
+      "missingTest": "Native input-too-large -> first child succeeds -> later child always PROVIDER_UNAVAILABLE; PLAN retries verify_result on unchanged facts without action. After the second failure, expect waiting and only one recovery PLAN."
+    }
+  ],
+  "checkedBoundaries": {
+    "inputDependentErrors": "Full request key remains; actual changed request is not suppressed by the normalized service key.",
+    "realProgress": "factsVersion/document/url/page facts and successful execution count remain in progress; new facts or real successful SDK attempt renew recovery.",
+    "success": "A fully successful same-stage response clears its old service obstacles; other stages remain untouched. Partial same-stage child success has the finding above.",
+    "agentGate": "Only runLocalJev changed; ordinary Agent, Gate and prompts unchanged in the patch. Existing 139 checks include jev-agent/common-gate."
+  }
+}

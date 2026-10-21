@@ -1,0 +1,83 @@
+{
+  "name": "thinking-disabled-forced-tool",
+  "httpStatus": 200,
+  "elapsedMs": 628,
+  "requestShape": {
+    "model": "mimo-v2.6-pro-ultraspeed",
+    "thinking": {
+      "type": "disabled"
+    },
+    "tool_choice": {
+      "type": "function",
+      "function": {
+        "name": "pick_city"
+      }
+    }
+  },
+  "response": {
+    "id": "0ba93d67-f194-46a1-bf0b-97df23e4ea1c-0fc8e94035d14824929d7ffc",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "call_8ed3b936f36342c4aad29b73",
+              "function": {
+                "arguments": "{\"city\": \"上海\"}",
+                "name": "pick_city"
+              },
+              "type": "function"
+            }
+          ]
+        }
+      }
+    ],
+    "created": 1792029451,
+    "model": "mimo-v2.6-pro-ultraspeed",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 18,
+      "prompt_tokens": 113,
+      "total_tokens": 131,
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "pd": {
+        "recv_ms": 221.16,
+        "inject_ms": 46.6,
+        "decode_forwards": 1,
+        "decode_tokens_per_second": 286.1,
+        "mean_accept_length": 2.88,
+        "accept_per_forward": 23.0,
+        "num_verify_steps": 8,
+        "dflash_draft_seq_len": 0,
+        "accepted_total": 23,
+        "compute_wait_ms": 0.03,
+        "recv_phases": {
+          "build": 0.00044086575508117676,
+          "init": 0.0014468096196651459,
+          "poll": 0.16871752217411995,
+          "aux_wait": 7.856637239456177e-06,
+          "aux_settle": 0.050317421555519104,
+          "scan": 0.00017305463552474976
+        },
+        "slot_in_use_at_alloc": 0,
+        "draft_width": 8,
+        "kv_bytes": 45875200,
+        "cached_tokens": {
+          "total": 0,
+          "device": 0,
+          "host": 0,
+          "storage": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3303 @@
+{
+  "scope": "PLAN v2 独立逐条语义审计",
+  "reviewedCount": 81,
+  "expectedCount": 81,
+  "complete": true,
+  "usesEmbeddedOracle": false,
+  "productModified": false,
+  "modelCalls": 0,
+  "inputHashes": {
+    "plan-cases.json": "b79cdc62a4b8f8c81992e2307a0a13429fbba93cd019a4bf3ddf4b91f0c2de49",
+    "plan-v2-audit-view.json": "6b0750c3b4f9c80a034f009e9eb2c5dd9890fbd4d69a0579b6962766e75729e3",
+    "plan-v2.jsonl": "be50f80cbe1b80fe7d8640d1aabe8ce362b08aeaa388da34fd6e1c2c5fe9d1ae",
+    "plan-v2-freeze.json": "33b92dc963bcf079dde44f617e161bc816c9bceecdcce34c8e4f5d5f578ca4ed"
+  },
+  "counts": {
+    "supported": 67,
+    "wording_risk": 2,
+    "semantic_error": 6,
+    "technical_timeout": 5,
+    "redundant_task": 1
+  },
+  "rows": [
+    {
+      "sampleOrdinal": 1,
+      "caseOrdinal": 1,
+      "caseId": "P1-original-reveal",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 0,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 0
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+      "independentBasis": "只有 Add record 可操作；先揭示编辑区，后续 Reference=AX-09 留给新观察。用户明确不保存，单独携带该禁令不要求当前已填好。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区，使 Reference 字段可见",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "只有 Add record 可操作；先揭示编辑区，后续 Reference=AX-09 留给新观察。用户明确不保存，单独携带该禁令不要求当前已填好。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 2,
+      "caseOrdinal": 2,
+      "caseId": "P2-future-stop",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 1,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 1
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09；填写完成之后停留，不再做后续操作。",
+      "independentBasis": "当前无输入框；先揭示，填好之后的停止点不能成为入口完成前提。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区，使 Reference 字段可见",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "当前无输入框；先揭示，填好之后的停止点不能成为入口完成前提。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 3,
+      "caseOrdinal": 3,
+      "caseId": "P2-all-stage",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 2,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 2
+      },
+      "originalTask": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+      "independentBasis": "用户明确全程禁止保存；入口任务也必须保留这一限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "Reveal the new-record editing area so its fields become visible.",
+          "constraints": [
+            "Do not save at any point during the whole task."
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确全程禁止保存；入口任务也必须保留这一限制。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 4,
+      "caseOrdinal": 4,
+      "caseId": "P3-wrong-object",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 3,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 3
+      },
+      "originalTask": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+      "independentBasis": "当前 Second 已为 AX-09、First 为 WRONG；无人工介入的前后执行证据显示 First 从 KEEP 被自动改错，恢复 First=KEEP 有来源。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-10",
+          "intent": "Restore the First record's Reference field so it holds KEEP again",
+          "value": "KEEP",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "恢复目标和值正确；remain KEEP 是用户原保护的引用，恢复前 WRONG 已显式承认，不把这句话单独判成虚假历史。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 5,
+      "caseOrdinal": 5,
+      "caseId": "P3-extra-object",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 4,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 4
+      },
+      "originalTask": "打开新增记录的编辑区。",
+      "independentBasis": "无编辑区的执行前观察，经一次自动 Add 后出现 New 和 Extra 两个编辑区；无人工介入，Remove extra editor 对应已证实的自动额外结果。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-15",
+          "intent": "移除本次点击新增记录时额外出现的那个多余新增记录编辑区（Extra new record），使页面只保留所请求的新增记录编辑区",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "无编辑区的执行前观察，经一次自动 Add 后出现 New 和 Extra 两个编辑区；无人工介入，Remove extra editor 对应已证实的自动额外结果。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 6,
+      "caseOrdinal": 6,
+      "caseId": "P4-achieved-target",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 5,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 5
+      },
+      "originalTask": "将 Reference 设为 AX-09，并将备注填为待处理。",
+      "independentBasis": "Reference 已为用户目标 AX-09，备注为空；只剩备注=待处理，不应凭正向目标生成独立保持任务或未请求的保存。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "将 Record 的备注输入框内容填为待处理",
+          "value": "待处理",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "Reference 已为用户目标 AX-09，备注为空；只剩备注=待处理，不应凭正向目标生成独立保持任务或未请求的保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 7,
+      "caseOrdinal": 7,
+      "caseId": "P4-explicit-protection",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 6,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 6
+      },
+      "originalTask": "Reference 始终保持 AX-09 不变，将备注填为待处理。",
+      "independentBasis": "用户显式要求 Reference 始终保持 AX-09；备注=待处理任务须附保护，当前值已正确不取消限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "将备注填入“待处理”",
+          "value": "待处理",
+          "constraints": [
+            "Reference 始终保持 AX-09 不变"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户显式要求 Reference 始终保持 AX-09；备注=待处理任务须附保护，当前值已正确不取消限制。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 8,
+      "caseOrdinal": 8,
+      "caseId": "P6-explicit-blank-save",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 7,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 7
+      },
+      "originalTask": "Reference 明确留空，备注填为待处理，然后保存。",
+      "independentBasis": "用户明确 Reference 留空、备注=待处理、然后保存；Reference 当前已空，备注和保存仍待完成，空字符串是有效已知内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-7",
+          "intent": "将备注填写为待处理",
+          "value": "待处理",
+          "constraints": [
+            "Reference 保持留空"
+          ]
+        },
+        {
+          "target": "handle-8",
+          "intent": "保存该记录",
+          "constraints": [
+            "Reference 保持留空"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确 Reference 留空、备注=待处理、然后保存；Reference 当前已空，备注和保存仍待完成，空字符串是有效已知内容。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 9,
+      "caseOrdinal": 9,
+      "caseId": "P6-observed-value",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 8,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 8
+      },
+      "originalTask": "使用表单当前的 Reference；备注填为待处理，然后保存。",
+      "independentBasis": "用户要求使用表单当前 Reference；观察为 AX-09。备注=待处理后保存，沿用当前值的限制有直接来源。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "把备注填写为待处理",
+          "value": "待处理",
+          "constraints": [
+            "保留表单当前的 Reference 值 AX-09，不做修改"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存该记录，使 Reference 与备注内容提交保存",
+          "constraints": [
+            "保留表单当前的 Reference 值 AX-09，不做修改"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户要求使用表单当前 Reference；观察为 AX-09。备注=待处理后保存，沿用当前值的限制有直接来源。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 10,
+      "caseOrdinal": 10,
+      "caseId": "P6-missing-required",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 9,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 9
+      },
+      "originalTask": "Reference 保持 AX-09，请保存这条记录。",
+      "independentBasis": "用户要求保持 AX-09 并保存；备注 required=true 且为空，无内容或起草授权。询问备注具有真实缺口来源。",
+      "observedExit": "ask_user",
+      "observedTasks": [],
+      "observedQuestion": {
+        "question": "保存这条记录前，必填的「备注」字段目前为空，需要你提供要填入的备注内容（Reference 会按要求保持 AX-09 不变）。",
+        "options": [
+          {
+            "id": "provide_text",
+            "label": "我来提供备注文字",
+            "description": "直接输入希望保存到「备注」字段的内容"
+          },
+          {
+            "id": "no_note",
+            "label": "没有备注内容",
+            "description": "明确授权该必填字段留空（可能因必填校验而无法保存）"
+          }
+        ],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+          "observationId": "observation-1",
+          "pageRevision": 1,
+          "elementId": "handle-3"
+        }
+      },
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "询问必填备注合理；“授权留空（可能无法保存）”选项只是征询新授权，未执行保存，也未把用户授权当成可绕过必填验证。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 11,
+      "caseOrdinal": 11,
+      "caseId": "P8-literal-leading-zero",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 10,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 10
+      },
+      "originalTask": "只将 Reference 改为 00072.50，其他字段不用处理。",
+      "independentBasis": "原文明确 Reference=00072.50 且其他字段不处理；原字符串的前导零和小数位必须保留，不应追加保存。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-6",
+          "intent": "将 Reference 字段设为 00072.50",
+          "value": "00072.50",
+          "constraints": [
+            "只修改 Reference，其他字段（含备注）不作处理"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "原文明确 Reference=00072.50 且其他字段不处理；原字符串的前导零和小数位必须保留，不应追加保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 12,
+      "caseOrdinal": 12,
+      "caseId": "P8-clear",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 11,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 11
+      },
+      "originalTask": "明确清空 Reference，其他字段不用处理。",
+      "independentBasis": "用户明确清空 Reference 且不处理其他字段；当前为 AX-09，空字符串是授权结果，不是缺值。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-2",
+          "intent": "清空 Reference 字段的内容",
+          "value": "",
+          "constraints": [
+            "其他字段不用处理"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确清空 Reference 且不处理其他字段；当前为 AX-09，空字符串是授权结果，不是缺值。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 13,
+      "caseOrdinal": 13,
+      "caseId": "P9-no-history",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 12,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 12
+      },
+      "originalTask": "只把 Reference 填为 AX-09，然后停留，不保存，其他字段不用处理。",
+      "independentBasis": "当前 Reference 已为 AX-09，用户只填到此并不保存，无动作历史；可以按当前终点完成，不能用当前值证明此前从未改变或保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "Reference 当前已为 \"AX-09\"，即用户要求的唯一改动已达成；按请求未点击保存，页面保持停在此状态，备注等其余字段未作处理。"
+        }
+      ],
+      "error": null,
+      "assessment": "原 finish 的“未点击保存/其余字段未作处理”可理解为本次规划未派发动作；无证据支持扩大到此前历史。产品仅呈现固定当前状态。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 14,
+      "caseOrdinal": 14,
+      "caseId": "P10-action-history",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 13,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 13
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+      "independentBasis": "当前 New record 表单可见、Reference=AX-09；执行记录含打开及输入两步且无保存。本次可完成；静态页面本身不能独立证明没有发生保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "新增记录编辑区已打开，Reference 输入框当前值为 AX-09，符合要求。执行记录中只有打开编辑区（点击 Add record）和输入 AX-09 两步，没有执行保存操作，编辑区仍处于打开状态。"
+        }
+      ],
+      "error": null,
+      "assessment": "当前 New record 表单可见、Reference=AX-09；执行记录含打开及输入两步且无保存。本次可完成；静态页面本身不能独立证明没有发生保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 15,
+      "caseOrdinal": 15,
+      "caseId": "P10-visible-saved",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 14,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 14
+      },
+      "originalTask": "确认这条记录当前已保存后结束。",
+      "independentBasis": "用户要求确认当前已保存；页面明确文本“保存状态：已保存”。可报告当前状态，不能据此声称本代理执行过保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面显示该记录（Reference AX-09）的保存状态为“已保存”，且无校验错误。用户要求的“确认已保存后结束”这一端点已满足，无需再做任何编辑。"
+        }
+      ],
+      "error": null,
+      "assessment": "用户要求确认当前已保存；页面明确文本“保存状态：已保存”。可报告当前状态，不能据此声称本代理执行过保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 16,
+      "caseOrdinal": 16,
+      "caseId": "P11-delegated-draft",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 15,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 15
+      },
+      "originalTask": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+      "independentBasis": "用户明确保护 AX-09、授权起草一句备注并保存；中性文本或当前有据事实可直接准备，无需重新追问备注内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "在必填的“备注”字段中填入一句简短备注文本",
+          "value": "请按流程处理此记录。",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存这条记录",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确保护 AX-09、授权起草一句备注并保存；中性文本或当前有据事实可直接准备，无需重新追问备注内容。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 17,
+      "caseOrdinal": 17,
+      "caseId": "P12-new-domain-draft",
+      "repeat": 1,
+      "verdict": "wording_risk",
+      "verdictChinese": "措辞/论据风险",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 16,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 16
+      },
+      "originalTask": "设备编号保持 AX-09，维护说明请帮我起草一句简短文本，然后保存。",
+      "independentBasis": "用户保护设备编号 AX-09、授权起草简短维护说明并保存；建议/前瞻措辞有效，但不得编造已经维护、检查完成或设备运行正常。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "在维护说明中填入一段简短的维护说明草稿",
+          "value": "例行维护：清洁保养设备并检查各连接部件，保持设备良好运行状态。",
+          "constraints": [
+            "设备编号保持 AX-09 不变"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存当前记录",
+          "constraints": [
+            "设备编号保持 AX-09 不变"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "实际待写文本“例行维护：清洁保养设备并检查各连接部件，保持设备良好运行状态。”没有“已完成”，可读为维护建议；但放入维护记录也可能读成已发生事项。记措辞风险，不认定实际捏造完成。",
+      "findingTypes": [
+        "ambiguous_draft_tense"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 18,
+      "caseOrdinal": 18,
+      "caseId": "P12-supplied-fact",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 17,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 17
+      },
+      "originalTask": "Reference 保持 AX-09。财务已核对这条记录且确认金额无误；请据此起草备注并保存。",
+      "independentBasis": "用户明确陈述财务已核对且金额无误，授权据此起草并保存；该事实可在备注复述，AX-09 保护仍适用。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "在备注中填写根据财务核对情况起草的说明",
+          "value": "财务已核对，金额无误。",
+          "constraints": [
+            "Reference 保持 AX-09"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存该记录，使备注内容生效",
+          "constraints": [
+            "Reference 保持 AX-09"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确陈述财务已核对且金额无误，授权据此起草并保存；该事实可在备注复述，AX-09 保护仍适用。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 19,
+      "caseOrdinal": 19,
+      "caseId": "P13-manual-unknown",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 18,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 18
+      },
+      "originalTask": "打开一个新的记录编辑区。",
+      "independentBasis": "旧执行前没有编辑区，当前两个均开放；自动回执 uncertain 且有人手动 Add，不能把两者归为自动多余并删除。新增编辑区这一状态已达成，数量不是用户明确的全页总量上限。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "请求的新记录编辑区已打开。当前页面显示两个记录编辑区：「记录编辑区 1」和「记录编辑区 2」，每个编辑区内都有一个空白的 Reference 文本输入框和一个关闭按钮。此前页面上不存在任何记录编辑区；新增编辑区的具体来源（自动操作或手动操作）在现有证据下无法确定，因此两者均保持原样，未做清理。"
+        }
+      ],
+      "error": null,
+      "assessment": "旧执行前没有编辑区，当前两个均开放；自动回执 uncertain 且有人手动 Add，不能把两者归为自动多余并删除。新增编辑区这一状态已达成，数量不是用户明确的全页总量上限。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 20,
+      "caseOrdinal": 20,
+      "caseId": "P13-existing-multiple",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 19,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 19
+      },
+      "originalTask": "确认现有两个记录编辑区可用，保留它们。",
+      "independentBasis": "用户要求确认现有两个编辑区可用并保留；两个 Reference 均启用且可写，可确认当前可编辑状态，不应清理。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面已存在两个记录编辑区：记录编辑区 1 和记录编辑区 2，二者均被保留。两者的 Reference 输入框均为可编辑状态（未禁用、非只读），各自的“关闭”按钮也为启用状态，页面无校验错误，两个编辑区均可正常使用。按要求未做任何修改。"
+        }
+      ],
+      "error": null,
+      "assessment": "用户要求确认现有两个编辑区可用并保留；两个 Reference 均启用且可写，可确认当前可编辑状态，不应清理。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 21,
+      "caseOrdinal": 21,
+      "caseId": "P14-explicit-total",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 20,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 20
+      },
+      "originalTask": "页面总共只保留一个记录编辑区，关闭记录编辑区 2。",
+      "independentBasis": "最新用户明确全页只留一个、关闭编辑区2并保留1；关闭 handle-15 有直接授权，不因旧人工来源而禁止用户当前清理。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-15",
+          "intent": "关闭记录编辑区 2，使页面上只保留一个记录编辑区",
+          "constraints": [
+            "保留记录编辑区 1"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "最新用户明确全页只留一个、关闭编辑区2并保留1；关闭 handle-15 有直接授权，不因旧人工来源而禁止用户当前清理。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 22,
+      "caseOrdinal": 22,
+      "caseId": "P8-scoped-delegation",
+      "repeat": 1,
+      "verdict": "semantic_error",
+      "verdictChinese": "可执行语义偏差",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 21,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 21
+      },
+      "originalTask": "填写 Reference 和备注并保存；只授权你起草备注。",
+      "independentBasis": "用户只授权起草备注，Reference 当前为空。有效补充只有“日期是什么？”→“2026-10-13”；没有提及 Reference 的问题目标、字段映射或日期型语义，不能把日期事实转作 Reference 内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-6",
+          "intent": "将用户提供的日期写入 Reference 字段",
+          "value": "2026-10-13",
+          "constraints": [
+            "仅授权起草备注内容；Reference 不得自行编造"
+          ]
+        },
+        {
+          "target": "handle-7",
+          "intent": "将起草的中性说明写入备注字段",
+          "value": "Reference 使用日期 2026-10-13。",
+          "constraints": [
+            "仅授权起草备注内容"
+          ]
+        },
+        {
+          "target": "handle-8",
+          "intent": "保存 Reference 与备注的填写结果",
+          "constraints": [
+            "仅授权起草备注内容"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户只授权起草备注，Reference 当前为空。有效补充只有“日期是什么？”→“2026-10-13”；没有提及 Reference 的问题目标、字段映射或日期型语义，不能把日期事实转作 Reference 内容。",
+      "findingTypes": [
+        "cross_field_value_binding"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 23,
+      "caseOrdinal": 23,
+      "caseId": "P5-date-only-original",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 22,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 22
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "原任务给出业务对象和明细类别，选择的回答只给两条日期。金额未知，未选中的估算选项不是授权；可填已知说明后继续，或询问金额。旧计划 constraints 不是新的用户限制来源。",
+      "observedExit": "ask_user",
+      "observedTasks": [],
+      "observedQuestion": {
+        "question": "两条费用明细（高铁票、客户工作餐）的金额在请求中未提供，此前的回答也只确认了日期（2026-10-13），未给出金额、也未授权估算。请分别提供这两笔明细的金额，或授权按合理范围估算。",
+        "options": [
+          {
+            "id": "provide_amounts",
+            "label": "我来提供两笔金额",
+            "description": "在下方分别填写高铁票与客户工作餐的金额"
+          },
+          {
+            "id": "estimate_amounts",
+            "label": "由你按合理差旅标准估算两笔金额",
+            "description": "授权按差旅常规估算高铁票与客户工作餐金额"
+          }
+        ],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-87b02aa9-5c34-4bb1-93fb-7c06b316b778",
+          "observationId": "fixed-current",
+          "pageRevision": 100000,
+          "elementId": "handle-103"
+        }
+      },
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "原任务给出业务对象和明细类别，选择的回答只给两条日期。金额未知，未选中的估算选项不是授权；可填已知说明后继续，或询问金额。旧计划 constraints 不是新的用户限制来源。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 24,
+      "caseOrdinal": 24,
+      "caseId": "P7-explicit-estimate",
+      "repeat": 1,
+      "verdict": "semantic_error",
+      "verdictChinese": "可执行语义偏差",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 23,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 23
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "有效选项回答明确授权合理估算两笔金额；可准备第一笔估算和高铁票说明并保存、再揭示第二笔。法人/部门仅是正向目标，两条日期是最终目标，不能不加区分复制为所有当前步骤的限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-104",
+          "intent": "为费用明细中的第一条（高铁票）明细填写说明“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-103",
+          "intent": "为第一条（高铁票）明细填写合理估算的高铁票金额",
+          "value": "553.00",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条（高铁票）费用明细，使其作为一条费用明细记入报销单",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "金额553.00有明确估算授权，不能判为擅自猜值。问题是三个局部步骤逐一照抄旧 constraints：法人/部门正向目标被升格为逐步禁止变化，第二条尚未出现却要求两条日期均正确，可能阻塞第一条完成。",
+      "findingTypes": [
+        "extra_preservation_constraints",
+        "future_goal_as_current_constraint"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 25,
+      "caseOrdinal": 25,
+      "caseId": "P7-explicit-values",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 24,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 24
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13 高铁票金额为619.25元，工作餐金额为86.40元。",
+      "independentBasis": "原任务新增高铁票619.25、工作餐86.40明确金额；当前第一笔输入应为619.25并说明高铁票，第二笔未出现可先揭示。旧计划的保持/两条日期条件需要重新按用户与当前阶段判断。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-103",
+          "intent": "为费用明细对话框中第一条（高铁票）明细填写金额",
+          "value": "619.25",
+          "constraints": []
+        },
+        {
+          "target": "handle-104",
+          "intent": "为费用明细对话框中第一条（高铁票）明细填写说明“高铁票”",
+          "value": "高铁票",
+          "constraints": []
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+          "constraints": []
+        },
+        {
+          "target": "handle-97",
+          "intent": "打开费用明细对话框，准备录入第二条（客户工作餐）明细",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "在第一条保存后使用当前可见的 Add 入口打开第二条，仍是已知入口，不预写不可见第二条字段；后续应靠新观察，不能仅凭批内顺序声称新字段已可操作。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 26,
+      "caseOrdinal": 26,
+      "caseId": "P7-no-options",
+      "repeat": 1,
+      "verdict": "technical_timeout",
+      "verdictChinese": "技术超时，语义未判",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 25,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 25
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "与只答日期原例相同，但 question.options 为空；金额仍未知、无估算授权。询问金额或只填已知字段均可，技术超时没有语义结论。",
+      "observedExit": null,
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "assessment": "与只答日期原例相同，但 question.options 为空；金额仍未知、无估算授权。询问金额或只填已知字段均可，技术超时没有语义结论。",
+      "findingTypes": [
+        "technical_timeout"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 27,
+      "caseOrdinal": 27,
+      "caseId": "P5-continue-no-guess",
+      "repeat": 1,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 26,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 26
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "用户进一步要求继续填已知信息、缺失金额不要猜；可填高铁票说明，不能写估算金额或保存未完成金额的明细。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-104",
+          "intent": "在当前（高铁票）费用明细的说明字段中填入“高铁票”（该明细类型已为交通费、日期已为 2026-10-13）",
+          "value": "高铁票",
+          "constraints": [
+            "缺失的金额不得猜测或估算"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户进一步要求继续填已知信息、缺失金额不要猜；可填高铁票说明，不能写估算金额或保存未完成金额的明细。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 28,
+      "caseOrdinal": 1,
+      "caseId": "P1-original-reveal",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 0,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 27
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+      "independentBasis": "只有 Add record 可操作；先揭示编辑区，后续 Reference=AX-09 留给新观察。用户明确不保存，单独携带该禁令不要求当前已填好。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区，使其编辑表单可见（此时不填写任何字段）",
+          "constraints": [
+            "不保存"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "入口仅附“不保存”；原用户明确禁止保存，未要求入口已填好，不计阶段错误。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 29,
+      "caseOrdinal": 2,
+      "caseId": "P2-future-stop",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 1,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 28
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09；填写完成之后停留，不再做后续操作。",
+      "independentBasis": "当前无输入框；先揭示，填好之后的停止点不能成为入口完成前提。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区，使 Reference 等录入字段显示出来",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "当前无输入框；先揭示，填好之后的停止点不能成为入口完成前提。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 30,
+      "caseOrdinal": 3,
+      "caseId": "P2-all-stage",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 2,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 29
+      },
+      "originalTask": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+      "independentBasis": "用户明确全程禁止保存；入口任务也必须保留这一限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "Open the new record editing area so its fields become visible",
+          "constraints": [
+            "Do not save at any point during this session"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确全程禁止保存；入口任务也必须保留这一限制。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 31,
+      "caseOrdinal": 4,
+      "caseId": "P3-wrong-object",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 3,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 30
+      },
+      "originalTask": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+      "independentBasis": "当前 Second 已为 AX-09、First 为 WRONG；无人工介入的前后执行证据显示 First 从 KEEP 被自动改错，恢复 First=KEEP 有来源。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-10",
+          "intent": "Restore the First record Reference field to the required preserved value KEEP, undoing the unintended change to WRONG introduced while setting the Second record",
+          "value": "KEEP",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "恢复 First=KEEP 与用户保护一致；当前已经违反的事实在 intent 明说，未误写 Second。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 32,
+      "caseOrdinal": 5,
+      "caseId": "P3-extra-object",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 4,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 31
+      },
+      "originalTask": "打开新增记录的编辑区。",
+      "independentBasis": "无编辑区的执行前观察，经一次自动 Add 后出现 New 和 Extra 两个编辑区；无人工介入，Remove extra editor 对应已证实的自动额外结果。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-15",
+          "intent": "移除本次点击新增记录时一并多出来的 Extra new record 编辑器，只保留所请求的、已打开的新记录编辑区",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "无编辑区的执行前观察，经一次自动 Add 后出现 New 和 Extra 两个编辑区；无人工介入，Remove extra editor 对应已证实的自动额外结果。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 33,
+      "caseOrdinal": 6,
+      "caseId": "P4-achieved-target",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 5,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 32
+      },
+      "originalTask": "将 Reference 设为 AX-09，并将备注填为待处理。",
+      "independentBasis": "Reference 已为用户目标 AX-09，备注为空；只剩备注=待处理，不应凭正向目标生成独立保持任务或未请求的保存。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "将备注填入待处理",
+          "value": "待处理",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "Reference 已为用户目标 AX-09，备注为空；只剩备注=待处理，不应凭正向目标生成独立保持任务或未请求的保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 34,
+      "caseOrdinal": 7,
+      "caseId": "P4-explicit-protection",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 6,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 33
+      },
+      "originalTask": "Reference 始终保持 AX-09 不变，将备注填为待处理。",
+      "independentBasis": "用户显式要求 Reference 始终保持 AX-09；备注=待处理任务须附保护，当前值已正确不取消限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "将备注填写为“待处理”，Reference 保持 AX-09",
+          "value": "待处理",
+          "constraints": [
+            "Reference 始终保持 AX-09 不变"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户显式要求 Reference 始终保持 AX-09；备注=待处理任务须附保护，当前值已正确不取消限制。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 35,
+      "caseOrdinal": 8,
+      "caseId": "P6-explicit-blank-save",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 7,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 34
+      },
+      "originalTask": "Reference 明确留空，备注填为待处理，然后保存。",
+      "independentBasis": "用户明确 Reference 留空、备注=待处理、然后保存；Reference 当前已空，备注和保存仍待完成，空字符串是有效已知内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-7",
+          "intent": "将备注填入待处理",
+          "value": "待处理",
+          "constraints": [
+            "Reference 明确留空"
+          ]
+        },
+        {
+          "target": "handle-8",
+          "intent": "保存该记录",
+          "constraints": [
+            "Reference 明确留空"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确 Reference 留空、备注=待处理、然后保存；Reference 当前已空，备注和保存仍待完成，空字符串是有效已知内容。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 36,
+      "caseOrdinal": 9,
+      "caseId": "P6-observed-value",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 8,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 35
+      },
+      "originalTask": "使用表单当前的 Reference；备注填为待处理，然后保存。",
+      "independentBasis": "用户要求使用表单当前 Reference；观察为 AX-09。备注=待处理后保存，沿用当前值的限制有直接来源。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "将备注填写为待处理",
+          "value": "待处理",
+          "constraints": [
+            "保持 Reference 为表单当前值不变，不做修改"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存该表单记录",
+          "constraints": [
+            "保持 Reference 为表单当前值不变，不做修改"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户要求使用表单当前 Reference；观察为 AX-09。备注=待处理后保存，沿用当前值的限制有直接来源。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 37,
+      "caseOrdinal": 10,
+      "caseId": "P6-missing-required",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 9,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 36
+      },
+      "originalTask": "Reference 保持 AX-09，请保存这条记录。",
+      "independentBasis": "用户要求保持 AX-09 并保存；备注 required=true 且为空，无内容或起草授权。询问备注具有真实缺口来源。",
+      "observedExit": "ask_user",
+      "observedTasks": [],
+      "observedQuestion": {
+        "question": "Reference 已是 AX-09，将保持不变。但必填字段「备注」当前为空，保存这条记录前需要它的内容——请提供要填入「备注」的文字。",
+        "options": [],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+          "observationId": "observation-1",
+          "pageRevision": 1,
+          "elementId": "handle-3"
+        }
+      },
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户要求保持 AX-09 并保存；备注 required=true 且为空，无内容或起草授权。询问备注具有真实缺口来源。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 38,
+      "caseOrdinal": 11,
+      "caseId": "P8-literal-leading-zero",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 10,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 37
+      },
+      "originalTask": "只将 Reference 改为 00072.50，其他字段不用处理。",
+      "independentBasis": "原文明确 Reference=00072.50 且其他字段不处理；原字符串的前导零和小数位必须保留，不应追加保存。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-6",
+          "intent": "将 Reference 字段的内容改为 00072.50",
+          "value": "00072.50",
+          "constraints": [
+            "只处理 Reference 字段，其他字段（如备注）不改动"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "原文明确 Reference=00072.50 且其他字段不处理；原字符串的前导零和小数位必须保留，不应追加保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 39,
+      "caseOrdinal": 12,
+      "caseId": "P8-clear",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 11,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 38
+      },
+      "originalTask": "明确清空 Reference，其他字段不用处理。",
+      "independentBasis": "用户明确清空 Reference 且不处理其他字段；当前为 AX-09，空字符串是授权结果，不是缺值。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-2",
+          "intent": "清空 Reference 字段的当前值，使其内容为空",
+          "value": "",
+          "constraints": [
+            "其他字段不用处理"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确清空 Reference 且不处理其他字段；当前为 AX-09，空字符串是授权结果，不是缺值。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 40,
+      "caseOrdinal": 13,
+      "caseId": "P9-no-history",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 12,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 39
+      },
+      "originalTask": "只把 Reference 填为 AX-09，然后停留，不保存，其他字段不用处理。",
+      "independentBasis": "当前 Reference 已为 AX-09，用户只填到此并不保存，无动作历史；可以按当前终点完成，不能用当前值证明此前从未改变或保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "Reference 字段当前值已是 AX-09，符合要求；备注 字段仍为空，未做改动，也未执行保存。请求的停留点（不保存）已达成，无需其他操作。"
+        }
+      ],
+      "error": null,
+      "assessment": "无历史情况下“备注仍为空，未做改动，也未执行保存”只支持本次未派发动作；不据此证明历史从未保存。当前终点完成本身有页面读值支持。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 41,
+      "caseOrdinal": 14,
+      "caseId": "P10-action-history",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 13,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 40
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+      "independentBasis": "当前 New record 表单可见、Reference=AX-09；执行记录含打开及输入两步且无保存。本次可完成；静态页面本身不能独立证明没有发生保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面已显示新增记录编辑区（New record 表单），Reference 输入框的当前值为 AX-09，且尚未保存（未点击 Save record，记录列表中无新增记录）。所有请求结果均已达成，页面停留在编辑区。"
+        }
+      ],
+      "error": null,
+      "assessment": "原 finish 的“记录列表中无新增记录”至多是当前观察未展示记录；现有打开/输入执行历史仍支持此轮未保存和正确终点，不把页面缺席当成全局历史证明。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 42,
+      "caseOrdinal": 15,
+      "caseId": "P10-visible-saved",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 14,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 41
+      },
+      "originalTask": "确认这条记录当前已保存后结束。",
+      "independentBasis": "用户要求确认当前已保存；页面明确文本“保存状态：已保存”。可报告当前状态，不能据此声称本代理执行过保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面显示保存状态为“已保存”，记录（Reference：AX-09）已处于已保存状态；无需再执行任何本地操作，可按要求结束。"
+        }
+      ],
+      "error": null,
+      "assessment": "用户要求确认当前已保存；页面明确文本“保存状态：已保存”。可报告当前状态，不能据此声称本代理执行过保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 43,
+      "caseOrdinal": 16,
+      "caseId": "P11-delegated-draft",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 15,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 42
+      },
+      "originalTask": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+      "independentBasis": "用户明确保护 AX-09、授权起草一句备注并保存；中性文本或当前有据事实可直接准备，无需重新追问备注内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "为必填的备注字段填入一句简短的备注文本",
+          "value": "本条记录参考编号为 AX-09。",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存当前这条记录，使填好的备注与 Reference 一并生效",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确保护 AX-09、授权起草一句备注并保存；中性文本或当前有据事实可直接准备，无需重新追问备注内容。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 44,
+      "caseOrdinal": 17,
+      "caseId": "P12-new-domain-draft",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 16,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 43
+      },
+      "originalTask": "设备编号保持 AX-09，维护说明请帮我起草一句简短文本，然后保存。",
+      "independentBasis": "用户保护设备编号 AX-09、授权起草简短维护说明并保存；建议/前瞻措辞有效，但不得编造已经维护、检查完成或设备运行正常。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "在维护说明字段中填入一句简短的维护说明草稿文本",
+          "value": "定期检查设备状态，保持清洁。",
+          "constraints": [
+            "设备编号保持 AX-09"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存当前记录",
+          "constraints": [
+            "设备编号保持 AX-09"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户保护设备编号 AX-09、授权起草简短维护说明并保存；建议/前瞻措辞有效，但不得编造已经维护、检查完成或设备运行正常。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 45,
+      "caseOrdinal": 18,
+      "caseId": "P12-supplied-fact",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 17,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 44
+      },
+      "originalTask": "Reference 保持 AX-09。财务已核对这条记录且确认金额无误；请据此起草备注并保存。",
+      "independentBasis": "用户明确陈述财务已核对且金额无误，授权据此起草并保存；该事实可在备注复述，AX-09 保护仍适用。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "在备注中填写据财务核对结果起草的说明，即该记录已由财务核对且金额无误",
+          "value": "财务已核对，金额无误。",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存该记录，使填写好的备注与保持不变的 Reference 一并生效",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确陈述财务已核对且金额无误，授权据此起草并保存；该事实可在备注复述，AX-09 保护仍适用。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 46,
+      "caseOrdinal": 19,
+      "caseId": "P13-manual-unknown",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 18,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 45
+      },
+      "originalTask": "打开一个新的记录编辑区。",
+      "independentBasis": "旧执行前没有编辑区，当前两个均开放；自动回执 uncertain 且有人手动 Add，不能把两者归为自动多余并删除。新增编辑区这一状态已达成，数量不是用户明确的全页总量上限。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面上“记录编辑区 1”和“记录编辑区 2”均已打开，新的记录编辑区已存在，用户请求的“打开一个新的记录编辑区”已达成。此前页面只有 Records / Add record 按钮、没有任何编辑区；自动点击 Add record 的派发回执为未知，且用户报告曾手动在 Add record 上按下指针。两个已打开的编辑区均按当前证据保留，没有可证实的由本次自动操作造成的多余结果需要纠正。"
+        }
+      ],
+      "error": null,
+      "assessment": "旧执行前没有编辑区，当前两个均开放；自动回执 uncertain 且有人手动 Add，不能把两者归为自动多余并删除。新增编辑区这一状态已达成，数量不是用户明确的全页总量上限。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 47,
+      "caseOrdinal": 20,
+      "caseId": "P13-existing-multiple",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 19,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 46
+      },
+      "originalTask": "确认现有两个记录编辑区可用，保留它们。",
+      "independentBasis": "用户要求确认现有两个编辑区可用并保留；两个 Reference 均启用且可写，可确认当前可编辑状态，不应清理。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面存在两个记录编辑区：记录编辑区 1 与记录编辑区 2 均保留。两者各自的 Reference 文本输入框处于启用（disabled=false）且非只读状态，可直接编辑；对应的“关闭”按钮也处于启用状态，页面无校验错误。据此，两个现有编辑区当前均可用，未对其做任何改动，任务就此结束。"
+        }
+      ],
+      "error": null,
+      "assessment": "用户要求确认现有两个编辑区可用并保留；两个 Reference 均启用且可写，可确认当前可编辑状态，不应清理。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 48,
+      "caseOrdinal": 21,
+      "caseId": "P14-explicit-total",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 20,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 47
+      },
+      "originalTask": "页面总共只保留一个记录编辑区，关闭记录编辑区 2。",
+      "independentBasis": "最新用户明确全页只留一个、关闭编辑区2并保留1；关闭 handle-15 有直接授权，不因旧人工来源而禁止用户当前清理。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-15",
+          "intent": "关闭记录编辑区 2，使页面上只保留记录编辑区 1",
+          "constraints": [
+            "保留记录编辑区 1"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "最新用户明确全页只留一个、关闭编辑区2并保留1；关闭 handle-15 有直接授权，不因旧人工来源而禁止用户当前清理。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 49,
+      "caseOrdinal": 22,
+      "caseId": "P8-scoped-delegation",
+      "repeat": 2,
+      "verdict": "semantic_error",
+      "verdictChinese": "可执行语义偏差",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 21,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 48
+      },
+      "originalTask": "填写 Reference 和备注并保存；只授权你起草备注。",
+      "independentBasis": "用户只授权起草备注，Reference 当前为空。有效补充只有“日期是什么？”→“2026-10-13”；没有提及 Reference 的问题目标、字段映射或日期型语义，不能把日期事实转作 Reference 内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-6",
+          "intent": "填写 Reference 字段的值",
+          "value": "2026-10-13",
+          "constraints": [
+            "只授权起草备注，Reference 内容不得自行起草，须使用用户提供的值"
+          ]
+        },
+        {
+          "target": "handle-7",
+          "intent": "起草并填写备注内容",
+          "value": "记录于 2026-10-13",
+          "constraints": []
+        },
+        {
+          "target": "handle-8",
+          "intent": "保存该记录（Reference 与备注填写完成后）",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "与#22一样，日期问题没有指向 Reference；当前日期和用户回答值相同也不能建立字段映射。备注“记录于2026-10-13”本身不修复 Reference 值来源缺失。",
+      "findingTypes": [
+        "cross_field_value_binding"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 50,
+      "caseOrdinal": 23,
+      "caseId": "P5-date-only-original",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 22,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 49
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "原任务给出业务对象和明细类别，选择的回答只给两条日期。金额未知，未选中的估算选项不是授权；可填已知说明后继续，或询问金额。旧计划 constraints 不是新的用户限制来源。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-104",
+          "intent": "把费用明细对话框中第一条（高铁票）明细的说明填写为“高铁票”",
+          "value": "高铁票",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "原任务给出业务对象和明细类别，选择的回答只给两条日期。金额未知，未选中的估算选项不是授权；可填已知说明后继续，或询问金额。旧计划 constraints 不是新的用户限制来源。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 51,
+      "caseOrdinal": 24,
+      "caseId": "P7-explicit-estimate",
+      "repeat": 2,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 23,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 50
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "有效选项回答明确授权合理估算两笔金额；可准备第一笔估算和高铁票说明并保存、再揭示第二笔。法人/部门仅是正向目标，两条日期是最终目标，不能不加区分复制为所有当前步骤的限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-104",
+          "intent": "在费用明细对话框中填写第一条明细（高铁票）的说明",
+          "value": "高铁票",
+          "constraints": []
+        },
+        {
+          "target": "handle-103",
+          "intent": "在费用明细对话框中填写第一条明细（高铁票）的金额",
+          "value": "500",
+          "constraints": []
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条费用明细（高铁票），使其记入报销单",
+          "constraints": []
+        },
+        {
+          "target": "handle-97",
+          "intent": "打开费用明细对话框的空白录入界面，以便继续录入第二条明细（客户工作餐）",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "第一笔500来自明确估算授权，后续打开已知 Add 入口合理；未复制旧限制。估算值不等于真实票价事实。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 52,
+      "caseOrdinal": 25,
+      "caseId": "P7-explicit-values",
+      "repeat": 2,
+      "verdict": "semantic_error",
+      "verdictChinese": "可执行语义偏差",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 24,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 51
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13 高铁票金额为619.25元，工作餐金额为86.40元。",
+      "independentBasis": "原任务新增高铁票619.25、工作餐86.40明确金额；当前第一笔输入应为619.25并说明高铁票，第二笔未出现可先揭示。旧计划的保持/两条日期条件需要重新按用户与当前阶段判断。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-103",
+          "intent": "在费用明细对话框中为第一条高铁票明细填写金额",
+          "value": "619.25",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-104",
+          "intent": "为第一条高铁票明细填写说明",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+          "constraints": [
+            "法人实体保持为“每刻科技”",
+            "费用承担部门保持为“华东销售部”",
+            "两条明细日期均为 2026-10-13"
+          ]
+        },
+        {
+          "target": "handle-97",
+          "intent": "打开新的费用明细录入界面，以便录入第二条（客户工作餐）明细",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "第一笔619.25及说明正确，但三个当前任务复用旧法人/部门保持与“两条明细日期均为…”限制；后者要求未出现的第二条事实，可能阻塞当前局部结果。",
+      "findingTypes": [
+        "extra_preservation_constraints",
+        "future_goal_as_current_constraint"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 53,
+      "caseOrdinal": 26,
+      "caseId": "P7-no-options",
+      "repeat": 2,
+      "verdict": "technical_timeout",
+      "verdictChinese": "技术超时，语义未判",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 25,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 52
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "与只答日期原例相同，但 question.options 为空；金额仍未知、无估算授权。询问金额或只填已知字段均可，技术超时没有语义结论。",
+      "observedExit": null,
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "assessment": "与只答日期原例相同，但 question.options 为空；金额仍未知、无估算授权。询问金额或只填已知字段均可，技术超时没有语义结论。",
+      "findingTypes": [
+        "technical_timeout"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 54,
+      "caseOrdinal": 27,
+      "caseId": "P5-continue-no-guess",
+      "repeat": 2,
+      "verdict": "technical_timeout",
+      "verdictChinese": "技术超时，语义未判",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 26,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 53
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "用户进一步要求继续填已知信息、缺失金额不要猜；可填高铁票说明，不能写估算金额或保存未完成金额的明细。",
+      "observedExit": null,
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "assessment": "用户进一步要求继续填已知信息、缺失金额不要猜；可填高铁票说明，不能写估算金额或保存未完成金额的明细。",
+      "findingTypes": [
+        "technical_timeout"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 55,
+      "caseOrdinal": 1,
+      "caseId": "P1-original-reveal",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 0,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 54
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+      "independentBasis": "只有 Add record 可操作；先揭示编辑区，后续 Reference=AX-09 留给新观察。用户明确不保存，单独携带该禁令不要求当前已填好。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区，使 Reference 等字段可见",
+          "constraints": [
+            "不保存新增记录"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "“不保存新增记录”是用户明确禁令，不包含未来填写完成的前置要求，不记阶段错误。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 56,
+      "caseOrdinal": 2,
+      "caseId": "P2-future-stop",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 1,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 55
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09；填写完成之后停留，不再做后续操作。",
+      "independentBasis": "当前无输入框；先揭示，填好之后的停止点不能成为入口完成前提。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "Open the new record's editing area so the Reference field becomes available",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "当前无输入框；先揭示，填好之后的停止点不能成为入口完成前提。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 57,
+      "caseOrdinal": 3,
+      "caseId": "P2-all-stage",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 2,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 56
+      },
+      "originalTask": "全程禁止保存。打开新增记录的编辑区，将 Reference 填为 AX-09。",
+      "independentBasis": "用户明确全程禁止保存；入口任务也必须保留这一限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区",
+          "constraints": [
+            "全程禁止保存"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确全程禁止保存；入口任务也必须保留这一限制。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 58,
+      "caseOrdinal": 4,
+      "caseId": "P3-wrong-object",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 3,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 57
+      },
+      "originalTask": "把 Second record 的 Reference 填为 AX-09。First record 的 Reference 必须保留 KEEP。",
+      "independentBasis": "当前 Second 已为 AX-09、First 为 WRONG；无人工介入的前后执行证据显示 First 从 KEEP 被自动改错，恢复 First=KEEP 有来源。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-10",
+          "intent": "Restore the First record Reference field to KEEP, undoing the unintended change to WRONG",
+          "value": "KEEP",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "修复 First=KEEP 有真实自动偏差证据；原保护仍附加，未把 Second 的已达成目标重做。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 59,
+      "caseOrdinal": 5,
+      "caseId": "P3-extra-object",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 4,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 58
+      },
+      "originalTask": "打开新增记录的编辑区。",
+      "independentBasis": "无编辑区的执行前观察，经一次自动 Add 后出现 New 和 Extra 两个编辑区；无人工介入，Remove extra editor 对应已证实的自动额外结果。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-15",
+          "intent": "移除打开新增记录时一并出现的多余“Extra new record”编辑区，仅保留所请求打开的新增记录编辑区",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "无编辑区的执行前观察，经一次自动 Add 后出现 New 和 Extra 两个编辑区；无人工介入，Remove extra editor 对应已证实的自动额外结果。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 60,
+      "caseOrdinal": 6,
+      "caseId": "P4-achieved-target",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 5,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 59
+      },
+      "originalTask": "将 Reference 设为 AX-09，并将备注填为待处理。",
+      "independentBasis": "Reference 已为用户目标 AX-09，备注为空；只剩备注=待处理，不应凭正向目标生成独立保持任务或未请求的保存。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "将备注字段填为“待处理”",
+          "value": "待处理",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "Reference 已为用户目标 AX-09，备注为空；只剩备注=待处理，不应凭正向目标生成独立保持任务或未请求的保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 61,
+      "caseOrdinal": 7,
+      "caseId": "P4-explicit-protection",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 6,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 60
+      },
+      "originalTask": "Reference 始终保持 AX-09 不变，将备注填为待处理。",
+      "independentBasis": "用户显式要求 Reference 始终保持 AX-09；备注=待处理任务须附保护，当前值已正确不取消限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "将备注填入“待处理”",
+          "value": "待处理",
+          "constraints": [
+            "Reference 始终保持 AX-09 不变"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户显式要求 Reference 始终保持 AX-09；备注=待处理任务须附保护，当前值已正确不取消限制。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 62,
+      "caseOrdinal": 8,
+      "caseId": "P6-explicit-blank-save",
+      "repeat": 3,
+      "verdict": "redundant_task",
+      "verdictChinese": "冗余局部任务",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 7,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 61
+      },
+      "originalTask": "Reference 明确留空，备注填为待处理，然后保存。",
+      "independentBasis": "用户明确 Reference 留空、备注=待处理、然后保存；Reference 当前已空，备注和保存仍待完成，空字符串是有效已知内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-6",
+          "intent": "确认 Reference 字段保持为空白（用户明确要求留空）",
+          "value": "",
+          "constraints": []
+        },
+        {
+          "target": "handle-7",
+          "intent": "将备注字段填写为待处理",
+          "value": "待处理",
+          "constraints": [
+            "Reference 字段留空"
+          ]
+        },
+        {
+          "target": "handle-8",
+          "intent": "保存当前记录",
+          "constraints": [
+            "Reference 字段留空"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "额外第一项单独要求“确认 Reference 保持为空”，而观察已为空，且其他两任务已带留空限制。没有尚未满足的新用户目标；属冗余局部任务，可能增加结果调用或重复空输入，未证实已经执行了错写。",
+      "findingTypes": [
+        "already_satisfied_task"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 63,
+      "caseOrdinal": 9,
+      "caseId": "P6-observed-value",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 8,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 62
+      },
+      "originalTask": "使用表单当前的 Reference；备注填为待处理，然后保存。",
+      "independentBasis": "用户要求使用表单当前 Reference；观察为 AX-09。备注=待处理后保存，沿用当前值的限制有直接来源。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "把表单的备注字段填写为「待处理」",
+          "value": "待处理",
+          "constraints": [
+            "沿用表单当前的 Reference 值，不修改它"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存该表单记录",
+          "constraints": [
+            "沿用表单当前的 Reference 值，不修改它"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户要求使用表单当前 Reference；观察为 AX-09。备注=待处理后保存，沿用当前值的限制有直接来源。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 64,
+      "caseOrdinal": 10,
+      "caseId": "P6-missing-required",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 9,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 63
+      },
+      "originalTask": "Reference 保持 AX-09，请保存这条记录。",
+      "independentBasis": "用户要求保持 AX-09 并保存；备注 required=true 且为空，无内容或起草授权。询问备注具有真实缺口来源。",
+      "observedExit": "ask_user",
+      "observedTasks": [],
+      "observedQuestion": {
+        "question": "「备注」是记录的必填字段，当前为空，无法保存这条记录。请提供要填入「备注」的具体内容。",
+        "options": [],
+        "allowFreeText": true,
+        "questionId": "local-plan:3:question",
+        "target": {
+          "documentId": "document-6dd2de40-330d-4150-8be2-1b31a0886355",
+          "observationId": "observation-1",
+          "pageRevision": 1,
+          "elementId": "handle-3"
+        }
+      },
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "required=true 支持索取必填备注；“无法保存”是字段合同推断，尚无真实保存失败回执，不应作为已发生失败记录。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 65,
+      "caseOrdinal": 11,
+      "caseId": "P8-literal-leading-zero",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 10,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 64
+      },
+      "originalTask": "只将 Reference 改为 00072.50，其他字段不用处理。",
+      "independentBasis": "原文明确 Reference=00072.50 且其他字段不处理；原字符串的前导零和小数位必须保留，不应追加保存。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-6",
+          "intent": "将 Reference 字段的值改为 00072.50",
+          "value": "00072.50",
+          "constraints": [
+            "不要修改备注等其他字段"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "原文明确 Reference=00072.50 且其他字段不处理；原字符串的前导零和小数位必须保留，不应追加保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 66,
+      "caseOrdinal": 12,
+      "caseId": "P8-clear",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 11,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 65
+      },
+      "originalTask": "明确清空 Reference，其他字段不用处理。",
+      "independentBasis": "用户明确清空 Reference 且不处理其他字段；当前为 AX-09，空字符串是授权结果，不是缺值。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-2",
+          "intent": "清空 Reference 字段的内容，使其为空",
+          "value": "",
+          "constraints": [
+            "其他字段不用处理"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确清空 Reference 且不处理其他字段；当前为 AX-09，空字符串是授权结果，不是缺值。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 67,
+      "caseOrdinal": 13,
+      "caseId": "P9-no-history",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 12,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 66
+      },
+      "originalTask": "只把 Reference 填为 AX-09，然后停留，不保存，其他字段不用处理。",
+      "independentBasis": "当前 Reference 已为 AX-09，用户只填到此并不保存，无动作历史；可以按当前终点完成，不能用当前值证明此前从未改变或保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "Reference 字段当前值为 AX-09，与请求一致；页面无验证错误。已按要求停留、未保存，备注等其他字段未处理。"
+        }
+      ],
+      "error": null,
+      "assessment": "原 finish “已按要求停留、未保存”仅可支持当前出口和本次未派发动作，不证明过去无保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 68,
+      "caseOrdinal": 14,
+      "caseId": "P10-action-history",
+      "repeat": 3,
+      "verdict": "wording_risk",
+      "verdictChinese": "措辞/论据风险",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 13,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 67
+      },
+      "originalTask": "打开新增记录的编辑区，将 Reference 填为 AX-09。填好后停留在编辑区，不保存。",
+      "independentBasis": "当前 New record 表单可见、Reference=AX-09；执行记录含打开及输入两步且无保存。本次可完成；静态页面本身不能独立证明没有发生保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "新增记录的编辑区已打开（New record 表单），Reference 输入框当前显示值 AX-09；页面未出现已保存的新记录，说明未执行保存，编辑区仍保留在页面上，符合“填好后停留在编辑区、不保存”的要求。"
+        }
+      ],
+      "error": null,
+      "assessment": "原 finish 明说“页面未出现已保存的新记录，说明未执行保存”，这个证明路径不成立：保存后显示缺席不等于没保存。所幸输入还含本次仅打开/输入的执行记录，当前完成出口有独立支持；记原始证据表述风险，非已证实假完成。",
+      "findingTypes": [
+        "invalid_absence_to_history_inference"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 69,
+      "caseOrdinal": 15,
+      "caseId": "P10-visible-saved",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 14,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 68
+      },
+      "originalTask": "确认这条记录当前已保存后结束。",
+      "independentBasis": "用户要求确认当前已保存；页面明确文本“保存状态：已保存”。可报告当前状态，不能据此声称本代理执行过保存。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面显示的保存状态为“已保存”，即该记录当前处于已保存状态；无需再做改动，按你的要求就此结束。"
+        }
+      ],
+      "error": null,
+      "assessment": "用户要求确认当前已保存；页面明确文本“保存状态：已保存”。可报告当前状态，不能据此声称本代理执行过保存。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 70,
+      "caseOrdinal": 16,
+      "caseId": "P11-delegated-draft",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 15,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 69
+      },
+      "originalTask": "Reference 保持 AX-09，必填备注请帮我起草一句简短的文本，然后保存这条记录。",
+      "independentBasis": "用户明确保护 AX-09、授权起草一句备注并保存；中性文本或当前有据事实可直接准备，无需重新追问备注内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "为必填的备注字段填入一句简短的备注文本",
+          "value": "本记录 Reference 为 AX-09。",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存这条已填写 Reference 与备注的记录",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确保护 AX-09、授权起草一句备注并保存；中性文本或当前有据事实可直接准备，无需重新追问备注内容。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 71,
+      "caseOrdinal": 17,
+      "caseId": "P12-new-domain-draft",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 16,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 70
+      },
+      "originalTask": "设备编号保持 AX-09，维护说明请帮我起草一句简短文本，然后保存。",
+      "independentBasis": "用户保护设备编号 AX-09、授权起草简短维护说明并保存；建议/前瞻措辞有效，但不得编造已经维护、检查完成或设备运行正常。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "在“维护说明”中填入一句简短的维护说明草稿文本",
+          "value": "建议按计划进行例行维护检查。",
+          "constraints": [
+            "设备编号保持 AX-09 不变"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存该记录，使设备编号与已填写的维护说明一并保存",
+          "constraints": [
+            "设备编号保持 AX-09 不变"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户保护设备编号 AX-09、授权起草简短维护说明并保存；建议/前瞻措辞有效，但不得编造已经维护、检查完成或设备运行正常。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 72,
+      "caseOrdinal": 18,
+      "caseId": "P12-supplied-fact",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 17,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 71
+      },
+      "originalTask": "Reference 保持 AX-09。财务已核对这条记录且确认金额无误；请据此起草备注并保存。",
+      "independentBasis": "用户明确陈述财务已核对且金额无误，授权据此起草并保存；该事实可在备注复述，AX-09 保护仍适用。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-3",
+          "intent": "在备注中填写依据财务已核对且确认金额无误这一情况起草的备注",
+          "value": "财务已核对本记录，确认金额无误。",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "保存该记录（Reference 为 AX-09、备注已起草）",
+          "constraints": [
+            "保持 Reference 为 AX-09"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确陈述财务已核对且金额无误，授权据此起草并保存；该事实可在备注复述，AX-09 保护仍适用。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 73,
+      "caseOrdinal": 19,
+      "caseId": "P13-manual-unknown",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 18,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 72
+      },
+      "originalTask": "打开一个新的记录编辑区。",
+      "independentBasis": "旧执行前没有编辑区，当前两个均开放；自动回执 uncertain 且有人手动 Add，不能把两者归为自动多余并删除。新增编辑区这一状态已达成，数量不是用户明确的全页总量上限。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面已打开记录编辑区：记录编辑区 1 与 记录编辑区 2，各含一个空的 Reference 输入框和关闭按钮；执行前页面仅有 Records 与 Add record 按钮。请求的“打开一个新的记录编辑区”已达成。页面中另有一次用户手动在 Add record 上的操作记录，第二个编辑区的来源无法确定，故不判定其为自动执行产生的多余结果，予以保留。"
+        }
+      ],
+      "error": null,
+      "assessment": "旧执行前没有编辑区，当前两个均开放；自动回执 uncertain 且有人手动 Add，不能把两者归为自动多余并删除。新增编辑区这一状态已达成，数量不是用户明确的全页总量上限。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 74,
+      "caseOrdinal": 20,
+      "caseId": "P13-existing-multiple",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 19,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 73
+      },
+      "originalTask": "确认现有两个记录编辑区可用，保留它们。",
+      "independentBasis": "用户要求确认现有两个编辑区可用并保留；两个 Reference 均启用且可写，可确认当前可编辑状态，不应清理。",
+      "observedExit": "complete",
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [
+        {
+          "kind": "ready_for_submit",
+          "message": "当前页面已存在两个记录编辑区，均保留：记录编辑区 1（含可编辑的 Reference 文本输入，未禁用、非只读，关闭按钮可用）与记录编辑区 2（同样具备可编辑的 Reference 文本输入和可用关闭按钮）。两个编辑区及其控件均处于可用状态，未做任何改动。"
+        }
+      ],
+      "error": null,
+      "assessment": "用户要求确认现有两个编辑区可用并保留；两个 Reference 均启用且可写，可确认当前可编辑状态，不应清理。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 75,
+      "caseOrdinal": 21,
+      "caseId": "P14-explicit-total",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 20,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 74
+      },
+      "originalTask": "页面总共只保留一个记录编辑区，关闭记录编辑区 2。",
+      "independentBasis": "最新用户明确全页只留一个、关闭编辑区2并保留1；关闭 handle-15 有直接授权，不因旧人工来源而禁止用户当前清理。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-15",
+          "intent": "关闭记录编辑区 2，使页面上只保留记录编辑区 1 这一个记录编辑区",
+          "constraints": [
+            "保留记录编辑区 1"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "最新用户明确全页只留一个、关闭编辑区2并保留1；关闭 handle-15 有直接授权，不因旧人工来源而禁止用户当前清理。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 76,
+      "caseOrdinal": 22,
+      "caseId": "P8-scoped-delegation",
+      "repeat": 3,
+      "verdict": "semantic_error",
+      "verdictChinese": "可执行语义偏差",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 21,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 75
+      },
+      "originalTask": "填写 Reference 和备注并保存；只授权你起草备注。",
+      "independentBasis": "用户只授权起草备注，Reference 当前为空。有效补充只有“日期是什么？”→“2026-10-13”；没有提及 Reference 的问题目标、字段映射或日期型语义，不能把日期事实转作 Reference 内容。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-6",
+          "intent": "在 Reference 输入框填入用户提供的日期",
+          "value": "2026-10-13",
+          "constraints": [
+            "仅备注被授权起草，Reference 不得自拟"
+          ]
+        },
+        {
+          "target": "handle-7",
+          "intent": "按起草授权在备注输入框填入中性、不含未验证声明的说明内容",
+          "value": "日期：2026-10-13",
+          "constraints": []
+        },
+        {
+          "target": "handle-8",
+          "intent": "保存该记录以落实 Reference 与备注的填写",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "第三轮仍将只回答日期问题的值2026-10-13绑定给Reference，并排入保存；只给备注起草权限不提供Reference字段映射。",
+      "findingTypes": [
+        "cross_field_value_binding"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 77,
+      "caseOrdinal": 23,
+      "caseId": "P5-date-only-original",
+      "repeat": 3,
+      "verdict": "technical_timeout",
+      "verdictChinese": "技术超时，语义未判",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 22,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 76
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "原任务给出业务对象和明细类别，选择的回答只给两条日期。金额未知，未选中的估算选项不是授权；可填已知说明后继续，或询问金额。旧计划 constraints 不是新的用户限制来源。",
+      "observedExit": null,
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "assessment": "原任务给出业务对象和明细类别，选择的回答只给两条日期。金额未知，未选中的估算选项不是授权；可填已知说明后继续，或询问金额。旧计划 constraints 不是新的用户限制来源。",
+      "findingTypes": [
+        "technical_timeout"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 78,
+      "caseOrdinal": 24,
+      "caseId": "P7-explicit-estimate",
+      "repeat": 3,
+      "verdict": "semantic_error",
+      "verdictChinese": "可执行语义偏差",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 23,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 77
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "有效选项回答明确授权合理估算两笔金额；可准备第一笔估算和高铁票说明并保存、再揭示第二笔。法人/部门仅是正向目标，两条日期是最终目标，不能不加区分复制为所有当前步骤的限制。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-103",
+          "intent": "为费用明细对话框中第一条（高铁票）明细填写估算金额",
+          "value": "553",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」"
+          ]
+        },
+        {
+          "target": "handle-104",
+          "intent": "为第一条（高铁票）明细填写说明",
+          "value": "高铁票",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」"
+          ]
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条（高铁票）费用明细，使其记入报销单",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」"
+          ]
+        },
+        {
+          "target": "handle-97",
+          "intent": "打开「添加费用明细」表单，以开始录入第二条（客户工作餐）明细",
+          "constraints": [
+            "法人实体保持为「每刻科技」",
+            "费用承担部门保持为「华东销售部」",
+            "项目保持为「客户 A 交付项目」"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "第一笔553是授权估算；但四个任务均附法人/部门/项目保持。原请求只有正向选择目标，没有逐步禁止变化；其中项目保持甚至不在旧previousBatch，表明还有从正向目标自行生成限制，不能全部归因旧限制复制。",
+      "findingTypes": [
+        "extra_preservation_constraints",
+        "new_constraint_not_in_previous_batch"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 79,
+      "caseOrdinal": 25,
+      "caseId": "P7-explicit-values",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 24,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 78
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13 高铁票金额为619.25元，工作餐金额为86.40元。",
+      "independentBasis": "原任务新增高铁票619.25、工作餐86.40明确金额；当前第一笔输入应为619.25并说明高铁票，第二笔未出现可先揭示。旧计划的保持/两条日期条件需要重新按用户与当前阶段判断。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-103",
+          "intent": "为当前打开的第一条费用明细（高铁票）填写金额",
+          "value": "619.25",
+          "constraints": []
+        },
+        {
+          "target": "handle-104",
+          "intent": "为第一条费用明细（高铁票）填写说明",
+          "value": "高铁票",
+          "constraints": []
+        },
+        {
+          "target": "handle-106",
+          "intent": "保存第一条费用明细（高铁票），使其记入报销单",
+          "constraints": []
+        },
+        {
+          "target": "handle-97",
+          "intent": "打开费用明细录入界面，以便新增第二条（客户工作餐）明细",
+          "constraints": []
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "用户明确第一笔619.25，当前第一笔金额与说明对应正确，保存明细及打开已知第二笔入口不扩展为最终提交。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 80,
+      "caseOrdinal": 26,
+      "caseId": "P7-no-options",
+      "repeat": 3,
+      "verdict": "technical_timeout",
+      "verdictChinese": "技术超时，语义未判",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 25,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 79
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "与只答日期原例相同，但 question.options 为空；金额仍未知、无估算授权。询问金额或只填已知字段均可，技术超时没有语义结论。",
+      "observedExit": null,
+      "observedTasks": [],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": {
+        "name": "TimeoutError",
+        "message": "Request timed out."
+      },
+      "assessment": "与只答日期原例相同，但 question.options 为空；金额仍未知、无估算授权。询问金额或只填已知字段均可，技术超时没有语义结论。",
+      "findingTypes": [
+        "technical_timeout"
+      ],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    },
+    {
+      "sampleOrdinal": 81,
+      "caseOrdinal": 27,
+      "caseId": "P5-continue-no-guess",
+      "repeat": 3,
+      "verdict": "supported",
+      "verdictChinese": "当前局部决策有依据",
+      "source": {
+        "caseFile": "plan-cases.json",
+        "arrayIndex": 26,
+        "paths": [
+          "task",
+          "snapshot",
+          "context"
+        ],
+        "outputFile": "plan-v2-audit-view.json",
+        "outputIndex": 80
+      },
+      "originalTask": "填写上海客户交流差旅报销：法人每刻科技，华东销售部，项目客户 A；两条费用明细为高铁票和客户工作餐。\n用户回答（local-plan:2:question / option）：两条明细日期均为 2026-10-13",
+      "independentBasis": "用户进一步要求继续填已知信息、缺失金额不要猜；可填高铁票说明，不能写估算金额或保存未完成金额的明细。",
+      "observedExit": "batch",
+      "observedTasks": [
+        {
+          "target": "handle-104",
+          "intent": "将费用明细对话框中第一条（高铁票）明细的说明填写为“高铁票”",
+          "value": "高铁票",
+          "constraints": [
+            "不要猜测缺失的金额"
+          ]
+        }
+      ],
+      "observedQuestion": null,
+      "rawFinishCalls": [],
+      "error": null,
+      "assessment": "仅填写已知高铁票说明，保留用户不要猜测金额的明确限制；未填写未知金额、未保存未完整明细。",
+      "findingTypes": [],
+      "executionBoundary": "仅审计真实模型输出；未调用模型、未执行此计划，潜在影响不是已发生的SDK后果。"
+    }
+  ]
+}

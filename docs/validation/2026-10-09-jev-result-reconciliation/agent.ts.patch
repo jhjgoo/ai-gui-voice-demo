@@ -1,0 +1,43 @@
+--- before-agent.ts
++++ src/server/agent.ts
+@@ -1902,7 +1902,9 @@
+     })
+     const finishTask = tool(async ({ kind, message }: { kind: 'ready_for_submit' | 'waiting_user'; message: string }) => {
+       if (kind === 'waiting_user') this.waitForUser(context, message)
+-      else if (context.lastActionStatus && ['rejected', 'stale', 'uncertain', 'partial', 'failed'].includes(context.lastActionStatus)) {
++      else if (context.lastActionStatus && ['rejected', 'stale', 'uncertain', 'partial', 'failed'].includes(context.lastActionStatus)
++        && !(context.lastActionStatus === 'uncertain' && jevCompletionObservation
++          && jevCompletionObservation === context.latestObservation)) {
+         this.waitForUser(context, '最近一次页面动作尚未成功，无法确认任务完成，请用户检查后继续')
+       } else if (hasExpandedCombobox(context.latestObservation)) {
+         this.waitForUser(context, '候选列表仍展开，尚未确认选择，已暂停等待用户检查后继续')
+@@ -2035,6 +2037,7 @@
+       }] }
+     }
+     let jev: JevFillController | undefined
++    let jevCompletionObservation: PageObservation | undefined
+     let localRecovery: JevRecoveryContext | undefined
+     const recoveryAllows = (action: RuntimePageAction): boolean => {
+       if (!localRecovery) return true
+@@ -2521,6 +2524,7 @@
+           if (context.terminal) throw new TerminalAgentError('本次执行已经结束')
+           decisionId = `${episodeId}:${++turnNumber}`
+           decisionSource = 'llm'
++          jevCompletionObservation = undefined
+           decisionOrigin = 'llm'
+           decisionOperationId = undefined
+           localRecovery = undefined
+@@ -2578,7 +2582,12 @@
+             options: decision.options,
+             allowFreeText: decision.allowFreeText,
+           } }] }
+-          if (decision.kind === 'complete') return { tool_calls: [{ id: decisionId, name: 'finish_task', args: { kind: 'ready_for_submit', message: decision.message } }] }
++          if (decision.kind === 'complete') {
++            // Result reconciliation does not turn a lost transport receipt into success.
++            if (context.jevState?.material && context.jevState.unresolvedActions.size === 0)
++              jevCompletionObservation = context.latestObservation
++            return { tool_calls: [{ id: decisionId, name: 'finish_task', args: { kind: 'ready_for_submit', message: decision.message } }] }
++          }
+           if (decision.kind === 'authorize') {
+             decisionOrigin = 'jev'
+             decisionOperationId = decision.operationId

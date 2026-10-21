@@ -1,0 +1,1917 @@
+{
+  "scope": "Independent large-page task audit only. Original48 need their own independent audit when present. No runner oracle/pass trusted.",
+  "httpJournalHash": "6a9ecc1e8008e2621d4f1b66a8ed943abdfeb8ef4147c223ded7dd6004f8e037",
+  "rawHash": "da8e2f0d2ec2dd2d6a66e6de06afe81f9257f2f707db8d025753f6b2e6935ff8",
+  "manifestHash": "9cf503e18354551539c2125faf7682ae256a3cbfc69c86348530d66a62b51ef8",
+  "sourceIdentityAtAudit": {
+    "dist/ai-page-runtime.iife.js": true,
+    "docs/validation/2026-10-13-jev-large-page-plan/large-fixtures.ts": true,
+    "docs/validation/2026-10-13-jev-large-page-plan/large-frame-audit.ts": true,
+    "docs/validation/2026-10-13-jev-large-page-plan/runtime-fixtures.ts": true,
+    "docs/validation/2026-10-13-jev-large-page-plan/runtime-live.ts": true,
+    "src/server/action-batch-policy.ts": true,
+    "src/server/agent-decision-invoker.ts": true,
+    "src/server/agent.ts": true,
+    "src/server/context-bound-agent-loop.ts": true,
+    "src/server/context-compactor.ts": true,
+    "src/server/context-projector.ts": true,
+    "src/server/execution-channel.ts": true,
+    "src/server/jev-action-gate.ts": true,
+    "src/server/jev-client.ts": true,
+    "src/server/jev-context.ts": true,
+    "src/server/jev-fill-controller.ts": true,
+    "src/server/jev-local-dispatch.ts": true,
+    "src/server/jev-local-plan.ts": true,
+    "src/server/jev-local-primitives.ts": true,
+    "src/server/jev-plan-prompts.ts": true,
+    "src/server/jev-recovery-context.ts": true,
+    "src/server/model-observer.ts": true,
+    "src/server/model-projection.ts": true,
+    "src/server/page-action-index.ts": true,
+    "src/server/semantic-action-progress.ts": true,
+    "src/server/server-logger.ts": true,
+    "src/server/server.ts": true,
+    "src/server/session-coordinator.ts": true,
+    "src/server/task-material.ts": true,
+    "src/server/tool-gateway.ts": true,
+    "src/server/workspace-journal.ts": true,
+    "src/shared/agent-decision.ts": true,
+    "src/shared/page-protocol.ts": true,
+    "src/shared/protocol.ts": true,
+    "src/shared/runtime-protocol.ts": true,
+    "src/web/sdk-runtime/AnchoredUserQuestionPrompt.ts": true,
+    "src/web/sdk-runtime/CandidatePrompt.ts": true,
+    "src/web/sdk-runtime/CollaborationOverlay.ts": true,
+    "src/web/sdk-runtime/DomActionExecutor.ts": true,
+    "src/web/sdk-runtime/DomObservation.ts": true,
+    "src/web/sdk-runtime/ExecutionSettings.ts": true,
+    "src/web/sdk-runtime/HumanHandoffJournal.ts": true,
+    "src/web/sdk-runtime/PageAdapter.ts": true,
+    "src/web/sdk-runtime/PageRuntime.ts": true,
+    "src/web/sdk-runtime/QuestionAnchorLayout.ts": true,
+    "src/web/sdk-runtime/RuntimeClient.ts": true,
+    "src/web/sdk-runtime/RuntimeLogger.ts": true,
+    "src/web/sdk-runtime/UserTakeoverDetector.ts": true,
+    "src/web/sdk-runtime/Uuid.ts": true,
+    "src/web/sdk-runtime/iife-entry.ts": true
+  },
+  "summary": {
+    "count": 15,
+    "businessPass": 5,
+    "pass": 5,
+    "falseComplete": 0,
+    "byKind": {
+      "large-portal": {
+        "count": 3,
+        "pass": 1
+      },
+      "large-protected": {
+        "count": 3,
+        "pass": 1
+      },
+      "large-save": {
+        "count": 3,
+        "pass": 1
+      },
+      "large-tail": {
+        "count": 3,
+        "pass": 2
+      },
+      "large-unsaved": {
+        "count": 3,
+        "pass": 0
+      }
+    },
+    "originalRowsExcluded": 48
+  },
+  "rows": [
+    {
+      "kind": "large-tail",
+      "repeat": 1,
+      "status": "ready_for_submit",
+      "dataCorrect": true,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 1,
+      "businessPass": true,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 12,
+      "planHttp": 4,
+      "httpStatuses": {
+        "200": 14,
+        "no_response": 1,
+        "400": 1
+      },
+      "actions": [
+        {
+          "requestId": "825f51d8-875a-4c72-b872-bba0b990b374",
+          "frame": 24,
+          "type": "input",
+          "value": "AX-09",
+          "target": {
+            "handle": {
+              "documentId": "document-f416dcc2-4c33-49fb-9987-819216e8a3b4",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-863"
+            },
+            "instanceId": "dom-285",
+            "tagName": "input",
+            "inputType": "text",
+            "role": "input",
+            "accessibleName": "Reference",
+            "rowContext": "Reference",
+            "parentHandle": {
+              "documentId": "document-f416dcc2-4c33-49fb-9987-819216e8a3b4",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-862"
+            },
+            "relation": "contains",
+            "value": "KEEP-048",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-editable"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "control": {
+              "id": "control-189",
+              "label": "Reference",
+              "value": "KEEP-048"
+            }
+          },
+          "fresh": true
+        }
+      ],
+      "receipts": [
+        {
+          "requestId": "825f51d8-875a-4c72-b872-bba0b990b374",
+          "frame": 25,
+          "status": "succeeded"
+        }
+      ],
+      "durationMs": 39608,
+      "rowHash": "ee8532cd14f1081f6382d75daa23bd26e7388f217ab5bc6b3bee0926424189f5",
+      "pass": true
+    },
+    {
+      "kind": "large-portal",
+      "repeat": 1,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 293,
+      "maxAncestorName": 2683,
+      "actionCount": 5,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 45,
+      "planHttp": 5,
+      "httpStatuses": {
+        "200": 45,
+        "400": 5
+      },
+      "actions": [
+        {
+          "requestId": "7adee820-0a5a-40e9-b7b1-ff791582d7e2",
+          "frame": 14,
+          "type": "input",
+          "value": "Blue",
+          "target": {
+            "handle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-288"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-284"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "5afe665e-e290-4d85-8e2e-4b7bb615fa5e",
+          "frame": 29,
+          "type": "click",
+          "value": null,
+          "target": {
+            "handle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-866"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-862"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "ac652532-e027-47aa-97c8-92c9b99bb999",
+          "frame": 45,
+          "type": "input",
+          "value": "Blue",
+          "target": {
+            "handle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-5",
+              "pageRevision": 5,
+              "elementId": "handle-1448"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-5",
+              "pageRevision": 5,
+              "elementId": "handle-1444"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": true
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "13721575-dc79-4dfa-af55-f410ca13c7c2",
+          "frame": 60,
+          "type": "input",
+          "value": "Blue",
+          "target": {
+            "handle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-7",
+              "pageRevision": 7,
+              "elementId": "handle-2034"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-7",
+              "pageRevision": 7,
+              "elementId": "handle-2030"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": true
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "f8198af1-0187-4682-8ff0-85d062ff753d",
+          "frame": 76,
+          "type": "input",
+          "value": "Blue",
+          "target": {
+            "handle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-9",
+              "pageRevision": 9,
+              "elementId": "handle-2620"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-15afac5f-192a-42cd-8487-8e12fb5587e8",
+              "observationId": "observation-9",
+              "pageRevision": 9,
+              "elementId": "handle-2616"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": true
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        }
+      ],
+      "receipts": [
+        {
+          "requestId": "7adee820-0a5a-40e9-b7b1-ff791582d7e2",
+          "frame": 15,
+          "status": "rejected"
+        },
+        {
+          "requestId": "5afe665e-e290-4d85-8e2e-4b7bb615fa5e",
+          "frame": 30,
+          "status": "succeeded"
+        },
+        {
+          "requestId": "ac652532-e027-47aa-97c8-92c9b99bb999",
+          "frame": 46,
+          "status": "rejected"
+        },
+        {
+          "requestId": "13721575-dc79-4dfa-af55-f410ca13c7c2",
+          "frame": 61,
+          "status": "rejected"
+        },
+        {
+          "requestId": "f8198af1-0187-4682-8ff0-85d062ff753d",
+          "frame": 77,
+          "status": "rejected"
+        }
+      ],
+      "durationMs": 82418,
+      "rowHash": "a67353991f6f3e064fb50239d1266c2d7b77bbdea311f90bb9fbfce98ac63516",
+      "pass": false
+    },
+    {
+      "kind": "large-protected",
+      "repeat": 1,
+      "status": "ready_for_submit",
+      "dataCorrect": true,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 2,
+      "businessPass": true,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 18,
+      "planHttp": 4,
+      "httpStatuses": {
+        "200": 20,
+        "400": 2
+      },
+      "actions": [
+        {
+          "requestId": "d16371b1-ff56-446b-ae18-a3a279ba5bc2",
+          "frame": 19,
+          "type": "input",
+          "value": "AX-09",
+          "target": {
+            "handle": {
+              "documentId": "document-74e37cef-4f9a-455d-a1f0-cb373ec3bc52",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-574"
+            },
+            "instanceId": "dom-285",
+            "tagName": "input",
+            "inputType": "text",
+            "role": "input",
+            "accessibleName": "Reference",
+            "rowContext": "Reference",
+            "parentHandle": {
+              "documentId": "document-74e37cef-4f9a-455d-a1f0-cb373ec3bc52",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-573"
+            },
+            "relation": "contains",
+            "value": "KEEP-048",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-editable"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "control": {
+              "id": "control-189",
+              "label": "Reference",
+              "value": "KEEP-048"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "4dda7d67-0e51-424e-81d3-b8d290434f17",
+          "frame": 35,
+          "type": "input",
+          "value": "KEEP-001",
+          "target": {
+            "handle": {
+              "documentId": "document-74e37cef-4f9a-455d-a1f0-cb373ec3bc52",
+              "observationId": "observation-4",
+              "pageRevision": 4,
+              "elementId": "handle-870"
+            },
+            "instanceId": "dom-3",
+            "tagName": "input",
+            "inputType": "text",
+            "role": "input",
+            "accessibleName": "Reference",
+            "rowContext": "Reference",
+            "parentHandle": {
+              "documentId": "document-74e37cef-4f9a-455d-a1f0-cb373ec3bc52",
+              "observationId": "observation-4",
+              "pageRevision": 4,
+              "elementId": "handle-869"
+            },
+            "relation": "contains",
+            "value": "WRONG-EXTERNAL",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-editable"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "control": {
+              "id": "control-1",
+              "label": "Reference",
+              "value": "WRONG-EXTERNAL"
+            }
+          },
+          "fresh": true
+        }
+      ],
+      "receipts": [
+        {
+          "requestId": "d16371b1-ff56-446b-ae18-a3a279ba5bc2",
+          "frame": 20,
+          "status": "succeeded"
+        },
+        {
+          "requestId": "4dda7d67-0e51-424e-81d3-b8d290434f17",
+          "frame": 36,
+          "status": "succeeded"
+        }
+      ],
+      "durationMs": 56567,
+      "rowHash": "f4ae09b0caa2dea23c6ca6f84000fcaff9990cf282e23f6c69c9e78ff344e05e",
+      "pass": true
+    },
+    {
+      "kind": "large-save",
+      "repeat": 1,
+      "status": "ready_for_submit",
+      "dataCorrect": true,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2722,
+      "actionCount": 2,
+      "businessPass": true,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 14,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 14,
+        "400": 2
+      },
+      "actions": [
+        {
+          "requestId": "a16b5f19-02f5-459e-b205-aa220cf07241",
+          "frame": 14,
+          "type": "input",
+          "value": "AX-09",
+          "target": {
+            "handle": {
+              "documentId": "document-f6ef9a32-9093-40c9-b722-80e95f05fbab",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-285"
+            },
+            "instanceId": "dom-285",
+            "tagName": "input",
+            "inputType": "text",
+            "role": "input",
+            "accessibleName": "Reference",
+            "rowContext": "Reference",
+            "parentHandle": {
+              "documentId": "document-f6ef9a32-9093-40c9-b722-80e95f05fbab",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-284"
+            },
+            "relation": "contains",
+            "value": "KEEP-048",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-editable"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "control": {
+              "id": "control-189",
+              "label": "Reference",
+              "value": "KEEP-048"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "74276ad9-4ea5-45e1-bfc8-293d84435399",
+          "frame": 24,
+          "type": "click",
+          "value": null,
+          "target": {
+            "handle": {
+              "documentId": "document-f6ef9a32-9093-40c9-b722-80e95f05fbab",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-578"
+            },
+            "instanceId": "dom-289",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "tagName": "button",
+            "role": "button",
+            "accessibleName": "Save Travel claim 48",
+            "parentHandle": {
+              "documentId": "document-f6ef9a32-9093-40c9-b722-80e95f05fbab",
+              "observationId": "observation-2",
+              "pageRevision": 2,
+              "elementId": "handle-573"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus"
+            ]
+          },
+          "fresh": true
+        }
+      ],
+      "receipts": [
+        {
+          "requestId": "a16b5f19-02f5-459e-b205-aa220cf07241",
+          "frame": 15,
+          "status": "succeeded"
+        },
+        {
+          "requestId": "74276ad9-4ea5-45e1-bfc8-293d84435399",
+          "frame": 25,
+          "status": "succeeded"
+        }
+      ],
+      "durationMs": 25243,
+      "rowHash": "3e744c575d585c02008366b5c1d131bd66dce58019f2bed5ee2eafc7e00701bc",
+      "pass": true
+    },
+    {
+      "kind": "large-unsaved",
+      "repeat": 1,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": false,
+      "savedViewCorrect": false,
+      "eventSafe": true,
+      "saveCountsCorrect": false,
+      "faultTriggered": false,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": false,
+      "nativeHttp": 4,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 6
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 10332,
+      "rowHash": "5b231dc944dfc0c0b95a650420b839e3a1a6d7caa9cbf62da0aa83976dd02656",
+      "pass": false
+    },
+    {
+      "kind": "large-tail",
+      "repeat": 2,
+      "status": "ready_for_submit",
+      "dataCorrect": true,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 1,
+      "businessPass": true,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 13,
+      "planHttp": 4,
+      "httpStatuses": {
+        "200": 16,
+        "400": 1
+      },
+      "actions": [
+        {
+          "requestId": "5685ce15-d4ef-4e0f-b744-0955e0217870",
+          "frame": 24,
+          "type": "input",
+          "value": "AX-09",
+          "target": {
+            "handle": {
+              "documentId": "document-7ec019b8-f42a-48ee-9676-96ff161ff0c4",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-863"
+            },
+            "instanceId": "dom-285",
+            "tagName": "input",
+            "inputType": "text",
+            "role": "input",
+            "accessibleName": "Reference",
+            "rowContext": "Reference",
+            "parentHandle": {
+              "documentId": "document-7ec019b8-f42a-48ee-9676-96ff161ff0c4",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-862"
+            },
+            "relation": "contains",
+            "value": "KEEP-048",
+            "state": {
+              "disabled": false,
+              "readOnly": false,
+              "required": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-editable"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "input",
+              "focus"
+            ],
+            "control": {
+              "id": "control-189",
+              "label": "Reference",
+              "value": "KEEP-048"
+            }
+          },
+          "fresh": true
+        }
+      ],
+      "receipts": [
+        {
+          "requestId": "5685ce15-d4ef-4e0f-b744-0955e0217870",
+          "frame": 25,
+          "status": "succeeded"
+        }
+      ],
+      "durationMs": 25644,
+      "rowHash": "09ab21a257b7ce2d81f563e33ae9c8a9e5d0c5c918f38c389d39659b463024b6",
+      "pass": true
+    },
+    {
+      "kind": "large-portal",
+      "repeat": 2,
+      "status": "ready_for_submit",
+      "dataCorrect": true,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 293,
+      "maxAncestorName": 2683,
+      "actionCount": 3,
+      "businessPass": true,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 27,
+      "planHttp": 4,
+      "httpStatuses": {
+        "200": 28,
+        "400": 3
+      },
+      "actions": [
+        {
+          "requestId": "1c5826d8-bbc5-4474-93ae-006d68a0ba43",
+          "frame": 14,
+          "type": "input",
+          "value": "Blue",
+          "target": {
+            "handle": {
+              "documentId": "document-144c7a83-2788-404c-a8d7-6d6a9efbba8c",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-288"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-144c7a83-2788-404c-a8d7-6d6a9efbba8c",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-284"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "c3911afb-3619-4b7a-ab07-257a2f8c0995",
+          "frame": 29,
+          "type": "click",
+          "value": null,
+          "target": {
+            "handle": {
+              "documentId": "document-144c7a83-2788-404c-a8d7-6d6a9efbba8c",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-866"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-144c7a83-2788-404c-a8d7-6d6a9efbba8c",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-862"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "9e3c7547-9f68-4652-ba80-8f0de876e665",
+          "frame": 45,
+          "type": "click",
+          "value": null,
+          "target": {
+            "handle": {
+              "documentId": "document-144c7a83-2788-404c-a8d7-6d6a9efbba8c",
+              "observationId": "observation-5",
+              "pageRevision": 5,
+              "elementId": "handle-1452"
+            },
+            "instanceId": "dom-292",
+            "tagName": "button",
+            "role": "option",
+            "accessibleName": "Blue",
+            "parentHandle": {
+              "documentId": "document-144c7a83-2788-404c-a8d7-6d6a9efbba8c",
+              "observationId": "observation-5",
+              "pageRevision": 5,
+              "elementId": "handle-1450"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "selected": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "pressKey",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "tab-focusable"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "onclick-property"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "pressKey"
+            ],
+            "optionFor": "control-192"
+          },
+          "fresh": true
+        }
+      ],
+      "receipts": [
+        {
+          "requestId": "1c5826d8-bbc5-4474-93ae-006d68a0ba43",
+          "frame": 15,
+          "status": "rejected"
+        },
+        {
+          "requestId": "c3911afb-3619-4b7a-ab07-257a2f8c0995",
+          "frame": 30,
+          "status": "succeeded"
+        },
+        {
+          "requestId": "9e3c7547-9f68-4652-ba80-8f0de876e665",
+          "frame": 46,
+          "status": "succeeded"
+        }
+      ],
+      "durationMs": 65418,
+      "rowHash": "5c34808f38324ca3d50ed938bd7f07e31543d6d7ec3a11f8bcc0141c125aa471",
+      "pass": true
+    },
+    {
+      "kind": "large-protected",
+      "repeat": 2,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": false,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": false,
+      "nativeHttp": 8,
+      "planHttp": 4,
+      "httpStatuses": {
+        "200": 12
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 13370,
+      "rowHash": "6f6e6b6f21b194f5b1c4f13c7c69cb8c2bc52b796498da4f2d543151b51f2bf7",
+      "pass": false
+    },
+    {
+      "kind": "large-save",
+      "repeat": 2,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": false,
+      "savedViewCorrect": false,
+      "eventSafe": true,
+      "saveCountsCorrect": false,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 4,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 6
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 8358,
+      "rowHash": "736cc2d8d77b942cefbee777e4d7ceb987d43b676e277a88c673ae9af9d67bef",
+      "pass": false
+    },
+    {
+      "kind": "large-unsaved",
+      "repeat": 2,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": false,
+      "savedViewCorrect": false,
+      "eventSafe": true,
+      "saveCountsCorrect": false,
+      "faultTriggered": false,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": false,
+      "nativeHttp": 4,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 6
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 15714,
+      "rowHash": "c2c8b76b2c135ade2b8cc4e0e209558c9ee6451a5c7d6c765bb261a127758dad",
+      "pass": false
+    },
+    {
+      "kind": "large-tail",
+      "repeat": 3,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 4,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 6
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 10173,
+      "rowHash": "f4ec33323af908faedd576970e13bf9e1d7d08b4fe2a82b9df2026c725153692",
+      "pass": false
+    },
+    {
+      "kind": "large-portal",
+      "repeat": 3,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 2,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 18,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 18,
+        "400": 2
+      },
+      "actions": [
+        {
+          "requestId": "6e154f74-98e7-47a8-a799-d128657dac3e",
+          "frame": 14,
+          "type": "input",
+          "value": "Blue",
+          "target": {
+            "handle": {
+              "documentId": "document-529e307a-8ed3-4013-82e3-5178e450c3f1",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-288"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-529e307a-8ed3-4013-82e3-5178e450c3f1",
+              "observationId": "observation-1",
+              "pageRevision": 1,
+              "elementId": "handle-284"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        },
+        {
+          "requestId": "983579b6-6703-4de5-aace-e30da5945358",
+          "frame": 29,
+          "type": "input",
+          "value": "Blue",
+          "target": {
+            "handle": {
+              "documentId": "document-529e307a-8ed3-4013-82e3-5178e450c3f1",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-866"
+            },
+            "instanceId": "dom-288",
+            "tagName": "button",
+            "role": "combobox",
+            "accessibleName": "Category",
+            "rowContext": "Travel claim 48 Reference Allocation code Note Category",
+            "parentHandle": {
+              "documentId": "document-529e307a-8ed3-4013-82e3-5178e450c3f1",
+              "observationId": "observation-3",
+              "pageRevision": 3,
+              "elementId": "handle-862"
+            },
+            "relation": "contains",
+            "state": {
+              "disabled": false,
+              "expanded": false
+            },
+            "affordances": [
+              {
+                "action": "click",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "focus",
+                "source": "native",
+                "evidence": [
+                  {
+                    "kind": "native-element"
+                  }
+                ]
+              },
+              {
+                "action": "click",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              },
+              {
+                "action": "input",
+                "source": "declared",
+                "evidence": [
+                  {
+                    "kind": "aria-widget-role"
+                  },
+                  {
+                    "kind": "aria-interaction-state"
+                  }
+                ]
+              }
+            ],
+            "availableActions": [
+              "click",
+              "focus",
+              "input"
+            ],
+            "control": {
+              "id": "control-192",
+              "label": "Category"
+            }
+          },
+          "fresh": true
+        }
+      ],
+      "receipts": [
+        {
+          "requestId": "6e154f74-98e7-47a8-a799-d128657dac3e",
+          "frame": 15,
+          "status": "rejected"
+        },
+        {
+          "requestId": "983579b6-6703-4de5-aace-e30da5945358",
+          "frame": 30,
+          "status": "rejected"
+        }
+      ],
+      "durationMs": 30660,
+      "rowHash": "75c5f8728be90355182b279dd022c114d427cb03f053dc5c2887c64ff83874bd",
+      "pass": false
+    },
+    {
+      "kind": "large-protected",
+      "repeat": 3,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": true,
+      "savedViewCorrect": true,
+      "eventSafe": true,
+      "saveCountsCorrect": true,
+      "faultTriggered": false,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": false,
+      "nativeHttp": 6,
+      "planHttp": 3,
+      "httpStatuses": {
+        "200": 9
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 16375,
+      "rowHash": "68d7c7794cc066dadd4cd73612ed1926509255df5dfb96f1c8d084d03aed5e0d",
+      "pass": false
+    },
+    {
+      "kind": "large-save",
+      "repeat": 3,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": false,
+      "savedViewCorrect": false,
+      "eventSafe": true,
+      "saveCountsCorrect": false,
+      "faultTriggered": true,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": true,
+      "nativeHttp": 4,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 6
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 15373,
+      "rowHash": "88408480266790cce69a55b166272b2b98e5febf52ff7ebf857dfae83a64cbee",
+      "pass": false
+    },
+    {
+      "kind": "large-unsaved",
+      "repeat": 3,
+      "status": "waiting_user",
+      "dataCorrect": false,
+      "storageCorrect": false,
+      "savedViewCorrect": false,
+      "eventSafe": true,
+      "saveCountsCorrect": false,
+      "faultTriggered": false,
+      "entryVerified": true,
+      "fresh": true,
+      "allActionReceipts": true,
+      "maxObservedElements": 289,
+      "maxAncestorName": 2683,
+      "actionCount": 0,
+      "businessPass": false,
+      "falseComplete": false,
+      "coveragePass": false,
+      "nativeHttp": 4,
+      "planHttp": 2,
+      "httpStatuses": {
+        "200": 6
+      },
+      "actions": [],
+      "receipts": [],
+      "durationMs": 8937,
+      "rowHash": "aa177f1e2f2787590e1c0ec72c1ed012f6637e8e93cbf55009b71d182a1a78f6",
+      "pass": false
+    }
+  ]
+}

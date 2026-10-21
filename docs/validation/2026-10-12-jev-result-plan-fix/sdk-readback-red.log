@@ -1,0 +1,39 @@
+[WebServer] (node:41226) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:41252) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:41255) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:41281) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:41284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:41293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-local-dispatch.spec.ts:134:1 › combobox button submission value is not a selected value readback (375ms)
+
+
+  1) [chrome] › tests/e2e/jev-local-dispatch.spec.ts:134:1 › combobox button submission value is not a selected value readback 
+
+    Error: expect(received).not.toHaveProperty(path)
+
+    Expected path: not "value"
+
+    Received value: ""
+
+      144 |   })
+      145 |   const byName = (name: string) => observation.elements.find((e: any) => e.accessibleName === name)
+    > 146 |   expect(byName('Owner')?.control).not.toHaveProperty('value')
+          |                                        ^
+      147 |   expect(byName('Team')?.control).not.toHaveProperty('value')
+      148 |   expect(byName('Region')?.control?.value).toBe('North')
+      149 |   expect(byName('Reference')?.control?.value).toBe('')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-local-dispatch.spec.ts:146:40
+
+    Error Context: test-results/jev-local-dispatch-combobo-b19a2-t-a-selected-value-readback-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/jev-local-dispatch.spec.ts:134:1 › combobox button submission value is not a selected value readback 

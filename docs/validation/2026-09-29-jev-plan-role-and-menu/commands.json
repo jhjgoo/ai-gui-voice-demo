@@ -1,0 +1,16 @@
+{
+  "comparison": "node --env-file-if-exists=.env --import tsx scripts/evaluate-jev-plan.ts --live --dataset testing/requirements/2026-09-21-jev-mode/2026-09-29-jev-plan-role.json --repeats 3 --out .logs/jev-plan-role-20260929/comparison.jsonl",
+  "development": "node --env-file-if-exists=.env --import tsx scripts/evaluate-jev-plan.ts --live --dataset .logs/jev-plan-role-20260929/development.json --arm candidate --repeats 3 --out .logs/jev-plan-role-20260929/development.jsonl",
+  "binding": "node --env-file-if-exists=.env --import tsx scripts/evaluate-jev-plan.ts --live --dataset testing/requirements/2026-09-21-jev-mode/2026-09-29-jev-plan-binding.json --repeats 3 --out .logs/jev-plan-role-20260929/binding-comparison.jsonl",
+  "unit": "npm test",
+  "build": "npm run build",
+  "observation": "npx playwright test tests/e2e/jev-observation.spec.ts tests/e2e/jev-object-summary.spec.ts",
+  "mode": "npx playwright test tests/e2e/jev-mode.spec.ts",
+  "rescore": "node --import tsx docs/validation/2026-09-29-jev-plan-role-and-menu/rescore.mjs",
+  "openspec": "openspec validate --all --strict --no-interactive",
+  "migration": "python3 openspec/migration/check.py",
+  "browser-two-object": "node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --case two-object-create --repeats 3 --seed plan-role-20260929 --langfuse --out .logs/jev-plan-role-20260929/browser-two-object.json",
+  "browser-two-object-final": "node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --case two-object-create --repeats 3 --seed plan-role-20260929 --langfuse --out .logs/jev-plan-role-20260929/browser-two-object-final.json",
+  "browser-menu": "node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --case menu-to-dialog --repeats 3 --seed plan-role-20260929 --langfuse --out .logs/jev-plan-role-20260929/browser-menu.json",
+  "browser-menu-fixed": "node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --case menu-to-dialog --repeats 3 --seed plan-role-20260929 --langfuse --out .logs/jev-plan-role-20260929/browser-menu-fixed.json"
+}

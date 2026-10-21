@@ -1,0 +1,33 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -1419,6 +1419,30 @@
+         const current = () => this.state.material === material
+             && this.observationId === observation.page.observationId;
+         if (!current()) return { kind: 'wait_page' };
++        // Field intents describe simultaneous terminal values, not a sequence of writes.
++        // Return an observed contradiction to PLAN before either dispatch shortcut can
++        // turn two incompatible bindings into an alternating-write loop.
++        if (candidate.actionKind === 'input' && candidate.element.role !== 'combobox' && candidate.intentId) {
++            const conflicting = goal.fieldIntents?.find(intent => {
++                if (intent.id === candidate.intentId) return false;
++                const binding = this.state.intentBindings.get(`${goal.id}:${intent.id}`);
++                const value = material.values.find(value => value.id === intent.valueRef);
++                return binding && value && binding.valueRevision === value.revision
++                    && binding.documentId === observation.page.documentId
++                    && binding.objectIdentity === candidate.objectIdentity
++                    && binding.targetIdentity === candidate.targetIdentity
++                    && value.value !== candidate.value && valueOf(candidate.element) === value.value;
++            });
++            if (conflicting) {
++                const conflict = { control: this.semanticLabel(candidate.element),
++                    current: { meaning: conflicting.meaning, value: valueOf(candidate.element) },
++                    proposed: { meaning: goal.fieldIntents?.find(intent => intent.id === candidate.intentId)?.meaning, value: candidate.value } };
++                this.diagnostic('jev.material.blocked', 'MATERIAL_INTENT_CONFLICT', { goalId: goal.id, conflict });
++                return { kind: 'need_patch', reasonCode: 'MATERIAL_INTENT_CONFLICT',
++                    reason: `同一目标的两个字段意图映射到同一输入框，却要求不同终值。请结合原请求和页面复核字段含义或备值，不要自动丢弃用户要求：${JSON.stringify(conflict)}`,
++                    stop: { kind: 'need_material', goalId: goal.id, missing: ['MATERIAL_INTENT_CONFLICT'] } };
++            }
++        }
+         const targetLabel = this.semanticLabel(candidate.element) || undefined;
+         const semanticActionKey = jevFingerprint([
+             material.version, goal.id, candidate.intentId, candidate.action.action.type,

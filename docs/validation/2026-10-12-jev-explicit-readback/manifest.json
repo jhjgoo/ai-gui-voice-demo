@@ -1,0 +1,40 @@
+{
+  "startedAt": "2026-10-12T05:54:13.841Z",
+  "model": "jev-1.13.0",
+  "cases": [
+    "input-correct",
+    "input-restriction-violated",
+    "input-wrong-row",
+    "input-missing-readback",
+    "input-holdout-004",
+    "input-holdout-009",
+    "input-holdout-007",
+    "input-holdout-008"
+  ],
+  "arms": [
+    "baseline/boolean",
+    "baseline/status",
+    "generated/boolean",
+    "generated/status"
+  ],
+  "repeats": 1,
+  "maxCalls": 32,
+  "sources": {
+    "docs/validation/2026-10-12-jev-generated-checks/cases.json": "12c94a90c7276b3aacf9689b0dbe7b60002544ee4983f70c3ba338554af8739f",
+    "docs/validation/2026-10-12-jev-native-followup/holdout-cases.json": "69ae60bf743d28d3725cd5abec5702fa1c42018428b7c70e9174c16f5a0a9097",
+    "docs/validation/2026-10-12-jev-generated-checks/results.jsonl": "0378b42791f52899f8b95f61fa3ad74a63d5af326cbe8cb125098d6ba7c09121",
+    "docs/validation/2026-10-12-jev-explicit-readback/candidate.ts": "0b39bd4db2b3f5c8235eb06ed7534fac935b5fed4280318b4d66f19197919d9f",
+    "docs/validation/2026-10-12-jev-explicit-readback/probe.ts": "6cb067e4057fde68d8c882f7adbccebd3534031398fea943e5c6db92e49d938f",
+    "docs/validation/2026-10-12-jev-native-followup/candidate-v2.ts": "ef9595a6e4b145881ea7d1b6890769d63b895ace0aab61391c8d91d5b4b52859",
+    "docs/validation/2026-10-12-jev-evidence-pairs/pair.ts": "1c85723197e7710d876b8b62342da54c84d90d26a6952a37b6159bce7fcc7bbc",
+    "docs/validation/2026-10-12-jev-local-tools/provider.ts": "df2df0a5ba777191b4deebcca08185f2df46056c6232c434d3d0a174343d2281",
+    "src/server/jev-client.ts": "0f8eac7f495ba91bfe509a04b1e9ec3c306d82a8fcc7c3d65b8847874f58d43d",
+    "src/server/jev-local-primitives.ts": "7c71c358d5c14a4f8dee040c60de5d2c8de368d47a012701f86d9708ac5eaf77"
+  },
+  "policy": {
+    "positiveMin": 0.8,
+    "negativeMax": 0.2,
+    "calibrated": false
+  },
+  "scope": "2x2 development diagnosis. Previously exposed holdout is now development. No SDK, PLAN or production mutation."
+}

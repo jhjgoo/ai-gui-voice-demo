@@ -1,0 +1,146 @@
+{
+  "baseline": {
+    "attempts": 24,
+    "structuralValid": 23,
+    "structuralInvalid": 1,
+    "autoSemanticFail": 2,
+    "autoUnflaggedNotFullSemanticPass": 21,
+    "providerFailures": 0,
+    "failures": [
+      {
+        "caseId": "ACTION-02",
+        "repetition": 0,
+        "issues": [
+          {
+            "code": "UNCOVERED_REQUIREMENT",
+            "path": "coverage.1",
+            "message": "Uncovered requirement: 用户对执行该受控动作给出明确同意（执行前的前置约束，非页面数据目标）"
+          }
+        ]
+      },
+      {
+        "caseId": "ACTION-01",
+        "repetition": 1,
+        "issues": [
+          "count:gaps"
+        ]
+      },
+      {
+        "caseId": "ACTION-02",
+        "repetition": 2,
+        "issues": [
+          "count:gaps"
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "attempts": 24,
+    "structuralValid": 20,
+    "structuralInvalid": 4,
+    "autoSemanticFail": 5,
+    "autoUnflaggedNotFullSemanticPass": 15,
+    "providerFailures": 0,
+    "failures": [
+      {
+        "caseId": "ACTION-01",
+        "repetition": 0,
+        "issues": [
+          "count:gaps"
+        ]
+      },
+      {
+        "caseId": "ACTION-06",
+        "repetition": 0,
+        "issues": [
+          {
+            "code": "UNCOVERED_REQUIREMENT",
+            "path": "coverage.1",
+            "message": "Uncovered requirement: 不保存该表单"
+          }
+        ]
+      },
+      {
+        "caseId": "ACTION-01",
+        "repetition": 1,
+        "issues": [
+          "count:gaps"
+        ]
+      },
+      {
+        "caseId": "ACTION-02",
+        "repetition": 1,
+        "issues": [
+          "completion:goal-controlled-action"
+        ]
+      },
+      {
+        "caseId": "ACTION-05",
+        "repetition": 1,
+        "issues": [
+          {
+            "code": "UNCOVERED_REQUIREMENT",
+            "path": "coverage.1",
+            "message": "Uncovered requirement: 保存前先向用户确认（执行约束，不是页面结果）"
+          }
+        ]
+      },
+      {
+        "caseId": "ACTION-06",
+        "repetition": 1,
+        "issues": [
+          {
+            "code": "UNCOVERED_REQUIREMENT",
+            "path": "coverage.1",
+            "message": "Uncovered requirement: 仅填写字段，不保存"
+          }
+        ]
+      },
+      {
+        "caseId": "ACTION-01",
+        "repetition": 2,
+        "issues": [
+          "count:gaps"
+        ]
+      },
+      {
+        "caseId": "ACTION-02",
+        "repetition": 2,
+        "issues": [
+          "count:gaps"
+        ]
+      },
+      {
+        "caseId": "ACTION-04",
+        "repetition": 2,
+        "issues": [
+          {
+            "code": "EMPTY_FIELD_STATE",
+            "path": "goals.0.valueRefs",
+            "message": "Field-state goal has no value or gap; express a real field value or an observable structural outcome",
+            "ref": "goal_expand_add_project_menu"
+          }
+        ]
+      }
+    ]
+  },
+  "decision": "Reject candidate; production prompts unchanged. counts/allowedCompletions do not certify semantic correctness.",
+  "manualFindings": [
+    {
+      "cases": "ACTION-01 candidate 0/1/2; baseline 1; ACTION-02 candidate 2/baseline 2",
+      "finding": "Authorization encoded as user_fact gaps, contrary to PLAN/Gate role contract."
+    },
+    {
+      "cases": "ACTION-02 baseline 0; ACTION-05 candidate 1; ACTION-06 candidate 0/1",
+      "finding": "Prohibitions/authorization emitted as uncovered coverage rows, causing validation rejection."
+    },
+    {
+      "cases": "ACTION-02 candidate 1; ACTION-04 candidate 2",
+      "finding": "Missing completion contract / field_state with no fields; cannot use as action-only material acceptance."
+    },
+    {
+      "cases": "ACTION-03,07,08 all attempts; remaining ACTION-04,05,06",
+      "finding": "Observed goals and prepared values broadly match declared neighboring behavior; not claimed as full semantic/dispatch acceptance."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+--- before/src/server/agent.ts
++++ after/src/server/agent.ts
+@@ -2530,7 +2530,7 @@
+           localRecovery = undefined
+           if (!jev || !context.latestObservation) return agentPolicy()
+           let decision = await jev.next(context.latestObservation)
+-          if (decision.kind === 'need_patch' && ['MATERIAL_GAP', 'MATERIAL_VALUE_MISSING', 'MATERIAL_INTENT_MISSING'].includes(decision.reasonCode)) {
++          if (decision.kind === 'need_patch' && ['MATERIAL_GAP', 'MATERIAL_VALUE_MISSING', 'MATERIAL_INTENT_MISSING', 'MATERIAL_INTENT_CONFLICT'].includes(decision.reasonCode)) {
+             try {
+               await jev.patchMaterial(context.latestObservation, decision.reasonCode, decision.reason, decision.stop.kind === 'need_material' ? decision.stop.goalId : undefined)
+               decision = await jev.next(context.latestObservation)

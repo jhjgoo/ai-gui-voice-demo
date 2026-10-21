@@ -1,0 +1,40 @@
+[WebServer] (node:75530) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:75556) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:75558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:75584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:75585) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:75599) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [chrome] › tests/e2e/jev-observation.spec.ts:533:66 › same-name fields remain selectable and row context cannot hide a command name: single-form (491ms)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:533:66 › same-name fields remain selectable and row context cannot hide a command name: separate-forms (333ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:533:66 › same-name fields remain selectable and row context cannot hide a command name: separate-forms 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "actions"
+    Received: "fallback"
+
+      566 |   } })
+      567 |   const decision = await controller.next(initial)
+    > 568 |   expect(decision.kind).toBe('actions')
+          |                         ^
+      569 |   if (decision.kind !== 'actions') throw new Error(JSON.stringify(decision))
+      570 |   const candidates = Object.values((requests[0]!.state as any).candidates) as any[]
+      571 |   expect(candidates.filter(c => c.action === 'input').map(c => c.ownerContext)).toEqual(['Workspace A', 'Workspace B'])
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:568:25
+
+    Error Context: test-results/jev-observation-same-name--d0d72-command-name-separate-forms-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:533:66 › same-name fields remain selectable and row context cannot hide a command name: separate-forms 
+  1 passed (3.6s)

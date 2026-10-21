@@ -1,0 +1,78 @@
+--- before
++++ after
+@@ -40,7 +40,7 @@
+ type BenchmarkComparison = 'bd' | 'cd' | 'ab'
+ type DispatchShape = 'A' | 'B'
+ type ScenarioCohort = 'debug' | 'heldout' | 'all'
+-type Cli = { langfuse: boolean; live: boolean; dryRun: boolean; help: boolean; pairs: number; repeats: number; suite?: 'autonomy'; arm?: BenchmarkArm; comparison: BenchmarkComparison; dispatchShape?: DispatchShape; caseId?: string; cohort?: ScenarioCohort; seed?: string; out: string; model: RunOptions['model']; thinking: boolean; timeoutMs: number; channel: string }
++type Cli = { gateEnabled: boolean; langfuse: boolean; live: boolean; dryRun: boolean; help: boolean; pairs: number; repeats: number; suite?: 'autonomy'; arm?: BenchmarkArm; comparison: BenchmarkComparison; dispatchShape?: DispatchShape; caseId?: string; cohort?: ScenarioCohort; seed?: string; out: string; model: RunOptions['model']; thinking: boolean; timeoutMs: number; channel: string }
+ const usage = `Usage:
+   node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --pairs 5 --out /tmp/jev-browser.json
+   node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --repeats 3 --out /tmp/jev-autonomy-plan-jev.json
+@@ -55,6 +55,7 @@
+   --suite autonomy --arm shared-agent|plan-deterministic|plan-jev --comparison bd|cd|ab --dispatch-shape A|B --case SCENARIO_ID|all --cohort debug|heldout|all --seed TEXT --repeats N,
+   --model deepseek-v4-flash|deepseek-v4-pro, --thinking, --channel chrome|chromium.
+ --live calls configured main and JEV providers; OPENAI_API_KEY and TYPESAFE_API_KEY are required.
++--gate enables the independent action Gate for AgentCore runs (default off); unavailable for direct SDK deterministic comparisons.
+ --langfuse additionally uploads the isolated fixture traces using configured Langfuse credentials.
+ --dry-run calls no model: it checks the real SDK bridge and independent DOM oracle only.
+ The browser is isolated with all page network requests blocked. Reports retain raw model logs,
+@@ -90,12 +91,13 @@
+   },
+ })
+ 
+-function parseCli(argv: string[]): Cli {
+-  const cli: Cli = { langfuse: false, live: false, dryRun: false, help: false, pairs: 1, repeats: 1, comparison: 'bd', out: '', model: 'deepseek-v4-flash', thinking: false, timeoutMs: 120_000, channel: 'chrome' }
++export function parseCli(argv: string[]): Cli {
++  const cli: Cli = { gateEnabled: false, langfuse: false, live: false, dryRun: false, help: false, pairs: 1, repeats: 1, comparison: 'bd', out: '', model: 'deepseek-v4-flash', thinking: false, timeoutMs: 120_000, channel: 'chrome' }
+   for (let i = 0; i < argv.length; i++) {
+     const arg = argv[i]
+     if (arg === '--live') cli.live = true
+     else if (arg === '--langfuse') cli.langfuse = true
++    else if (arg === '--gate') cli.gateEnabled = true
+     else if (arg === '--dry-run') cli.dryRun = true
+     else if (arg === '--help' || arg === '-h') cli.help = true
+     else if (arg === '--thinking') cli.thinking = true
+@@ -123,6 +125,8 @@
+   if (cli.arm && !cli.suite) throw new Error('--arm requires --suite autonomy')
+   if (cli.arm && cli.comparison !== 'bd') throw new Error('--comparison cd/ab cannot be combined with --arm')
+   if (cli.dispatchShape && cli.arm !== 'plan-jev') throw new Error('--dispatch-shape requires --arm plan-jev')
++  if (cli.gateEnabled && (cli.arm === 'plan-deterministic' || cli.comparison === 'cd'))
++    throw new Error('Gate requires AgentCore execution; direct SDK deterministic comparisons do not apply it')
+   if (cli.caseId && !cli.suite) throw new Error('--case requires --suite autonomy')
+   if (cli.cohort && !['debug', 'heldout', 'all'].includes(cli.cohort)) throw new Error('--cohort must be debug, heldout or all')
+   if (cli.cohort && !cli.suite) throw new Error('--cohort requires --suite autonomy')
+@@ -567,7 +571,7 @@
+         }
+       }
+     })
+-  }, { mode, model: cli.model, thinking: cli.thinking }, scenario.task, (text, execution) => {
++  }, { mode, model: cli.model, thinking: cli.thinking, gateEnabled: cli.gateEnabled }, scenario.task, (text, execution) => {
+     snapshots.push({ elapsedMs: performance.now() - started, text, execution: execution ? structuredClone(execution) : undefined })
+   })
+   if (presetMaterial && context.jevState) {
+@@ -843,7 +847,7 @@
+     models,
+     parameters: {
+       comparison: cli.comparison, cohort, seed: benchmarkSeed, repeats, thinking: cli.thinking,
+-      timeoutMs: cli.timeoutMs, channel: cli.channel,
++      timeoutMs: cli.timeoutMs, channel: cli.channel, gateEnabled: cli.gateEnabled,
+     },
+     codeRevision,
+     sdkBundle,
+@@ -858,7 +862,7 @@
+     scenarioCatalog: autonomyScenarios.map(({ id }) => id),
+     scenarioRuns: scenarios.map(({ runId, baseScenarioId, variantId }) => ({ runId, baseScenarioId, variantId })),
+     scenarioCohorts: Object.fromEntries(autonomyScenarios.map(({ id, cohort: scenarioCohort }) => [id, scenarioCohort])),
+-    pairs: cli.pairs, repeats, model: cli.model, thinking: cli.thinking,
++    pairs: cli.pairs, repeats, model: cli.model, thinking: cli.thinking, gateEnabled: cli.gateEnabled,
+     evidenceIdentity: { ...reportIdentity, harnessHash, sourceManifestFileCount: behaviorSourceEntries.length },
+     versions: { code: reportIdentity.codeRevision, workspaceDirty: reportIdentity.workspaceDirty,
+       workspaceStateHash: reportIdentity.workspaceStateHash, sdkBundleHash: reportIdentity.sdkBundleHash,
+@@ -1031,4 +1035,5 @@
+   if (runs.some(run => !run.correct)) process.exitCode = 1
+ }
+ 
+-main().catch(error => { console.error(errorText(error)); process.exitCode = 1 })
++if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
++  main().catch(error => { console.error(errorText(error)); process.exitCode = 1 })

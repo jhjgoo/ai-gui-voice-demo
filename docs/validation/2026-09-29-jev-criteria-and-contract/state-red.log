@@ -1,0 +1,78 @@
+[WebServer] (node:54067) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54093) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54095) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54121) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54122) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:54123) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base (941ms)
+(node:54139) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item (924ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 0
+
+      Object {
+        "actionType": "click",
+    -   "observedState": Object {
+    -     "expanded": true,
+    -   },
+        "resultStatus": "succeeded",
+        "target": "添加明细",
+      }
+
+      49 |     expect(item.optionFor).toBeUndefined()
+      50 |     const decision = await controller.next(opened.observation)
+    > 51 |     expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
+         |                                            ^
+      52 |       resultStatus: 'succeeded', observedState: { expanded: true } })
+      53 |     expect(requests[1].state.recentAction).not.toHaveProperty('effect')
+      54 |     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:51:44
+
+    Error Context: test-results/jev-observation-JEV-offers-61845-after-opening-the-menu-base-chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 
+
+    Error: expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 0
+
+      Object {
+        "actionType": "click",
+    -   "observedState": Object {
+    -     "expanded": true,
+    -   },
+        "resultStatus": "succeeded",
+        "target": "添加明细",
+      }
+
+      49 |     expect(item.optionFor).toBeUndefined()
+      50 |     const decision = await controller.next(opened.observation)
+    > 51 |     expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
+         |                                            ^
+      52 |       resultStatus: 'succeeded', observedState: { expanded: true } })
+      53 |     expect(requests[1].state.recentAction).not.toHaveProperty('effect')
+      54 |     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:51:44
+
+    Error Context: test-results/jev-observation-JEV-offers-23c92-e-menu-non-button-menu-item-chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base 
+    [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 

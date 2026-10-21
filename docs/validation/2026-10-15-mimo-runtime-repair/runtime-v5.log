@@ -1,0 +1,42 @@
+[WebServer] (node:94242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94298) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:94301) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:94303) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"runtimeFrames":22,"lastStatus":"failed","errors":[],"state":{"title":"","legalEntity":"每刻科技","department":"华东销售部","project":"客户 A 交付项目","currency":"人民币","details":[],"detailOpen":true,"saving":false,"submitted":false,"validationErrors":[]}}
+  ✘  1 [chrome] › tests/e2e/real-llm-expense-flow.spec.ts:6:3 › completes MiMo Runtime expense task with explicit clarification and readback (3.0m)
+
+
+  1) [chrome] › tests/e2e/real-llm-expense-flow.spec.ts:6:3 › completes MiMo Runtime expense task with explicit clarification and readback 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "ready_for_submit"
+    Received: "failed"
+
+    Call Log:
+    - Timeout 180000ms exceeded while waiting on the predicate
+
+      43 |         if (status === 'failed' || frames.some(frame => frame.type === 'task.failed')) return 'failed'
+      44 |         return status
+    > 45 |       }, { timeout: 180_000, intervals: [300, 500, 1_000] }).toBe('ready_for_submit')
+         |                                                              ^
+      46 |       expect(answered.size).toBeGreaterThan(0)
+      47 |       const state = await page.evaluate(() => window.__DEMO_ACCEPTANCE_STATE__)
+      48 |       expect(state).toMatchObject({ title: '上海客户交流差旅报销', legalEntity: '每刻科技', department: '华东销售部', project: '客户 A 交付项目', submitted: false })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/real-llm-expense-flow.spec.ts:45:62
+
+    Error Context: docs/validation/2026-10-15-mimo-runtime-repair/playwright-v5/real-llm-expense-flow-comp-94266--clarification-and-readback-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/real-llm-expense-flow.spec.ts:6:3 › completes MiMo Runtime expense task with explicit clarification and readback 

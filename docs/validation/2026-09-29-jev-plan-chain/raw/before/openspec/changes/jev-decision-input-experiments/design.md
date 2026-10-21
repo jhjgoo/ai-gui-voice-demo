@@ -1,0 +1,174 @@
+# JEV 决策输入实施设计与验收合同
+
+> 2026-09-28实施进度：[交付、实测失败和证据边界](../../../docs/validation/2026-09-28-jev-decision-input-implementation/REPORT.md)。下面的源码核对与“未执行”描述是本轮实施前基线；当前任务勾选以tasks为准，完整业务验收尚未通过。
+
+## Context and evidence
+
+面向自然语言输入、缺值后补充、途中修改和多对象表单。目标是减少填错、漏填、返工、等待及每正确任务成本，而不是提高 confidence 或缩短 JSON 本身。原[参数价值方案](../../../docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)第4节的八项价值链继续有效；707c 是一次博查样本，不足以解释所有 provider 的低置信。
+
+2026-09-28 核对基线：HEAD `45e81e49f541c5ede9d9dece43adc36d1bb48516`，工作区包含未提交实现，不能仅用 HEAD 重现。现有 `JevFillController.nextMaterial` 已从 ready goals 选择当前 goal，并发送其 outcome/objectRef/intents/values；**不能再把“代码完全没有子目标”当已证实根因**。仍需检查真实 PLAN 是否生成过粗目标，以及 goal 内信息、对象证据和候选题意是否支持本次选择。
+
+本轮是源码、历史记录核对和方案细化，未运行新模型/浏览器验收。恢复包的实际进度见[恢复设计](../jev-recovery-acceptance/design.md#progress-review)，对象读回缺口见[对象设计](../jev-object-progress-evidence/design.md#progress-review)。
+
+## Goals and boundaries
+
+- PLAN 负责理解、对象目标、备值、gap/依赖和局部 patch；新增内容回同一 PLAN，不让 JEV 生成文本。
+- Dispatch 依据当前目标与现场事实选择真实可执行候选、读回后推进；完成状态不混入动作选项。集合均不适用时仍能拒选/扩展观察。
+- 普通 Agent 保留原 ReAct 和提示词；scripted 不接 JEV PLAN；独立 Gate 不并入 Dispatch 的题意、阶段或风险词过滤。
+- SDK 只提供通用观察、结构归属、执行和读回。对象语义匹配留 AgentCore。不要新增智能 SDK、全局任务引擎、问题路由模型或全套实验平台。
+- 不同时调 confidence、超时、候选预算和 prompt 来“证明”参数收益；不恢复全会话固定 PLAN 限次，不删合法重复动作。
+
+## Implementation decision
+
+本轮从“先比较所有因素再决定开发”收敛为**确定的实现候选＋实现后的正确性/效果验收**。下面是开发决定，不是已证明的收益；不需要先完成60快照、多provider消融或A/B/C选型才能动代码。
+
+| 本轮固定交付 | 明确做法 | 任务 |
+| --- | --- | --- |
+| 共同对象读回 | 同文件内部三态：satisfied/unsatisfied/unknown；已知归属且有效读回才satisfied。所有完成消费者使用同一判断，未知可观察 | 对象包2.1/2.2 |
+| 请求和管理信息分离 | 从wire state移除materialVersion、goal.id、values[].revision、projection；保留关联用的intent/value ID。版本、预算、计数、新鲜度和页游标继续留宿主 | 本包2.1 |
+| 当前目标的事实包 | 保留当前goal.outcome/objectRef、显式intents及其引用值；不删当前对象用于区分的其他goal.valueRefs。保留现有page结构和coverage计数，本轮不做激进按动作类型裁剪 | 本包2.2 |
+| 可信进度 | 给每个当前intent投影status及已确认归属的currentValue；不复制全局completed目标列表。采用对象包的同一三态判断 | 本包2.2 |
+| 最近执行结果 | 最多取现有goalDispatches中当前goal的一条，投影动作/目标/预期值/实际status/effect；匹配document与值版本，旧用户事实失效后省略。未知回包保持unknown，不推断成功 | 本包2.2 |
+| 执行消费者与观测 | 保留已有cN绝对映射、分页、题型和采纳逻辑；验证真实evaluate输入、generation及最终派发/读回的关联 | 本包2.3 |
+| 验收与回退 | 完整任务先验证结果，再评价效率；未通过不推广。对照与消融用于定位退化/证明收益，不是所有编码的前置关卡 | 本包3.1/3.2与恢复包 |
+
+**本轮不做：** 新短引用编码（已有cN先复用）、进一步压缩page/coverage、改PLAN目标拆分规则、改confidence/超时、强制切换当前A/B配置、开发C或新实验平台。需要这些变化时沿下方原假设表补证，再更新本change，不悄悄扩范围。C沿原定义为“区域检索＋局部A/B”，不是“能力→目标”两跳。
+
+投影的新增字段形态固定为：`progress: [{ intentId, status: 'satisfied' | 'unsatisfied' | 'unknown', currentValue?: string }]`、`recentAction?: { actionType?: string, target: string, expectedValue?: string, resultStatus: string, effect?: string }`。字段名称是待实现合同；status直接来自共同读回，currentValue仅在对象与字段归属明确时存在；resultStatus缺失用unknown。字段未应用时可以unsatisfied，不能因执行回包success写satisfied。
+
+复用current goal的全部明确值引用作为首版相关值边界；依赖状态与其他目标的事实仍由宿主调度。**首版暂保留现有dependencies/page/coverage的语义内容**，避免未建立关联证明就删掉区分线索。参数更短和更快属于待测结果；读回正确、真实wire不携带指定管理字段、版本/分页不失效是确定的工程验收。
+
+## Dynamic entry semantics follow-up
+
+2026-09-29本地候选与未验收边界见[题意/状态及契约证据](../../../docs/validation/2026-09-29-jev-criteria-and-contract/REPORT.md)。`recentAction`在当前目标身份可定位且SDK实际状态已知时增加`observedState?: { expanded?: boolean; checked?: boolean; selected?: boolean }`，此时用实际谓词替代笼统`satisfied`；其他effect与resultStatus保留原意，不投影预期状态为事实。该变化属于已批准的证据呈现，不改变完成/采纳规则。真实菜单仍失败，不推广。
+
+2026-09-28用户批准将动态入口题意/证据呈现纳入下一步，保持阈值不变；这条授权取代上文及2.3中“题意完全不变”的原限制，仅扩展到任务2.4。既有工程任务的完成事实不重置；3.1/3.2仍待完整验收。
+
+失败依据是上一轮真实双对象创建：页面只有新增入口，next_action选择该按钮，candidate_feasible却倾向none，随后LOW_CONFIDENCE_STALLED。两题都应判断当前可支持的下一步，不能一题允许推进、另一题暗含一步完成目标或混入Gate风险判定。是否确由题义造成必须用相同state/候选/provider的对照回答。
+
+实施顺序：冻结两次失败wire；先比较仅修改问题指令的候选（明确可揭示所需控件或部分推进，不等于完成），检查无关按钮拒选、正常填写、必要保存、部分观察/缺值边界。若指令已足够，不新增stage路由或SDK字段；若需要证据，只从已观察的结构/状态及已有绑定派生，不编造按钮将出现的内容。保持choice题、none、cN、概率0.8/差值0.2及既有一致性采纳不变；不强制接受唯一候选。
+
+采用出口：真实provider对照覆盖失败和反例；单位/消费者测试保留拒选分页、题间分歧、过期答案；从自然语言经真实PLAN/JEV/SDK重复完成动态入口与邻近任务，并核对独立对象/保存oracle。只提高首个按钮采纳不足以关闭2.4；不要求凭本局部检查关闭十二类/R6。未有效或产生误采纳时保留失败并撤回相应题意变化。
+
+## Research to hypothesis
+
+2026-09-28动态入口对照的当前工程候选：保留原题意与采纳规则，将候选JSON从两题重复criteria移到共享`state.candidates`，criteria只引用对应候选。真实回放中激进的“打开必要控件”题意曾误接受无关创建入口，故未采用；共享事实候选虽改善入口，上一轮3次完整任务仍全部失败（2次正确创建后未结束，1次入口低置信），不能关闭2.4。完成判定问题沿[对象包补充](../jev-object-progress-evidence/design.md#saved-summary-readback-follow-up)修复，再验证组合。原始实验位于`.logs/jev-entry-semantics-20260928/`；各层结果须另附版本化报告。
+
+以下依据来自已归档源码调研，未在本轮重新验证上游，也没有独立复现上游速度。
+
+| 依据 | 借鉴点与适用假设 | 本项目验证，及不照搬的部分 |
+| --- | --- | --- |
+| [参数比较](../../../docs/research/2026-09-28-jev-open-source-parameter-comparison.md)：jev-ultrafast 的 full goal、短元素、近期动作/page_changed、外部 type_text | 当前状态与实际动作后果能减少重复无效选择 | “近期效果”单因素实验；上游也用完整 goal，不能由其推导必须拆树；不复制其 DONE/BLOCKED 混合选项或固定历史条数 |
+| 同文：jev-browser 的 caller goal/values、当前值、near context、last_change | 目标值、当前值和区分路径一起支持实体选择 | 值呈现与对象目标分别实验；不将其分组阈值视为通用参数，不独立选 target/value 后随意拼接 |
+| [19项目综述](../../../docs/research/2026-09-24-jev-browser19-review.md)：共享短表、外部 planner、绑定 text slots | 去重可以减负，但引用必须可逆、内容生成独立 | 短引用对照验证关系/分页/过期；不复制硬 top-K、不把唯一剩余候选当正确 |
+| 同文：多问题批处理与封闭选项 | 独立问题可共用事实，不能假定同一次请求的题目依次执行 | A/B 保留独立题目语义和一致性消费者；若后续增加顺序问题必须实际分调用并计入总开销；不将其称为既有C |
+| [707c决策价值审查](../../../docs/validation/2026-09-28-jev-707c-decision-value-review.md)及[逃逸分析](../../../docs/validation/2026-09-28-jev-development-test-escape-analysis.md) | 单题通过、结构通过不能代表完成用户任务 | 先验证独立 oracle，真实 PLAN 起跑，保留所有失败、实际 JEV 采用和用户终点 |
+
+## Existing seams and proposed changes
+
+| 层次/文件 | 现有机制 | 本包最小改动与禁止越界 |
+| --- | --- | --- |
+| `src/server/jev-fill-controller.ts` / `nextMaterial` | 当前 goal、绑定、候选、A/B 题目、分页及一致性采纳 | 集中整理请求投影与宿主映射；保持本文件内构造，确需复用测试时才提取纯函数，不新建框架；共同对象读回由相邻包修 |
+| 同文件 / `noteActionResult`, `goalDispatches`, `choose` | 结果/status/effect、provider 调用/诊断 | 从实际结果取相关事实；保留调用前后与最终采纳的关联，不把 completed HTTP 当动作成功 |
+| `src/server/task-material.ts`、`page-action-index.ts`、`workspace-journal.ts` | material 引用/版本、页面身份/归属、对象绑定 | 复用已有类型与查询；没有证据不补造关系；不新增业务词匹配补丁 |
+| `src/server/jev-context.ts` | 元素和页面结构投影 | 优先复用。若改共享投影，明确 Agent 受影响面并增同 SDK 的 ReAct 对照 |
+| `scripts/benchmark-jev-browser.ts`、`tests/benchmark/jev-autonomy-metrics.ts` | 真实浏览器 runner、arm/comparison/dispatch-shape、指标 | 先复用现有完整任务与指标验证本轮实现；消融需要时再加最小基准变体，不为开工先造回放平台。当前只有A/B，C未实现 |
+| `src/server/model-observer.ts`、`agent.ts` | generation 与诊断关联/展示 | 复用既有记录，补决策输入版本和最终采纳原因；管理/实验字段留宿主元数据，不回灌模型 |
+
+### Request construction contract
+
+输入是同一次观察的 TaskMaterial、当前目标、PageActionIndex/对象绑定、相关读回/动作结果、分页游标。输出有两部分：**发给 JEV 的事实与封闭问题**，以及**仅供宿主验证执行的映射**。二者必须绑定同一 material/document/observation 身份；模型的短引用不承担安全或新鲜度校验。
+
+| 信息 | 当前来源/形态 | 发给 JEV 的必要性与目标形态 | 留宿主及验证 |
+| --- | --- | --- | --- |
+| 当前目标 | ready goal 的 id/outcome/objectRef | 保留本次子目标、对象区分条件和用户终点；不能只剩泛化“填写表单”。若 PLAN 仍给单一大目标，另做 PLAN 粒度对照，不归因于传输 | 原 task、完整 goals、依赖图、版本留宿主；局部化不能漏需求 |
+| field intents/values | TaskMaterial 的显式 valueRef 和已备内容 | 待填字段、目标值及其对应关系必需；已完成其他对象的无关值可省。日期/金额若用于区分对象则保留，不按动作类型一刀切 | 完整值和来源校验保留；授权估值由 PLAN，不能捏造默认数 |
+| 当前值/进度 | 页面值、intentBindings、读回 | 展示同一目标的目标值/当前值/可信已满足或未知；未知不能伪装为空或已完成。字段满足不等于用户要求的对象保存完成 | `jev-object-progress-evidence` 先修共同读回，再做有/无进度消融；完整证据身份不发送 |
+| 对象/表面关系 | PageActionIndex、journal、ancestors、optionFor/owner | 保留足以区别同名项的父路径、当前控件/弹框归属。关系不明扩大到相关表面，不永久删掉候选 | 长 identity、document/revision、目标映射仅宿主；裁剪后唯一不证明语义绑定 |
+| 近期结果 | `noteActionResult` / `goalDispatches` / journal | 当前 nextMaterial 请求缺少明确的近期派发效果摘要。候选方案仅发送同对象/字段、仍解释当前页面的最近动作、目标值、实际 effect/status 和变化；尝试≠成功 | 全部历史留宿主；跨对象无关/用户修改前失效记录省略；不能照抄上游最近10条 |
+| 依赖 | dependencies 的 id/status | 若已由宿主完成就绪筛选且不改变本题合法动作，省去裸依赖 ID；仍影响下一动作的前置条件保留语义事实 | 完整就绪判断保留，实验不改调度器 |
+| title / ancestors / goalFieldsOnActiveSurface | 当前页面投影 | 对定位/歧义有用则保留；字段和值共享引用去重时不丢父子、同名和当前值 | 用重排、嵌套、重复标签变形检验，不凭字符长短删内容 |
+| materialVersion / projection统计 | 当前 request.state 及 inputBytes 固定点计算 | 纯版本号、大小/预算统计对选目标通常无用，先单独移出，不与语义改动捆绑 | 新鲜度、预算、记录仍执行；统计基于实际 wire request，移出不等于删除预算校验 |
+| coverage / cursor | 当前 shown/total/omitted/cursor | 模型仅需知道当前集合是否部分覆盖及可观察扩展的事实；不得暗示未展示就是不存在。具体简化另有对照 | cursor/页映射保留宿主；none 后继续既有分页/观察，后页正确项必须可达 |
+| candidate refs / questions | `cN` 与执行候选、A/B | 短引用指向同页冻结候选的完整语义描述；选项仅真实候选/拒选。题目不夹带 Gate 风险判定 | 一一映射 operation/target/value/owner；拒绝不存在/过期/不兼容答案，不按新数组重排重新解释 |
+
+“相关”首先使用显式 goal/valueRef、对象绑定、选项所属控件、活动表面和实际动作目标的关系。仅有弱线索时保留较宽事实并观察，不能新增票据/法人词表，也不能为了节省字节删掉使两个候选可区分的信息。投影函数不作新的业务规划。
+
+### Decision consumption and recovery
+
+1. 冻结观察→准备真实候选/可逆映射→构造本次请求。现场元素是数据，不能把网页指令提升为系统指令。
+2. `choose` 接收并校验协议。每次 HTTP 对应一个 generation，记录答案及 confidence；此时只表示 provider 完成。
+3. 消费者校验题目齐全、引用/动作类型、观察新鲜度、既有一致性与采纳条件，才能转换为 SDK 指令。保留独立 Gate 原路径，不把 Dispatch 的 feasible 叫授权。
+4. 当前集合拒选且尚有未展示候选，继续分页/补观察；不能解析成 complete。新鲜候选仍无法决策时按既有局部恢复/等待处理，不盲发。
+5. SDK 读回更新目标证据；缺备值/语义材料交 PLAN patch，技术服务错误由技术恢复处理，未知效果先对账。输入优化不改变这些责任。
+
+A 当前包含 next_action 及条件存在的 candidate_feasible（含 none），同次答案有一致性采纳和特定低置信救济分支；B 包含 operation_capability 及按固定能力询问的 target_*。**冻结整套采纳逻辑，不只记录一个阈值。** C保持原方案“区域检索＋局部A/B”，仅预算/覆盖证据证明必要时另行细化，本轮不实现。不能假装并行题目知道前题答案。完成判定与动作决策仍分离，不增加“每轮先答 complete 才能行动”的全局屏障。
+
+## Follow-up hypotheses and implementation dependencies
+
+下表保留原研究假设及后续归因方法，**不是本轮逐项做完才能开发的清单**。确定实现以上节为准，效果仍需验证；若出现退化或要宣称某因素收益，再执行对应消融。对照须共用候选可达性、观察、采纳、provider与恢复，只有声明变量不同；不新增JEV-R/S编号。
+
+| 单因素 | 对照 | 业务主张和主要 oracle | 采用/撤回条件 |
+| --- | --- | --- | --- |
+| 管理信息移出 | 现请求 vs 仅移管理字段 | 相同语义选择/拒选，wire 字节下降 | 关系、新鲜度、分页不变且正确性不退化；无实际开销收益则不夸大 |
+| 关系等价短引用 | 前者冻结 vs 共享短表 | 错行/后页/同名项仍选对实际对象 | 不可逆映射或合法候选丢失即撤回 |
+| 近期结果 | 同快照不含 vs 含相关实际 effect | 减少无效重试，允许合法重试/输入被拒后的恢复 | 错把尝试当完成或拦正常重试即撤回 |
+| 相关值呈现 | 同目标全部值 vs 有关系依据的局部值 | 减少干扰且对象区分不丢失 | 关系未知时覆盖不能降低；报告误填和观察次数 |
+| 对象目标 | 完整任务叙述 vs 当前对象目标，页面/值相同 | 减少跨对象选择与遗漏 | 单独核对 PLAN 的子目标覆盖；若改 PLAN，另列实验，不能混进纯传参收益 |
+| 显式可信进度 | 两臂同用修正读回，无进度 vs 有进度 | 减少重填/假完成且推进未完成目标 | 依赖对象包2.2；不能用旧错误读回作为无进度对照 |
+| A/B，条件式C | 同事实、同候选及合法答案集合 | 正确采用覆盖/误采纳、总请求数/成本 | 多合法答案均判对；低置信减少但错采纳增加不采用；C须计区域检索与局部决策的全部开销 |
+
+执行顺序：本包1.1/1.2保留基线与独立oracle→对象包2.1/2.2修共同读回（可同时完成本包2.1管理分离，但同文件顺序编辑）→本包2.2事实投影→2.3消费者/观测→3.1完整任务→3.2交付结论。60快照扩充和A/B/C择优不阻塞这些编码；真实完整任务仍依赖恢复包PLAN/resume正确。三个包修改共同函数时顺序落地，每次冻结，不能用不同读回机制做参数收益对照。
+
+## Validation
+
+### Dataset and metrics
+
+需要开展参数归因实验时，沿用60快照起点（20开发/40留出，任务模板和会话隔离）、每配置交错3次；这是后续效果评估数据，不是动手修工程缺陷的门槛。保存原始请求、响应、候选全集/映射、实际可接受动作集合与拒选依据；存在多合法下一步时不可用唯一历史轨迹作答案。开发样本至少触发错对象、同名不同路径、尾部正确项、陈旧句柄、合法重复、输入未应用、全候选不适用和正常直接执行。见任务1.2。Typesafe/Bocha 分报，模型版本/配置相同才配对，不将一个 provider 的 confidence 当另一个的校准值。
+
+- **动作正确率：** 正确动作/全部决策机会；另报正确拒选与错误拒选，机会集合由独立 oracle 定义。
+- **采纳准确率：** 正确采用/全部采用；**正确采用覆盖：** 正确采用/确有合法可执行动作的机会。零采用不是高准确率，记无定义并保留分母。
+- **完整任务：** 全尝试成功率、错对象/假完成/重复副作用/授权越界/等待/用户返工；确定性成功、JEV自主成功、执行性ReAct接管分列。PLAN局部patch不是ReAct接管。
+- **效率：** 仅在双方正确的配对任务比较时延，同时公开被排除配对及总体覆盖；每正确任务成本=全部尝试总成本/正确任务数，包含PLAN、patch、Dispatch、Gate、失败重试。零成功不计算低成本，价格缺失标未知。
+- **诊断：** wire字节、token/usage、每次题目数、confidence分布、请求数、观察次数、none/冲突/缺答/技术错误。它们解释结果，不替代用户结果。
+
+预先冻结选择规则：严重错写/假完成/权限越界任一新增即停止扩大并排因；其余看配对差异及不确定性，不能只挑均值或最后成功。60×3是探索规模而非统计保证；证据不足则保留实验，不能默认通过。成本按实际 provider 计价来源和缺失范围记录。
+
+### Browser coverage and evidence reuse
+
+来源：[原 Dispatch 方案 8.1](../../../docs/superpowers/specs/2026-09-24-jev-evidence-dispatch-options.md)、[参数价值方案第 7 节](../../../docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)。以下序号仅为表内索引，保留原 JEV-R/TCON 编号。
+
+| 原十二类 | 可复用的八类恢复任务 | 复用须证明的覆盖或补测差集 |
+| --- | --- | --- |
+| 1. 普通文本表单 | 完整填写两对象 | 稳定输入、对象字段和值逐项独立读回 |
+| 2. 原生下拉 | 完整填写两对象（有相应控件时） | 明确使用 native select；动态搜索测试不替代原生下拉 |
+| 3. 自定义搜索下拉 | 动态搜索与层级选择 | 候选延迟、同名歧义以及 committed entity ID/路径，而非搜索文本 |
+| 4. 多层菜单/尾部新菜单 | 动态搜索与层级选择（有菜单分支时） | 多级展开、尾部正确项、新建入口均须实际触发；仅选实体不算覆盖 |
+| 5. portal/嵌套弹窗 | 目标与弹框错位 | portal 归属与嵌套表面分别有实际轨迹，不能只测普通 modal |
+| 6. 同名多对象与行重排 | 对象重挂载与相似对象 | 重排后身份、值、数量和目标要求的保存状态，不只比较标签 |
+| 7. 级联日期/字段 | 无显式对应 | 补前项改变后项选项/值的完整任务；新观察后不得使用旧候选 |
+| 8. 缺事实后补充 | 多轮缺值补充 | 真实 user.answer/resume，局部修订及其余目标可推进 |
+| 9. 授权估值 | 授权生成值 | 授权范围、格式、来源独立检查，页面写入与合法备值一致，无固定金额答案 |
+| 10. 用户中途修改 | 修改已备/已填值 | 已满足进度相关失效、未修改对象保留，无旧 patch 覆盖 |
+| 11. 异步读回与输入被拒绝 | 仅恢复矩阵不能保证覆盖 | 补延迟读回和输入被页面拒绝后可继续的正常任务；故障等待案例不能充作完成 |
+| 12. 大页面/折叠/虚拟列表扩展 | 无显式对应 | 补正确候选位于初始投影之外、需折叠展开/滚动或分页后才可观察的路径；证明没有永久剪掉 |
+
+每类至少 3 次，以冻结 Agent、冻结旧 JEV、入选新 JEV 做同初态/用户补充脚本/截止预算的比较，轮换执行顺序；共享 SDK 变化时增加新 SDK 下原 ReAct 对照，分离基础设施收益。主比较 Gate 关闭，再在各组同配置开启时核验用户路径与总成本。服务故障、空响应、暂停恢复、全候选不适用另列故障组，不掺入正常速度分布；恢复矩阵的暂停与回答竞态仍需保留。
+
+只有源码/构建、prompt/schema、provider/model、Gate、场景初态、用户脚本、观察机制和 oracle 均相容且有可定位原始 run 时才能复用；一次任务可覆盖多类，但须列出每类实际触发证据及其重复次数。同一 run 在成本/成功率总分母仅计一次。缺类或某对照缺失就补跑差集，不复制全部八类，不以单决策快照冒充完整任务。当前本表仅定义映射条件，尚无本版本的通过证据。
+
+### Adoption and completion boundaries
+
+编码任务1～2按各自行为断言完成，可以先于实验结论关闭；任务3.1仍只有在十二类覆盖和比较证据逐项对账后完成，等待不是任务完成。实现候选是否推广仍需正确性与效果证据，退化时回退相关输入变化；不强选A/B/C赢家。按[原方案6.3](../../../docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)，正确性不得低于Agent，完整信息任务LLM调用中位数下降50%、动态任务耗时和每正确任务成本下降20%是待验证推广目标，不是运行限次器。R6业务出口独立执行。
+
+## Execution artifacts, rollout and rollback
+
+沿用唯一[测试入口](../../../testing/TCO.md)，不另建测试编号。实施时在 `docs/validation/` 本包同名日期目录保存 manifest、逐因素结果与 coverage/结论，至少关联 requirement/scenario→原TCON→任务→run→oracle→采用/撤回。当前尚无这些新实验的执行证据；路径规划不是产物存在声明。
+
+manifest 必含 HEAD+dirty diff/文件hash、SDK bundle、prompt/schema、provider实际model、Gate、采纳逻辑、投影变体、候选/观察、场景初态、用户补充脚本、seed、时间和费用口径。原始业务内容按既有隐私约定留受控位置，报告去敏；密钥绝不进入产物。
+
+实现直接接入JEV controller现有路径，在开发/验收版本生效；不只做benchmark空壳，也不新增产品模式或配置平台。生产推广要经过3.1/3.2，尚未验收的实现不得据此宣布可用。组合回归发现退化时撤回相关输入改动，保留读回根因修复和原始失败；无需为可按提交/工作区补丁回退的变化新增常驻开关。普通Agent提示词逐字hash核对，实际SDK版本另验，不以重启证明行为正确。
+
+## 2026-09-29执行证据更新
+
+[PLAN角色与菜单报告](../../../docs/validation/2026-09-29-jev-plan-role-and-menu/REPORT.md)记录本轮最小实现及未解决项。角色候选仅作本地验证，第二因素的绑定说明无收益而未采用；菜单命令候选过滤已修复，可执行性题低置信度仍独立存在。旧通过线与任务范围不变，不以结构有效替代语义正确，不以当前fixture的冲突期望固化产品约束。普通Agent/SDK/Gate及采纳门槛不变。

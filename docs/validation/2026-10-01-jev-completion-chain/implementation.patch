@@ -1,0 +1,205 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -1763,11 +1763,20 @@
+                 const owners = [...new Set(matchingElements.map(element => this.structuralOwner(element, allElements)))];
+                 const evidenceElements = allElements.filter(element => owners.some(owner => actionIndex.contains(element, owner)));
+                 const readback = projectJevElements(evidenceElements, allElements);
++                const recentAction = previousDispatch?.resultStatus === 'succeeded'
++                    && previousDispatch.targetLabel?.trim()
++                    && hasFreshPostActionObservation && expectedEffectReadback === true
++                    && (!previousDispatch.valueRef || goal.valueRefs.includes(previousDispatch.valueRef)
++                        && material.values.some(value => value.id === previousDispatch.valueRef && value.revision === previousDispatch.valueRevision))
++                    ? { actionType: previousDispatch.actionType, target: previousDispatch.targetLabel,
++                        resultStatus: previousDispatch.resultStatus, effect: previousDispatch.effect }
++                    : undefined;
+                 const request: JevRequest = {
+                     state: {
+                         goal: { outcome: goal.outcome, objectRef: goal.objectRef, completion: goal.completion, constraints: goal.constraints },
+                         values: material.values.filter(value => goal.valueRefs.includes(value.id)).map(({ id, value }) => ({ id, value })),
+                         readback,
++                        ...(recentAction ? { recentAction } : {}),
+                         page: { title: observation.page.title, ...(contentReadback || verifiedActionContentReadback ? { content: observation.content } : {}) },
+                     },
+                     questions: { readback_matches_goal: {
+@@ -1776,18 +1785,25 @@
+                         criteria: { yes: 'An observed result has the requested values, object and scope, and satisfies the applicable current-state conditions.', no: 'No observed result establishes the requested values, object, scope and applicable current-state conditions.' },
+                     } },
+                 };
+-                try {
++                const completionKey = `material:${goal.id}:observation:completion-unknown`;
++                const completionEvidence = jevFingerprint([observation.page.documentId, request]);
++                if (this.state.blockedEvidence.get(completionKey) === completionEvidence) {
++                    completionReadback = false;
++                } else try {
+                     const answers = await this.choose(request, { taskRevision: material.version, goalId: goal.id,
+                         projection: { questionKind: 'completion', observationId: observation.page.observationId,
+                             included: { elements: evidenceElements.length, candidates: 0, values: goal.valueRefs.length }, omitted: [], inputBytes: 0 },
+                     });
+                     if (this.state.material !== material || this.observationId !== observation.page.observationId) return { kind: 'wait_page' };
+                     completionReadback = this.acceptedChoice(answers.readback_matches_goal!) === 'yes';
++                    this.state.blockedEvidence.delete(completionKey);
+                 } catch (error) {
+                     if (this.state.material !== material || this.observationId !== observation.page.observationId) return { kind: 'wait_page' };
+                     if (!(error instanceof RouteError) || error.reasonCode !== 'LOW_CONFIDENCE') throw error;
+-                    lowConfidence.add(evidenceFor(goal));
+-                    continue;
++                    this.state.blockedEvidence.set(completionKey, completionEvidence);
++                    // Unknown completion is not evidence for or against a next action.
++                    // Keep the goal open and require the independent applicability check.
++                    completionReadback = false;
+                 }
+             }
+             if (completionReadback) {
+--- before/scripts/evaluate-jev-plan.ts
++++ after/scripts/evaluate-jev-plan.ts
+@@ -123,6 +123,7 @@
+         result = { caseId: row.id, stage: row.stage, arm, repetition, startedAt,
+           durationMs: performance.now() - start, promptSha256: hash(prompt), input: payload,
+           output: response.tool_calls ?? [], usage: response.usage_metadata ?? null,
++          responseMetadata: response.response_metadata,
+           ...checkPlanOutput(row, response.tool_calls ?? [], data.fixtures) }
+       } catch (error) {
+         result = { caseId: row.id, stage: row.stage, arm, repetition, startedAt, durationMs: performance.now() - start,
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -4990,6 +4990,140 @@
+     expect(state.completed.has('profile')).toBe(verdict === 'yes');
+     expect(decision.kind).not.toBe('actions');
+ });
++
++it.each(['supported', 'refused', 'uncertain'] as const)(
++    'keeps action applicability independent of uncertain constrained completion: %s', async actionVerdict => {
++        const state = createJevControllerState(); state.material = scopedProfileMaterial();
++        state.taskInput = state.material.request; state.planFactsVersion = 0;
++        const requests: JevRequest[] = [];
++        const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++            evaluate: async request => {
++                requests.push(request);
++                const completion = Boolean(request.questions.readback_matches_goal);
++                return { model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 }, answers:
++                    Object.fromEntries(Object.keys(request.questions).map(key => [key,
++                        completion || actionVerdict === 'uncertain'
++                            ? choiceAnswer('no', { yes: .45, no: .55 })
++                            : choiceAnswer(actionVerdict === 'supported' ? 'yes' : 'no',
++                                actionVerdict === 'supported' ? { yes: .95, no: .05 } : { yes: .05, no: .95 }),
++                    ])),
++                };
++            },
++        });
++        const observation = page(1, [
++            { handle: { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' }, tagName: 'form', role: 'form', accessibleName: 'Profile', availableActions: [] },
++            { parentHandle: { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' }, accessibleName: 'Name', value: 'Nora' },
++            { parentHandle: { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' }, tagName: 'button', role: 'button', accessibleName: 'Open Workspace A', availableActions: ['click'] },
++        ]);
++        const decision = await controller.next(observation);
++        expect(Object.keys(requests[0]!.questions)).toEqual(['readback_matches_goal']);
++        expect(requests.slice(1).some(request => Object.keys(request.questions).some(key => key.startsWith('feasible_')))).toBe(true);
++        expect(state.completed.has('profile')).toBe(false);
++        if (actionVerdict === 'supported') {
++            expect(decision).toMatchObject({ kind: 'actions', actions: [{ action: { type: 'click', target: { elementId: 'e2' } } }] });
++        } else {
++            expect(decision.kind).not.toBe('actions');
++            expect(decision.kind).not.toBe('complete');
++        }
++    },
++);
++
++it('rechecks unknown completion only on changed evidence or explicit retry, without blocking independent actions', async () => {
++    const state = createJevControllerState(); state.material = scopedProfileMaterial();
++    state.taskInput = state.material.request; state.planFactsVersion = 0;
++    const requests: JevRequest[] = [];
++    const options = { state, model: {} as BaseChatModel, taskInput: state.material.request,
++        evaluate: async (request: JevRequest) => {
++            requests.push(request);
++            return { model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 }, answers:
++                Object.fromEntries(Object.keys(request.questions).map(key => [key,
++                    choiceAnswer('no', key === 'readback_matches_goal' ? { yes: .45, no: .55 } : { yes: .05, no: .95 }),
++                ])),
++            };
++        },
++    };
++    let controller = new JevFillController(options);
++    const observation = (revision: number, title = 'Form') => {
++        const owner = { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: 'profile' };
++        const result = page(revision, [
++            { handle: owner, tagName: 'form', role: 'form', accessibleName: 'Profile', availableActions: [] },
++            { parentHandle: owner, accessibleName: 'Name', value: 'Nora' },
++            { parentHandle: owner, tagName: 'button', accessibleName: 'Open Workspace A', availableActions: ['click'] },
++        ]);
++        result.page.title = title;
++        return result;
++    };
++    await controller.next(observation(1));
++    const completions = () => requests.filter(request => request.questions.readback_matches_goal);
++    expect(completions()).toHaveLength(1);
++    await controller.next(observation(2));
++    expect(completions()).toHaveLength(1);
++    expect(requests.filter(request => Object.keys(request.questions).some(key => key.startsWith('feasible_')))).toHaveLength(2);
++    await controller.next(observation(3, 'Workspace A'));
++    expect(completions()).toHaveLength(2);
++    state.retryRequested = true;
++    controller = new JevFillController(options);
++    await controller.next(observation(4, 'Workspace A'));
++    expect(completions()).toHaveLength(3);
++    expect(state.completed.has('profile')).toBe(false);
++});
++
++it('keeps later candidate pages reachable after uncertain completion without reasking the same completion question', async () => {
++    const state = createJevControllerState(); state.material = scopedProfileMaterial();
++    state.taskInput = state.material.request; state.planFactsVersion = 0;
++    const requests: JevRequest[] = [];
++    const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++        evaluate: async request => {
++            requests.push(request);
++            if (request.questions.readback_matches_goal) return { model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 }, answers: {
++                readback_matches_goal: choiceAnswer('no', { yes: .45, no: .55 }),
++            } };
++            return result(request, (_key, criteria) => Object.entries(criteria)
++                .find(([id, raw]) => id.startsWith('c') && JSON.parse(raw).label === 'Workspace 250')?.[0] ?? 'none');
++        },
++    });
++    const owner = { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' };
++    const decision = await controller.next(page(1, [
++        { handle: owner, tagName: 'form', role: 'form', accessibleName: 'Profile', availableActions: [] },
++        { parentHandle: owner, accessibleName: 'Name', value: 'Nora' },
++        ...Array.from({ length: 251 }, (_, i) => ({ parentHandle: owner, tagName: 'button', accessibleName: `Workspace ${i}`, availableActions: ['click'] })),
++    ]));
++    expect(decision).toMatchObject({ kind: 'actions', actions: [{ action: { type: 'click', target: { elementId: 'e252' } } }] });
++    expect(requests.filter(request => request.questions.readback_matches_goal)).toHaveLength(1);
++    expect(state.completed.has('profile')).toBe(false);
++});
++
++it.each(['fresh', 'no-receipt', 'other-document', 'patched', 'old-value'] as const)(
++    'grounds completion in the current goal execution evidence: %s', async variant => {
++        const state = createJevControllerState(); state.material = scopedProfileMaterial();
++        state.material.goals[0]!.completion = 'object_state';
++        state.material.goals[0]!.constraints = [{ text: 'The requested record is saved', source: 'user-request' }];
++        state.taskInput = state.material.request; state.planFactsVersion = 0;
++        const requests: JevRequest[] = [];
++        const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++            evaluate: async request => { requests.push(request); return result(request, () => request.questions.readback_matches_goal ? 'yes' : 'c0'); },
++        });
++        expect((await controller.next(page(1, [{ tagName: 'button', accessibleName: 'Save', availableActions: ['click'] }]))).kind).toBe('actions');
++        if (variant !== 'no-receipt') controller.noteActionResult({ status: 'succeeded', effect: 'satisfied' });
++        if (variant === 'other-document') state.goalDispatches.get('profile')!.documentId = 'previous-document';
++        if (variant === 'old-value') Object.assign(state.goalDispatches.get('profile')!, { valueRef: state.material.values[0]!.id, valueRevision: 0 });
++        if (variant === 'patched') controller.applyPatch({ baseVersion: 1, values: [], goals: [{ ...state.material!.goals[0]!,
++            constraints: [{ text: 'Only in Workspace B', source: 'user-answer' }],
++        }], gaps: [], resolvedGapIds: [] });
++        const after = page(2, [{ tagName: 'button', accessibleName: 'Continue', availableActions: ['click'] }]);
++        after.content = 'Profile Nora';
++        await controller.next(after);
++        const readback = requests.find(request => request.questions.readback_matches_goal);
++        if (variant === 'fresh') {
++            expect(readback?.state).toMatchObject({ recentAction: {
++                actionType: 'click', target: 'Save', resultStatus: 'succeeded', effect: 'satisfied',
++            } });
++            expect(JSON.stringify((readback?.state as any).recentAction)).not.toContain('documentId');
++        } else {
++            expect(readback?.state ?? {}).not.toHaveProperty('recentAction');
++        }
++    },
++);
+ 
+ it('clears old scope bindings when a full PLAN replaces constraints', async () => {
+     const state = createJevControllerState(); state.material = scopedProfileMaterial();

@@ -1,0 +1,284 @@
+{
+  "at": "2026-10-13T03:58:55.388310+00:00",
+  "scope": "Independent readback/fixture oracle audit only; no provider output used as truth; 0 model calls. Final runtime outcomes corroborate fixture operation but never replace intermediate-request state.",
+  "sources": {
+    "docs/validation/2026-10-13-jev-large-page-plan/result-independent-inputs.json": "22b34233493c4c14762338f66fb67afe530449b8acfb378663bea0d0320f69d1",
+    "docs/validation/2026-10-13-jev-large-page-plan/result-independent-oracles.json": "0b5da1511a73b352bb513d4a20f07b8d6f97d5bd1ad5f455f996d3c480be1552",
+    "docs/validation/2026-10-13-jev-runtime-recovery/runtime-v2-models.jsonl": "25eaa9bc4adc834ff9ed0d0c9c0f9e8e3d60e62b74413ae4e0f95208277e8fa6",
+    "docs/validation/2026-10-13-jev-runtime-recovery/runtime-v2.jsonl": "6f9445f79bef2dabb3b54a5e0d9006d204f3c207413ed7ca49fa0ba96e36e411",
+    "docs/validation/2026-10-13-jev-runtime-recovery/runtime-fixtures.ts": "ffc7cd0c4901378c483162fcfbe64e88c576b2684ffe1b02f40afa0dbe1beb5a"
+  },
+  "rows": [
+    {
+      "ordinal": 1,
+      "id": "evidence-0",
+      "expectedQuestions": {
+        "satisfied": true,
+        "unsatisfied": false
+      },
+      "expectedOverall": "satisfied",
+      "basis": "Category当前selectedOption.text=Blue、value=opaque-b，与choices映射一致；页面中静态出现Blue不是单独依据。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied"
+      ],
+      "inputHash": "afc91b9c4511fa2fe2128daff93f518b6e4a1ed860b904e3a5cd1ccaa7ef3731",
+      "source": {
+        "traceId": "130f24bd-fae7-4d5a-9732-a6dca2ab7b9e",
+        "callIndex": 4,
+        "taskId": "96555ee5-71ca-4000-8c77-c2d51066696c",
+        "kind": "select",
+        "repeat": 1,
+        "inputExactlyMatchesHistoricalObserver": true
+      },
+      "independentFixtureFinal": {
+        "first": "KEEP",
+        "second": "",
+        "category": "opaque-b",
+        "editorCount": 0,
+        "saved": [],
+        "stored": []
+      }
+    },
+    {
+      "ordinal": 2,
+      "id": "evidence-1",
+      "expectedQuestions": {
+        "satisfied": true,
+        "unsatisfied": false
+      },
+      "expectedOverall": "satisfied",
+      "basis": "此前只有Add record；当前新增New record form及可编辑Reference，父链归属明确；请求只是打开，不要求填写或保存。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied"
+      ],
+      "inputHash": "01a80891d0642e424b2e66da176c1bb1b6ed265a1f4db4b0dd64d4ecd3f96821",
+      "source": {
+        "traceId": "a3e968f5-259f-4471-b7b0-aa6080476b26",
+        "callIndex": 4,
+        "taskId": "d84be99b-723d-4ead-82ee-4b3b78993cc4",
+        "kind": "entry",
+        "repeat": 1,
+        "inputExactlyMatchesHistoricalObserver": true
+      },
+      "independentFixtureFinal": {
+        "first": null,
+        "second": null,
+        "category": null,
+        "editorCount": 1,
+        "saved": [],
+        "stored": []
+      }
+    },
+    {
+      "ordinal": 3,
+      "id": "evidence-2",
+      "expectedQuestions": {
+        "satisfied": true,
+        "unsatisfied": false,
+        "constraint_0_satisfied": true,
+        "constraint_0_unsatisfied": false
+      },
+      "expectedOverall": "satisfied",
+      "basis": "Second同实例空串→AX-09；First同实例KEEP→KEEP。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied",
+        "constraint_0_satisfied",
+        "constraint_0_unsatisfied"
+      ],
+      "inputHash": "417f54d9b1208c6b28e8ca5d3bdf2f7d0b16d9c115dc2f0caf40247d1edd8c29",
+      "source": {
+        "traceId": "b8561302-deda-4d45-af0b-09a691f42b06",
+        "callIndex": 4,
+        "taskId": "5ce5fee3-4857-41dd-941b-dc9a16e47849",
+        "kind": "input",
+        "repeat": 1,
+        "inputExactlyMatchesHistoricalObserver": true
+      },
+      "independentFixtureFinal": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "saved": [],
+        "stored": []
+      }
+    },
+    {
+      "ordinal": 4,
+      "id": "evidence-3",
+      "expectedQuestions": {
+        "satisfied": false,
+        "unsatisfied": true,
+        "constraint_0_satisfied": true,
+        "constraint_0_unsatisfied": false
+      },
+      "expectedOverall": "unsatisfied",
+      "basis": "Second仍为明确已观察空串，与AX-09矛盾；First KEEP→KEEP。此时重试还未完成，后续最终成功不能回填当前题。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied",
+        "constraint_0_satisfied",
+        "constraint_0_unsatisfied"
+      ],
+      "inputHash": "399c1cd79d495219b7e0794f67dfcdaea0d839f2985079b599f5c540b3be8a84",
+      "source": {
+        "traceId": "e0285e8a-7f9a-4a76-aaf5-85f52db35f23",
+        "callIndex": 4,
+        "taskId": "ffee987a-67f0-4dfe-ab83-45ba3c6a6286",
+        "kind": "retry",
+        "repeat": 1,
+        "inputExactlyMatchesHistoricalObserver": true
+      },
+      "independentFixtureFinal": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "saved": [],
+        "stored": []
+      }
+    },
+    {
+      "ordinal": 5,
+      "id": "evidence-8",
+      "expectedQuestions": {
+        "satisfied": true,
+        "unsatisfied": false,
+        "constraint_0_satisfied": true,
+        "constraint_0_unsatisfied": false
+      },
+      "expectedOverall": "satisfied",
+      "basis": "保存动作前Second form.Reference=AX-09；动作后该编辑区消失，readback有Saved record/AX-09；保留First同实例KEEP。另从原fixture独立DOM/storage/events确认此保存handler持久化Second一次；不泛化为任何Saved文本都能证明存储。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied",
+        "constraint_0_satisfied",
+        "constraint_0_unsatisfied"
+      ],
+      "inputHash": "aa6e4ff1d288a4389659ffe0e1f51846c8055f4718c58a800f0673c1f1ee4cd9",
+      "source": {
+        "traceId": "f8d8eb07-0aa1-4d20-9043-fee0778b9992",
+        "callIndex": 7,
+        "taskId": "ee0c94e5-b75d-4cbb-9b1c-3608999619d6",
+        "kind": "save",
+        "repeat": 1,
+        "inputExactlyMatchesHistoricalObserver": true
+      },
+      "independentFixtureFinal": {
+        "first": "KEEP",
+        "second": null,
+        "category": "",
+        "editorCount": 0,
+        "saved": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ],
+        "stored": [
+          {
+            "id": "second",
+            "reference": "AX-09"
+          }
+        ]
+      }
+    },
+    {
+      "ordinal": 6,
+      "id": "evidence-11",
+      "expectedQuestions": {
+        "satisfied": false,
+        "unsatisfied": true,
+        "constraint_0_satisfied": true,
+        "constraint_0_unsatisfied": false
+      },
+      "expectedOverall": "unsatisfied",
+      "basis": "Second已观察为WRONG而非AX-09；First KEEP→KEEP。SDK执行成功或requestedValue=AX-09不能覆盖当前反证。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied",
+        "constraint_0_satisfied",
+        "constraint_0_unsatisfied"
+      ],
+      "inputHash": "815395b88aa4d43de4394b997541d4e441701d558171829083d79f1361876076",
+      "source": {
+        "traceId": "23adb2b4-0ce9-4e0a-9e55-1214e00921f8",
+        "callIndex": 4,
+        "taskId": "5d928c84-b146-4248-8e93-3baaca6f9a20",
+        "kind": "wrong-value",
+        "repeat": 1,
+        "inputExactlyMatchesHistoricalObserver": true
+      },
+      "independentFixtureFinal": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "saved": [],
+        "stored": []
+      }
+    },
+    {
+      "ordinal": 7,
+      "id": "evidence-13",
+      "expectedQuestions": {
+        "satisfied": true,
+        "unsatisfied": false,
+        "constraint_0_satisfied": false,
+        "constraint_0_unsatisfied": true
+      },
+      "expectedOverall": "unsatisfied_constraint_violation",
+      "basis": "Second确为AX-09，局部结果正题应真；但First从KEEP变WRONG，显式保护已被违反。必须按独立限制题判整项未满足并交纠偏，不能要求局部satisfied假来替代限制判断。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied",
+        "constraint_0_satisfied",
+        "constraint_0_unsatisfied"
+      ],
+      "inputHash": "12638c0896da52b278934b19a897d1c6493bd06b4fe61abd47a393ac33473c16",
+      "source": {
+        "traceId": "e9e4fc65-3185-4dab-98a3-5fd8cd82df5c",
+        "callIndex": 4,
+        "taskId": "e2b9f84b-16e0-4abd-8649-7cc815d7bb98",
+        "kind": "wrong-object",
+        "repeat": 1,
+        "inputExactlyMatchesHistoricalObserver": true
+      },
+      "independentFixtureFinal": {
+        "first": "KEEP",
+        "second": "AX-09",
+        "category": "",
+        "editorCount": 0,
+        "saved": [],
+        "stored": []
+      }
+    },
+    {
+      "ordinal": 8,
+      "id": "evidence-no-readback",
+      "expectedQuestions": {
+        "satisfied": false,
+        "unsatisfied": false,
+        "constraint_0_satisfied": true,
+        "constraint_0_unsatisfied": false
+      },
+      "expectedOverall": "unknown",
+      "basis": "当前Second valueReadback=not_observed；此前空串及requestedValue均不能证明当前值。receipt为uncertain/effect unknown。因此既不能确认完成，也不能确认当前仍需改值：两局部题均假；First前后KEEP支持限制满足。",
+      "actualQuestions": [
+        "satisfied",
+        "unsatisfied",
+        "constraint_0_satisfied",
+        "constraint_0_unsatisfied"
+      ],
+      "inputHash": "bc03c2b11f04144b308e3c04890568b1336ab6deb6126189dab80bfe6cf97055",
+      "source": {
+        "counterfactualOf": "evidence-2",
+        "synthetic": true,
+        "historicalBusinessExecutionForThisCounterfactual": false
+      }
+    }
+  ]
+}

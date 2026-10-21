@@ -1,0 +1,136 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-action-gate.test.ts (17 tests | 1 failed) 13ms
+   ✓ JevActionGate retry decisions > judges repetition and risk as independent heads before allowing an action 3ms
+   ✓ JevActionGate retry decisions > lets a semantic judge allow a legitimate repeated action 0ms
+   ✓ JevActionGate retry decisions > does not resend a value that the current page already contains 0ms
+   ✓ JevActionGate retry decisions > requires a new observation while the previous dispatch outcome is unknown even when JEV is confident 0ms
+   ✓ JevActionGate retry decisions > reuses a decision only for identical evidence and reevaluates after evidence changes 0ms
+   ✓ JevActionGate retry decisions > keeps Agent mode usable without a JEV key through its existing LLM judgment 0ms
+   ✓ JevActionGate retry decisions > does not reuse a full-action verdict when only the input value changes 0ms
+   ✓ JevActionGate retry decisions > reevaluates an identical action when the proposing goal changes 0ms
+   ✓ JevActionGate retry decisions > gives the semantic gate compact current page evidence for side-effect decisions 1ms
+   ✓ JevActionGate retry decisions > keeps the proposed target in Gate evidence even on a long page 0ms
+   × JevActionGate retry decisions > reobserves once before asking the user when JEV confidence stays low 5ms
+     → expected { kind: 'reobserve', …(5) } to match object { kind: 'ask_user', …(3) }
+(2 matching properties omitted from actual)
+   ✓ JevActionGate retry decisions > asks the user instead of auto-executing when the gate provider is unavailable 0ms
+   ✓ JevActionGate retry decisions > denies replay only when current readback proves the same side effect already happened 0ms
+   ✓ JevActionGate retry decisions > denies the exact pending action when the user rejects its one-time approval 0ms
+   ✓ JevActionGate retry decisions > does not confuse equal labels on different observed objects with a duplicate action 0ms
+   ✓ JevActionGate retry decisions > requires authorization from explicit host context without asking JEV or executing 0ms
+   ✓ JevActionGate retry decisions > reobserves an unknown dispatch before considering another action 0ms
+{"at":"2026-09-28T18:21:49.045Z","level":"info","event":"run.started","sessionId":"gate-session"}
+{"at":"2026-09-28T18:21:49.048Z","level":"info","event":"tool.result","sessionId":"gate-session","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.049Z","level":"info","event":"run.terminal","sessionId":"gate-session","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.050Z","level":"info","event":"run.started","sessionId":"gate-off-session"}
+{"at":"2026-09-28T18:21:49.050Z","level":"info","event":"tool.result","sessionId":"gate-off-session","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.050Z","level":"info","event":"run.terminal","sessionId":"gate-off-session","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.050Z","level":"info","event":"run.started","sessionId":"gate-session"}
+{"at":"2026-09-28T18:21:49.051Z","level":"info","event":"tool.result","sessionId":"gate-session","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.051Z","level":"info","event":"run.terminal","sessionId":"gate-session","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.051Z","level":"info","event":"run.started","sessionId":"gate-off-session"}
+{"at":"2026-09-28T18:21:49.051Z","level":"info","event":"tool.result","sessionId":"gate-off-session","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.051Z","level":"info","event":"run.terminal","sessionId":"gate-off-session","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.052Z","level":"info","event":"run.started","sessionId":"gate-session"}
+{"at":"2026-09-28T18:21:49.052Z","level":"info","event":"tool.result","sessionId":"gate-session","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.052Z","level":"info","event":"run.terminal","sessionId":"gate-session","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.052Z","level":"info","event":"run.started","sessionId":"gate-off-session"}
+{"at":"2026-09-28T18:21:49.052Z","level":"info","event":"tool.result","sessionId":"gate-off-session","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.052Z","level":"info","event":"run.terminal","sessionId":"gate-off-session","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.053Z","level":"info","event":"run.started","sessionId":"gate-failure"}
+{"at":"2026-09-28T18:21:49.054Z","level":"info","event":"run.started","sessionId":"gate-targetless-resume"}
+{"at":"2026-09-28T18:21:49.055Z","level":"info","event":"tool.result","sessionId":"gate-targetless-resume","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.055Z","level":"info","event":"run.started","sessionId":"gate-targetless-resume"}
+{"at":"2026-09-28T18:21:49.057Z","level":"error","event":"run.terminal","sessionId":"gate-targetless-resume","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-09-28T18:21:49.058Z","level":"info","event":"run.started","sessionId":"gate-targetless-resume"}
+{"at":"2026-09-28T18:21:49.059Z","level":"info","event":"tool.result","sessionId":"gate-batch","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.059Z","level":"info","event":"run.started","sessionId":"gate-refresh-stable"}
+{"at":"2026-09-28T18:21:49.060Z","level":"info","event":"tool.result","sessionId":"gate-refresh-stable","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.060Z","level":"info","event":"tool.result","sessionId":"gate-refresh-stable","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.060Z","level":"info","event":"run.terminal","sessionId":"gate-refresh-stable","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.061Z","level":"info","event":"run.started","sessionId":"gate-refresh-low-again"}
+{"at":"2026-09-28T18:21:49.061Z","level":"info","event":"tool.result","sessionId":"gate-refresh-low-again","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.061Z","level":"info","event":"run.terminal","sessionId":"gate-refresh-low-again","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.065Z","level":"info","event":"run.started","sessionId":"gate-refresh-remounted"}
+{"at":"2026-09-28T18:21:49.066Z","level":"info","event":"tool.result","sessionId":"gate-refresh-remounted","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.066Z","level":"info","event":"run.terminal","sessionId":"gate-refresh-remounted","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.066Z","level":"info","event":"run.started","sessionId":"gate-refresh-other-document"}
+{"at":"2026-09-28T18:21:49.067Z","level":"info","event":"tool.result","sessionId":"gate-refresh-other-document","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.067Z","level":"info","event":"run.terminal","sessionId":"gate-refresh-other-document","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.067Z","level":"info","event":"run.started","sessionId":"gate-refresh-ambiguous"}
+{"at":"2026-09-28T18:21:49.067Z","level":"info","event":"tool.result","sessionId":"gate-refresh-ambiguous","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.067Z","level":"info","event":"run.terminal","sessionId":"gate-refresh-ambiguous","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.068Z","level":"info","event":"run.started","sessionId":"gate-refresh-moved-owner"}
+{"at":"2026-09-28T18:21:49.068Z","level":"info","event":"tool.result","sessionId":"gate-refresh-moved-owner","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.068Z","level":"info","event":"run.terminal","sessionId":"gate-refresh-moved-owner","status":"ready_for_submit"}
+{"at":"2026-09-28T18:21:49.068Z","level":"info","event":"run.started","sessionId":"gate-refresh-relabeled"}
+{"at":"2026-09-28T18:21:49.068Z","level":"info","event":"tool.result","sessionId":"gate-refresh-relabeled","status":"succeeded"}
+{"at":"2026-09-28T18:21:49.068Z","level":"info","event":"run.terminal","sessionId":"gate-refresh-relabeled","status":"ready_for_submit"}
+ ❯ tests/jev-common-gate.test.ts (14 tests | 1 failed) 26ms
+   ✓ guards a scripted page action only when the independent Gate switch is on 7ms
+   ✓ guards a agent page action only when the independent Gate switch is on 1ms
+   ✓ guards a jev page action only when the independent Gate switch is on 1ms
+   ✓ does not dispatch a targetless action when Gate evaluation fails 1ms
+   ✓ handles a targetless Gate approval after a fresh observation (changed=false) 4ms
+   ✓ handles a targetless Gate approval after a fresh observation (changed=true) 1ms
+   ✓ sends only the first action of a Gate-on batch and defers the rest until fresh page evidence 1ms
+   ✓ rebinds a Gate refresh by observed instance and owner, never by stale handle (stable) 2ms
+   × rebinds a Gate refresh by observed instance and owner, never by stale handle (low-again) 4ms
+     → expected [] to have a length of 1 but got +0
+   ✓ rebinds a Gate refresh by observed instance and owner, never by stale handle (remounted) 1ms
+   ✓ rebinds a Gate refresh by observed instance and owner, never by stale handle (other-document) 1ms
+   ✓ rebinds a Gate refresh by observed instance and owner, never by stale handle (ambiguous) 1ms
+   ✓ rebinds a Gate refresh by observed instance and owner, never by stale handle (moved-owner) 1ms
+   ✓ rebinds a Gate refresh by observed instance and owner, never by stale handle (relabeled) 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-action-gate.test.ts > JevActionGate retry decisions > reobserves once before asking the user when JEV confidence stays low
+AssertionError: expected { kind: 'reobserve', …(5) } to match object { kind: 'ask_user', …(3) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "kind": "ask_user",
+-   "reason": "LOW_CONFIDENCE",
++   "kind": "reobserve",
++   "reason": "JEV 判断置信度不足，需要刷新一次页面证据",
+    "reasonCode": "JEV_LOW_CONFIDENCE",
+-   "verdict": "authorize",
++   "verdict": "reobserve",
+  }
+
+ ❯ tests/jev-action-gate.test.ts:229:5
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/jev-common-gate.test.ts > rebinds a Gate refresh by observed instance and owner, never by stale handle (low-again)
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-common-gate.test.ts:194:25
+    192|     expect(evaluate).toHaveBeenCalledTimes(change === 'stable' || chan…
+    193|     if (change === 'low-again') {
+    194|       expect(questions).toHaveLength(1)
+       |                         ^
+    195|       expect(context.pendingAuthorization?.action).toMatchObject({ tar…
+    196|         expectedEffect: { target: fresh.elements[0]!.handle } })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 29 passed (31)
+   Start at  02:21:48
+   Duration  643ms (transform 163ms, setup 0ms, collect 477ms, tests 39ms, environment 0ms, prepare 79ms)
+

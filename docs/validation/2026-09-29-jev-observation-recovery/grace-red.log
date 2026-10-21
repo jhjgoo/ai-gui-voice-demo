@@ -1,0 +1,36 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/benchmark/jev-browser-cli.test.ts (3 tests | 1 failed) 6ms
+   × caps telemetry grace independently of a hanging ingestion request 4ms
+     → expected false to be true // Object.is equality
+   ✓ keeps Gate opt-in and supports both AgentCore execution modes and A/B comparisons 1ms
+   ✓ refuses to label direct SDK deterministic comparisons as Gate-enabled 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/benchmark/jev-browser-cli.test.ts > caps telemetry grace independently of a hanging ingestion request
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/benchmark/jev-browser-cli.test.ts:14:22
+     12|     expect(finished).toBe(false)
+     13|     await vi.advanceTimersByTimeAsync(1)
+     14|     expect(finished).toBe(true)
+       |                      ^
+     15|     await draining
+     16|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  07:03:39
+   Duration  798ms (transform 175ms, setup 0ms, collect 581ms, tests 6ms, environment 0ms, prepare 34ms)
+

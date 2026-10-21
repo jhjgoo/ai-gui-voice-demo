@@ -1,0 +1,287 @@
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -4990,6 +4990,140 @@
+     expect(state.completed.has('profile')).toBe(verdict === 'yes');
+     expect(decision.kind).not.toBe('actions');
+ });
++
++it.each(['supported', 'refused', 'uncertain'] as const)(
++    'keeps action applicability independent of uncertain constrained completion: %s', async actionVerdict => {
++        const state = createJevControllerState(); state.material = scopedProfileMaterial();
++        state.taskInput = state.material.request; state.planFactsVersion = 0;
++        const requests: JevRequest[] = [];
++        const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++            evaluate: async request => {
++                requests.push(request);
++                const completion = Boolean(request.questions.readback_matches_goal);
++                return { model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 }, answers:
++                    Object.fromEntries(Object.keys(request.questions).map(key => [key,
++                        completion || actionVerdict === 'uncertain'
++                            ? choiceAnswer('no', { yes: .45, no: .55 })
++                            : choiceAnswer(actionVerdict === 'supported' ? 'yes' : 'no',
++                                actionVerdict === 'supported' ? { yes: .95, no: .05 } : { yes: .05, no: .95 }),
++                    ])),
++                };
++            },
++        });
++        const observation = page(1, [
++            { handle: { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' }, tagName: 'form', role: 'form', accessibleName: 'Profile', availableActions: [] },
++            { parentHandle: { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' }, accessibleName: 'Name', value: 'Nora' },
++            { parentHandle: { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' }, tagName: 'button', role: 'button', accessibleName: 'Open Workspace A', availableActions: ['click'] },
++        ]);
++        const decision = await controller.next(observation);
++        expect(Object.keys(requests[0]!.questions)).toEqual(['readback_matches_goal']);
++        expect(requests.slice(1).some(request => Object.keys(request.questions).some(key => key.startsWith('feasible_')))).toBe(true);
++        expect(state.completed.has('profile')).toBe(false);
++        if (actionVerdict === 'supported') {
++            expect(decision).toMatchObject({ kind: 'actions', actions: [{ action: { type: 'click', target: { elementId: 'e2' } } }] });
++        } else {
++            expect(decision.kind).not.toBe('actions');
++            expect(decision.kind).not.toBe('complete');
++        }
++    },
++);
++
++it('rechecks unknown completion only on changed evidence or explicit retry, without blocking independent actions', async () => {
++    const state = createJevControllerState(); state.material = scopedProfileMaterial();
++    state.taskInput = state.material.request; state.planFactsVersion = 0;
++    const requests: JevRequest[] = [];
++    const options = { state, model: {} as BaseChatModel, taskInput: state.material.request,
++        evaluate: async (request: JevRequest) => {
++            requests.push(request);
++            return { model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 }, answers:
++                Object.fromEntries(Object.keys(request.questions).map(key => [key,
++                    choiceAnswer('no', key === 'readback_matches_goal' ? { yes: .45, no: .55 } : { yes: .05, no: .95 }),
++                ])),
++            };
++        },
++    };
++    let controller = new JevFillController(options);
++    const observation = (revision: number, title = 'Form') => {
++        const owner = { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: 'profile' };
++        const result = page(revision, [
++            { handle: owner, tagName: 'form', role: 'form', accessibleName: 'Profile', availableActions: [] },
++            { parentHandle: owner, accessibleName: 'Name', value: 'Nora' },
++            { parentHandle: owner, tagName: 'button', accessibleName: 'Open Workspace A', availableActions: ['click'] },
++        ]);
++        result.page.title = title;
++        return result;
++    };
++    await controller.next(observation(1));
++    const completions = () => requests.filter(request => request.questions.readback_matches_goal);
++    expect(completions()).toHaveLength(1);
++    await controller.next(observation(2));
++    expect(completions()).toHaveLength(1);
++    expect(requests.filter(request => Object.keys(request.questions).some(key => key.startsWith('feasible_')))).toHaveLength(2);
++    await controller.next(observation(3, 'Workspace A'));
++    expect(completions()).toHaveLength(2);
++    state.retryRequested = true;
++    controller = new JevFillController(options);
++    await controller.next(observation(4, 'Workspace A'));
++    expect(completions()).toHaveLength(3);
++    expect(state.completed.has('profile')).toBe(false);
++});
++
++it('keeps later candidate pages reachable after uncertain completion without reasking the same completion question', async () => {
++    const state = createJevControllerState(); state.material = scopedProfileMaterial();
++    state.taskInput = state.material.request; state.planFactsVersion = 0;
++    const requests: JevRequest[] = [];
++    const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++        evaluate: async request => {
++            requests.push(request);
++            if (request.questions.readback_matches_goal) return { model: 'fixture', usage: { input_tokens: 0, output_tokens: 0 }, answers: {
++                readback_matches_goal: choiceAnswer('no', { yes: .45, no: .55 }),
++            } };
++            return result(request, (_key, criteria) => Object.entries(criteria)
++                .find(([id, raw]) => id.startsWith('c') && JSON.parse(raw).label === 'Workspace 250')?.[0] ?? 'none');
++        },
++    });
++    const owner = { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'profile' };
++    const decision = await controller.next(page(1, [
++        { handle: owner, tagName: 'form', role: 'form', accessibleName: 'Profile', availableActions: [] },
++        { parentHandle: owner, accessibleName: 'Name', value: 'Nora' },
++        ...Array.from({ length: 251 }, (_, i) => ({ parentHandle: owner, tagName: 'button', accessibleName: `Workspace ${i}`, availableActions: ['click'] })),
++    ]));
++    expect(decision).toMatchObject({ kind: 'actions', actions: [{ action: { type: 'click', target: { elementId: 'e252' } } }] });
++    expect(requests.filter(request => request.questions.readback_matches_goal)).toHaveLength(1);
++    expect(state.completed.has('profile')).toBe(false);
++});
++
++it.each(['fresh', 'no-receipt', 'other-document', 'patched', 'old-value'] as const)(
++    'grounds completion in the current goal execution evidence: %s', async variant => {
++        const state = createJevControllerState(); state.material = scopedProfileMaterial();
++        state.material.goals[0]!.completion = 'object_state';
++        state.material.goals[0]!.constraints = [{ text: 'The requested record is saved', source: 'user-request' }];
++        state.taskInput = state.material.request; state.planFactsVersion = 0;
++        const requests: JevRequest[] = [];
++        const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++            evaluate: async request => { requests.push(request); return result(request, () => request.questions.readback_matches_goal ? 'yes' : 'c0'); },
++        });
++        expect((await controller.next(page(1, [{ tagName: 'button', accessibleName: 'Save', availableActions: ['click'] }]))).kind).toBe('actions');
++        if (variant !== 'no-receipt') controller.noteActionResult({ status: 'succeeded', effect: 'satisfied' });
++        if (variant === 'other-document') state.goalDispatches.get('profile')!.documentId = 'previous-document';
++        if (variant === 'old-value') Object.assign(state.goalDispatches.get('profile')!, { valueRef: state.material.values[0]!.id, valueRevision: 0 });
++        if (variant === 'patched') controller.applyPatch({ baseVersion: 1, values: [], goals: [{ ...state.material!.goals[0]!,
++            constraints: [{ text: 'Only in Workspace B', source: 'user-answer' }],
++        }], gaps: [], resolvedGapIds: [] });
++        const after = page(2, [{ tagName: 'button', accessibleName: 'Continue', availableActions: ['click'] }]);
++        after.content = 'Profile Nora';
++        await controller.next(after);
++        const readback = requests.find(request => request.questions.readback_matches_goal);
++        if (variant === 'fresh') {
++            expect(readback?.state).toMatchObject({ recentAction: {
++                actionType: 'click', target: 'Save', resultStatus: 'succeeded', effect: 'satisfied',
++            } });
++            expect(JSON.stringify((readback?.state as any).recentAction)).not.toContain('documentId');
++        } else {
++            expect(readback?.state ?? {}).not.toHaveProperty('recentAction');
++        }
++    },
++);
+ 
+ it('clears old scope bindings when a full PLAN replaces constraints', async () => {
+     const state = createJevControllerState(); state.material = scopedProfileMaterial();
+--- before/testing/TCO.md
++++ after/testing/TCO.md
+@@ -200,3 +200,12 @@
+ 真实PLAN/JEV/SDK的debug15变体各3次仅20/45完整；即使搜索小样本6/6也不能外推。五字段终点误判、虚构创建缺口、保存/完成低置信仍存在；6次修改使用虚构questionId，6次丢回包邻例实际未到发送阶段，不能宣称触发覆盖。普通Agent同批对照另存报告，三臂、十二类差集、新留出与真实业务R6仍开放。
+ 
+ Langfuse按v2 observations回读4条synthetic trace，27/27 generation的ID/I/O/start/end逐项匹配；旧trace API在events_only部署不可用，404不是未上传证据。该核对仍不代表故障全分支闭合。无统一重启/部署/提交，费用未知，参数7/9、对象5/8、恢复0/10不变。[完整报告、所有失败与版本](../docs/validation/2026-09-30-jev-staged-requests/REPORT.md)。
++
++
++## 2026-10-01 完成链路修复与不稳定性复验
++
++沿参数3.1/3.2、恢复2.1/2.2及TCON-JEV-01/02/05/08/09/12：完成未知不阻断独立动作；同证据不重问、后页可达；当前goal已验证动作成为完成题事实，保留新鲜度/值revision反例。1081单测（5跳过）、40浏览器、build通过。PLAN短合同仍虚构gap，未采用。固定完成请求12/18→16/18、误肯定负例0；不能代替完整业务验收。
++
++最终源码真实PLAN/JEV/SDK debug矩阵23/45完整，中间版本另批29/45，均保留；页面已填与协作结束分别检查。延迟搜索3/3排序click后POSTCONDITION_NOT_OBSERVED，保存弃权及补值旧限制仍存在；主动修改6次入口非法、一次创建/丢回执6次中5次未到发送，1次丢回执真实触发后重复创建并错误完成，不称已覆盖。普通Agent/Gate/SDK本轮未改，真实业务R6/三臂/留出/十二类差集仍开放。参数7/9、对象5/8、恢复0/10保持。
++
++[完整结果、版本和原始证据](../docs/validation/2026-10-01-jev-completion-chain/REPORT.md)。无统一重启/部署/提交；不报告未经证实的提速和降本。
+--- before/scripts/evaluate-jev-plan.ts
++++ after/scripts/evaluate-jev-plan.ts
+@@ -123,6 +123,7 @@
+         result = { caseId: row.id, stage: row.stage, arm, repetition, startedAt,
+           durationMs: performance.now() - start, promptSha256: hash(prompt), input: payload,
+           output: response.tool_calls ?? [], usage: response.usage_metadata ?? null,
++          responseMetadata: response.response_metadata,
+           ...checkPlanOutput(row, response.tool_calls ?? [], data.fixtures) }
+       } catch (error) {
+         result = { caseId: row.id, stage: row.stage, arm, repetition, startedAt, durationMs: performance.now() - start,
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -1763,11 +1763,20 @@
+                 const owners = [...new Set(matchingElements.map(element => this.structuralOwner(element, allElements)))];
+                 const evidenceElements = allElements.filter(element => owners.some(owner => actionIndex.contains(element, owner)));
+                 const readback = projectJevElements(evidenceElements, allElements);
++                const recentAction = previousDispatch?.resultStatus === 'succeeded'
++                    && previousDispatch.targetLabel?.trim()
++                    && hasFreshPostActionObservation && expectedEffectReadback === true
++                    && (!previousDispatch.valueRef || goal.valueRefs.includes(previousDispatch.valueRef)
++                        && material.values.some(value => value.id === previousDispatch.valueRef && value.revision === previousDispatch.valueRevision))
++                    ? { actionType: previousDispatch.actionType, target: previousDispatch.targetLabel,
++                        resultStatus: previousDispatch.resultStatus, effect: previousDispatch.effect }
++                    : undefined;
+                 const request: JevRequest = {
+                     state: {
+                         goal: { outcome: goal.outcome, objectRef: goal.objectRef, completion: goal.completion, constraints: goal.constraints },
+                         values: material.values.filter(value => goal.valueRefs.includes(value.id)).map(({ id, value }) => ({ id, value })),
+                         readback,
++                        ...(recentAction ? { recentAction } : {}),
+                         page: { title: observation.page.title, ...(contentReadback || verifiedActionContentReadback ? { content: observation.content } : {}) },
+                     },
+                     questions: { readback_matches_goal: {
+@@ -1776,18 +1785,25 @@
+                         criteria: { yes: 'An observed result has the requested values, object and scope, and satisfies the applicable current-state conditions.', no: 'No observed result establishes the requested values, object, scope and applicable current-state conditions.' },
+                     } },
+                 };
+-                try {
++                const completionKey = `material:${goal.id}:observation:completion-unknown`;
++                const completionEvidence = jevFingerprint([observation.page.documentId, request]);
++                if (this.state.blockedEvidence.get(completionKey) === completionEvidence) {
++                    completionReadback = false;
++                } else try {
+                     const answers = await this.choose(request, { taskRevision: material.version, goalId: goal.id,
+                         projection: { questionKind: 'completion', observationId: observation.page.observationId,
+                             included: { elements: evidenceElements.length, candidates: 0, values: goal.valueRefs.length }, omitted: [], inputBytes: 0 },
+                     });
+                     if (this.state.material !== material || this.observationId !== observation.page.observationId) return { kind: 'wait_page' };
+                     completionReadback = this.acceptedChoice(answers.readback_matches_goal!) === 'yes';
++                    this.state.blockedEvidence.delete(completionKey);
+                 } catch (error) {
+                     if (this.state.material !== material || this.observationId !== observation.page.observationId) return { kind: 'wait_page' };
+                     if (!(error instanceof RouteError) || error.reasonCode !== 'LOW_CONFIDENCE') throw error;
+-                    lowConfidence.add(evidenceFor(goal));
+-                    continue;
++                    this.state.blockedEvidence.set(completionKey, completionEvidence);
++                    // Unknown completion is not evidence for or against a next action.
++                    // Keep the goal open and require the independent applicability check.
++                    completionReadback = false;
+                 }
+             }
+             if (completionReadback) {
+--- before/openspec/changes/jev-decision-input-experiments/tasks.md
++++ after/openspec/changes/jev-decision-input-experiments/tasks.md
+@@ -158,3 +158,11 @@
+ 
+ 
+ 2026-09-30同向决策已接入，1071单测/40浏览器/build通过，实际debug全链仅20/45完整；仍有PLAN终点/虚构gap、保存/完成低置信等失败。Langfuse v2回读27/27 generation I/O匹配；所有原始失败与未采用prompt/model候选保留。[本轮证据](../../../docs/validation/2026-09-30-jev-staged-requests/REPORT.md)。3.1/3.2保持开放，不以工程通过或小样本6/6关闭；无重启/部署/提交。
++
++
++3.1续行（2026-10-01，用户已授权）：先落实恢复2.1“完成未知仍可独立决策动作”的共同控制流修复，恢复2.2完成PLAN结果合同对照；随后验证当前子目标终点/完成证据与真实输入路径。各因素分开冻结，不重编号、不删历史失败、不以局部通过关闭3.1/3.2。
++
++
++2026-10-01续行证据：[完成链路修复与最终矩阵](../../../docs/validation/2026-10-01-jev-completion-chain/REPORT.md)。完成未知不再跳过独立动作；按实际证据抑制同题重问，后页候选仍可达；完成输入补当前goal最近已验证动作。1081单测/40浏览器/build通过。固定完成输入12/18→16/18，PLAN合同候选23/27→25/27但仍虚构gap，未采用。最终源码debug仅23/45完整（中间版本另批29/45），两批原始失败均保留，不声明稳定增益。延迟搜索排序选click后效果未出现、保存弃权、补值后旧约束及主动修改入口继续开放；不关闭本包任何额外任务、不重编号。
++
++最终矩阵P1补证：丢回执变体第3次实际触发后再次派发相同点击，应用计数2却ready_for_submit；不能归入未触发。先由恢复2.1/2.3修复未决副作用重发及unknown误标not_sent，独立回归保护合法后续动作，不按业务名增加黑名单。完整证据见上述报告。
+--- before/openspec/changes/jev-decision-input-experiments/design.md
++++ after/openspec/changes/jev-decision-input-experiments/design.md
+@@ -274,3 +274,15 @@
+ 
+ 
+ 2026-09-30同向决策已接入，1071单测/40浏览器/build通过，实际debug全链仅20/45完整；仍有PLAN终点/虚构gap、保存/完成低置信等失败。Langfuse v2回读27/27 generation I/O匹配；所有原始失败与未采用prompt/model候选保留。[本轮证据](../../../docs/validation/2026-09-30-jev-staged-requests/REPORT.md)。3.1/3.2保持开放，不以工程通过或小样本6/6关闭；无重启/部署/提交。
++
++
++## 2026-10-01 验证驱动的依赖顺序
++
++用户授权按[研究建议](../../../docs/research/2026-09-30-jev-validation-driven-optimization.md)继续。本包3.1先消费恢复2.1的完成低置信可继续动作修复及恢复2.2的PLAN终点/缺口合同；测试入口和故障实际触发分别核对。完成题、适用性和排序继续独立；不更改阈值/普通Agent/Gate。Noul及语言对照仍是假设，不直接换协议。固定输入只作定位，正式十二类/三臂/留出/R6出口不变。
++
++完成投影单因素补证：四个真实双对象完成请求及两个错值反例、两臂各三次，加入同目标最近真实执行的actionType/target/resultStatus/effect后，原阈值下12/18→16/18，错值误肯定两臂均0。候选只投影已有goalDispatches事实，须同document、后续pageRevision、当前valueRevision；不发送句柄，不声称SDK成功就是目标完成，不修改完成题或阈值。先完成投影红绿及陈旧/无回执反例，再真实PLAN/JEV/SDK复验；局部改善不关闭3.1。原始对照暂存.logs/jev-contract-20261001/completion-*，交付时归档。
++
++
++### 2026-10-01最终复测后的后续边界
++
++完成补证据已局部接入，按[实际报告](../../../docs/validation/2026-10-01-jev-completion-chain/REPORT.md)保留23/45失败。下一单因素验证不是再次整体改prompt：固定延迟搜索input/click排序请求（同时保留必须click展开的邻例），分别核对候选预期效果、当前字段状态与排序问法；保存候选弃权用显式不保存和两个待建对象的相反/组合例。先比较实际wire与独立oracle，再选择最小改动；不删合法click、不按控件名强制input、不降低阈值。补值后过程限制的退役先归恢复2.2审查完整PLAN→patch输出，不能由SDK或Dispatch业务词规则删除。正式矩阵、真实输入/故障触发和R6要求不变。
+--- before/openspec/changes/jev-recovery-acceptance/tasks.md
++++ after/openspec/changes/jev-recovery-acceptance/tasks.md
+@@ -111,3 +111,11 @@
+ 
+ 
+ 2026-09-30同向决策已接入，1071单测/40浏览器/build通过，实际debug全链仅20/45完整；仍有PLAN终点/虚构gap、保存/完成低置信等失败。Langfuse v2回读27/27 generation I/O匹配；所有原始失败与未采用prompt/model候选保留。[本轮证据](../../../docs/validation/2026-09-30-jev-staged-requests/REPORT.md)。3.1/3.2保持开放，不以工程通过或小样本6/6关闭；无重启/部署/提交。
++
++
++2026-10-01继续实施：2.1先红绿修复完成题LOW_CONFIDENCE错误跳过当前目标，独立动作判断仍须通过原阈值，保留陈旧/拒绝/未知副作用反例。2.2冻结错误终点与虚构gap输入，先验checker再比较明确结果分类合同，模型与schema固定、原始失败保留；1.2核对真实修改入口与故障触发后再闭合3.x。详见design末节，整项状态不提前关闭。
++
++
++2026-10-01续行证据：[完成链路修复与最终矩阵](../../../docs/validation/2026-10-01-jev-completion-chain/REPORT.md)。完成未知不再跳过独立动作；按实际证据抑制同题重问，后页候选仍可达；完成输入补当前goal最近已验证动作。1081单测/40浏览器/build通过。固定完成输入12/18→16/18，PLAN合同候选23/27→25/27但仍虚构gap，未采用。最终源码debug仅23/45完整（中间版本另批29/45），两批原始失败均保留，不声明稳定增益。延迟搜索排序选click后效果未出现、保存弃权、补值后旧约束及主动修改入口继续开放；不关闭本包任何额外任务、不重编号。
++
++最终矩阵P1补证：丢回执变体第3次实际触发后再次派发相同点击，应用计数2却ready_for_submit；不能归入未触发。先由恢复2.1/2.3修复未决副作用重发及unknown误标not_sent，独立回归保护合法后续动作，不按业务名增加黑名单。完整证据见上述报告。
+--- before/openspec/changes/jev-recovery-acceptance/design.md
++++ after/openspec/changes/jev-recovery-acceptance/design.md
+@@ -140,3 +140,18 @@
+ common终点两句替换对照54次：两臂均24/27现有语义检查无失败，未证明改善，未采用。45次全链回归中纯动作创建6/6被凭空缺口挡住：页面仅有可执行入口，并无要求缺失字段的证据。下一单因素替换gap定义，要求缺口源于用户请求的具体待填字段或已观察required字段；无备值且无实际required证据的创建任务允许空values/gaps，后续现场揭示的信息再回PLAN。它不授权猜测缺失事实；金额未授权、用户已给值、授权生成、同名实体等邻例保留对照。
+ 
+ gap定义54次两臂均22/27无现有检查失败，候选纯动作仍0/3且五字段退化，不采用。连续文字候选未解决已知语义错误，下一诊断固定当前prompt/schema/9例，比较已支持的flash与pro（均thinking off），判断PLAN模型配置敏感性；不改默认模型、不改普通Agent、不把更强模型单例成功当参数收益，成本未知单列。
++
++
++## 2026-10-01 验证驱动的实施顺序
++
++用户已授权继续落实[研究建议](../../../docs/research/2026-09-30-jev-validation-driven-optimization.md)。沿原1.2/1.3/2.1/2.2推进，不新建里程碑。先核对独立oracle和实际触发，再修专用PLAN合同、完成证据/动作继续，最后正式矩阵；参数7/9、对象5/8、恢复0/10保持。
++
++已定位的控制流断点：nextMaterial完成题LOW_CONFIDENCE的catch直接continue，跳过当前目标的独立动作决策。最小修复保留目标未完成，再走原候选可执行性判断；动作支持才推进，拒绝/未知仍观察，过期回答/服务错误/未知执行效果仍沿原保护路径。先测完成低置信+动作支持、动作拒绝、陈旧材料、已有不确定副作用，再修共同catch；不将完成未知当动作适用证据。本项落实既有Completion unknown but next action supported，不改变spec或阈值。
++
++PLAN先冻结实际错误终点/虚构gap及邻例，验证checker，再比较明确三类结果（字段、保存对象、纯结构）的短合同候选。保留schema/模型；initial/patch/repair共同定义，不加业务few-shot。此前重组/两句改写的失败保留；本轮须有不同假设，不反复试同一改法。无语义及完整链改善不接入，不改普通Agent。
++
++完成证据补全、过程约束与当前状态的分离须各自验证；不能按业务词删约束。材料字段变化先同步delta。主动修改测试对齐真实UI入口，故障测试保存发送/注入证据，各层分别归因。
++
++审查落实：完成未知按实际completion请求内容缓存，复用blockedEvidence，不使用会过滤整个goal的lowConfidenceEvidence。观察ID/版本空转不重问；有效证据变化、goal patch或用户明确retry可重评。缓存仅抑制相同完成题，独立动作判断及后页候选继续可达。
++
++最终矩阵新增P1：lost-result第3次首次执行效果已发生，回执丢失；观察内容计数1后再次派发click，计数2却完成。2.1须把“通用页面变化”与“当前目标已满足/该未决动作可否重发”分开核实，不按业务词判断；2.3不得将uncertain推为not_sent。先冻结当前及修复前同输入，独立检查请求次数、应用计数、终止状态；保护合法不同后续动作和明确未派发的重试。现有完成补证据修复不覆盖该缺陷，保持恢复包开放。

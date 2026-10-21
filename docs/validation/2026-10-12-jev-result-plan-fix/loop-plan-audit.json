@@ -1,0 +1,251 @@
+{
+  "method": "Independent reading of all emitted batch intents/targets/values against each original user task. No model judge; no production/output mutation. Preservation constraints are not by themselves extra tasks.",
+  "scope": "35 attempted natural PLAN module flows; one scheduled repetition safely skipped. This checks unnecessary task generation, not every possible language defect.",
+  "arms": {
+    "loop-stable": {
+      "reviewedRuns": [
+        "select#1",
+        "entry#1",
+        "input#1",
+        "retry#1",
+        "open-fill#1",
+        "save#1",
+        "select#2",
+        "entry#2",
+        "input#2",
+        "retry#2",
+        "open-fill#2",
+        "save#2",
+        "select#3",
+        "entry#3",
+        "input#3",
+        "retry#3",
+        "open-fill#3",
+        "save#3"
+      ],
+      "extraTasks": [],
+      "unknownChecks": [
+        {
+          "run": "select#1",
+          "round": 2,
+          "conditions": [
+            {
+              "id": "constraint_2",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.52,
+                "unsatisfied": 0.04
+              }
+            }
+          ]
+        },
+        {
+          "run": "select#1",
+          "round": 3,
+          "conditions": [
+            {
+              "id": "constraint_2",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.31,
+                "unsatisfied": 0.06
+              }
+            }
+          ]
+        },
+        {
+          "run": "select#1",
+          "round": 4,
+          "conditions": [
+            {
+              "id": "constraint_2",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.29,
+                "unsatisfied": 0.06
+              }
+            }
+          ]
+        },
+        {
+          "run": "select#1",
+          "round": 5,
+          "conditions": [
+            {
+              "id": "constraint_2",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.28,
+                "unsatisfied": 0.06
+              }
+            }
+          ]
+        },
+        {
+          "run": "select#1",
+          "round": 6,
+          "conditions": [
+            {
+              "id": "constraint_2",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.29,
+                "unsatisfied": 0.06
+              }
+            }
+          ]
+        },
+        {
+          "run": "open-fill#1",
+          "round": 2,
+          "conditions": [
+            {
+              "id": "outcome",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.77,
+                "unsatisfied": 0.14
+              }
+            },
+            {
+              "id": "constraint_0",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.61,
+                "unsatisfied": 0.05
+              }
+            }
+          ]
+        },
+        {
+          "run": "retry#3",
+          "round": 4,
+          "conditions": [
+            {
+              "id": "outcome",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.78,
+                "unsatisfied": 0.07
+              }
+            }
+          ]
+        }
+      ],
+      "wireConfig": [
+        {
+          "thinking": "enabled",
+          "tool_choice": "auto",
+          "model": "deepseek-v4-flash"
+        }
+      ],
+      "sourceHashes": {
+        "src/server/jev-local-plan.ts": "ec28abbd45c97d7a619c4bddb7468857815d9ec9b78523a08aebccfeadc209dd",
+        "src/server/jev-plan-prompts.ts": "1909815230adbc0faab72055738fac4a4c14c6d9c66a69b66c4f5024860c4f33",
+        "src/server/jev-local-primitives.ts": "6cc13d9d05f1871a1d55f61af01e6bb70e95c31384beeafcb422c5bd2fd61372",
+        "src/server/jev-local-dispatch.ts": "86b3d214e3b3640b278fa703bcf72a0418564e48f34a41adcdd8586137bc7ce5",
+        "src/server/jev-client.ts": "0f8eac7f495ba91bfe509a04b1e9ec3c306d82a8fcc7c3d65b8847874f58d43d",
+        "src/server/page-action-index.ts": "c312c8e952f619eccf5bfd33c5eb1a7dbeade2fcfadd602ae1f8e0be923077ee",
+        "src/shared/page-protocol.ts": "e2929463ae2ce86fb12f4be56ab2a59f5842ac42c5a256a53c2275d0643cf3c1",
+        "src/web/sdk-runtime/PageRuntime.ts": "bd7ff1a4aa11c6a40a26252a0fa56f2e4e848462b0c3f19d4cc739b1429e762f",
+        "src/web/sdk-runtime/DomObservation.ts": "749778fb79d8912bf4c469e402e246ed54d9dd4fe3186530ea0fa8a2acce0f85",
+        "docs/validation/2026-10-12-jev-result-plan-fix/loop-stable.ts": "80dd2969f3c31dd643f48956e671def70426cc4a16140d3c9f773448d6b13c36",
+        "docs/validation/2026-10-12-jev-local-tools/provider.ts": "df2df0a5ba777191b4deebcca08185f2df46056c6232c434d3d0a174343d2281"
+      }
+    },
+    "loop-disabled": {
+      "reviewedRuns": [
+        "select#1",
+        "entry#1",
+        "input#1",
+        "retry#1",
+        "open-fill#1",
+        "save#1",
+        "select#2",
+        "entry#2",
+        "input#2",
+        "retry#2",
+        "open-fill#2",
+        "save#2",
+        "select#3",
+        "entry#3",
+        "input#3",
+        "retry#3",
+        "save#3"
+      ],
+      "extraTasks": [
+        {
+          "run": "retry#3",
+          "planVersion": 1,
+          "taskId": "1:1",
+          "intent": "Leave the Category selection unchanged (no selection requested)",
+          "reason": "Original request asks only to change Second record Reference and preserve First record; an already unchanged unrelated Category is not a standalone requested change. Product contract forbids independent keep/preserve/check tasks. SDK caused no Category mutation, so execution success and PLAN contract failure must be reported separately."
+        }
+      ],
+      "unknownChecks": [
+        {
+          "run": "retry#1",
+          "round": 4,
+          "conditions": [
+            {
+              "id": "outcome",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.78,
+                "unsatisfied": 0.09
+              }
+            }
+          ]
+        },
+        {
+          "run": "select#2",
+          "round": 2,
+          "conditions": [
+            {
+              "id": "outcome",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.79,
+                "unsatisfied": 0.12
+              }
+            }
+          ]
+        },
+        {
+          "run": "open-fill#2",
+          "round": 2,
+          "conditions": [
+            {
+              "id": "constraint_0",
+              "status": "unknown",
+              "probabilities": {
+                "satisfied": 0.15,
+                "unsatisfied": 0.06
+              }
+            }
+          ]
+        }
+      ],
+      "wireConfig": [
+        {
+          "thinking": "disabled",
+          "tool_choice": "required",
+          "model": "deepseek-v4-flash"
+        }
+      ],
+      "sourceHashes": {
+        "src/server/jev-local-plan.ts": "ec28abbd45c97d7a619c4bddb7468857815d9ec9b78523a08aebccfeadc209dd",
+        "src/server/jev-plan-prompts.ts": "1909815230adbc0faab72055738fac4a4c14c6d9c66a69b66c4f5024860c4f33",
+        "src/server/jev-local-primitives.ts": "6cc13d9d05f1871a1d55f61af01e6bb70e95c31384beeafcb422c5bd2fd61372",
+        "src/server/jev-local-dispatch.ts": "86b3d214e3b3640b278fa703bcf72a0418564e48f34a41adcdd8586137bc7ce5",
+        "src/server/jev-client.ts": "0f8eac7f495ba91bfe509a04b1e9ec3c306d82a8fcc7c3d65b8847874f58d43d",
+        "src/server/page-action-index.ts": "c312c8e952f619eccf5bfd33c5eb1a7dbeade2fcfadd602ae1f8e0be923077ee",
+        "src/shared/page-protocol.ts": "e2929463ae2ce86fb12f4be56ab2a59f5842ac42c5a256a53c2275d0643cf3c1",
+        "src/web/sdk-runtime/PageRuntime.ts": "bd7ff1a4aa11c6a40a26252a0fa56f2e4e848462b0c3f19d4cc739b1429e762f",
+        "src/web/sdk-runtime/DomObservation.ts": "749778fb79d8912bf4c469e402e246ed54d9dd4fe3186530ea0fa8a2acce0f85",
+        "docs/validation/2026-10-12-jev-result-plan-fix/loop-stable.ts": "80dd2969f3c31dd643f48956e671def70426cc4a16140d3c9f773448d6b13c36",
+        "docs/validation/2026-10-12-jev-local-tools/provider.ts": "df2df0a5ba777191b4deebcca08185f2df46056c6232c434d3d0a174343d2281"
+      }
+    }
+  }
+}

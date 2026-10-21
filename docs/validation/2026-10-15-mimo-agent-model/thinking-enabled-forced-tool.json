@@ -1,0 +1,84 @@
+{
+  "name": "thinking-enabled-forced-tool",
+  "httpStatus": 200,
+  "elapsedMs": 20401,
+  "requestShape": {
+    "model": "mimo-v2.6-pro-ultraspeed",
+    "thinking": {
+      "type": "enabled"
+    },
+    "tool_choice": {
+      "type": "function",
+      "function": {
+        "name": "pick_city"
+      }
+    }
+  },
+  "response": {
+    "id": "9e8d0c2b-95bd-47ba-a29a-e75e4c7d5e7c-ce3812ed1a544b1d8a240d69",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "call_09a38e1c8f25470293bbf74c",
+              "function": {
+                "arguments": "{\"city\": \"上海\"}",
+                "name": "pick_city"
+              },
+              "type": "function"
+            }
+          ],
+          "reasoning_content": "The user wants to select the city Shanghai. I should call pick_city with city \"上海\"."
+        }
+      }
+    ],
+    "created": 1792029450,
+    "model": "mimo-v2.6-pro-ultraspeed",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 39,
+      "prompt_tokens": 111,
+      "total_tokens": 150,
+      "completion_tokens_details": {
+        "reasoning_tokens": 19
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "pd": {
+        "recv_ms": 9667.65,
+        "inject_ms": 47.28,
+        "decode_forwards": 2,
+        "decode_tokens_per_second": 310.9,
+        "mean_accept_length": 3.06,
+        "accept_per_forward": 24.5,
+        "num_verify_steps": 16,
+        "dflash_draft_seq_len": 0,
+        "accepted_total": 49,
+        "compute_wait_ms": 10257.72,
+        "recv_phases": {
+          "build": 0.0004388876259326935,
+          "init": 0.0013606175780296326,
+          "poll": 9.615304838865995,
+          "aux_wait": 7.815659046173096e-06,
+          "aux_settle": 0.05030113458633423,
+          "scan": 0.00017321109771728516
+        },
+        "slot_in_use_at_alloc": 0,
+        "draft_width": 8,
+        "kv_bytes": 45875200,
+        "cached_tokens": {
+          "total": 0,
+          "device": 0,
+          "host": 0,
+          "storage": 0
+        }
+      }
+    }
+  }
+}

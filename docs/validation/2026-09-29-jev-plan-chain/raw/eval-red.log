@@ -1,0 +1,47 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-plan-eval.test.ts (21 tests | 1 failed | 20 skipped) 6ms
+   ↓ compares identical repair configurations without silently omitting the baseline repair instruction
+   ↓ rejects invented authorization gaps but preserves a independently expected missing-data gap
+   ↓ rejects a schema-legal dangling reference instead of scoring it as a valid PLAN
+   ↓ rejects a stale patch without changing the input fixture
+   ↓ keeps semantic review pending even for structurally valid material
+   ↓ checks required object data independently of generated goal IDs and order
+   ↓ rejects semantically wrong swapped material even when its schema is valid
+   ↓ rejects semantically wrong instruction material even when its schema is valid
+   ↓ rejects semantically wrong unresolved material even when its schema is valid
+   ↓ rejects object completion for a fixture that explicitly asks only for field edits
+   ↓ checks generated value '301' against task bounds
+   ↓ checks generated value '150.5' against task bounds
+   ↓ checks generated value '100到300' against task bounds
+   ↓ checks generated value '' against task bounds
+   ↓ checks generated value '0xB4' against task bounds
+   ↓ checks generated value '1.8e2' against task bounds
+   ↓ checks generated value '180' against task bounds
+   ↓ checks generated value '季度检查计划' against task bounds
+   ↓ checks generated value '设备检查' against task bounds
+   ↓ does not pass a bound for a missing goal or an empty value set
+   × checks required values without forcing a single goal or a fixed field grouping 6ms
+     → expected [] to include 'requiredValue:240'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-plan-eval.test.ts > checks required values without forcing a single goal or a fixed field grouping
+AssertionError: expected [] to include 'requiredValue:240'
+ ❯ tests/jev-plan-eval.test.ts:125:94
+    123|   expect(checkPlanOutput(row, [{ name: 'fill_plan', args: material }],…
+    124|   secondValue.value = 'different value'
+    125|   expect(checkPlanOutput(row, [{ name: 'fill_plan', args: material }],…
+       |                                                                                              ^
+    126| })
+    127| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 skipped (21)
+   Start at  12:19:24
+   Duration  564ms (transform 91ms, setup 0ms, collect 337ms, tests 6ms, environment 0ms, prepare 33ms)
+

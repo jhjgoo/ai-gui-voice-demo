@@ -1,0 +1,82 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-client.test.ts (33 tests | 1 failed) 1029ms
+   ✓ sends a bounded typed request and returns validated token usage 5ms
+   ✓ uses the Bocha endpoint, key and model when selected 0ms
+   ✓ retries one short Bocha rate limit before returning a decision  1002ms
+   ✓ rejects malformed answers without leaking secret or response details 1ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ bounds requests even when transport ignores abort 6ms
+   ✓ cancels in-flight requests and does not retry 1ms
+   ✓ rejects missing credentials immediately before any planner work 0ms
+   ✓ classifies HTTP 401 safely 0ms
+   ✓ classifies HTTP 403 safely 0ms
+   ✓ classifies HTTP 503 safely 0ms
+   ✓ classifies timeouts independently of caller cancellation 5ms
+   ✓ classifies HTTP 422 without exposing the provider response body 1ms
+   ✓ classifies HTTP 413 without exposing the provider response body 0ms
+   ✓ classifies HTTP 429 without exposing the provider response body 0ms
+   ✓ classifies structured HTTP 422 too_short without confusing request shape with input size 0ms
+   ✓ classifies structured HTTP 422 too_long without confusing request shape with input size 0ms
+   ✓ classifies malformed provider responses separately from service availability 0ms
+   ✓ preserves a native Score distribution and weighted score through the Bocha adapter 0ms
+   ✓ rejects Score out of range instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score inconsistent mean instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score missing level instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score invalid distribution instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score wrong legend instead of treating it as a choice or valid ranking 0ms
+   ✓ uses Aliyun credentials and compatible endpoint, preserving provider metadata and distributions 0ms
+   ✓ uses an explicitly configured Aliyun workspace endpoint without falling back to another provider 0ms
+   ✓ requires the Aliyun key even when other providers are configured 0ms
+   ✓ does not invent Aliyun input usage or hide invalid usage {"output_tokens":0} 0ms
+   ✓ does not invent Aliyun input usage or hide invalid usage {"input_tokens":-1} 0ms
+   ✓ does not invent Aliyun input usage or hide invalid usage {"input_tokens":1,"output_tokens":null} 0ms
+   × preserves server-configured Typesafe aliases when adding another provider 3ms
+     → [
+  {
+    "code": "invalid_value",
+    "values": [
+      "jev-1.13.0",
+      "bocha-jev-v1",
+      "decision-model-preview"
+    ],
+    "path": [],
+    "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\"|\"decision-model-preview\""
+  }
+]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-client.test.ts > preserves server-configured Typesafe aliases when adding another provider
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "jev-1.13.0",
+      "bocha-jev-v1",
+      "decision-model-preview"
+    ],
+    "path": [],
+    "message": "Invalid option: expected one of \"jev-1.13.0\"|\"bocha-jev-v1\"|\"decision-model-preview\""
+  }
+]
+ ❯ createJevEvaluator src/server/jev-client.ts:107:34
+    105| }
+    106| export function createJevEvaluator(options: { model?: JevModel } = {})…
+    107|     const model = jevModelSchema.parse(options.model ?? (process.env.J…
+       |                                  ^
+    108|     const aliyun = model === 'decision-model-preview';
+    109|     const bocha = model === 'bocha-jev-v1';
+ ❯ tests/jev-client.test.ts:182:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+   Start at  21:30:37
+   Duration  1.39s (transform 45ms, setup 0ms, collect 86ms, tests 1.03s, environment 0ms, prepare 47ms)
+

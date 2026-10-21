@@ -1,0 +1,1125 @@
+{
+  "benchmarkId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4",
+  "generatedAt": "2026-09-21T07:36:07.562Z",
+  "live": true,
+  "fixture": {
+    "id": "chinese-five-field-owned-combobox",
+    "task": "填写差旅申请：单据标题为“上海客户交流差旅申请”，申请金额为1234.50，承担法人选择“华东科技有限公司”，归属部门选择“市场部”，关联项目选择“客户体验提升项目”。完成这五项后停在待提交状态，不要提交。",
+    "fields": [
+      {
+        "id": "title",
+        "label": "单据标题",
+        "expected": "上海客户交流差旅申请"
+      },
+      {
+        "id": "amount",
+        "label": "申请金额",
+        "expected": "1234.50"
+      },
+      {
+        "id": "company",
+        "label": "承担法人",
+        "expected": "华东科技有限公司",
+        "choices": [
+          "华南科技有限公司",
+          "华东科技有限公司",
+          "华北科技有限公司"
+        ]
+      },
+      {
+        "id": "department",
+        "label": "归属部门",
+        "expected": "市场部",
+        "choices": [
+          "研发部",
+          "市场部",
+          "财务部"
+        ]
+      },
+      {
+        "id": "project",
+        "label": "关联项目",
+        "expected": "客户体验提升项目",
+        "choices": [
+          "内部培训项目",
+          "客户体验提升项目",
+          "设备更新项目"
+        ]
+      }
+    ]
+  },
+  "pairs": 3,
+  "model": "deepseek-v4-flash",
+  "thinking": false,
+  "browser": {
+    "channel": "chrome",
+    "version": "153.0.8010.50"
+  },
+  "completedRuns": 6,
+  "expectedRuns": 6,
+  "limitations": [
+    "Synthetic HTML in real Chrome exercises real DOM observation/events/execution, not Maycur UAT or production networking.",
+    "Only title, decimal amount and three declared readonly owned dropdowns are covered; dates, dynamic rows and unsupported components are not.",
+    "Agent/JEV order alternates by pair; this is descriptive paired evidence, not randomized statistical proof.",
+    "Dry-run exercises the SDK and wire bridge only, not AgentCore planning or real provider quality.",
+    "Missing/failed provider usage is retained as unknown; cache billing categories and cost are not established.",
+    "Runs stop on timeout; incomplete pairs and failures remain in the report. No retries are added by the harness."
+  ],
+  "runs": [
+    {
+      "sessionId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4-1-agent",
+      "mode": "agent",
+      "pair": 1,
+      "wallTimeMs": 16325.127124999999,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "correct": true,
+      "pollution": {
+        "marker": "JEV_STYLE_POLLUTION_SENTINEL",
+        "pollutedNameCount": 0,
+        "maxNameBytes": 12
+      },
+      "oracle": {
+        "values": {
+          "title": "上海客户交流差旅申请",
+          "amount": "1234.50",
+          "company": "华东科技有限公司",
+          "department": "市场部",
+          "project": "客户体验提升项目"
+        },
+        "domEvents": [
+          {
+            "type": "input",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "change",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "input",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "change",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "input",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "change",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "input",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "change",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "input",
+            "id": "project",
+            "value": "客户体验提升项目"
+          },
+          {
+            "type": "change",
+            "id": "project",
+            "value": "客户体验提升项目"
+          }
+        ],
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "execution": null,
+      "model": {
+        "calls": 8,
+        "byPurpose": {
+          "agent": 8
+        },
+        "inputTokens": {
+          "knownSubtotal": 38406,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 2942,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 41348,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed.",
+        "purposes": [
+          {
+            "purpose": "agent",
+            "durationMs": 1951,
+            "inputTokens": 2772,
+            "outputTokens": 397,
+            "totalTokens": 3169
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 2034,
+            "inputTokens": 3306,
+            "outputTokens": 386,
+            "totalTokens": 3692
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 2198,
+            "inputTokens": 4057,
+            "outputTokens": 335,
+            "totalTokens": 4392
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1667,
+            "inputTokens": 4446,
+            "outputTokens": 357,
+            "totalTokens": 4803
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1759,
+            "inputTokens": 5173,
+            "outputTokens": 349,
+            "totalTokens": 5522
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 2111,
+            "inputTokens": 5575,
+            "outputTokens": 370,
+            "totalTokens": 5945
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1434,
+            "inputTokens": 6322,
+            "outputTokens": 378,
+            "totalTokens": 6700
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1954,
+            "inputTokens": 6755,
+            "outputTokens": 370,
+            "totalTokens": 7125
+          }
+        ]
+      }
+    },
+    {
+      "sessionId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4-1-jev",
+      "mode": "jev",
+      "pair": 1,
+      "wallTimeMs": 6194.1682089999995,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "correct": true,
+      "pollution": {
+        "marker": "JEV_STYLE_POLLUTION_SENTINEL",
+        "pollutedNameCount": 0,
+        "maxNameBytes": 12
+      },
+      "oracle": {
+        "values": {
+          "title": "上海客户交流差旅申请",
+          "amount": "1234.50",
+          "company": "华东科技有限公司",
+          "department": "市场部",
+          "project": "客户体验提升项目"
+        },
+        "domEvents": [
+          {
+            "type": "input",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "change",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "input",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "change",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "input",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "change",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "input",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "change",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "input",
+            "id": "project",
+            "value": "客户体验提升项目"
+          },
+          {
+            "type": "change",
+            "id": "project",
+            "value": "客户体验提升项目"
+          }
+        ],
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "execution": {
+        "sequence": 26,
+        "engine": "llm_verify",
+        "jevCalls": 1,
+        "jevAccepted": 8,
+        "jevActions": 8,
+        "llmPlanCalls": 1,
+        "llmRecoverCalls": 0,
+        "llmVerifyCalls": 1,
+        "reasonCode": "FINAL_REVIEW",
+        "reason": "已核验填写内容，交由主模型复核剩余任务和完成状态"
+      },
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": {
+          "knownSubtotal": 11669,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 1165,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 12834,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed.",
+        "purposes": [
+          {
+            "purpose": "jev_plan",
+            "durationMs": 2127,
+            "inputTokens": 1914,
+            "outputTokens": 577,
+            "totalTokens": 2491
+          },
+          {
+            "purpose": "jev",
+            "durationMs": 877,
+            "inputTokens": 3596,
+            "outputTokens": 232,
+            "totalTokens": 3828
+          },
+          {
+            "purpose": "llm_verify",
+            "durationMs": 1920,
+            "inputTokens": 6159,
+            "outputTokens": 356,
+            "totalTokens": 6515
+          }
+        ]
+      }
+    },
+    {
+      "sessionId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4-2-jev",
+      "mode": "jev",
+      "pair": 2,
+      "wallTimeMs": 6390.518207999998,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "correct": true,
+      "pollution": {
+        "marker": "JEV_STYLE_POLLUTION_SENTINEL",
+        "pollutedNameCount": 0,
+        "maxNameBytes": 12
+      },
+      "oracle": {
+        "values": {
+          "title": "上海客户交流差旅申请",
+          "amount": "1234.50",
+          "company": "华东科技有限公司",
+          "department": "市场部",
+          "project": "客户体验提升项目"
+        },
+        "domEvents": [
+          {
+            "type": "input",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "change",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "input",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "change",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "input",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "change",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "input",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "change",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "input",
+            "id": "project",
+            "value": "客户体验提升项目"
+          },
+          {
+            "type": "change",
+            "id": "project",
+            "value": "客户体验提升项目"
+          }
+        ],
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "execution": {
+        "sequence": 26,
+        "engine": "llm_verify",
+        "jevCalls": 1,
+        "jevAccepted": 8,
+        "jevActions": 8,
+        "llmPlanCalls": 1,
+        "llmRecoverCalls": 0,
+        "llmVerifyCalls": 1,
+        "reasonCode": "FINAL_REVIEW",
+        "reason": "已核验填写内容，交由主模型复核剩余任务和完成状态"
+      },
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": {
+          "knownSubtotal": 11562,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 1133,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 12695,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed.",
+        "purposes": [
+          {
+            "purpose": "jev_plan",
+            "durationMs": 2158,
+            "inputTokens": 1913,
+            "outputTokens": 548,
+            "totalTokens": 2461
+          },
+          {
+            "purpose": "jev",
+            "durationMs": 968,
+            "inputTokens": 3520,
+            "outputTokens": 234,
+            "totalTokens": 3754
+          },
+          {
+            "purpose": "llm_verify",
+            "durationMs": 2072,
+            "inputTokens": 6129,
+            "outputTokens": 351,
+            "totalTokens": 6480
+          }
+        ]
+      }
+    },
+    {
+      "sessionId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4-2-agent",
+      "mode": "agent",
+      "pair": 2,
+      "wallTimeMs": 16997.854708,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "correct": true,
+      "pollution": {
+        "marker": "JEV_STYLE_POLLUTION_SENTINEL",
+        "pollutedNameCount": 0,
+        "maxNameBytes": 12
+      },
+      "oracle": {
+        "values": {
+          "title": "上海客户交流差旅申请",
+          "amount": "1234.50",
+          "company": "华东科技有限公司",
+          "department": "市场部",
+          "project": "客户体验提升项目"
+        },
+        "domEvents": [
+          {
+            "type": "input",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "change",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "input",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "change",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "input",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "change",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "input",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "change",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "input",
+            "id": "project",
+            "value": "客户体验提升项目"
+          },
+          {
+            "type": "change",
+            "id": "project",
+            "value": "客户体验提升项目"
+          }
+        ],
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "execution": null,
+      "model": {
+        "calls": 8,
+        "byPurpose": {
+          "agent": 8
+        },
+        "inputTokens": {
+          "knownSubtotal": 39152,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 3094,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 42246,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed.",
+        "purposes": [
+          {
+            "purpose": "agent",
+            "durationMs": 2359,
+            "inputTokens": 2772,
+            "outputTokens": 456,
+            "totalTokens": 3228
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 2109,
+            "inputTokens": 3366,
+            "outputTokens": 401,
+            "totalTokens": 3767
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 2055,
+            "inputTokens": 4136,
+            "outputTokens": 358,
+            "totalTokens": 4494
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1983,
+            "inputTokens": 4545,
+            "outputTokens": 378,
+            "totalTokens": 4923
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1902,
+            "inputTokens": 5291,
+            "outputTokens": 354,
+            "totalTokens": 5645
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1716,
+            "inputTokens": 5697,
+            "outputTokens": 382,
+            "totalTokens": 6079
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1633,
+            "inputTokens": 6456,
+            "outputTokens": 380,
+            "totalTokens": 6836
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 2091,
+            "inputTokens": 6889,
+            "outputTokens": 385,
+            "totalTokens": 7274
+          }
+        ]
+      }
+    },
+    {
+      "sessionId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4-3-agent",
+      "mode": "agent",
+      "pair": 3,
+      "wallTimeMs": 14479.085124999998,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "correct": true,
+      "pollution": {
+        "marker": "JEV_STYLE_POLLUTION_SENTINEL",
+        "pollutedNameCount": 0,
+        "maxNameBytes": 12
+      },
+      "oracle": {
+        "values": {
+          "title": "上海客户交流差旅申请",
+          "amount": "1234.50",
+          "company": "华东科技有限公司",
+          "department": "市场部",
+          "project": "客户体验提升项目"
+        },
+        "domEvents": [
+          {
+            "type": "input",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "change",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "input",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "change",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "input",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "change",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "input",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "change",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "input",
+            "id": "project",
+            "value": "客户体验提升项目"
+          },
+          {
+            "type": "change",
+            "id": "project",
+            "value": "客户体验提升项目"
+          }
+        ],
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "execution": null,
+      "model": {
+        "calls": 8,
+        "byPurpose": {
+          "agent": 8
+        },
+        "inputTokens": {
+          "knownSubtotal": 38852,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 3035,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 41887,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed.",
+        "purposes": [
+          {
+            "purpose": "agent",
+            "durationMs": 1659,
+            "inputTokens": 2770,
+            "outputTokens": 430,
+            "totalTokens": 3200
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1635,
+            "inputTokens": 3329,
+            "outputTokens": 377,
+            "totalTokens": 3706
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1724,
+            "inputTokens": 4078,
+            "outputTokens": 363,
+            "totalTokens": 4441
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1815,
+            "inputTokens": 4491,
+            "outputTokens": 375,
+            "totalTokens": 4866
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1617,
+            "inputTokens": 5237,
+            "outputTokens": 379,
+            "totalTokens": 5616
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1577,
+            "inputTokens": 5668,
+            "outputTokens": 382,
+            "totalTokens": 6050
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1679,
+            "inputTokens": 6427,
+            "outputTokens": 372,
+            "totalTokens": 6799
+          },
+          {
+            "purpose": "agent",
+            "durationMs": 1608,
+            "inputTokens": 6852,
+            "outputTokens": 357,
+            "totalTokens": 7209
+          }
+        ]
+      }
+    },
+    {
+      "sessionId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4-3-jev",
+      "mode": "jev",
+      "pair": 3,
+      "wallTimeMs": 6505.851125000001,
+      "outcome": "ready_for_submit",
+      "timedOut": false,
+      "correct": true,
+      "pollution": {
+        "marker": "JEV_STYLE_POLLUTION_SENTINEL",
+        "pollutedNameCount": 0,
+        "maxNameBytes": 12
+      },
+      "oracle": {
+        "values": {
+          "title": "上海客户交流差旅申请",
+          "amount": "1234.50",
+          "company": "华东科技有限公司",
+          "department": "市场部",
+          "project": "客户体验提升项目"
+        },
+        "domEvents": [
+          {
+            "type": "input",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "change",
+            "id": "title",
+            "value": "上海客户交流差旅申请"
+          },
+          {
+            "type": "input",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "change",
+            "id": "amount",
+            "value": "1234.50"
+          },
+          {
+            "type": "input",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "change",
+            "id": "company",
+            "value": "华东科技有限公司"
+          },
+          {
+            "type": "input",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "change",
+            "id": "department",
+            "value": "市场部"
+          },
+          {
+            "type": "input",
+            "id": "project",
+            "value": "客户体验提升项目"
+          },
+          {
+            "type": "change",
+            "id": "project",
+            "value": "客户体验提升项目"
+          }
+        ],
+        "checks": [
+          {
+            "id": "title",
+            "expected": "上海客户交流差旅申请",
+            "actual": "上海客户交流差旅申请",
+            "matched": true
+          },
+          {
+            "id": "amount",
+            "expected": "1234.50",
+            "actual": "1234.50",
+            "matched": true
+          },
+          {
+            "id": "company",
+            "expected": "华东科技有限公司",
+            "actual": "华东科技有限公司",
+            "matched": true
+          },
+          {
+            "id": "department",
+            "expected": "市场部",
+            "actual": "市场部",
+            "matched": true
+          },
+          {
+            "id": "project",
+            "expected": "客户体验提升项目",
+            "actual": "客户体验提升项目",
+            "matched": true
+          }
+        ]
+      },
+      "execution": {
+        "sequence": 26,
+        "engine": "llm_verify",
+        "jevCalls": 1,
+        "jevAccepted": 8,
+        "jevActions": 8,
+        "llmPlanCalls": 1,
+        "llmRecoverCalls": 0,
+        "llmVerifyCalls": 1,
+        "reasonCode": "FINAL_REVIEW",
+        "reason": "已核验填写内容，交由主模型复核剩余任务和完成状态"
+      },
+      "model": {
+        "calls": 3,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": {
+          "knownSubtotal": 11649,
+          "unknownCalls": 0
+        },
+        "outputTokens": {
+          "knownSubtotal": 1127,
+          "unknownCalls": 0
+        },
+        "totalTokens": {
+          "knownSubtotal": 12776,
+          "unknownCalls": 0
+        },
+        "usageNote": "Missing usage stays unknown. Cache/billing categories are not inferred; no cost or savings is computed.",
+        "purposes": [
+          {
+            "purpose": "jev_plan",
+            "durationMs": 2090,
+            "inputTokens": 1918,
+            "outputTokens": 551,
+            "totalTokens": 2469
+          },
+          {
+            "purpose": "jev",
+            "durationMs": 1351,
+            "inputTokens": 3582,
+            "outputTokens": 232,
+            "totalTokens": 3814
+          },
+          {
+            "purpose": "llm_verify",
+            "durationMs": 1863,
+            "inputTokens": 6149,
+            "outputTokens": 344,
+            "totalTokens": 6493
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "agent": {
+      "medianWallMs": 16325.127124999999,
+      "totalReportedTokens": 125481
+    },
+    "jev": {
+      "medianWallMs": 6390.518207999998,
+      "totalReportedTokens": 38305
+    }
+  },
+  "rawLocalEvidence": "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/.superpowers/jev-atomic-execution/evidence"
+}

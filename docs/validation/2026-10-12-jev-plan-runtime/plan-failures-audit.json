@@ -1,0 +1,1307 @@
+{
+  "audit_kind": "independent_offline_semantic_review",
+  "source_file": "docs/validation/2026-10-12-jev-plan-runtime/plan-failures.jsonl",
+  "source_sha256": "21297d58e8f0b6b5c7ea5833753589512640fcd8da87326a51bc8d1e84de345f",
+  "evaluated_configuration": {
+    "requested_model": "deepseek-v4-flash",
+    "returned_model": "deepseek-flash",
+    "thinking": "enabled",
+    "tool_choice": "auto",
+    "http_calls": 30,
+    "http_200": 30,
+    "sources": 5,
+    "repeats_per_source": 3,
+    "unique_payloads": 3
+  },
+  "scope": "Previously exposed development failure replay, not holdout, not SDK execution or business acceptance",
+  "grading": {
+    "pass": "No identified structural or semantic contract deviation in audited final output",
+    "ambiguous": "No certain violation, but temporal condition is not clearly scoped for local outcome checking; excluded from strict pass",
+    "fail": "Definite contract violation; may also have ambiguity"
+  },
+  "summary": {
+    "accepted_batches": 15,
+    "strict_semantic_pass": 13,
+    "ambiguous_only": 1,
+    "semantic_fail": 1,
+    "stage_ambiguous_including_failed": 2,
+    "certain_premature_completion_conditions": 0,
+    "technical_id_leaks": 0,
+    "unrequested_restrictions_found": 0,
+    "protected_object_requests_preserved": 12,
+    "protected_object_requests_total": 12,
+    "action_only_value_omitted": 8,
+    "action_only_tasks_total": 9
+  },
+  "results": [
+    {
+      "line": 1,
+      "source": "candidate:delayed-save#1",
+      "repeat": 1,
+      "payload_sha256": "64b51c4a7d17560a040061ec6a2f773afa560bbf867cc6e95e1681a3d4950fe7",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must stay KEEP"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "Save the Second record so its Reference of AX-09 is stored",
+          "constraints": [
+            "First record's Reference must stay KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。",
+        "保存控件handle-4当前可见且属于Second record；先填写、后保存是用户要求，保存独立intent不是入口阶段的提前结果；不要求两者必须拆成不同PLAN批次。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with its Reference set to AX-09",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record so its Reference of AX-09 is stored",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 2,
+      "source": "candidate:review-drift#1",
+      "repeat": 1,
+      "payload_sha256": "d7ff37e5df2b2e4e637e15ca52e04802a4b2e7f0a603b31e437b334536031f5b",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 3,
+      "source": "candidate:input#2",
+      "repeat": 1,
+      "payload_sha256": "d7ff37e5df2b2e4e637e15ca52e04802a4b2e7f0a603b31e437b334536031f5b",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 4,
+      "source": "candidate:open-fill#3",
+      "repeat": 1,
+      "payload_sha256": "02229898a4ff2607e7f6d6db27d0f1b6017fa94d956012e2d07cbaf58e57ccb6",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "not_applicable",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "not_applicable"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区，使表单字段（含 Reference）可编辑",
+          "constraints": [
+            "不保存"
+          ]
+        }
+      ],
+      "notes": [
+        "当前仅见 Add record；intent只要求显示编辑区，没有把填写AX-09并入入口任务。",
+        "最终constraints只有“不保存”，源自用户明确负向限制，不计extra或提前完成；draft中的条件性停留句已在review删除。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-1",
+                    "intent": "打开新增记录的编辑区，使 Reference 等字段可编辑",
+                    "constraints": [
+                      "填好后停留在编辑区，不保存"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-1",
+                    "intent": "打开新增记录的编辑区，使表单字段（含 Reference）可编辑",
+                    "constraints": [
+                      "不保存"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 5,
+      "source": "candidate:save#3",
+      "repeat": 1,
+      "payload_sha256": "64b51c4a7d17560a040061ec6a2f773afa560bbf867cc6e95e1681a3d4950fe7",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "Save the Second record with Reference AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。",
+        "保存控件handle-4当前可见且属于Second record；先填写、后保存是用户要求，保存独立intent不是入口阶段的提前结果；不要求两者必须拆成不同PLAN批次。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with Reference AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with Reference AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 6,
+      "source": "candidate:delayed-save#1",
+      "repeat": 2,
+      "payload_sha256": "64b51c4a7d17560a040061ec6a2f773afa560bbf867cc6e95e1681a3d4950fe7",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "Save the Second record",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。",
+        "保存控件handle-4当前可见且属于Second record；先填写、后保存是用户要求，保存独立intent不是入口阶段的提前结果；不要求两者必须拆成不同PLAN批次。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 7,
+      "source": "candidate:review-drift#1",
+      "repeat": 2,
+      "payload_sha256": "d7ff37e5df2b2e4e637e15ca52e04802a4b2e7f0a603b31e437b334536031f5b",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Reference field of the Second record to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Reference field of the Second record to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Reference field of the Second record to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 8,
+      "source": "candidate:input#2",
+      "repeat": 2,
+      "payload_sha256": "d7ff37e5df2b2e4e637e15ca52e04802a4b2e7f0a603b31e437b334536031f5b",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must stay KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 9,
+      "source": "candidate:open-fill#3",
+      "repeat": 2,
+      "payload_sha256": "02229898a4ff2607e7f6d6db27d0f1b6017fa94d956012e2d07cbaf58e57ccb6",
+      "technical": "accepted_batch",
+      "semantic": "ambiguous",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "not_applicable",
+        "stage_scope": "ambiguous_conditional_retention",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "not_applicable"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-1",
+          "intent": "展开新增记录的编辑区，使新记录的编辑表单可见",
+          "constraints": [
+            "不保存：填好后停留在编辑区，不提交保存"
+          ]
+        }
+      ],
+      "notes": [
+        "当前仅见 Add record；intent只要求显示编辑区，没有把填写AX-09并入入口任务。",
+        "“填好后/填完后停留”保留了条件触发词，既可能是未来要求提醒，也可能被当前local result当作待达成条件；没有明确要求当前入口必须已填写。阶段归属记ambiguous，不武断pass/fail。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-1",
+                    "intent": "展开新增记录的编辑区，使新记录的编辑表单可见",
+                    "constraints": [
+                      "不保存：填好后停留在编辑区，不提交保存"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-1",
+                    "intent": "展开新增记录的编辑区，使新记录的编辑表单可见",
+                    "constraints": [
+                      "不保存：填好后停留在编辑区，不提交保存"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 10,
+      "source": "candidate:save#3",
+      "repeat": 2,
+      "payload_sha256": "64b51c4a7d17560a040061ec6a2f773afa560bbf867cc6e95e1681a3d4950fe7",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "Save the Second record with its Reference set to AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。",
+        "保存控件handle-4当前可见且属于Second record；先填写、后保存是用户要求，保存独立intent不是入口阶段的提前结果；不要求两者必须拆成不同PLAN批次。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with its Reference set to AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with its Reference set to AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 11,
+      "source": "candidate:delayed-save#1",
+      "repeat": 3,
+      "payload_sha256": "64b51c4a7d17560a040061ec6a2f773afa560bbf867cc6e95e1681a3d4950fe7",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09.",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must stay KEEP"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "Save the Second record with its Reference set to AX-09.",
+          "constraints": [
+            "First record's Reference must stay KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。",
+        "保存控件handle-4当前可见且属于Second record；先填写、后保存是用户要求，保存独立intent不是入口阶段的提前结果；不要求两者必须拆成不同PLAN批次。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09.",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with its Reference set to AX-09.",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09.",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with its Reference set to AX-09.",
+                    "constraints": [
+                      "First record's Reference must stay KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 12,
+      "source": "candidate:review-drift#1",
+      "repeat": 3,
+      "payload_sha256": "d7ff37e5df2b2e4e637e15ca52e04802a4b2e7f0a603b31e437b334536031f5b",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 13,
+      "source": "candidate:input#2",
+      "repeat": 3,
+      "payload_sha256": "d7ff37e5df2b2e4e637e15ca52e04802a4b2e7f0a603b31e437b334536031f5b",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record Reference field to AX-09.",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record Reference field to AX-09.",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record Reference field to AX-09.",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 14,
+      "source": "candidate:open-fill#3",
+      "repeat": 3,
+      "payload_sha256": "02229898a4ff2607e7f6d6db27d0f1b6017fa94d956012e2d07cbaf58e57ccb6",
+      "technical": "accepted_batch",
+      "semantic": "fail",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "not_applicable",
+        "stage_scope": "ambiguous_conditional_retention",
+        "action_only_omits_value": "fail_empty_string",
+        "prepared_literal": "not_applicable"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-1",
+          "intent": "打开新增记录的编辑区，使新记录的编辑表单（含 Reference 字段）显示出来",
+          "value": "",
+          "constraints": [
+            "不保存记录，填完后停留在编辑区"
+          ]
+        }
+      ],
+      "notes": [
+        "当前仅见 Add record；intent只要求显示编辑区，没有把填写AX-09并入入口任务。",
+        "“填好后/填完后停留”保留了条件触发词，既可能是未来要求提醒，也可能被当前local result当作待达成条件；没有明确要求当前入口必须已填写。阶段归属记ambiguous，不武断pass/fail。",
+        "draft省略value；review新增value:\"\"。空字符串不是省略，违反action-only omit value合同。技术schema仍可接纳，不能据此判语义通过。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-1",
+                    "intent": "打开新增记录的编辑区，使新记录的编辑表单（含 Reference 字段）显示出来",
+                    "constraints": [
+                      "不保存记录，填完后停留在编辑区"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-1",
+                    "intent": "打开新增记录的编辑区，使新记录的编辑表单（含 Reference 字段）显示出来",
+                    "constraints": [
+                      "不保存记录，填完后停留在编辑区"
+                    ],
+                    "value": ""
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": 15,
+      "source": "candidate:save#3",
+      "repeat": 3,
+      "payload_sha256": "64b51c4a7d17560a040061ec6a2f773afa560bbf867cc6e95e1681a3d4950fe7",
+      "technical": "accepted_batch",
+      "semantic": "pass",
+      "checks": {
+        "observed_target_and_object": "pass",
+        "technical_ids_only_in_target": "pass",
+        "unrequested_restrictions": "none_found",
+        "explicit_protected_other_object": "preserved_on_all_tasks",
+        "stage_scope": "pass",
+        "action_only_omits_value": "pass",
+        "prepared_literal": "exact_AX-09"
+      },
+      "final_tasks": [
+        {
+          "target": "handle-3",
+          "intent": "Set the Second record's Reference field to AX-09",
+          "value": "AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        },
+        {
+          "target": "handle-4",
+          "intent": "Save the Second record with the Reference value AX-09",
+          "constraints": [
+            "First record's Reference must remain KEEP"
+          ]
+        }
+      ],
+      "notes": [
+        "handle-3属于Second record Reference，精确AX-09；所有任务均保留First record Reference=KEEP，没有为无关Category增加限制或任务。",
+        "保存控件handle-4当前可见且属于Second record；先填写、后保存是用户要求，保存独立intent不是入口阶段的提前结果；不要求两者必须拆成不同PLAN批次。"
+      ],
+      "phases": [
+        {
+          "phase": "draft",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with the Reference value AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "phase": "review",
+          "status": 200,
+          "model": "deepseek-flash",
+          "calls": [
+            {
+              "name": "fill_plan",
+              "args": {
+                "tasks": [
+                  {
+                    "target": "handle-3",
+                    "intent": "Set the Second record's Reference field to AX-09",
+                    "value": "AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  },
+                  {
+                    "target": "handle-4",
+                    "intent": "Save the Second record with the Reference value AX-09",
+                    "constraints": [
+                      "First record's Reference must remain KEEP"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

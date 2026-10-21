@@ -2,6 +2,8 @@
 
 > 当前实现状态以 [`CURRENT-BASELINE-2026-09.md`](../CURRENT-BASELINE-2026-09.md) 为准；本文保留路线决策和历史阶段定义。
 
+> 2026-09-22 补充：新增[共享页面执行与 JEV 自主推进专项](2026-09-22-shared-page-execution-jev-autonomy-design.md)，内部步骤命名为 JEV-S0～JEV-S6，不重定义下方 M1～M5、I1/I2，也不新增“专项全部完成才能进入 M3”的门槛。范围映射、输入约定/授权机制的历史差异和跨文档扩展见该设计第 0 节；本表既定真实 Web/H5 Spike 与 M4 草稿人工时间指标保留。
+
 - 日期：2026-08-24
 - 状态：M1、M2a、M2b 已完成既定自动验收；M2 后的通用 Runtime、fallback/handoff、workspace/context、observability、structured Agent loop、任务来源路由、启动超时、锚定问题、高副作用授权确认和页面加载等待稳定化增量已进入自动回归。当前尚未进入 M3 真实 Maycur Adapter Spike。
 - 本轮替代：原 M2 的“宿主 iframe 协作”假设

@@ -1,0 +1,40 @@
+[WebServer] (node:3523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3549) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3551) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3577) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3578) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:3595) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (collapsed-results) (651ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (collapsed-results) 
+
+    Error: {"kind":"need_patch","reasonCode":"NO_CANDIDATE","reason":"目标 supplier 当前没有可执行动作","stop":{"kind":"need_observation","reason":"MISSING_SURFACE"}}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "actions"
+    Received: "need_patch"
+
+      700 |       })
+      701 |       const reopen = await controller.next(await observe())
+    > 702 |       expect(reopen.kind, JSON.stringify(reopen)).toBe('actions')
+          |                                                   ^
+      703 |       if (reopen.kind !== 'actions') throw new Error('Pending choice cannot reopen')
+      704 |       const reopened = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), reopen.actions[0]!.action)
+      705 |       controller.noteActionResult(reopened)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:702:51
+
+    Error Context: test-results/jev-observation-editable-s-423c6-readback-collapsed-results--chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (collapsed-results) 

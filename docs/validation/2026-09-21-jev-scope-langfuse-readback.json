@@ -1,0 +1,125 @@
+{
+  "checkedAt": "2026-09-21T04:38:29.711772+00:00",
+  "capturePrompts": true,
+  "method": "langfuse-cli api observations list; fields core,basic,io,metadata; limit 100; no remaining cursor",
+  "sessions": [
+    {
+      "fixture": "shared-context-timeout",
+      "traceId": "651882b60782c11dcd6af099c99e686b24323a5eced73de24acaaa7262c83971",
+      "observationCount": 18,
+      "uniqueObservationCount": 18,
+      "rootCount": 1,
+      "rootInputPresent": true,
+      "rootOutput": {
+        "statisticsScope": "session_cumulative",
+        "outcome": "ready_for_submit",
+        "execution": {
+          "sequence": 14,
+          "engine": "llm_verify",
+          "jevCalls": 2,
+          "jevAccepted": 0,
+          "jevActions": 0,
+          "llmPlanCalls": 1,
+          "llmRecoverCalls": 1,
+          "llmVerifyCalls": 1,
+          "reasonCode": "FINAL_REVIEW",
+          "reason": "已核验填写内容，交由主模型复核剩余任务和完成状态"
+        }
+      },
+      "jevGenerations": 2,
+      "jevGenerationsWithIO": 2,
+      "decodedSelections": 1,
+      "projectionBytes": [
+        17716,
+        17689
+      ],
+      "selectionEventsWithIO": 1,
+      "confirmedJevActions": 0,
+      "routes": [
+        "FINAL_REVIEW",
+        "PROVIDER_TIMEOUT"
+      ],
+      "hasNextCursor": false,
+      "adoptedJevActions": 0,
+      "adoptedJevEvents": 0
+    },
+    {
+      "fixture": "shared-context",
+      "traceId": "f4fba0f9a63a3e004e2471b7eeacd177474af39497d53115cca218a75cb95339",
+      "observationCount": 14,
+      "uniqueObservationCount": 14,
+      "rootCount": 1,
+      "rootInputPresent": true,
+      "rootOutput": {
+        "statisticsScope": "session_cumulative",
+        "outcome": "ready_for_submit",
+        "execution": {
+          "sequence": 11,
+          "engine": "llm_recover",
+          "jevCalls": 1,
+          "jevAccepted": 1,
+          "jevActions": 12,
+          "llmPlanCalls": 1,
+          "llmRecoverCalls": 1,
+          "llmVerifyCalls": 0,
+          "reasonCode": "NO_CANDIDATE",
+          "reason": "Jev 暂时无法继续（NO_CANDIDATE），交由主模型检查当前页面"
+        }
+      },
+      "jevGenerations": 1,
+      "jevGenerationsWithIO": 1,
+      "decodedSelections": 1,
+      "projectionBytes": [
+        17716,
+        17689
+      ],
+      "selectionEventsWithIO": 1,
+      "confirmedJevActions": 12,
+      "routes": [
+        "NO_CANDIDATE"
+      ],
+      "hasNextCursor": false,
+      "adoptedJevActions": 12,
+      "adoptedJevEvents": 1
+    },
+    {
+      "fixture": "simple-independent",
+      "traceId": "a9bb4770203b037bc5f557bb1fe457accb635b1c23a347274c4125fd86891326",
+      "observationCount": 14,
+      "uniqueObservationCount": 14,
+      "rootCount": 1,
+      "rootInputPresent": true,
+      "rootOutput": {
+        "statisticsScope": "session_cumulative",
+        "outcome": "ready_for_submit",
+        "execution": {
+          "sequence": 11,
+          "engine": "llm_verify",
+          "jevCalls": 1,
+          "jevAccepted": 1,
+          "jevActions": 3,
+          "llmPlanCalls": 1,
+          "llmRecoverCalls": 0,
+          "llmVerifyCalls": 1,
+          "reasonCode": "FINAL_REVIEW",
+          "reason": "已核验填写内容，交由主模型复核剩余任务和完成状态"
+        }
+      },
+      "jevGenerations": 1,
+      "jevGenerationsWithIO": 1,
+      "decodedSelections": 1,
+      "projectionBytes": [
+        570,
+        552
+      ],
+      "selectionEventsWithIO": 1,
+      "confirmedJevActions": 3,
+      "routes": [
+        "FINAL_REVIEW"
+      ],
+      "hasNextCursor": false,
+      "adoptedJevActions": 3,
+      "adoptedJevEvents": 1
+    }
+  ]
+}

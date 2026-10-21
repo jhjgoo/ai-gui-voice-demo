@@ -1,0 +1,35 @@
+--- docs/validation/2026-09-29-jev-criteria-and-contract/jev-plan-eval-before.test.ts
++++ tests/jev-plan-eval.test.ts
+@@ -66,3 +66,32 @@
+   expect(result.semanticVerdict).toBe('fail')
+   expect(result.semanticFailures).toContain('completion:g_a')
+ })
++
++
++it.each([
++  { value: '301', bounds: { min: 100, max: 300, integer: true }, valid: false },
++  { value: '150.5', bounds: { min: 100, max: 300, integer: true }, valid: false },
++  { value: '100到300', bounds: { min: 100, max: 300, integer: true }, valid: false },
++  { value: '', bounds: { min: 0, max: 300 }, valid: false },
++  { value: '0xB4', bounds: { min: 100, max: 300, integer: true }, valid: false },
++  { value: '1.8e2', bounds: { min: 100, max: 300, integer: true }, valid: true },
++  { value: '180', bounds: { min: 100, max: 300, integer: true }, valid: true },
++  { value: '季度检查计划', bounds: { maxLength: 4 }, valid: false },
++  { value: '设备检查', bounds: { maxLength: 4 }, valid: true },
++])('checks generated value $value against task bounds', ({ value, bounds, valid }) => {
++  const material = structuredClone(data.fixtures.two_items)
++  material.values[0]!.value = value
++  const row = { id: 'generation-bound', stage: 'initial', payload: {}, checks: {
++    valueBounds: [{ goalId: 'g_a', ...bounds }],
++  } }
++  const result = checkPlanOutput(row, [{ name: 'fill_plan', args: material }], {})
++  expect(result.structuralValid).toBe(true)
++  expect(result.semanticVerdict).toBe(valid ? 'pending' : 'fail')
++})
++
++it('does not pass a bound for a missing goal or an empty value set', () => {
++  const row = { id: 'missing-generated-value', stage: 'initial', payload: {}, checks: {
++    valueBounds: [{ goalId: 'missing', maxLength: 4 }],
++  } }
++  expect(checkPlanOutput(row, [{ name: 'fill_plan', args: data.fixtures.two_items }], {}).semanticVerdict).toBe('fail')
++})

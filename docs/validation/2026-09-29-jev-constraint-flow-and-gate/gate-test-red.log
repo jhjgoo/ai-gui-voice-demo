@@ -1,0 +1,67 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/benchmark/jev-browser-cli.test.ts (2 tests | 2 failed) 6ms
+   × keeps Gate opt-in and supports both AgentCore execution modes and A/B comparisons 4ms
+     → expected { langfuse: false, live: false, …(10) } to match object { gateEnabled: false }
+(12 matching properties omitted from actual)
+   × refuses to label direct SDK deterministic comparisons as Gate-enabled 1ms
+     → expected [Function] to throw error including 'Gate requires AgentCore execution' but got 'Unknown option: --gate'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/benchmark/jev-browser-cli.test.ts > keeps Gate opt-in and supports both AgentCore execution modes and A/B comparisons
+AssertionError: expected { langfuse: false, live: false, …(10) } to match object { gateEnabled: false }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "gateEnabled": false,
++   "channel": "chrome",
++   "comparison": "bd",
++   "dryRun": false,
++   "help": false,
++   "langfuse": false,
++   "live": false,
++   "model": "deepseek-v4-flash",
++   "out": "",
++   "pairs": 1,
++   "repeats": 1,
++   "thinking": false,
++   "timeoutMs": 120000,
+  }
+
+ ❯ tests/benchmark/jev-browser-cli.test.ts:5:24
+      3| 
+      4| it('keeps Gate opt-in and supports both AgentCore execution modes and …
+      5|   expect(parseCli([])).toMatchObject({ gateEnabled: false })
+       |                        ^
+      6|   for (const arm of ['shared-agent', 'plan-jev'])
+      7|     expect(parseCli(['--gate', '--suite', 'autonomy', '--arm', arm])).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/benchmark/jev-browser-cli.test.ts > refuses to label direct SDK deterministic comparisons as Gate-enabled
+AssertionError: expected [Function] to throw error including 'Gate requires AgentCore execution' but got 'Unknown option: --gate'
+
+Expected: "Gate requires AgentCore execution"
+Received: "Unknown option: --gate"
+
+ ❯ tests/benchmark/jev-browser-cli.test.ts:13:75
+     11| it('refuses to label direct SDK deterministic comparisons as Gate-enab…
+     12|   for (const options of [['--arm', 'plan-deterministic'], ['--comparis…
+     13|     expect(() => parseCli(['--gate', '--suite', 'autonomy', ...options…
+       |                                                                           ^
+     14| })
+     15| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  02:11:16
+   Duration  786ms (transform 170ms, setup 0ms, collect 573ms, tests 6ms, environment 0ms, prepare 34ms)
+

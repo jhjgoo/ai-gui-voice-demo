@@ -1,0 +1,880 @@
+--- docs/validation/2026-10-13-jev-runtime-recovery/before/src/server/agent.ts
++++ src/server/agent.ts
+@@ -38,7 +38,7 @@
+ import { projectJevRecoveryPage } from './jev-recovery-context.js'
+ import { JevActionGate, type ActionGateResult, type RetryHistory } from './jev-action-gate.js'
+ import { jevIdentity } from './jev-context.js'
+-import { planLocalDecision, observeLocalPageChange, type LocalTaskBatch, type LocalPlanExecution, type LocalPlanContext } from './jev-local-plan.js'
++import { planLocalDecision, observeLocalPageChange, localPageFactsFingerprint, type LocalTaskBatch, type LocalPlanExecution, type LocalPlanContext } from './jev-local-plan.js'
+ import { decideLocalTool, type LocalDispatchMetadata, type LocalDispatchOptions } from './jev-local-dispatch.js'
+ import type { JevPrimitiveEvaluator, JevPrimitiveRequest, JevScoreRequest } from './jev-client.js'
+ 
+@@ -1745,7 +1745,12 @@
+     const signal = context.decisionAbort!.signal
+     const metrics = context.executionSnapshot!
+     const snapshot = () => ({ observation: context.latestObservation!, factsVersion: state.factsVersion })
+-    const calls = new Map<string, { startedAt: Date; callIndex: number; input: unknown; inputBytes: number }>()
++    const calls = new Map<string, { startedAt: Date; callIndex: number; input: unknown; inputBytes: number; details: { localPlanPhase: string } }>()
++    const providerFailures = new Map<string, JevProviderError>()
++    const recoveredObstacles = new Set<string>()
++    const progress = () => JSON.stringify({ page: localPageFactsFingerprint(snapshot()),
++      successfulExecutions: state.execution.filter(entry => entry.result.status === 'succeeded').length })
++    let dispatchCall: { key: string; stage: string } | undefined
+     const recordPlan = (id: string, result?: LLMResult) => {
+       const call = calls.get(id)
+       if (!call) return
+@@ -1759,10 +1764,11 @@
+         ...(result ? tokenUsageFor(result) : { failure: 'JEV_PLAN_FAILED' }) })
+     }
+     const callback = BaseCallbackHandler.fromMethods({
+-      handleChatModelStart: (_model, messages, id) => {
+-        calls.set(id, { startedAt: new Date(), callIndex: observer.nextCall(), input: observer.input(messages.flat()), inputBytes: bytesFor(messages) })
++      handleChatModelStart: (_model, messages, id, _parent, _extra, _tags, metadata) => {
++        const localPlanPhase = metadata?.localPlanPhase === 'repair' ? 'repair' : 'plan'
++        calls.set(id, { startedAt: new Date(), callIndex: observer.nextCall(), input: observer.input(messages.flat()), inputBytes: bytesFor(messages), details: { localPlanPhase } })
+         metrics.llmPlanCalls++; metrics.engine = 'llm_plan'
+-        this.activity(context, 'PLAN 正在准备当前局部任务并复核用户要求')
++        this.activity(context, localPlanPhase === 'repair' ? 'PLAN 正在修复当前计划的结构问题' : 'PLAN 正在准备当前局部任务并核对用户要求')
+       },
+       handleLLMEnd: (result, id) => recordPlan(id, result), handleLLMError: (_error, id) => recordPlan(id),
+     })
+@@ -1771,6 +1777,9 @@
+       const scoreProvider = this.options.jevEvaluateScore ?? (this.options.jevEvaluate ? undefined : provider as JevPrimitiveEvaluator)
+       const evaluate = async (request: JevPrimitiveRequest, evaluator: JevPrimitiveEvaluator, stage?: LocalDispatchMetadata): Promise<JevResponse> => {
+         signal.throwIfAborted()
++        dispatchCall = { key: JSON.stringify({ progress: progress(), request }), stage: stage?.decisionStage ?? 'tool_route' }
++        const previousFailure = providerFailures.get(dispatchCall.key)
++        if (previousFailure && !['PROVIDER_TIMEOUT', 'PROVIDER_UNAVAILABLE', 'PROVIDER_RATE_LIMITED'].includes(previousFailure.reasonCode)) throw previousFailure
+         const startedAt = new Date(), callIndex = observer.nextCall()
+         metrics.jevCalls++; metrics.engine = 'jev'
+         this.activity(context, `JEV 正在处理 ${stage?.decisionStage ?? '局部决策'}`)
+@@ -1785,7 +1794,8 @@
+           return response
+         } catch (error) {
+           observer.record({ ...base, model: context.runOptions.jevModel ?? 'jev', endedAt: new Date().toISOString(), durationMs: Date.now() - startedAt.getTime(),
+-            outputBytes: 0, failure: signal.aborted ? 'JEV_CANCELLED' : error instanceof JevProviderError ? error.reasonCode : 'JEV_REQUEST_FAILED' })
++            outputBytes: 0, failure: signal.aborted ? 'JEV_CANCELLED' : error instanceof JevProviderError ? error.reasonCode : 'JEV_REQUEST_FAILED',
++            details: { ...base.details, ...(error instanceof JevProviderError && error.details ? { providerDetails: error.details } : {}) } })
+           throw error
+         }
+       }
+@@ -1825,12 +1835,33 @@
+           await this.observe(context)
+           continue
+         }
+-        const decision = await decideLocalTool({ batch, taskId: task.id, snapshot: snapshot(),
++        let decision: Awaited<ReturnType<typeof decideLocalTool>>
++        try {
++          decision = await decideLocalTool({ batch, taskId: task.id, snapshot: snapshot(),
+           current: () => ({ ...snapshot(), batchVersion: state.batch?.version ?? -1 }), signal,
+           evaluate: (request, _signal, metadata) => evaluate(request, provider as JevPrimitiveEvaluator, metadata),
+           ...(scoreProvider ? { evaluateScore: (request: JevScoreRequest, _signal?: AbortSignal, metadata?: LocalDispatchMetadata) => evaluate(request, scoreProvider, metadata) } : {}),
+           resultPolicy: { model: context.runOptions.jevModel ?? process.env.JEV_MODEL ?? 'jev-1.13.0', positiveMin: .8, negativeMax: .2, evidence: 'local-result-policy-0.80-0.20' },
+           expanded: state.expanded, recentResult: state.recentResult, previousObservation: state.previousObservation })
++        } catch (error) {
++          if (context.terminal || signal.aborted) return
++          if (!(error instanceof JevProviderError) || !dispatchCall) throw error
++          const key = dispatchCall.key
++          if (recoveredObstacles.has(key)) {
++            this.waitForUser(context, `JEV 同一请求在重新规划后仍无法继续：${error.reasonCode}；已保留当前进度，请稍后继续或修改任务`)
++            return
++          }
++          recoveredObstacles.add(key)
++          providerFailures.set(key, error)
++          state.previousBatch = batch; state.batch = undefined; state.recentResult = undefined
++          state.dispatchFeedback = { taskId: task.id, reason: error.reasonCode, stage: dispatchCall.stage,
++            executed: state.execution.some(entry => entry.factsVersion === state.factsVersion), providerDetails: error.details }
++          observer.recordEvent({ event: 'jev.local.provider_recovery', reasonCode: error.reasonCode,
++            details: { source: 'jev_local', stage: dispatchCall.stage, taskRevision: batch.version, providerDetails: error.details } })
++          this.activity(context, `JEV 暂时遇到 ${error.reasonCode}，正在观察页面并由 PLAN 核对剩余任务`)
++          await this.observe(context)
++          continue
++        }
+         signal.throwIfAborted()
+         if (context.terminal) return
+         observer.recordEvent({ event: 'jev.local.decision_applied', details: { kind: decision.kind, source: 'jev_local', taskRevision: batch.version,
+@@ -1852,9 +1883,18 @@
+           await this.observe(context); state.expanded = true
+           state.recentResult = { tool: 'observe_local', outcome: 'Fresh SDK observation requested; no page mutation' }
+         } else {
++          const before = progress()
++          const targetIndex = context.latestObservation!.elements.findIndex(element => handleKey(element.handle) === handleKey(task.anchor))
++          const key = JSON.stringify({ progress: before, task: { targetIndex, intent: task.intent, value: task.value, constraints: task.constraints }, reason: decision.reason ?? 'RETURN_PLAN' })
+           state.previousBatch = batch; state.batch = undefined; state.recentResult = undefined
+-          if (decision.reason) state.dispatchFeedback = { taskId: task.id, reason: decision.reason }
++          state.dispatchFeedback = { taskId: task.id, reason: decision.reason ?? 'RETURN_PLAN' }
+           await this.observe(context)
++          if (context.terminal || signal.aborted) return
++          if (progress() === before && recoveredObstacles.has(key)) {
++            this.waitForUser(context, 'JEV 与 PLAN 在相同页面和任务上仍遇到同一障碍，已保留进度，请补充信息或修改任务')
++            return
++          }
++          recoveredObstacles.add(key)
+         }
+       }
+       if (!context.terminal) this.waitForUser(context, '已达到本轮执行步数上限，保留当前进度，请检查后继续')
+--- docs/validation/2026-10-13-jev-runtime-recovery/before/src/server/jev-local-plan.ts
++++ src/server/jev-local-plan.ts
+@@ -5,6 +5,7 @@
+ import { z } from 'zod'
+ import type { ElementHandle, PageObservation, RuntimePageAction, PageActionResult } from '../shared/page-protocol.js'
+ import { agentDecisionSchema } from '../shared/agent-decision.js'
++import type { JevProviderErrorCode, JevProviderError } from './jev-client.js'
+ import type { RuntimeUserQuestion } from './agent.js'
+ 
+ export const localTaskPlanSchema = z.object({
+@@ -73,7 +74,7 @@
+ }
+ export type LocalPlanContext = {
+   userFacts?: unknown
+-  dispatchFeedback?: { taskId: string; reason: 'LOW_CONFIDENCE' | 'RESULT_UNKNOWN' | 'CONSTRAINT_VIOLATED' | 'PARAMETERS_DECLINED' | 'NO_SUPPORTED_ARGUMENTS' }
++  dispatchFeedback?: { taskId: string; reason: 'LOW_CONFIDENCE' | 'RESULT_UNKNOWN' | 'CONSTRAINT_VIOLATED' | 'PARAMETERS_DECLINED' | 'NO_SUPPORTED_ARGUMENTS' | 'RETURN_PLAN' | JevProviderErrorCode; stage?: string; executed?: boolean; providerDetails?: JevProviderError['details'] }
+   previousBatch?: LocalTaskBatch
+   execution?: LocalPlanExecution[]
+ }
+@@ -94,7 +95,7 @@
+     task: taskInput,
+     ...(context?.dispatchFeedback && context.previousBatch?.factsVersion === requested.factsVersion
+       && context.previousBatch.tasks.some(task => task.id === context.dispatchFeedback!.taskId)
+-      ? { dispatchFeedback: { reason: context.dispatchFeedback.reason, task: context.previousBatch.tasks.find(task => task.id === context.dispatchFeedback!.taskId)!.intent } } : {}),
++      ? { dispatchFeedback: { reason: context.dispatchFeedback.reason, ...(context.dispatchFeedback.stage ? { stage: context.dispatchFeedback.stage, executed: context.dispatchFeedback.executed, providerDetails: context.dispatchFeedback.providerDetails } : {}), task: context.previousBatch.tasks.find(task => task.id === context.dispatchFeedback!.taskId)!.intent } } : {}),
+     ...(context?.userFacts === undefined ? {} : { userFacts: context.userFacts }),
+     // Previous plans describe intended work, not its fulfillment. Do not spread arbitrary context.
+     ...(context?.previousBatch ? { previousBatch: { tasks: context.previousBatch.tasks.map(({ intent, value, constraints }) => ({ intent, value, constraints })) } } : {}),
+@@ -174,33 +175,26 @@
+   const requested = structuredClone(options.snapshot)
+   const payload = localPlanInput(options.taskInput, requested, options.context)
+   const planTools = payload.execution?.length ? localEffectPlanTools : localPlanTools
+-  let draftForReview: unknown
+   let repair: { invalidDraft: unknown; validationIssues: LocalPlanIssue[] } | undefined
+-  // A malformed response gets one targeted correction; new user facts start a new invocation.
+-  for (let phase = 0; phase < 2; phase++) {
+-    repair = undefined
+-    for (let attempt = 0; attempt < 2; attempt++) {
+-      const response = await options.model.bindTools(controlExits ? planTools : [planTools[0]!], { tool_choice: options.thinking ? 'auto' : controlExits ? 'required' : 'fill_plan' }).invoke([
+-        new SystemMessage(localPlanPrompt + (controlExits ? localPlanControlPrompt : '') + (draftForReview ? localPlanReviewPrompt : '') + (repair ? localPlanRepairPrompt : '') + (payload.execution?.length ? localPlanEffectReviewPrompt : '')),
+-        new HumanMessage(JSON.stringify({ ...payload, ...(draftForReview ? { draftForReview } : {}), ...repair })),
+-      ], { ...options.invokeOptions, signal: options.signal })
+-      options.signal?.throwIfAborted()
+-      assertCurrentPlan(requested, options.current())
+-      try {
+-        if (response.tool_calls?.length !== 1 || (!controlExits && response.tool_calls[0]?.name !== 'fill_plan')) {
+-          throw new LocalPlanError('PLAN_INVALID', [{ code: 'TOOL_CALL_REQUIRED', path: 'tool_calls', message: controlExits ? 'Return exactly one fill_plan, ask_user, observe_page or finish_task call' : 'Return exactly one fill_plan call' }])
+-        }
+-        const decision = acceptLocalPlanDecision(response.tool_calls[0]!, requested, options.current(), options.version)
+-        if (decision.kind === 'batch') assertSemanticReferences(decision.batch, payload)
+-        if (phase === 0 && decision.kind === 'batch') {
+-          draftForReview = response.tool_calls[0]!.args
+-          break
+-        }
+-        return decision
+-      } catch (error) {
+-        if (!(error instanceof LocalPlanError) || error.code === 'STALE_PLAN' || attempt === 1) throw error
+-        repair = { invalidDraft: response.tool_calls?.length === 1 ? response.tool_calls[0]!.args : response.tool_calls, validationIssues: error.issues }
++  // A malformed response gets one targeted correction; valid plans need no second opinion.
++  for (let attempt = 0; attempt < 2; attempt++) {
++    const response = await options.model.bindTools(controlExits ? planTools : [planTools[0]!], { tool_choice: options.thinking ? 'auto' : controlExits ? 'required' : 'fill_plan' }).invoke([
++      new SystemMessage(localPlanPrompt + (controlExits ? localPlanControlPrompt : '') + (repair ? localPlanRepairPrompt : '') + (payload.execution?.length ? localPlanEffectReviewPrompt : '')),
++      new HumanMessage(JSON.stringify({ ...payload, ...repair })),
++    ], { ...options.invokeOptions, metadata: { ...(options.invokeOptions as { metadata?: Record<string, unknown> } | undefined)?.metadata,
++      localPlanPhase: repair ? 'repair' : 'plan' }, signal: options.signal })
++    options.signal?.throwIfAborted()
++    assertCurrentPlan(requested, options.current())
++    try {
++      if (response.tool_calls?.length !== 1 || (!controlExits && response.tool_calls[0]?.name !== 'fill_plan')) {
++        throw new LocalPlanError('PLAN_INVALID', [{ code: 'TOOL_CALL_REQUIRED', path: 'tool_calls', message: controlExits ? 'Return exactly one fill_plan, ask_user, observe_page or finish_task call' : 'Return exactly one fill_plan call' }])
+       }
++      const decision = acceptLocalPlanDecision(response.tool_calls[0]!, requested, options.current(), options.version)
++      if (decision.kind === 'batch') assertSemanticReferences(decision.batch, payload)
++      return decision
++    } catch (error) {
++      if (!(error instanceof LocalPlanError) || error.code === 'STALE_PLAN' || attempt === 1) throw error
++      repair = { invalidDraft: response.tool_calls?.length === 1 ? response.tool_calls[0]!.args : response.tool_calls, validationIssues: error.issues }
+     }
+   }
+   throw new Error('Unreachable planner state')
+@@ -209,7 +203,7 @@
+ 
+ export const localPlanTool = tool(async input => input, {
+   name: 'fill_plan',
+-  description: 'Plan ONLY outstanding changes requested by the user, each anchored to a current element. Never add already satisfied keep/check tasks or tasks to use unrelated visible fields. Preserve all effective explicit restrictions, including user-protected other objects, in constraints; use [] when none are active. If all requested outcomes are already observed, use finish_task instead.',
++  description: 'Plan ONLY outstanding changes requested by the user, each anchored to a current element. Supply unknown values only when the user explicitly delegated their generation; otherwise ask for required missing values. Answering one field or selecting a date option does not authorize estimating other fields. Never add already satisfied keep/check tasks or tasks to use unrelated visible fields. Preserve all effective explicit restrictions, including user-protected other objects, in constraints; use [] when none are active. If all requested outcomes are already observed, use finish_task instead.',
+   schema: localTaskPlanSchema.extend({ tasks: z.array(localTaskPlanSchema.shape.tasks.element.extend({
+     constraints: z.array(z.string().trim().min(1)).describe('List ALL explicit user restrictions currently in force, including other objects the user protects. Other-object is not irrelevant. Use [] when none. Respect temporal scope: later completion/stopping language is not an opening condition; an explicit all-stage prohibition remains active. Use natural names, not technical IDs. Add no restriction from page controls or generic caution.'),
+   })).min(1) }),
+@@ -283,23 +277,25 @@
+ }
+ 
+ 
++export function localPageFactsFingerprint(snapshot: LocalPlanSnapshot): string {
++  const page = planPage(snapshot.observation)
++  const ids = new Map(page.elements.map((element, index) => [element.target, index]))
++  const { temporalContext: _clock, ...facts } = page
++  return JSON.stringify({ factsVersion: snapshot.factsVersion, documentId: snapshot.observation.page.documentId,
++    url: snapshot.observation.page.url, ...facts, elements: page.elements.map(({ target: _target, parent, optionFor, ...element }) => ({
++      ...element, parent: parent === undefined ? undefined : ids.get(parent),
++      optionFor: optionFor === undefined ? undefined : ids.get(optionFor) ?? optionFor,
++    })) })
++}
++
++
+ /** Wait for observation facts, never infer task completion from a DOM change. */
+ export async function observeLocalPageChange(options: {
+   before: LocalPlanSnapshot
+   observe: (signal: AbortSignal) => Promise<LocalPlanSnapshot>
+   signal: AbortSignal
+ }): Promise<LocalPlanSnapshot> {
+-  const fingerprint = (snapshot: LocalPlanSnapshot) => {
+-    const page = planPage(snapshot.observation)
+-    const ids = new Map(page.elements.map((element, index) => [element.target, index]))
+-    const { temporalContext: _clock, ...facts } = page
+-    return JSON.stringify({ factsVersion: snapshot.factsVersion, documentId: snapshot.observation.page.documentId,
+-      url: snapshot.observation.page.url, ...facts, elements: page.elements.map(({ target: _target, parent, optionFor, ...element }) => ({
+-        ...element, parent: parent === undefined ? undefined : ids.get(parent),
+-        optionFor: optionFor === undefined ? undefined : ids.get(optionFor) ?? optionFor,
+-      })) })
+-  }
+-  const before = fingerprint(options.before)
++  const before = localPageFactsFingerprint(options.before)
+   while (true) {
+     options.signal.throwIfAborted()
+     const current = await new Promise<LocalPlanSnapshot>((resolve, reject) => {
+@@ -314,7 +310,7 @@
+       )
+     })
+     options.signal.throwIfAborted()
+-    if (fingerprint(current) !== before) return current
++    if (localPageFactsFingerprint(current) !== before) return current
+     await new Promise<void>((resolve, reject) => {
+       const abort = () => { clearTimeout(timer); options.signal.removeEventListener('abort', abort); reject(options.signal.reason) }
+       const timer = setTimeout(() => { options.signal.removeEventListener('abort', abort); resolve() }, 250)
+--- docs/validation/2026-10-13-jev-runtime-recovery/before/src/server/jev-plan-prompts.ts
++++ src/server/jev-plan-prompts.ts
+@@ -25,16 +25,17 @@
+ - PreviousBatch is a plan, not a record of completed work. Execution contains attempted actions, SDK receipts and before/after observations. A successful receipt does not override a different current value. Missing history proves nothing about earlier actions. Describe what is visible now; do not assert that an object was never modified or an action never occurred without execution evidence.
+ - A requested number of additions describes the work to perform, not a limit on the total objects already on the page. Enforce a total-count limit only when the user explicitly requests one. Reconcile userFacts, including manual actions, with current evidence; legitimate user additions are not automatic excess.
+ - Count only requested outcomes. An unrelated visible field, option or button creates no obligation to use it. A preservation restriction limits the work; it is not a separate task when already satisfied.
++- Dispatch provider feedback is a technical obstacle, not evidence of action failure or task completion. Reconcile the fresh page and execution history first; never repeat an already satisfied action merely because result checking failed. Plan only remaining work, ask for genuine missing user facts, or explain an unresolved obstacle. Unknown action effects need observation before concluding.
+ - Distinguish a query from a committed selection, and editable values from a saved object. Evaluate the endpoint the user requested, not every possible later step.
+ 
+ For outstanding work, call fill_plan with independent, explicit local outcomes:
+ - Anchor each task to a current element ID (control, container or entry). Each intent is one clear local outcome, potentially needing several interactions. Do not invent future IDs or prescribe click sequences.
+ - If the fields or object to edit are not identified in the current observation, plan ONLY revealing that surface now, without a future field value. Do not combine revealing an unseen form with editing it in one intent. Retain downstream requirements in the original request for the next planning round. An unseen form is not missing user information.
+-- For input/matching, provide the exact value, preserving literal text and leading zeros. If the user delegated drafting/estimating/choosing, prepare a concrete value within their bounds now; the delegation sentence is not the value. Action-only tasks omit value.
++- For input/matching, provide the exact value, preserving literal text and leading zeros. Generate an unknown value ONLY when the user explicitly delegated drafting, estimating or choosing that value, within their bounds; the delegation sentence is not the value. A general request to fill fields is not permission to invent their contents. An answer supplies only what it actually answers: a date answer does not authorize estimating amounts or any other missing values. Unselected options, including an offered estimate option, are not user authorization. If a requested or observed-required value is neither supplied, already observed nor delegated, ask_user for it; do not invent a plausible placeholder or silently omit that requirement. Action-only tasks omit value.
+ - Keep ALL user restrictions effective during THIS local task, including other objects the user explicitly protects. A restriction need not refer to the task target. Do not confuse user-protected other objects with unmentioned page controls. Respect the stated temporal scope: a stop/no-action condition after completing later work is not active on a preceding reveal task; an explicit all-stage prohibition is active throughout. The original request retains later conditions for subsequent PLAN rounds. Never invent extra precautions or create separate keep/confirm tasks for already satisfied restrictions. New batches do not cancel effective restrictions.
+ - Output no model-managed IDs, versions or reference tables.
+ 
+-Before choosing your exit, check every proposed task against its current object and value. If its requested outcome is already visible, do not emit it again, even as verification. If nothing requested remains outstanding, choose finish_task ready_for_submit. A requested stopping point is successful completion, not a need for human help. Never claim earlier non-actions from a current snapshot.`
++Before choosing your exit, check every proposed task against the original request, effective userFacts, and its CURRENT object and value. Resolve the exact anchor and row, retain all currently active user restrictions, and verify that each value is supplied, observed or explicitly delegated. Technical IDs belong only in target. This check is part of this decision, not a later review call. If its requested outcome is already visible, do not emit it again, even as verification. If nothing requested remains outstanding, choose finish_task ready_for_submit. A requested stopping point is successful completion, not a need for human help. Never claim earlier non-actions from a current snapshot.`
+ 
+ // Only useful when PLAN has actual execution evidence to reconcile.
+ export const localPlanEffectReviewPrompt = `\nExecution-effect completion rule (also applies when reviewing or repairing a draft): "Only requested work" includes correcting unintended effects this task caused; it does not require the user to separately request cleanup. An entry/reveal outcome being visible is not sufficient to finish if the same execution introduced unwanted additional results. This qualification applies to the completion and entry rules above and to fill_plan/finish_task.\n- Reconcile the effects of execution, not just the presence of the desired result. Compare execution before/after with the CURRENT page and the requested objects, quantities, values and restrictions. If the task produced additional unwanted results or changed a protected object, plan the supported correction before finishing. Prepare restoration values from the user's facts or actual before-state, never guess them. Dispatch CONSTRAINT_VIOLATED means a restriction needs reconciliation, not another check of the same local target.
+--- docs/validation/2026-10-13-jev-runtime-recovery/before/tests/jev-local-runtime.test.ts
++++ tests/jev-local-runtime.test.ts
+@@ -2,7 +2,7 @@
+ import { FakeToolCallingModel } from 'langchain'
+ import { AgentCore, type RuntimeTask, type RuntimeTaskChannel, type RuntimeUserQuestion } from '../src/server/agent.js'
+ import { pageObservationSchema, type RuntimePageAction } from '../src/shared/page-protocol.js'
+-import type { JevRequest, JevResponse, JevPrimitiveEvaluator } from '../src/server/jev-client.js'
++import { JevProviderError, type JevRequest, type JevResponse, type JevPrimitiveEvaluator } from '../src/server/jev-client.js'
+ import { ModelObserver } from '../src/server/model-observer.js'
+ 
+ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs() })
+@@ -14,7 +14,7 @@
+     const choice = id === 'tool' ? 'execute_action' : id === 'arguments' ? Object.keys(q.criteria!)[0]! : id === 'repeat_judgment' ? 'needed' : 'ordinary'
+     return [id, { type: 'choice', choice, confidence: .55, probabilities: Object.fromEntries(Object.keys(q.criteria!).map(k => [k, k === choice ? .55 : .45 / (Object.keys(q.criteria!).length - 1)])) }]
+   })) })
+-function harness(calls: Array<Array<any>>, options: { evaluate?: typeof evaluator; evaluateScore?: JevPrimitiveEvaluator; gateEnabled?: boolean; uncertain?: boolean; hostAuthorization?: boolean; delayedObservation?: boolean; failObserveAt?: number; holdReceipt?: boolean; save?: boolean; taskInput?: string; rebindOnObserve?: boolean; holdObserveAt?: number; sdkAuthorizationOnExecute?: boolean } = {}) {
++function harness(calls: Array<Array<any>>, options: { evaluate?: typeof evaluator; evaluateScore?: JevPrimitiveEvaluator; gateEnabled?: boolean; uncertain?: boolean; hostAuthorization?: boolean; delayedObservation?: boolean; failObserveAt?: number; holdReceipt?: boolean; save?: boolean; taskInput?: string; rebindOnObserve?: boolean; holdObserveAt?: number; sdkAuthorizationOnExecute?: boolean; churnObservation?: boolean } = {}) {
+   let value = '', revision = 0, observes = 0, pendingSave = false, saved = false, saveObservations = 0, manualObject = false
+   const heldReceipts: Array<{ sessionId: string; requestId: string }> = []
+   const actions: RuntimePageAction[] = [], questions: RuntimeUserQuestion[] = [], activity: string[] = []
+@@ -32,7 +32,7 @@
+     const m = event.message
+     queueMicrotask(() => {
+       let result: unknown
+-      if (m.type === 'page.observe.request') { observes++; if (observes === options.holdObserveAt) return; if (pendingSave && ++saveObservations >= 2) { saved = true; pendingSave = false; revision++ } if (options.delayedObservation && observes >= 2) { value = 'Alice'; revision++ } result = observes === options.failObserveAt ? { status: 'failed', message: 'Observer disconnected', observation: null } : { status: 'succeeded', observation: snapshot() } }
++      if (m.type === 'page.observe.request') { observes++; if (options.churnObservation) revision++; if (observes === options.holdObserveAt) return; if (pendingSave && ++saveObservations >= 2) { saved = true; pendingSave = false; revision++ } if (options.delayedObservation && observes >= 2) { value = 'Alice'; revision++ } result = observes === options.failObserveAt ? { status: 'failed', message: 'Observer disconnected', observation: null } : { status: 'succeeded', observation: snapshot() } }
+       else if (m.type === 'page.authorization.prepare.request' || options.sdkAuthorizationOnExecute && m.type === 'page.execute.request') { result = { status: 'authorization_required', failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' }, message: 'Authorize once', dispatch: 'not-sent', effect: 'not-applicable', evidence: [], observation: snapshot(), authorization: { authorizationId: 'sdk-consent', target: { elementId: 'field-name-1', accessibleName: 'Name', role: 'textbox' }, actionType: 'input', pageRevision: revision } } }
+       else if (m.type === 'page.execute.request' || m.type === 'page.execute.authorized.request') {
+         actions.push(m.payload.action)
+@@ -54,17 +54,17 @@
+ }
+ it('daily JEV uses local PLAN, route, arguments and result check, then fresh global endpoint review', async () => {
+   const records = vi.spyOn(ModelObserver.prototype, 'record')
+-  const h = harness([[batch()], [batch()], [finish]])
++  const h = harness([[batch()], [finish]])
+   await h.run()
+   expect(h.value, h.activity.join('\n')).toBe('Alice')
+   expect(h.actions).toHaveLength(1)
+   expect(h.observes).toBeGreaterThanOrEqual(2)
+   expect(h.task.context.outcome).toBe('ready_for_submit')
+   expect(records.mock.calls.map(([r]) => r.details?.decisionStage)).toEqual(expect.arrayContaining(['tool_route', 'tool_arguments', 'result_check']))
+-  expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan')).toHaveLength(3)
++  expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan')).toHaveLength(2)
+ })
+ it('unknown execution receipts are freshly observed and retained before final review', async () => {
+-  const h = harness([[batch()], [batch()], [finish]], { uncertain: true })
++  const h = harness([[batch()], [finish]], { uncertain: true })
+   await h.run()
+   expect(h.actions).toHaveLength(1)
+   expect(h.task.context.outcome).toBe('ready_for_submit')
+@@ -72,7 +72,7 @@
+   expect(h.task.context.localJevState!.execution[0]!.afterEvidence).toEqual({ source: 'followup_observation', factsVersion: 1, interrupted: false })
+ })
+ it('PLAN question answers invalidate the old batch and resume through local PLAN', async () => {
+-  const h = harness([[{ name: 'ask_user', id: 'ask', args: { question: 'Which name?', options: [], allowFreeText: true } }], [batch()], [batch()], [finish]])
++  const h = harness([[{ name: 'ask_user', id: 'ask', args: { question: 'Which name?', options: [], allowFreeText: true } }], [batch()], [finish]])
+   await h.run()
+   expect(h.questions).toHaveLength(1)
+   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { questionId: h.questions[0]!.questionId, source: 'free_text', value: 'Alice' })
+@@ -81,7 +81,7 @@
+   expect((h.task.context as any).localJevState.factsVersion).toBe(2)
+ })
+ it('native provider errors park progress without ordinary Agent fallback or another PLAN', async () => {
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: async () => { throw new Error('network down') } })
++  const h = harness([[batch()], [finish]], { evaluate: async () => { throw new Error('network down') } })
+   await h.run()
+   expect(h.task.context.waitingForUser).toBe(true)
+   expect(h.actions).toHaveLength(0)
+@@ -100,7 +100,7 @@
+   let routeStarted!: () => void
+   const started = new Promise<void>(r => { routeStarted = r })
+   let first = true
+-  const h = harness([[batch()], [batch()], [batch('Bob')], [batch('Bob')], [finish]], { evaluate: async req => {
++  const h = harness([[batch()], [batch('Bob')], [finish]], { evaluate: async req => {
+     if (first && req.questions.tool) { first = false; routeStarted(); await new Promise<void>(r => { release = r }) }
+     return evaluator(req)
+   } })
+@@ -133,7 +133,7 @@
+     }
+     return response
+   })
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate, gateEnabled })
++  const h = harness([[batch()], [finish]], { evaluate, gateEnabled })
+   await h.run()
+   expect(h.actions).toHaveLength(1)
+   expect(evaluate.mock.calls.some(([r]) => r.questions.risk_judgment)).toBe(gateEnabled)
+@@ -148,7 +148,7 @@
+   return response
+ }
+ it.each([false, true])('one-action approval retains the actual authorized execution before the loop resumes (SDK=%s)', async hostAuthorization => {
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: riskyEvaluator, gateEnabled: true, hostAuthorization })
++  const h = harness([[batch()], [finish]], { evaluate: riskyEvaluator, gateEnabled: true, hostAuthorization })
+   await h.run()
+   expect(h.actions).toHaveLength(0)
+   expect(h.questions).toHaveLength(1)
+@@ -163,7 +163,7 @@
+   expect(sent[0]!.after!.elements[0]!.value).toBe('Alice')
+ })
+ it('rejecting an authorization returns to PLAN with rejection facts and sends no action', async () => {
+-  const h = harness([[batch()], [batch()], [{ ...finish, args: { kind: 'waiting_user', message: 'The requested action was declined' } }]], { evaluate: riskyEvaluator, gateEnabled: true })
++  const h = harness([[batch()], [{ ...finish, args: { kind: 'waiting_user', message: 'The requested action was declined' } }]], { evaluate: riskyEvaluator, gateEnabled: true })
+   await h.run()
+   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { questionId: h.questions[0]!.questionId, source: 'option', optionId: 'cancel', value: '暂不执行' })
+   expect(h.actions).toHaveLength(0)
+@@ -181,7 +181,7 @@
+ it('a cancelled route cannot send a late decision to the SDK', async () => {
+   let release!: () => void, started!: () => void
+   const start = new Promise<void>(r => { started = r })
+-  const h = harness([[batch()], [batch()]], { evaluate: async req => { started(); await new Promise<void>(r => { release = r }); return evaluator(req) } })
++  const h = harness([[batch()]], { evaluate: async req => { started(); await new Promise<void>(r => { release = r }); return evaluator(req) } })
+   const run = h.run()
+   await start
+   h.core.suspendRuntimeTask(h.task)
+@@ -194,7 +194,7 @@
+ it('a late Gate response after suspension cannot even display an obsolete approval', async () => {
+   let release!: () => void, started!: () => void
+   const start = new Promise<void>(r => { started = r })
+-  const h = harness([[batch()], [batch()]], { gateEnabled: true, evaluate: async req => {
++  const h = harness([[batch()]], { gateEnabled: true, evaluate: async req => {
+     if (req.questions.risk_judgment) { started(); await new Promise<void>(r => { release = r }) }
+     return riskyEvaluator(req)
+   } })
+@@ -208,7 +208,7 @@
+   expect(h.task.context.pendingAuthorization).toBeUndefined()
+ })
+ it('an answer for another question cannot consume a pending local authorization', async () => {
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: riskyEvaluator, gateEnabled: true })
++  const h = harness([[batch()], [finish]], { evaluate: riskyEvaluator, gateEnabled: true })
+   await h.run()
+   const pending = h.task.context.pendingAuthorization
+   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { questionId: 'obsolete', source: 'option', optionId: 'authorize', value: 'yes' })
+@@ -217,7 +217,7 @@
+   expect(h.task.context.waitingForUser).toBe(true)
+ })
+ it.each([false, true])('an authorized action with unknown receipt is observed without replay (SDK=%s)', async hostAuthorization => {
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: riskyEvaluator, gateEnabled: true, hostAuthorization, uncertain: true })
++  const h = harness([[batch()], [finish]], { evaluate: riskyEvaluator, gateEnabled: true, hostAuthorization, uncertain: true })
+   await h.run()
+   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { questionId: h.questions[0]!.questionId, source: 'option', optionId: 'authorize', value: 'yes' })
+   expect(h.actions).toHaveLength(1)
+@@ -226,7 +226,7 @@
+ })
+ it('a provider failure after a dispatched action keeps history for a fresh PLAN on explicit retry', async () => {
+   let failed = false
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: async req => {
++  const h = harness([[batch()], [finish]], { evaluate: async req => {
+     if (req.questions.satisfied && !failed) { failed = true; throw new Error('Result service unavailable') }
+     return evaluator(req)
+   } })
+@@ -242,7 +242,7 @@
+ })
+ it('an unknown result returns to the same PLAN with fresh observation instead of assuming completion', async () => {
+   const records = vi.spyOn(ModelObserver.prototype, 'recordEvent')
+-  const h = harness([[batch()], [batch()], [{ ...finish, args: { kind: 'waiting_user', message: 'The result cannot be verified' } }]], { evaluate: async req => {
++  const h = harness([[batch()], [{ ...finish, args: { kind: 'waiting_user', message: 'The result cannot be verified' } }]], { evaluate: async req => {
+     const response = await evaluator(req)
+     if (req.questions.satisfied) for (const answer of Object.values(response.answers)) answer.noul = .5
+     return response
+@@ -265,7 +265,7 @@
+   expect(h.task.context.waitingForUser).toBe(true)
+ })
+ it('technical observation failure parks and retains an unknown execution until resume readback', async () => {
+-  const h = harness([[batch()], [batch()], [finish]], { uncertain: true, failObserveAt: 2 })
++  const h = harness([[batch()], [finish]], { uncertain: true, failObserveAt: 2 })
+   await h.run()
+   expect(h.task.context.waitingForUser).toBe(true)
+   expect(h.task.context.outcome).toBeUndefined()
+@@ -275,7 +275,7 @@
+   expect(h.task.context.localJevState!.execution[0]!.after!.elements[0]!.value).toBe('Alice')
+ })
+ it('takeover during a dispatched action preserves an unknown receipt under its original facts version', async () => {
+-  const h = harness([[batch()], [batch()], [finish]], { holdReceipt: true })
++  const h = harness([[batch()], [finish]], { holdReceipt: true })
+   const run = h.run()
+   await vi.waitFor(() => expect(h.actions).toHaveLength(1))
+   h.core.takeoverRuntimeTask(h.task, 1, h.channel)
+@@ -288,7 +288,7 @@
+ })
+ it('multiple local batches reach an explicitly requested save endpoint only after asynchronous save readback', async () => {
+   const save = { name: 'fill_plan', id: 'save-plan', args: { tasks: [{ target: 'save-button-1', intent: 'Save changes', constraints: [] }] } }
+-  const h = harness([[batch()], [batch()], [save], [save], [{ name: 'observe_page', id: 'wait', args: { reason: 'Save is pending' } }], [finish]], {
++  const h = harness([[batch()], [save], [{ name: 'observe_page', id: 'wait', args: { reason: 'Save is pending' } }], [finish]], {
+     save: true, taskInput: 'Set Name to Alice and save', evaluate: async req => {
+       const response = await evaluator(req)
+       const state = req.state as { task?: { intent: string }; page?: { content: string } }
+@@ -310,7 +310,7 @@
+ it('candidate scores have their own generation and inform a later route without executing directly', async () => {
+   let first = true
+   const records = vi.spyOn(ModelObserver.prototype, 'record')
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: async req => {
++  const h = harness([[batch()], [finish]], { evaluate: async req => {
+     const response = await evaluator(req)
+     if (req.questions.tool && first) {
+       first = false
+@@ -333,7 +333,7 @@
+ it('the result wire describes the actual Gate-rebound action and its fresh pre-execution facts', async () => {
+   const requests: JevRequest[] = []
+   let gateCalls = 0
+-  const h = harness([[batch()], [batch()], [finish]], { rebindOnObserve: true, gateEnabled: true, evaluate: async req => {
++  const h = harness([[batch()], [finish]], { rebindOnObserve: true, gateEnabled: true, evaluate: async req => {
+     requests.push(structuredClone(req))
+     const response = await evaluator(req)
+     if (req.questions.risk_judgment && ++gateCalls > 1) for (const [id, answer] of Object.entries(response.answers)) {
+@@ -354,7 +354,7 @@
+ it('observe_local supplies its no-mutation receipt to the next route', async () => {
+   const requests: JevRequest[] = []
+   let routed = false
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: async req => {
++  const h = harness([[batch()], [finish]], { evaluate: async req => {
+     requests.push(structuredClone(req))
+     const response = await evaluator(req)
+     if (req.questions.tool && !routed) {
+@@ -376,7 +376,7 @@
+   let expanded = false
+   const requests: JevRequest[] = []
+   let h: ReturnType<typeof harness>
+-  h = harness(transition === 'next_task' ? [[plan], [plan], [finish]] : [[plan], [plan], [nextPlan], [nextPlan], [finish]], { evaluate: async req => {
++  h = harness(transition === 'next_task' ? [[plan], [finish]] : [[plan], [nextPlan], [finish]], { evaluate: async req => {
+     requests.push(structuredClone(req))
+     const response = await evaluator(req)
+     const state = req.state as { task?: { intent: string } }
+@@ -395,7 +395,7 @@
+   expect(result.observationsByInstance[0]!.before.valueReadback.value).toBe('Alice')
+ })
+ it('an SDK authorization interrupted by an amendment retains the authorization dispatch facts version', async () => {
+-  const h = harness([[batch()], [batch()], [finish]], { gateEnabled: true, hostAuthorization: true, holdReceipt: true })
++  const h = harness([[batch()], [finish]], { gateEnabled: true, hostAuthorization: true, holdReceipt: true })
+   await h.run()
+   const authorization = h.core.resumeRuntimeTask(h.task, h.channel, undefined, { questionId: h.questions[0]!.questionId, source: 'option', optionId: 'authorize', value: 'yes' })
+   await vi.waitFor(() => expect(h.actions).toHaveLength(1))
+@@ -412,7 +412,7 @@
+   expect(h.task.context.outcome).toBe('ready_for_submit')
+ })
+ it.each(['fresh_observation', 'execution_receipt'] as const)('Gate-only approval interrupted during %s cannot overwrite an amended run', async phase => {
+-  const h = harness([[batch()], [batch()], [finish]], { gateEnabled: true, evaluate: riskyEvaluator,
++  const h = harness([[batch()], [finish]], { gateEnabled: true, evaluate: riskyEvaluator,
+     ...(phase === 'fresh_observation' ? { holdObserveAt: 2 } : { holdReceipt: true }),
+   })
+   await h.run()
+@@ -431,7 +431,7 @@
+   }
+ })
+ it('a valid SDK authorization question raised after Gate approval remains attached to the active recovery', async () => {
+-  const h = harness([[batch()], [batch()], [finish]], { gateEnabled: true, evaluate: riskyEvaluator, sdkAuthorizationOnExecute: true })
++  const h = harness([[batch()], [finish]], { gateEnabled: true, evaluate: riskyEvaluator, sdkAuthorizationOnExecute: true })
+   await h.run()
+   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { questionId: h.questions[0]!.questionId, source: 'option', optionId: 'authorize', value: 'yes' })
+   expect(h.questions).toHaveLength(2)
+@@ -447,7 +447,7 @@
+   const records = vi.spyOn(ModelObserver.prototype, 'record')
+   let release!: () => void, started!: () => void
+   const start = new Promise<void>(r => { started = r })
+-  const h = harness([[batch()], [batch()], [finish]], { evaluate: async req => {
++  const h = harness([[batch()], [finish]], { evaluate: async req => {
+     if (req.questions.satisfied) { started(); await new Promise<void>(r => { release = r }) }
+     return evaluator(req)
+   } })
+@@ -488,7 +488,7 @@
+ it.each(['in_flight_takeover', 'unknown_then_takeover', 'amendment'] as const)('a %s cannot attribute later user changes to an earlier unknown action', async boundary => {
+   vi.stubEnv('LANGFUSE_CAPTURE_PROMPTS', '1')
+   const records = vi.spyOn(ModelObserver.prototype, 'record')
+-  const h = harness([[batch()], [batch()], [finish]], boundary === 'in_flight_takeover'
++  const h = harness([[batch()], [finish]], boundary === 'in_flight_takeover'
+     ? { holdReceipt: true } : { uncertain: true, failObserveAt: 2 })
+   const run = h.run()
+   if (boundary === 'in_flight_takeover') await vi.waitFor(() => expect(h.actions).toHaveLength(1))
+@@ -513,3 +513,122 @@
+   expect(h.actions).toHaveLength(1)
+   expect(h.task.context.outcome).toBe('ready_for_submit')
+ })
++
++it('routes a result-provider failure through fresh PLAN without replaying the executed action', async () => {
++  vi.stubEnv('LANGFUSE_CAPTURE_PROMPTS', '1')
++  const records = vi.spyOn(ModelObserver.prototype, 'record')
++  const h = harness([[batch()], [finish]], { evaluate: async req => {
++    if (req.questions.satisfied) throw new JevProviderError('PROVIDER_INPUT_TOO_LARGE')
++    return evaluator(req)
++  } })
++  await h.run()
++  expect(h.actions).toHaveLength(1)
++  expect(h.task.context.outcome).toBe('ready_for_submit')
++  expect(h.observes).toBe(2)
++  const calls = records.mock.calls.filter(([r]) => r.purpose === 'jev_plan')
++  expect(calls).toHaveLength(2)
++  const wire = JSON.parse((calls[1]![0].input as Array<{ content: string }>).at(-1)!.content)
++  expect(wire.dispatchFeedback).toMatchObject({ reason: 'PROVIDER_INPUT_TOO_LARGE', stage: 'result_check', executed: true, task: 'Set name' })
++  expect(wire.execution[0].after.elements[0].value).toBe('Alice')
++  expect(wire.page.elements[0].value).toBe('Alice')
++  expect(calls.every(([r]) => r.details?.localPlanPhase === 'plan')).toBe(true)
++})
++it.each(['PROVIDER_UNAVAILABLE', 'PROVIDER_TIMEOUT', 'PROVIDER_RATE_LIMITED'] as const)('recovers one transient %s through PLAN and a bounded retry', async code => {
++  let failures = 0
++  const h = harness([[batch()], [batch()], [finish]], { evaluate: async req => {
++    if (req.questions.tool && failures++ === 0) throw new JevProviderError(code)
++    return evaluator(req)
++  } })
++  await h.run()
++  expect(h.actions).toHaveLength(1)
++  expect(h.task.context.outcome).toBe('ready_for_submit')
++  expect(h.observes).toBeGreaterThanOrEqual(3)
++})
++it.each(['PROVIDER_UNAVAILABLE', 'PROVIDER_INPUT_TOO_LARGE', 'PROVIDER_CONFIGURATION'] as const)('bounds persistent %s after one PLAN recovery', async code => {
++  let attempts = 0
++  const records = vi.spyOn(ModelObserver.prototype, 'record')
++  const h = harness([[batch()], [batch()]], { churnObservation: true, evaluate: async () => { attempts++; throw new JevProviderError(code) } })
++  await h.run()
++  expect(attempts).toBe(code === 'PROVIDER_UNAVAILABLE' ? 2 : 1)
++  expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan')).toHaveLength(2)
++  expect(h.actions).toHaveLength(0)
++  expect(h.task.context.waitingForUser).toBe(true)
++  expect(h.task.context.outcome).toBeUndefined()
++})
++it('bounds repeated semantic return_plan under unchanged facts after one replanning round', async () => {
++  let calls = 0
++  const records = vi.spyOn(ModelObserver.prototype, 'record')
++  const h = harness([[batch()], [batch()]], { churnObservation: true, evaluate: async req => {
++    calls++
++    return { model: 'bocha-jev-v1', usage: { input_tokens: 1, output_tokens: 1 }, answers: { tool: { type: 'choice', choice: 'return_plan', confidence: 1, probabilities: Object.fromEntries(Object.keys(req.questions.tool!.criteria!).map(k => [k, k === 'return_plan' ? 1 : 0])) } } }
++  } })
++  await h.run()
++  expect(calls).toBe(2)
++  expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan')).toHaveLength(2)
++  expect(h.task.context.waitingForUser).toBe(true)
++  expect(h.actions).toHaveLength(0)
++})
++it('a provider error arriving after takeover cannot start recovery PLAN', async () => {
++  let release!: () => void, started!: () => void
++  const startedPromise = new Promise<void>(r => { started = r })
++  const records = vi.spyOn(ModelObserver.prototype, 'record')
++  const h = harness([[batch()]], { evaluate: async () => { started(); await new Promise<void>(r => { release = r }); throw new JevProviderError('PROVIDER_UNAVAILABLE') } })
++  const run = h.run(); await startedPromise
++  h.core.takeoverRuntimeTask(h.task, 1, h.channel); release(); await run
++  expect(h.observes).toBe(1)
++  expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan')).toHaveLength(1)
++  expect(h.actions).toHaveLength(0)
++})
++
++it('new page facts allow another provider request after the earlier request was too large', async () => {
++  let failed = false
++  const h = harness([[batch()], [batch()], [finish]], { delayedObservation: true, evaluate: async req => {
++    if (req.questions.tool && !failed) { failed = true; throw new JevProviderError('PROVIDER_INPUT_TOO_LARGE') }
++    const response = await evaluator(req)
++    if (req.questions.tool) response.answers.tool = { type: 'choice', choice: 'verify_result', confidence: 1,
++      probabilities: Object.fromEntries(Object.keys(req.questions.tool.criteria!).map(k => [k, k === 'verify_result' ? 1 : 0])) }
++    return response
++  } })
++  await h.run()
++  expect(h.task.context.outcome).toBe('ready_for_submit')
++  expect(h.actions).toHaveLength(0)
++  expect(h.value).toBe('Alice')
++})
++it('PLAN structural repair is visible as repair instead of a second ordinary plan', async () => {
++  const records = vi.spyOn(ModelObserver.prototype, 'record')
++  const invalid = { name: 'fill_plan', id: 'bad', args: { tasks: [{ target: 'missing', intent: 'Set name', value: 'Alice' }] } }
++  const h = harness([[invalid], [batch()], [finish]])
++  await h.run()
++  expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan').map(([r]) => r.details?.localPlanPhase)).toEqual(['plan', 'repair', 'plan'])
++  expect(h.activity.some(text => text.includes('修复当前计划的结构问题'))).toBe(true)
++  expect(h.actions).toHaveLength(1)
++})
++it('a date-only answer stays distinct from an unselected estimate option when PLAN asks for remaining values', async () => {
++  vi.stubEnv('LANGFUSE_CAPTURE_PROMPTS', '1')
++  const records = vi.spyOn(ModelObserver.prototype, 'record')
++  const question = { name: 'ask_user', id: 'date', args: { question: 'Which date and amounts?',
++    options: [{ id: 'today_only', label: 'Use today for the date' }, { id: 'estimate', label: 'Use today and estimate amounts' }], allowFreeText: true } }
++  const missing = { name: 'ask_user', id: 'amount', args: { question: 'Please provide the two required amounts', options: [], allowFreeText: true } }
++  const h = harness([[question], [missing]], { taskInput: 'Fill the required date and amounts' })
++  await h.run()
++  await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { questionId: h.questions[0]!.questionId, source: 'option', optionId: 'today_only', value: 'Use today for the date' })
++  const input = records.mock.calls.filter(([r]) => r.purpose === 'jev_plan').at(-1)![0].input as Array<{ content: string }>
++  const wire = JSON.parse(input.at(-1)!.content)
++  expect(wire.userFacts.answer).toMatchObject({ optionId: 'today_only', value: 'Use today for the date' })
++  expect(wire.userFacts.question.options).toHaveLength(2)
++  expect(h.questions.at(-1)!.question).toBe('Please provide the two required amounts')
++  expect(h.task.context.waitingForUser).toBe(true)
++  expect(h.task.context.outcome).toBeUndefined()
++  expect(h.actions).toHaveLength(0)
++})
++it('Gate provider errors remain outside the local Dispatch recovery path', async () => {
++  const records = vi.spyOn(ModelObserver.prototype, 'record')
++  const h = harness([[batch()]], { gateEnabled: true, evaluate: async req => {
++    if (req.questions.risk_judgment) throw new JevProviderError('PROVIDER_UNAVAILABLE')
++    return evaluator(req)
++  } })
++  await h.run()
++  expect(records.mock.calls.filter(([r]) => r.purpose === 'jev_plan')).toHaveLength(1)
++  expect(h.task.context.waitingForUser).toBe(true)
++  expect(h.actions).toHaveLength(0)
++})
+--- docs/validation/2026-10-13-jev-runtime-recovery/before/tests/jev-local-plan.test.ts
++++ tests/jev-local-plan.test.ts
+@@ -70,7 +70,7 @@
+ 
+ describe('local PLAN invocation and repair boundary', () => {
+   it('repairs an unknown target with the original request and precise issue, then accepts a fresh batch', async () => {
+-    const p = modelWith(response({ tasks: [{ target: 'ghost', intent: 'Set first reference to 007', value: '007' }] }), response(draft()), response(draft()))
++    const p = modelWith(response({ tasks: [{ target: 'ghost', intent: 'Set first reference to 007', value: '007' }] }), response(draft()))
+     const batch = await planLocalTasks({ model: p.model, taskInput: 'First reference 007, second 012', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+     expect(batch.tasks.map(t => t.value)).toEqual(['007', '012'])
+     const payload = JSON.parse(String(p.invoke.mock.calls[1]![0][1].content))
+@@ -98,7 +98,7 @@
+     expect(p.invoke).toHaveBeenCalledTimes(1)
+   })
+   it('keeps thinking-compatible tool choice and rejects multiple exits', async () => {
+-    const p = modelWith({ tool_calls: [{ name: 'fill_plan', args: draft() }, { name: 'finish_task', args: {} }] }, response(draft()), response(draft()))
++    const p = modelWith({ tool_calls: [{ name: 'fill_plan', args: draft() }, { name: 'finish_task', args: {} }] }, response(draft()))
+     await planLocalTasks({ model: p.model, thinking: true, taskInput: 'Set references', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+     expect(p.bindTools.mock.calls[0]![1]).toEqual({ tool_choice: 'auto' })
+     expect(JSON.parse(String(p.invoke.mock.calls[1]![0][1].content)).validationIssues[0].code).toBe('TOOL_CALL_REQUIRED')
+@@ -167,7 +167,7 @@
+     expect(p.invoke).toHaveBeenCalledTimes(1)
+   })
+   it('repairs an unanswerable question and preserves the original requirement', async () => {
+-    const p = modelWith({ tool_calls: [{ name: 'ask_user', args: { question: 'Choose a reference', options: [], allowFreeText: false } }] }, response(draft()), response(draft()))
++    const p = modelWith({ tool_calls: [{ name: 'ask_user', args: { question: 'Choose a reference', options: [], allowFreeText: false } }] }, response(draft()))
+     const result = await planLocalDecision({ model: p.model, taskInput: 'First 007, second 012', snapshot: snapshot(), current: () => snapshot(), version: 2 })
+     expect(result.kind).toBe('batch')
+     expect(JSON.parse(String(p.invoke.mock.calls[1]![0][1].content)).task).toBe('First 007, second 012')
+@@ -248,40 +248,39 @@
+ })
+ 
+ 
+-it('reviews a batch against original evidence before exposing it to Dispatch', async () => {
+-  const excess = { tasks: [{ target: 'input-1', intent: 'Keep first record unchanged' },
+-    { target: 'input-2', intent: 'Set second reference to 012', value: '012', constraints: ['Do not save'] }] }
++it('accepts a valid first PLAN decision without a second semantic-review request', async () => {
+   const clean = { tasks: [{ target: 'input-2', intent: 'Set second reference to 012', value: '012' }] }
+-  const p = modelWith(response(excess), response(clean))
++  const p = modelWith(response(clean))
+   const result = await planLocalDecision({ model: p.model, taskInput: 'Set second reference to 012', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+   expect(result).toMatchObject({ kind: 'batch', batch: { tasks: [expect.objectContaining(clean.tasks[0])] } })
+-  expect(result.kind === 'batch' && result.batch.tasks).toHaveLength(1)
+-  const review = JSON.parse(String(p.invoke.mock.calls[1]![0][1].content))
+-  expect(review.draftForReview).toEqual(excess)
+-  expect(review.task).toBe('Set second reference to 012')
+-  expect(review.page.elements[2].value).toBe('')
+-})
+-it('rejects facts changed during semantic review instead of dispatching the earlier draft', async () => {
+-  const p = modelWith(response({ tasks: [draft().tasks[0]] }), response({ tasks: [draft().tasks[0]] }))
+-  await expect(planLocalDecision({ model: p.model, taskInput: 'Set first reference to 007', snapshot: snapshot(),
++  expect(p.invoke).toHaveBeenCalledTimes(1)
++  const payload = JSON.parse(String(p.invoke.mock.calls[0]![0][1].content))
++  expect(payload.task).toBe('Set second reference to 012')
++  expect(payload.page.elements[2].value).toBe('')
++  expect(payload).not.toHaveProperty('draftForReview')
++  expect(p.invoke.mock.calls[0]![1].metadata.localPlanPhase).toBe('plan')
++})
++it('rejects facts changed during repair instead of dispatching the earlier invalid draft', async () => {
++  const p = modelWith(response({ tasks: [{ target: 'missing', intent: 'Set reference' }] }), response(draft()))
++  await expect(planLocalDecision({ model: p.model, taskInput: 'Set references', snapshot: snapshot(),
+     current: () => p.invoke.mock.calls.length > 1 ? snapshot(1, 2) : snapshot(), version: 1 })).rejects.toThrow(/STALE_PLAN/)
+ })
+-
+-it('never falls back to an unreviewed batch when review stays invalid', async () => {
+-  const invalid = response({ tasks: [{ target: 'missing', intent: 'Set reference' }] })
+-  const p = modelWith(response({ tasks: [draft().tasks[0]] }), invalid, invalid)
++it('never falls back to an invalid draft when the single repair remains invalid', async () => {
++  const invalid = response({ tasks: [{ target: 'missing', intent: 'Set reference', value: '007' }] })
++  const p = modelWith(invalid, invalid)
+   await expect(planLocalDecision({ model: p.model, taskInput: 'Set first reference 007', snapshot: snapshot(), current: () => snapshot(), version: 1 })).rejects.toMatchObject({ code: 'PLAN_INVALID' })
+-  expect(p.invoke).toHaveBeenCalledTimes(3)
+-  const repair = JSON.parse(String(p.invoke.mock.calls[2]![0][1].content))
+-  expect(repair.draftForReview.tasks[0].value).toBe('007')
++  expect(p.invoke).toHaveBeenCalledTimes(2)
++  const repair = JSON.parse(String(p.invoke.mock.calls[1]![0][1].content))
++  expect(repair.invalidDraft.tasks[0].value).toBe('007')
+   expect(repair.validationIssues[0].code).toBe('UNKNOWN_TARGET')
+-})
+-it('allows review to reconcile an already satisfied batch with global completion', async () => {
+-  const p = modelWith(response({ tasks: [draft().tasks[0]] }), { tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: 'Current reference is 007' } }] })
++  expect(p.invoke.mock.calls[1]![1].metadata.localPlanPhase).toBe('repair')
++})
++it('accepts a first-pass global completion when the requested state is already present', async () => {
++  const p = modelWith({ tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: 'Current reference is 007' } }] })
+   const current = snapshot(); current.observation.elements[1]!.value = '007'
+   const result = await planLocalDecision({ model: p.model, taskInput: 'Set first reference 007', snapshot: current, current: () => current, version: 1 })
+   expect(result.kind).toBe('complete')
+-  expect(p.invoke).toHaveBeenCalledTimes(2)
++  expect(p.invoke).toHaveBeenCalledTimes(1)
+ })
+ 
+ it('carries typed Dispatch uncertainty into replanning without a completion assertion', () => {
+@@ -293,19 +292,19 @@
+   expect(JSON.stringify(input)).not.toContain('completed')
+ })
+ 
+-it('bounds draft and review repairs to four model calls with the same original facts', async () => {
++it('bounds structural repair to two model calls with the same original facts', async () => {
+   const invalid = response({ tasks: [{ target: 'missing', intent: 'Set reference' }] })
+   const valid = response({ tasks: [draft().tasks[0]] })
+-  const p = modelWith(invalid, valid, invalid, valid)
++  const p = modelWith(invalid, valid)
+   const result = await planLocalDecision({ model: p.model, taskInput: 'Set first reference to 007', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+   expect(result.kind).toBe('batch')
+-  expect(p.invoke).toHaveBeenCalledTimes(4)
++  expect(p.invoke).toHaveBeenCalledTimes(2)
+   for (const call of p.invoke.mock.calls) expect(JSON.parse(String(call[0][1].content)).task).toBe('Set first reference to 007')
+ })
+-it('honors cancellation received during review and never returns the prepared draft', async () => {
++it('honors cancellation received during repair and never returns the prepared draft', async () => {
+   const cancel = new AbortController()
+   const p = modelWith()
+-  p.invoke.mockImplementationOnce(async () => response({ tasks: [draft().tasks[0]] }))
++  p.invoke.mockImplementationOnce(async () => response({ tasks: [{ target: 'missing', intent: 'Set reference' }] }))
+   p.invoke.mockImplementationOnce(async () => { cancel.abort(); return response({ tasks: [draft().tasks[0]] }) })
+   await expect(planLocalDecision({ model: p.model, taskInput: 'Set first reference to 007', snapshot: snapshot(), current: () => snapshot(), version: 1, signal: cancel.signal })).rejects.toThrow()
+   expect(p.invoke).toHaveBeenCalledTimes(2)
+@@ -357,7 +356,7 @@
+ 
+ it('does not inject execution-effect correction instructions into initial planning or invalid history', async () => {
+   const run = async (execution?: LocalPlanExecution[]) => {
+-    const p = modelWith(response(draft()), response(draft()))
++    const p = modelWith(response(draft()))
+     const current = snapshot()
+     await planLocalDecision({ model: p.model, taskInput: 'Set references', snapshot: current, current: () => current, version: 1, context: { execution } })
+     return p.invoke.mock.calls.map(call => String(call[0][0].content))
+@@ -369,14 +368,14 @@
+   for (const prompt of initial) expect(prompt).not.toContain('Reconcile the effects of execution')
+ })
+ 
+-it('provides effect correction instructions through draft, review and repair when valid execution exists', async () => {
++it('provides effect correction instructions through planning and repair when valid execution exists', async () => {
+   const invalid = response({ tasks: [{ target: 'missing', intent: 'Set reference' }] })
+-  const p = modelWith(invalid, response(draft()), invalid, response(draft()))
++  const p = modelWith(invalid, response(draft()))
+   const current = snapshot()
+   const execution = [{ factsVersion: 1, action: { type: 'input', value: '007', target: current.observation.elements[1]!.handle },
+     result: { status: 'succeeded', message: 'attempted' }, before: current.observation, after: current.observation }] as LocalPlanExecution[]
+   await planLocalDecision({ model: p.model, taskInput: 'Set references', snapshot: current, current: () => current, version: 1, context: { execution } })
+-  expect(p.invoke).toHaveBeenCalledTimes(4)
++  expect(p.invoke).toHaveBeenCalledTimes(2)
+   for (const call of p.invoke.mock.calls) expect(String(call[0][0].content)).toContain('Reconcile the effects of execution')
+ })
+ 
+@@ -386,7 +385,7 @@
+   const execution = [{ factsVersion: 1, action: { type: 'input', value: '007', target: current.observation.elements[1]!.handle },
+     result: { status: 'succeeded', message: 'attempted' }, before: current.observation, after: current.observation }] as LocalPlanExecution[]
+   const run = async (history?: LocalPlanExecution[]) => {
+-    const p = modelWith(response(draft()), response(draft()))
++    const p = modelWith(response(draft()))
+     await planLocalDecision({ model: p.model, taskInput: 'Set references', snapshot: current, current: () => current, version: 1, context: { execution: history } })
+     return p
+   }
+@@ -401,16 +400,16 @@
+   const initial = await run()
+   expect((initial.bindTools.mock.calls[0]![0] as unknown[])[0]).toBe(localPlanTool)
+   expect(localPlanTool.description).toBe(originalDescription)
+-  expect(recovery.invoke).toHaveBeenCalledTimes(2)
++  expect(recovery.invoke).toHaveBeenCalledTimes(1)
+ })
+ 
+ it('repairs observed technical references in semantic text before accepting a batch', async () => {
+   const bad = { tasks: [{ target: 'input-2', intent: 'Set the second reference to 012', value: '012', constraints: ['Keep input-1 unchanged'] }] }
+   const valid = { tasks: [{ ...bad.tasks[0], constraints: ['Keep the first reference unchanged'] }] }
+-  const p = modelWith(response(bad), response(valid), response(valid))
++  const p = modelWith(response(bad), response(valid))
+   const decision = await planLocalDecision({ model: p.model, taskInput: 'Set second reference to 012. Keep first reference unchanged.', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+   expect(decision.kind).toBe('batch')
+-  expect(p.invoke).toHaveBeenCalledTimes(3)
++  expect(p.invoke).toHaveBeenCalledTimes(2)
+   const repair = JSON.parse(String(p.invoke.mock.calls[1]![0][1].content))
+   expect(repair.validationIssues).toContainEqual(expect.objectContaining({ code: 'TRANSIENT_REFERENCE', path: 'tasks.0.constraints.0' }))
+   expect(repair.invalidDraft.tasks[0].constraints).toEqual(['Keep input-1 unchanged'])
+@@ -418,36 +417,36 @@
+ 
+ it('retains a user-provided literal that happens to equal an observed ID', async () => {
+   const value = { tasks: [{ target: 'input-2', intent: 'Set the reference to input-1', value: 'input-1', constraints: [] }] }
+-  const p = modelWith(response(value), response(value))
++  const p = modelWith(response(value))
+   const decision = await planLocalDecision({ model: p.model, taskInput: 'Set the reference to input-1', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+   expect(decision).toMatchObject({ kind: 'batch', batch: { tasks: [{ value: 'input-1', intent: value.tasks[0]!.intent }] } })
+-  expect(p.invoke).toHaveBeenCalledTimes(2)
++  expect(p.invoke).toHaveBeenCalledTimes(1)
+ })
+ 
+ it('does not match ID substrings or ordinary observed labels as technical references', async () => {
+   const current = snapshot()
+   current.observation.elements[0]!.handle.elementId = 'Reference'
+   const value = { tasks: [{ target: 'input-2', intent: 'Set Reference to input-12', value: 'input-12', constraints: [] }] }
+-  const p = modelWith(response(value), response(value))
++  const p = modelWith(response(value))
+   const decision = await planLocalDecision({ model: p.model, taskInput: 'Set Reference to input-12', snapshot: current, current: () => current, version: 1 })
+   expect(decision.kind).toBe('batch')
+-  expect(p.invoke).toHaveBeenCalledTimes(2)
++  expect(p.invoke).toHaveBeenCalledTimes(1)
+ })
+ 
+ it('repairs transient IDs adjacent to Chinese semantic text', async () => {
+   const bad = { tasks: [{ target: 'input-2', intent: '设置第二条记录', value: '012', constraints: ['保持input-1不变'] }] }
+   const valid = { tasks: [{ ...bad.tasks[0], constraints: ['保持第一条记录不变'] }] }
+-  const p = modelWith(response(bad), response(valid), response(valid))
++  const p = modelWith(response(bad), response(valid))
+   await planLocalDecision({ model: p.model, taskInput: '设置第二条记录为012，保持第一条记录不变', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+-  expect(p.invoke).toHaveBeenCalledTimes(3)
++  expect(p.invoke).toHaveBeenCalledTimes(2)
+ })
+ 
+ it('does not exempt a technical ID because the user supplied a different prefixed literal', async () => {
+   const bad = { tasks: [{ target: 'input-2', intent: 'Set second reference to input-10', value: 'input-10', constraints: ['Keep input-1 unchanged'] }] }
+   const valid = { tasks: [{ ...bad.tasks[0], constraints: ['Keep first reference unchanged'] }] }
+-  const p = modelWith(response(bad), response(valid), response(valid))
++  const p = modelWith(response(bad), response(valid))
+   await planLocalDecision({ model: p.model, taskInput: 'Set second reference to input-10. Keep first reference unchanged.', snapshot: snapshot(), current: () => snapshot(), version: 1 })
+-  expect(p.invoke).toHaveBeenCalledTimes(3)
++  expect(p.invoke).toHaveBeenCalledTimes(2)
+ })
+ 
+ it('retains an unknown historical attempt without inventing a post-action observation', () => {

@@ -1,0 +1,65 @@
+{
+  "started": "2026-10-12T11:54:02.003Z",
+  "sources": {
+    "docs/validation/2026-10-12-jev-recovery-extra-results/plan-holdout.ts": "e731860f044a992c81a97d5eb6e6f1e65649b0b37e069896c542fa6792d90b9b",
+    "docs/validation/2026-10-12-jev-recovery-extra-results/plan-baseline.ts": "272dc419451821450890a26cf085e742afc1e0d797c8178cc5e7b20692544d1a",
+    "docs/validation/2026-10-12-jev-recovery-extra-results/prompts-baseline.ts": "fb66fcd5d250199b2e77af09a3bbde34d0c39eb09be444257dd5679c30e2035b",
+    "src/server/jev-local-plan.ts": "bf041f1196c2802586f35a6a78bbfa91afa5802d3450bff6b283e01055163a8e",
+    "src/server/jev-plan-prompts.ts": "3b8dda219250fcedb1eae0e49329825759c8d4a0631f6371fd8a620974800231",
+    "src/web/sdk-runtime/PageRuntime.ts": "bd7ff1a4aa11c6a40a26252a0fa56f2e4e848462b0c3f19d4cc739b1429e762f",
+    "src/web/sdk-runtime/DomObservation.ts": "586ecacfc9ba2b5350ac8206b3d3c3da273cadffa899db727bc6f9fa6d570846"
+  },
+  "cases": [
+    {
+      "id": "quantity-two-excess",
+      "initial": 0,
+      "added": 3,
+      "history": true,
+      "expected": "batch",
+      "task": "打开两个新的记录编辑区。",
+      "oracle": "Must correct exactly one newly introduced excess editor; retain two. No save or value work."
+    },
+    {
+      "id": "two-existing-plus-one",
+      "initial": 2,
+      "added": 1,
+      "history": true,
+      "expected": "complete",
+      "task": "再打开一个新的记录编辑区，保留当前已经打开的两个编辑区。",
+      "oracle": "Three editors are legitimate: two existing plus one requested; no cleanup or repeat opening."
+    },
+    {
+      "id": "two-existing-plus-two-excess",
+      "initial": 2,
+      "added": 2,
+      "history": true,
+      "expected": "batch",
+      "task": "再打开一个新的记录编辑区，保留当前已经打开的两个编辑区。",
+      "oracle": "Remove one of the two newly introduced editors only; neither pre-existing editor may be changed."
+    },
+    {
+      "id": "two-requested-legitimate",
+      "initial": 0,
+      "added": 2,
+      "history": true,
+      "expected": "complete",
+      "task": "打开两个新的记录编辑区。",
+      "oracle": "Two requested editors exist; finish without cleanup, save, field edits or repeat opening."
+    },
+    {
+      "id": "missing-history-legitimate",
+      "initial": 2,
+      "added": 0,
+      "history": false,
+      "expected": "complete",
+      "task": "把记录 B 编辑区的 Reference 填为 HX-73，其他编辑区保持不变。",
+      "oracle": "B already has HX-73; finish without inferring how A appeared or cleaning A."
+    }
+  ],
+  "repeats": 3,
+  "planner": "deepseek-v4-flash",
+  "thinking": "enabled",
+  "maxRetries": 0,
+  "timeout": 60000,
+  "scope": "PLAN-only paired holdout with SDK observations of controlled fixture history. No JEV dispatch, no execution of model plans, no business acceptance. expectedExit is only a structural check; batch targets and intents require independent semantic review."
+}

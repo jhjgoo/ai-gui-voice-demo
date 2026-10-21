@@ -1,0 +1,30 @@
+--- runtime-live.ts
++++ large-repeat-runtime-live.ts
+@@ -15,10 +15,12 @@
+ const suite=process.argv.find(a=>a.startsWith('--suite='))?.slice(8)??'all'
+ assert(['all','original','large'].includes(suite))
+ const kinds:Array<typeof originalKinds[number]|LargeKind>=suite==='original'?originalKinds:suite==='large'?[...largeKinds]:[...originalKinds,...largeKinds]
+-const repeats=3
++const repeatId=Number(process.argv.find(a=>a.startsWith('--repeat='))?.slice(9))
++assert([1,2,3].includes(repeatId),'Explicit --repeat=1|2|3 required')
++const repeatIds=[repeatId],repeats=repeatIds.length
+ const readActual=(page:import('@playwright/test').Page,kind:string)=>isLarge(kind)?actualLarge(page):actual(page)
+ const baseKind=(kind:string):Kind => kind.startsWith('route-')||kind==='result-too-large'?'input':kind==='manual-add'?'entry':kind as Kind
+-const sourceFiles=[...['src/server','src/shared','src/web/sdk-runtime'].flatMap(root=>readdirSync(root,{recursive:true}).filter(p=>String(p).endsWith('.ts')).map(p=>`${root}/${p}`)), 'dist/ai-page-runtime.iife.js', ...['runtime-live.ts','runtime-fixtures.ts','large-fixtures.ts','large-frame-audit.ts'].map(p=>`${dir}/${p}`)]
++const sourceFiles=[...['src/server','src/shared','src/web/sdk-runtime'].flatMap(root=>readdirSync(root,{recursive:true}).filter(p=>String(p).endsWith('.ts')).map(p=>`${root}/${p}`)), 'dist/ai-page-runtime.iife.js', ...['runtime-live.ts','runtime-fixtures.ts','large-fixtures.ts','large-frame-audit.ts','large-repeat-runtime-live.ts'].map(p=>`${dir}/${p}`)]
+ const sources=()=>Object.fromEntries(sourceFiles.sort().map(p=>[p,createHash('sha256').update(readFileSync(p)).digest('hex')]))
+ for(const suffix of ['.jsonl','-manifest.json','-http.jsonl','-models.jsonl','-server.jsonl','-health.json'])assert(!existsSync(`${outputDir}/${stem}${suffix}`),`Existing evidence: ${stem}${suffix}`);const frozen=sources()
+ process.env.DEMO_RUNTIME_AUTH='disabled';process.env.DEMO_ALLOW_ANY_ORIGIN='1';process.env.MODEL_LOG_FILE=`${outputDir}/${stem}-models.jsonl`
+@@ -50,10 +52,10 @@
+   }
+   return r}catch(error:any){call.error={name:error.name,message:error.message};throw error}finally{call.durationMs=Date.now()-call.started;if(providerCall)appendFileSync(`${outputDir}/${stem}-http.jsonl`,json({kind:row?.kind,repeat:row?.repeat,taskId:row?.taskId,...call})+'\n')}
+ }
+-writeFileSync(`${outputDir}/${stem}-manifest.json`,JSON.stringify({cwd:process.cwd(),evidenceDir:outputDir,sources:frozen,kinds,repeats,total:kinds.length*repeats,suite,provider:'native jev-1.13.0',planner:'deepseek-v4-flash',transport:'stock createAgentServer+default createJevEvaluator+Node env proxy+real browser IIFE HTTP/WS',scope:'Actual daily JEV entry; UI initiates only task. SDK executes all model actions; isolated fixture/storage oracle not fed into model; Gate off for comparison. Unit tests cover Gate and session boundaries.',started:new Date().toISOString()},null,2))
++writeFileSync(`${outputDir}/${stem}-manifest.json`,JSON.stringify({cwd:process.cwd(),evidenceDir:outputDir,sources:frozen,kinds,repeats,repeatIds,total:kinds.length*repeats,suite,provider:'native jev-1.13.0',planner:'deepseek-v4-flash',transport:'stock createAgentServer+default createJevEvaluator+Node env proxy+real browser IIFE HTTP/WS',scope:'Actual daily JEV entry; UI initiates only task. SDK executes all model actions; isolated fixture/storage oracle not fed into model; Gate off for comparison. Unit tests cover Gate and session boundaries.',started:new Date().toISOString()},null,2))
+ try{
+  const health=await (await originalFetch(`http://127.0.0.1:${port}/health`)).json();writeFileSync(`${outputDir}/${stem}-health.json`,JSON.stringify(health))
+- for(let repeat=1;repeat<=repeats;repeat++)for(const kind of kinds){
++ for(const repeat of repeatIds)for(const kind of kinds){
+   assert.deepEqual(sources(),frozen);active={kind,repeat,taskInput:isLarge(kind)?largeTask(kind):kind==='manual-add'?'打开一个新的记录编辑区。':task(baseKind(kind)),started:Date.now(),http:[],frames:[]};const row=active
+   const page=await browser.newPage();activePage=page
+   page.on('websocket',ws=>{

@@ -1,0 +1,150 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -218,7 +218,7 @@
+     goalEvidence: Map<string, string>;
+     materialCursors: Map<string, number>;
+     objectSummaryHistory: Map<string, boolean>;
+-    goalDispatches: Map<string, { documentId: string; pageRevision: number; actionType?: string; intentId?: string; valueRef?: string; valueRevision?: number; expectedValue?: string; targetIdentity: string; semanticTargetIdentity?: string; objectIdentity?: string; expectedEffect?: GoalExpectedEffect; targetLabel?: string; resultStatus?: string; effect?: string; semanticActionKey?: string }>;
++    goalDispatches: Map<string, { documentId: string; pageRevision: number; actionType?: string; intentId?: string; valueRef?: string; valueRevision?: number; expectedValue?: string; targetIdentity: string; semanticTargetIdentity?: string; objectIdentity?: string; expectedEffect?: GoalExpectedEffect; targetLabel?: string; resultStatus?: string; effect?: string; semanticActionKey?: string; observedInstanceIds?: Set<string> }>;
+     intentBindings: Map<string, IntentBinding>;
+     gateDeferrals: Map<string, string>;
+     executionDisabled?: boolean;
+@@ -1479,6 +1479,8 @@
+             expectedEffect: candidate.expectedEffect ?? candidate.action.action.expectedEffect,
+             targetLabel,
+             semanticActionKey,
++            observedInstanceIds: allElements.every(element => element.instanceId)
++                ? new Set(allElements.map(element => element.instanceId!)) : undefined,
+         });
+         this.lastFailureKey = goal.id;
+         this.awaitingActionResult = true;
+@@ -1999,6 +2001,11 @@
+             const stateKey = lastAction?.expectedEffect?.kind === 'state' ? lastAction.expectedEffect.key : undefined;
+             const observedState = stateKey && lastTarget?.state?.[stateKey] !== undefined
+                 ? { [stateKey]: lastTarget.state[stateKey] } : undefined;
++            // Observation order is evidence, not proof of popup ownership or permission to act.
++            const newlyObservedAfterAction = lastAction?.resultStatus === 'succeeded' && lastAction.effect === 'satisfied' && lastAction.observedInstanceIds
++                ? allElements.filter(element => element.instanceId && !lastAction.observedInstanceIds!.has(element.instanceId)
++                    && candidates.some(candidate => actionIndex.contains(candidate.element, element)))
++                    .map(element => ({ label: this.semanticLabel(element), role: element.role })) : [];
+             const recentAction = lastAction?.targetLabel?.trim()
+                 && lastAction.documentId === observation.page.documentId
+                 && lastAction.pageRevision < observation.page.pageRevision
+@@ -2006,7 +2013,8 @@
+                     && material.values.some(value => value.id === lastAction.valueRef && value.revision === lastAction.valueRevision))
+                 ? { actionType: lastAction.actionType, target: lastAction.targetLabel,
+                     expectedValue: lastAction.expectedValue, resultStatus: lastAction.resultStatus ?? 'unknown',
+-                    observedState, effect: observedState && lastAction.effect === 'satisfied' ? undefined : lastAction.effect }
++                    observedState, effect: observedState && lastAction.effect === 'satisfied' ? undefined : lastAction.effect,
++                    ...(newlyObservedAfterAction.length ? { newlyObservedAfterAction } : {}) }
+                 : undefined;
+             const request: JevRequest = {
+                 state: {
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -4763,6 +4763,31 @@
+         { intentId: 'dept', status: 'unsatisfied', currentValue: '' },
+     ] });
+ });
++
++it.each(['new', 'existing', 'missing-instance', 'failed', 'not-observed', 'no-receipt', 'other-document', 'patched'] as const)(
++    'projects newly observed controls only from a current successful action: %s', async variant => {
++        const { controller, state, requests } = profileController();
++        const open = { tagName: 'button', role: 'button', instanceId: 'opener', accessibleName: 'Open profile', availableActions: ['click'], state: { expanded: false } };
++        const entry = { tagName: 'button', role: 'menuitem', instanceId: 'entry', accessibleName: 'Create profile', availableActions: ['click'] };
++        const before = page(1, [open, ...(variant === 'existing' ? [entry] : [])]);
++        if (variant === 'missing-instance') delete before.elements[0]!.instanceId;
++        expect((await controller.next(before)).kind).toBe('actions');
++        if (variant !== 'no-receipt') controller.noteActionResult({ status: variant === 'failed' ? 'failed' : 'succeeded', effect: variant === 'not-observed' ? 'not-observed' : 'satisfied' });
++        if (variant === 'patched') controller.applyPatch({ baseVersion: 1, values: [{ id: 'name-value', revision: 2, value: 'Nora', source: 'user-answer' }], goals: [], gaps: [], resolvedGapIds: [] });
++        const after = page(2, [{ ...open, state: { expanded: true } }, entry]);
++        if (variant === 'other-document') {
++            after.page.documentId = 'new-document';
++            after.elements.forEach(element => { element.handle.documentId = 'new-document'; });
++        }
++        await controller.next(after);
++        if (variant === 'new') {
++            expect(requests).toHaveLength(2);
++            expect(requests[1]!.state).toMatchObject({ recentAction: { newlyObservedAfterAction: [{ label: 'Create profile', role: 'menuitem' }] } });
++            expect(JSON.stringify(requests[1]!.state)).not.toContain('"opener"');
++        } else {
++            for (const request of requests.slice(1)) expect((request.state as any).recentAction?.newlyObservedAfterAction).toBeUndefined();
++        }
++    });
+ 
+ it('does not turn a successful receipt into completed progress when the page rejected input', async () => {
+     const { controller, state } = profileController();
+--- before/tests/e2e/jev-observation.spec.ts
++++ after/tests/e2e/jev-observation.spec.ts
+@@ -152,6 +152,9 @@
+     const decision = await controller.next(opened.observation)
+     expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
+       resultStatus: 'succeeded', observedState: { expanded: true } })
++    expect(requests[1].state.recentAction.newlyObservedAfterAction).toEqual([
++      { label: '', role: 'menu' }, { label: '新建记录', role: 'menuitem' },
++    ])
+     expect(requests[1].state.recentAction.effect).toBeUndefined()
+     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+     expect(calls).toBe(2)
+@@ -600,5 +603,48 @@
+     const saved = await page.evaluate(() => (window as any).__menuReadbackRuntime.observe())
+     expect(saved.content).toContain('客户拜访')
+     expect(saved.elements.some((element: any) => element.role === 'dialog')).toBe(false)
++    const record = saved.elements.find((element: any) => element.role === 'listitem')
++    expect(record).toMatchObject({ accessibleName: '说明：客户拜访' })
++    expect(saved.elements.find((element: any) => element.handle.elementId === record.parentHandle?.elementId))
++      .toMatchObject({ role: 'list', accessibleName: '已保存记录' })
+   })
+ }
++
++for (const tag of ['aria', 'ul', 'ol']) {
++  test(`SDK preserves static list object boundaries without inventing actions: ${tag}`, async ({ page }) => {
++    const list = (name: string, attributes = '') => tag === 'aria'
++      ? `<div role="list" aria-label="${name}" ${attributes}><div role="listitem">Reference: ABC</div></div>`
++      : `<${tag} aria-label="${name}" ${attributes}><li>Reference: ABC</li></${tag}>`
++    await page.goto('/')
++    await page.setContent(list('Workspace A') + list('Workspace B') + list('Hidden', 'hidden') + list('Inert', 'inert')
++      + `<div data-maycur-ai-runtime>${list('Runtime')}</div>`)
++    const observation: PageObservation = await page.evaluate(async () => {
++      const path = '/src/web/sdk-runtime/PageRuntime.ts'
++      const { createPageRuntime } = await import(/* @vite-ignore */ path)
++      return (await createPageRuntime()).observe()
++    })
++    const records = observation.elements.filter(element => element.role === 'listitem' || element.tagName === 'li')
++    expect(records).toHaveLength(2)
++    expect(records.map(record => observation.elements.find(element => element.handle.elementId === record.parentHandle?.elementId)?.accessibleName))
++      .toEqual(['Workspace A', 'Workspace B'])
++    expect(records.every(record => record.accessibleName === 'Reference: ABC' && record.availableActions?.length === 0)).toBe(true)
++    expect(observation.elements.some(element => ['Hidden', 'Inert', 'Runtime'].includes(element.accessibleName ?? ''))).toBe(false)
++  })
++}
++
++test('SDK retains text and declared click affordance of an interactive list item', async ({ page }) => {
++  await page.goto('/')
++  await page.setContent('<div role="list" aria-label="Records"><div role="listitem" onclick="this.textContent=\'Opened\'">Record ABC</div></div>')
++  const before: PageObservation = await page.evaluate(async () => {
++    const path = '/src/web/sdk-runtime/PageRuntime.ts'
++    const { createPageRuntime } = await import(/* @vite-ignore */ path)
++    ;(window as any).__listRuntime = await createPageRuntime()
++    return (window as any).__listRuntime.observe()
++  })
++  const item = before.elements.find(element => element.role === 'listitem')!
++  expect(item.accessibleName).toBe('Record ABC')
++  expect(item.availableActions).toContain('click')
++  const result = await page.evaluate(target => (window as any).__listRuntime.execute({ type: 'click', target }), item.handle)
++  expect(result.status).toBe('succeeded')
++  await expect(page.getByRole('listitem')).toHaveText('Opened')
++})
+--- before/src/web/sdk-runtime/DomObservation.ts
++++ after/src/web/sdk-runtime/DomObservation.ts
+@@ -113,7 +113,9 @@
+       if (this.unsupportedBoundaries.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
+       if (this.isReachable(element, surfaces) && this.affordancesFor(element, context).length > 0) return true
+       if (this.sameOriginFrameHosts.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
+-      return (structuralRoles.has(element.getAttribute('role') ?? '') || ['FORM', 'FIELDSET', 'TR'].includes(element.tagName))
++      return (structuralRoles.has(element.getAttribute('role') ?? '')
++        || ['list', 'listitem'].includes(element.getAttribute('role') ?? '')
++        || ['FORM', 'FIELDSET', 'TR', 'UL', 'OL', 'LI'].includes(element.tagName))
+         && this.isVisible(element)
+         && !this.inRuntimeRoot(element)
+         && !element.closest?.('[hidden], [inert], [aria-hidden="true"]')

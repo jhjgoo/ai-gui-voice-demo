@@ -1,0 +1,40 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-capacity.test.ts (15 tests | 1 failed) 14ms
+   ✓ reconstructs all evidence including literal reference-shaped objects and empty versus absent values 2ms
+   ✓ retries only explicit capacity failures with every unchanged proposition and fresh full evidence 5ms
+   ✓ does not retry PROVIDER_TIMEOUT as capacity 1ms
+   ✓ does not retry PROVIDER_UNAVAILABLE as capacity 0ms
+   ✓ does not retry PROVIDER_CONFIGURATION as capacity 0ms
+   ✓ never consumes partial propositions after stale 0ms
+   ✓ never consumes partial propositions after cancel 1ms
+   ✓ never consumes partial propositions after missing 0ms
+   ✓ never consumes partial propositions after model 0ms
+   ✓ never consumes partial propositions after capacity 0ms
+   ✓ does not issue a fallback after the failed original response becomes stale 0ms
+   ✓ hands unknown results back to PLAN without completing 0ms
+   ✓ hands violated results back to PLAN without completing 0ms
+   ✓ keeps successful small requests at one real call 0ms
+   × table-encodes retained instances as JSON text without conflating shared, changed, absent or empty readbacks 4ms
+     → expected 'object' to be 'string' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > table-encodes retained instances as JSON text without conflating shared, changed, absent or empty readbacks
+AssertionError: expected 'object' to be 'string' // Object.is equality
+
+Expected: "string"
+Received: "object"
+
+ ❯ tests/jev-local-capacity.test.ts:66:25
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  12:17:45
+   Duration  603ms (transform 66ms, setup 0ms, collect 338ms, tests 14ms, environment 0ms, prepare 47ms)
+

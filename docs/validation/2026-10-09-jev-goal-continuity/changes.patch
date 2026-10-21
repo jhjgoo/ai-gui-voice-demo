@@ -1,0 +1,203 @@
+--- before/src/server/jev-fill-controller.ts
++++ after/src/server/jev-fill-controller.ts
+@@ -377,14 +377,21 @@
+         for (const goalId of result.changedGoalIds) {
+             const oldGoal = previousMaterial.goals.find(goal => goal.id === goalId);
+             const newGoal = result.material.goals.find(goal => goal.id === goalId);
++            const onlyRelaxedConstraints = Boolean(oldGoal && newGoal
++                && (newGoal.constraints?.length ?? 0) < (oldGoal.constraints?.length ?? 0)
++                && canonicalMaterial({ ...oldGoal, constraints: [] }) === canonicalMaterial({ ...newGoal, constraints: [] })
++                && (newGoal.constraints ?? []).every(constraint => (oldGoal.constraints ?? [])
++                    .some(previous => canonicalMaterial(previous) === canonicalMaterial(constraint)))
++                && newGoal.valueRefs.every(id => canonicalMaterial(previousMaterial.values.find(value => value.id === id))
++                    === canonicalMaterial(result.material.values.find(value => value.id === id))));
+             this.clearChangedGoalState(goalId, Boolean(oldGoal && newGoal && (oldGoal.objectRef !== newGoal.objectRef
+-                || canonicalMaterial(oldGoal.constraints ?? []) !== canonicalMaterial(newGoal.constraints ?? []))));
++                || canonicalMaterial(oldGoal.constraints ?? []) !== canonicalMaterial(newGoal.constraints ?? []))), onlyRelaxedConstraints);
+         }
+         for (const gapId of patch.resolvedGapIds) this.state.resolvedGaps.add(gapId);
+         this.diagnostic('jev.material.patched', undefined, { materialVersion: result.material.version, changedGoalIds: result.changedGoalIds });
+         return result;
+     }
+-    private clearChangedGoalState(goalId: string, clearObjectBinding = false): void {
++    private clearChangedGoalState(goalId: string, clearObjectBinding = false, preserveIntentBindings = false): void {
+         this.completed.delete(goalId);
+         this.state.goalEvidence.delete(goalId);
+         this.state.goalDispatches.delete(goalId);
+@@ -392,7 +399,8 @@
+         this.state.materialCursors.delete(goalId);
+         for (const key of this.state.blockedEvidence.keys())
+             if (key.startsWith(`material:${goalId}:`)) this.state.blockedEvidence.delete(key);
+-        for (const [key, binding] of this.state.intentBindings)
++        // Retained field locations still require fresh values and the current constraints to be checked.
++        if (!preserveIntentBindings) for (const [key, binding] of this.state.intentBindings)
+             if (binding.goalId === goalId) this.state.intentBindings.delete(key);
+         if (clearObjectBinding) this.options.objectJournal?.clearObjectBinding(goalId);
+     }
+@@ -1073,7 +1081,24 @@
+             if (candidate.intentId && (targetsByIntent.get(candidate.intentId)?.length ?? 0) > 1)
+                 candidate.requiresJev = true;
+         }
+-        return candidates;
++        if (goal.completion !== 'object_state') return candidates;
++        const occupiedObjects = new Set(this.activeObjectBindings(material, index)
++            .filter(binding => binding.goalId !== goal.id && [...targetsByIntent.values()].some(targets => targets.length === 1
++                && index.targetIdentity(targets[0]!) === binding.targetIdentity
++                && index.objectIdentity(targets[0]!) === binding.objectIdentity))
++            .map(binding => binding.objectIdentity));
++        return candidates.filter(candidate => !occupiedObjects.has(candidate.objectIdentity));
++    }
++
++    private activeObjectBindings(material: TaskMaterial, index: PageActionIndex): IntentBinding[] {
++        return [...this.state.intentBindings.values()].filter(binding => {
++            if (this.completed.has(binding.goalId)) return false;
++            const other = material.goals.find(candidate => candidate.id === binding.goalId && candidate.completion === 'object_state');
++            const intent = other?.fieldIntents?.find(candidate => candidate.id === binding.intentId);
++            const value = material.values.find(candidate => candidate.id === intent?.valueRef);
++            const target = index.targetByIdentity(binding.targetIdentity, binding.objectIdentity);
++            return value?.revision === binding.valueRevision && target?.element.handle.documentId === binding.documentId;
++        });
+     }
+ 
+     private structuralOwner(element: PageElement, allElements: PageElement[]): PageElement {
+@@ -1652,8 +1677,10 @@
+                     && (gap.goalIds.length ? gap.goalIds : material.goals.map(goal => goal.id))
+                         .every(goalId => this.completed.has(goalId))) executionResolvedGaps.add(gap.id);
+             }
++            const activeGoals = new Set(this.activeObjectBindings(material, actionIndex).map(binding => binding.goalId));
+             const ready = readyTaskGoals(material, this.completed, executionResolvedGaps)
+-                .filter(goal => !deferredGoals.has(goal.id) && !lowConfidence.has(evidenceFor(goal)));
++                .filter(goal => !deferredGoals.has(goal.id) && !lowConfidence.has(evidenceFor(goal)))
++                .sort((a, b) => Number(activeGoals.has(b.id)) - Number(activeGoals.has(a.id)));
+             if (!ready.length) {
+                 const gap = material.gaps.find(candidate => !executionResolvedGaps.has(candidate.id)
+                     && (!candidate.goalIds.length || candidate.goalIds.some(goalId => !this.completed.has(goalId))));
+--- before/src/server/jev-plan-prompts.ts
++++ after/src/server/jev-plan-prompts.ts
+@@ -13,6 +13,6 @@
+ 
+ Check all IDs and references before returning: goal.valueRefs, fieldIntent.valueRef, dependsOn, gap.goalIds, question.options.valueRef and coverage. References must exist, fieldIntents must belong to their goal's valueRefs, and dependencies must not cycle. Unknown values remain gaps, not dangling references. Never delete a requested outcome or invent data merely to satisfy validation.`
+ 
+-export const jevPlanPrompt = common + "\n\nReturn a complete fill_plan. Cover every positive requested outcome with a goal or associated genuine gap.\nBefore calling the tool: each goal includes hints (use [] when none); objectRef and hints contain no observation IDs or locator syntax; unknown field values have no fieldIntent. Every goal must explicitly include fieldIntents and hints, using [] when empty. Keep all required arrays even when empty. All IDs use ASCII letters, digits, hyphen or underscore only."
++export const jevPlanPrompt = common + "\n\nReturn a complete fill_plan. Cover every positive requested outcome with a goal or associated genuine gap. Distinguish an unfinished requested data outcome from the act of waiting: when the user will supply its content later, keep the data outcome as a goal with a user_fact gap and no fieldIntent yet. The waiting itself is not a goal. Postponing a requested field does not withdraw it. In contrast, an explicitly excluded field has no goal or gap.\nBefore calling the tool: each goal includes hints (use [] when none); objectRef and hints contain no observation IDs or locator syntax; unknown field values have no fieldIntent. Every goal must explicitly include fieldIntents and hints, using [] when empty. Keep all required arrays even when empty. All IDs use ASCII letters, digits, hyphen or underscore only."
+ export const jevPlanPatchPrompt = common + "\n\nReturn fill_plan_patch for the supplied valid material. Use its exact version as baseVersion. Return only changed values/goals/gaps and the IDs of existing gaps truly resolved. For changed goals, return the complete current constraints array; [] explicitly removes prior constraints. When only a value changes, preserve the existing constraints. A changed scope supersedes the old one instead of accumulating contradictory instructions. Preserve unrelated data and all stable object, goal and value IDs. Each changed goal replaces the WHOLE previous goal, not individual properties. Include its unchanged valueRefs, fieldIntents, dependsOn, hints and completion along with changed properties; [] clears an array rather than meaning unchanged. When a patch removes the last goal or question-option reference to an old value, the host retires that old value; omit it from patch.values. Values still referenced elsewhere remain. Do not return unused values. Reuse stable IDs even when their text reflects an earlier scope. The latest userAnswer supersedes conflicting earlier task/material instructions. Update outcome, objectRef, field meanings, hints and constraints consistently when scope changes; keep unchanged prepared values and their references. Increase the revision of an existing value only if it changes; do not rewrite a suitable existing value or provenance unnecessarily. Resolve a gap only when its missing content is now supplied/generated or the user explicitly withdraws that requirement. A still-unknown or postponed fact remains unresolved: waiting, skipping it for now, or declining to guess does not cancel the requirement and must not put its ID in resolvedGapIds. An empty patch is valid when the answer supplies no usable new information or the problem concerns page observation. Do not invent progress. Mentally apply the patch: merged references and coverage must remain valid; remove a resolved gap via resolvedGapIds, not by omitting it from gaps. The host applies and checks progress.\nBefore calling the tool: each goal includes hints (use [] when none); objectRef and hints contain no observation IDs or locator syntax; unknown field values have no fieldIntent. Every goal must explicitly include fieldIntents and hints, using [] when empty. Keep all required arrays even when empty. All IDs use ASCII letters, digits, hyphen or underscore only. When resolving a global gap with no goalIds, also return that gap in gaps with goalIds naming the goals that now cover its requirement, plus its ID in resolvedGapIds. Coverage is transferred using this explicit association."
+ export const jevPlanRepairPrompt = "This is repair of an invalid initial fill_plan, not page execution. Return one complete fill_plan. Resolve validationIssues against the original user task and page evidence, not just against the draft. A missing goal or value definition makes the reference invalid; it does not make the underlying user requirement invalid. Preserve supported requirements and prepared data by adding the missing definition or correcting the reference. Remove draft content only when that content is unsupported by the task or evidence. For a supported requirement whose value is still unknown, retain an associated goal and answerable gap instead of inventing a value or dropping the requirement. A user postponing a required value has not withdrawn the requirement; waiting for that value is not completion. Recheck all references, coverage and question options. Do not manufacture requirements or values just to make references valid, and do not remove requirements just to pass validation. A valid tool response does not claim the page is complete."
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -4,6 +4,7 @@
+ import { pageObservationSchema } from '../src/shared/page-protocol.js';
+ import type { JevRequest, JevResponse } from '../src/server/jev-client.js';
+ import { JevActionGate } from '../src/server/jev-action-gate.js';
++import { buildPageActionIndex } from '../src/server/page-action-index.js';
+ import { WorkspaceJournal } from '../src/server/workspace-journal.js';
+ import { validateTaskMaterial, type TaskMaterial } from '../src/server/task-material.js';
+ const slot = (id: string, value: string, dependsOn: string[] = []) => ({ id, semanticName: id, scope: '', value, dependsOn });
+@@ -5063,6 +5064,108 @@
+     expect(clear.mock.calls).toEqual([['profile']]);
+ });
+ 
++it.each(['remove', 'remove-all', 'replace', 'object', 'meaning', 'value', 'edited-page', 'rejected-condition', 'new-document'] as const)(
++    'reuses fresh field readback only for a pure constraint relaxation: %s', async change => {
++        const state = createJevControllerState();
++        state.material = scopedProfileMaterial(); state.taskInput = state.material.request; state.planFactsVersion = 0;
++        state.material.goals[0]!.constraints!.push({ text: 'Wait for the remaining detail before finishing', source: 'user-request' });
++        const requests: JevRequest[] = [];
++        const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++            evaluate: async request => { requests.push(request); return result(request, key => key === 'readback_matches_goal' ? change === 'rejected-condition' && state.material!.version > 1 ? 'no' : 'yes' : 'c0'); },
++        });
++        const observed = (revision: number, value: string) => page(revision, [
++            { tagName: 'label', role: 'label', accessibleName: 'Name', availableActions: ['click'] },
++            { accessibleName: 'Name', value },
++        ]);
++        expect((await controller.next(observed(1, ''))).kind).toBe('actions');
++        controller.noteActionResult({ status: 'succeeded', effect: 'satisfied' });
++        expect((await controller.next(observed(2, 'Nora'))).kind).toBe('complete');
++        const goal = structuredClone(state.material.goals[0]!);
++        goal.constraints = change === 'remove-all' ? [] : goal.constraints!.slice(0, 1);
++        if (change === 'replace') goal.constraints = [{ text: 'Only in Workspace B', source: 'user-answer' }];
++        if (change === 'object') goal.objectRef = 'other profile';
++        if (change === 'meaning') goal.fieldIntents![0]!.meaning = 'Alias';
++        const values = change === 'value' ? [{ ...state.material.values[0]!, value: 'Mira', revision: 2 }] : [];
++        requests.length = 0;
++        controller.applyPatch({ baseVersion: 1, goals: [goal], values, gaps: [], resolvedGapIds: [] });
++        expect(state.completed.has(goal.id)).toBe(false);
++        const retain = ['remove', 'remove-all', 'edited-page', 'rejected-condition', 'new-document'].includes(change);
++        expect(state.intentBindings.size).toBe(retain ? 1 : 0);
++        if (!retain) return;
++        const after = observed(3, change === 'edited-page' ? 'Mira' : 'Nora');
++        if (change === 'new-document') {
++            after.page.documentId = 'other-document';
++            after.elements.forEach(element => { element.handle.documentId = 'other-document'; });
++        }
++        const decision = await controller.next(after);
++        if (['edited-page', 'rejected-condition', 'new-document'].includes(change)) {
++            expect(decision.kind).not.toBe('complete');
++            return;
++        }
++        expect(decision.kind).toBe('complete');
++        expect(requests.every(request => Boolean(request.questions.readback_matches_goal))).toBe(true);
++        expect(requests).toHaveLength(change === 'remove' ? 1 : 0);
++    },
++);
++
++it.each(['occupied', 'completed', 'old-document', 'field-state', 'other-owner', 'shared-owner', 'value-revision', 'missing-target'] as const)(
++    'keeps independent object goals from writing into the same unfinished editor: %s', async variant => {
++        const state = createJevControllerState();
++        state.material = {
++            version: 1, request: 'Create two entries',
++            values: [{ id: 'name-a', revision: 1, value: 'Alpha', source: 'user-request' },
++                { id: 'name-b', revision: 1, value: 'Beta', source: 'user-request' },
++                { id: 'count-a', revision: 1, value: '12', source: 'user-request' },
++                { id: 'count-b', revision: 1, value: '34', source: 'user-request' }],
++            goals: ['a', 'b'].map(id => ({ id, outcome: `Create entry ${id}`, objectRef: `Entry ${id}`,
++                completion: variant === 'field-state' ? 'field_state' : 'object_state',
++                dependsOn: [], constraints: [], hints: [], valueRefs: [`name-${id}`, `count-${id}`],
++                fieldIntents: [{ id: `name-${id}`, meaning: 'Name', valueRef: `name-${id}` },
++                    { id: `count-${id}`, meaning: 'Count', valueRef: `count-${id}` }],
++            })), gaps: [], coverage: [{ requirement: 'Two entries', goalIds: ['a', 'b'], gapIds: [] }],
++        };
++        state.taskInput = state.material.request; state.planFactsVersion = 0;
++        const owner = { documentId: 'd', observationId: 'o1', pageRevision: 1, elementId: 'editor' };
++        const observation = page(1, [
++            { handle: owner, tagName: ['other-owner', 'shared-owner'].includes(variant) ? 'form' : 'dialog', role: ['other-owner', 'shared-owner'].includes(variant) ? 'form' : 'dialog', accessibleName: 'Entry editor', availableActions: [] },
++            { parentHandle: owner, accessibleName: 'Name', value: 'Beta' },
++            { parentHandle: owner, accessibleName: 'Count', inputType: 'number', value: '' },
++        ]);
++        if (variant === 'other-owner' || variant === 'shared-owner') {
++            const other = { ...owner, elementId: 'other-editor' };
++            observation.elements.push(
++                { handle: other, tagName: 'form', role: 'form', accessibleName: 'Entry a', availableActions: [] },
++                { handle: { ...owner, elementId: 'other-name' }, parentHandle: variant === 'shared-owner' ? owner : other, tagName: 'input', accessibleName: variant === 'shared-owner' ? 'Other name' : 'Name', value: '', availableActions: ['input'] },
++                { handle: { ...owner, elementId: 'other-count' }, parentHandle: variant === 'shared-owner' ? owner : other, tagName: 'input', accessibleName: variant === 'shared-owner' ? 'Other count' : 'Count', value: '', availableActions: ['input'] },
++            );
++        }
++        if (variant === 'shared-owner') {
++            observation.elements[1]!.accessibleName = 'Identity';
++            observation.elements[2]!.accessibleName = 'Quantity';
++            state.material.goals[0]!.fieldIntents![0]!.meaning = 'Other name';
++            state.material.goals[0]!.fieldIntents![1]!.meaning = 'Other count';
++            state.material.goals[1]!.fieldIntents![0]!.meaning = 'Identity';
++            state.material.goals[1]!.fieldIntents![1]!.meaning = 'Quantity';
++        }
++        const index = buildPageActionIndex(observation);
++        state.intentBindings.set('b:name-b', { goalId: 'b', intentId: 'name-b', valueRevision: variant === 'value-revision' ? 9 : 1,
++            documentId: variant === 'old-document' ? 'old' : 'd',
++            objectIdentity: index.objectIdentity(observation.elements[1]!),
++            targetIdentity: variant === 'missing-target' ? 'removed-target' : index.targetIdentity(observation.elements[1]!),
++        });
++        if (variant === 'other-owner' || variant === 'shared-owner') state.material.gaps.push({ id: 'b-gap', kind: 'user_fact', goalIds: ['b'], detail: 'Await an additional attribute from the user' });
++        if (variant === 'completed') state.completed.add('b');
++        const controller = new JevFillController({ state, model: {} as BaseChatModel, taskInput: state.material.request,
++            evaluate: async request => result(request, () => 'c0'),
++        });
++        const decision = await controller.next(observation);
++        expect(decision).toMatchObject({ kind: 'actions', actions: [{ action: {
++            type: 'input', value: variant === 'occupied' ? '34' : 'Alpha',
++            ...(['other-owner', 'shared-owner'].includes(variant) ? { target: { elementId: 'other-name' } } : {}),
++        } }] });
++    },
++);
++
+ it('does not count a constraint provenance-only patch as semantic recovery', async () => {
+     const state = createJevControllerState(); state.material = scopedProfileMaterial();
+     const invoke = vi.fn().mockResolvedValue({ tool_calls: [{ name: 'fill_plan_patch', args: {

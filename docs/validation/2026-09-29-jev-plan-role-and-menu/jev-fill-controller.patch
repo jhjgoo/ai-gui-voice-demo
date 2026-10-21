@@ -1,0 +1,14 @@
+--- before/src/server/jev-fill-controller.ts
++++ src/server/jev-fill-controller.ts
+@@ -907,8 +907,10 @@
+         for (const element of elements) {
+             if (!allowed(element)) continue;
+             const current = valueOf(element);
++            // Plain menu commands can open a surface without selecting a field value.
++            // A menuitem with optionFor still follows its owner's value-selection contract.
+             const isOption = Boolean(element.optionFor)
+-                || ['option', 'treeitem', 'menuitem', 'menuitemradio', 'menuitemcheckbox'].includes(element.role ?? '');
++                || ['option', 'treeitem', 'menuitemradio', 'menuitemcheckbox'].includes(element.role ?? '');
+             if (isOption) {
+                 const ownerMatches = element.optionFor
+                     ? indexedElements.filter(candidate => candidate.control?.id === element.optionFor || candidate.handle.elementId === element.optionFor)

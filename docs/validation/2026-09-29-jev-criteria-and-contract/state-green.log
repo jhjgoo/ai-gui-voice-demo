@@ -1,0 +1,64 @@
+[WebServer] (node:54242) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54296) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54297) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:54297) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:54300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base (927ms)
+(node:54317) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item (918ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base 
+
+    Error: expect(received).not.toHaveProperty(path)
+
+    Expected path: not "effect"
+
+    Received value: undefined
+
+      51 |     expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
+      52 |       resultStatus: 'succeeded', observedState: { expanded: true } })
+    > 53 |     expect(requests[1].state.recentAction).not.toHaveProperty('effect')
+         |                                                ^
+      54 |     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+      55 |     expect(calls).toBe(2)
+      56 |     if (decision.kind !== 'actions') throw new Error('Menu command unavailable')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:53:48
+
+    Error Context: test-results/jev-observation-JEV-offers-61845-after-opening-the-menu-base-chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 
+
+    Error: expect(received).not.toHaveProperty(path)
+
+    Expected path: not "effect"
+
+    Received value: undefined
+
+      51 |     expect(requests[1].state.recentAction).toMatchObject({ actionType: 'click', target: '添加明细',
+      52 |       resultStatus: 'succeeded', observedState: { expanded: true } })
+    > 53 |     expect(requests[1].state.recentAction).not.toHaveProperty('effect')
+         |                                                ^
+      54 |     expect(decision.kind, JSON.stringify(decision)).toBe('actions')
+      55 |     expect(calls).toBe(2)
+      56 |     if (decision.kind !== 'actions') throw new Error('Menu command unavailable')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:53:48
+
+    Error Context: test-results/jev-observation-JEV-offers-23c92-e-menu-non-button-menu-item-chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: base 
+    [chrome] › tests/e2e/jev-observation.spec.ts:7:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item 

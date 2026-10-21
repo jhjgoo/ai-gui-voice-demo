@@ -1,0 +1,40 @@
+[WebServer] (node:65081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65113) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65115) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65141) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:65142) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:65395) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:5:1 › JEV completes saved objects when repeated summaries gain inferred click affordances (1.6s)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:5:1 › JEV completes saved objects when repeated summaries gain inferred click affordances 
+
+    Error: {"kind":"need_patch","reasonCode":"NO_CANDIDATE","reason":"目标 2 缺少可确认的下一步或页面证据","stop":{"kind":"need_observation","reason":"MISSING_SURFACE"}}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "complete"
+    Received: "need_patch"
+
+      63 |   expect(observation.elements.filter((element: any) => element.tagName === 'li').every((element: any) =>
+      64 |     element.affordances?.some((a: any) => a.action === 'click' && a.source === 'inferred'))).toBe(true)
+    > 65 |   expect(decision?.kind, JSON.stringify(decision)).toBe('complete')
+         |                                                    ^
+      66 | })
+      67 |
+      68 | test('object oracle accepts actual reverse creation order and rejects incorrect saved values', async ({ page }) => {
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:65:52
+
+    Error Context: test-results/jev-observation-JEV-comple-98b39--inferred-click-affordances-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:5:1 › JEV completes saved objects when repeated summaries gain inferred click affordances 

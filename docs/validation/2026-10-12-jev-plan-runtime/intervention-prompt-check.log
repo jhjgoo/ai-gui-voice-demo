@@ -1,0 +1,86 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-plan.test.ts (56 tests | 1 failed) 23ms
+   ✓ current-observation local task contract > preserves a current same-origin iframe handle for task and question anchors 2ms
+   ✓ current-observation local task contract > binds each exact value to its own observed anchor with host-owned identity 0ms
+   ✓ current-observation local task contract > accepts an observed structural anchor with no value without guessing one from intent 0ms
+   ✓ current-observation local task contract > rejects unknown target before any execution 0ms
+   ✓ current-observation local task contract > rejects empty intent before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned version before any execution 0ms
+   ✓ current-observation local task contract > rejects model-owned identity before any execution 0ms
+   ✓ current-observation local task contract > rejects empty batch before any execution 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > rejects a response against changed page or user facts 0ms
+   ✓ current-observation local task contract > does not normalize the literal value or silently accept the old reference graph 0ms
+   ✓ local PLAN invocation and repair boundary > repairs an unknown target with the original request and precise issue, then accepts a fresh batch 2ms
+   ✓ local PLAN invocation and repair boundary > does not accept a late planner response after a user amendment 0ms
+   ✓ local PLAN invocation and repair boundary > returns repeat-invalid output as a typed failure without infinite repair or dropping tasks 0ms
+   ✓ local PLAN invocation and repair boundary > does not treat provider failure as an invalid plan or call content repair 0ms
+   ✓ local PLAN invocation and repair boundary > keeps thinking-compatible tool choice and rejects multiple exits 0ms
+   ✓ does not issue repair against stale facts even when the old model response is malformed 0ms
+   ✓ rejects ambiguous observed IDs rather than choosing the first field 0ms
+   ✓ dedicated PLAN control exits > distinguishes opposite static result evidence even when the interactive controls are identical 0ms
+   ✓ dedicated PLAN control exits > keeps an observed control label when no accessible name was returned 0ms
+   ✓ dedicated PLAN control exits > retains loading and validation evidence needed to avoid false global completion 0ms
+   ✓ dedicated PLAN control exits > accepts a real question using host identity and a current target handle 0ms
+   ✓ dedicated PLAN control exits > returns a fresh global review exit without pretending an empty batch is completion 0ms
+   ✓ dedicated PLAN control exits > does not accept a stale completion or repair it against an older request 0ms
+   ✓ dedicated PLAN control exits > repairs an unanswerable question and preserves the original requirement 0ms
+   ✓ does not forward caller completion claims as observed facts 0ms
+   ✓ presents receipt success separately from actual readback and the previous values 0ms
+   ✓ marks execution under old facts/documents as historical and omits unlinked action evidence 0ms
+   ✓ does not combine an unrelated wrong-document receipt with a valid current readback 0ms
+   ✓ does not combine an unrelated future-receipt receipt with a valid current readback 0ms
+   ✓ does not combine an unrelated before-action receipt with a valid current readback 0ms
+   ✓ omits readback whose observation is before-action 0ms
+   ✓ omits readback whose observation is after-current 0ms
+   ✓ retains a navigation history across documents without treating old user facts as current 0ms
+   ✓ renders completion status without forwarding invented action history 0ms
+   ✓ reviews a batch against original evidence before exposing it to Dispatch 0ms
+   ✓ rejects facts changed during semantic review instead of dispatching the earlier draft 0ms
+   ✓ never falls back to an unreviewed batch when review stays invalid 0ms
+   ✓ allows review to reconcile an already satisfied batch with global completion 0ms
+   ✓ carries typed Dispatch uncertainty into replanning without a completion assertion 0ms
+   ✓ bounds draft and review repairs to four model calls with the same original facts 0ms
+   ✓ honors cancellation received during review and never returns the prepared draft 0ms
+   ✓ offers observation while an asynchronous page effect is pending without ending for user help 0ms
+   ✓ waits through handle churn and returns changed page facts without deciding completion 4ms
+   ✓ cancels unchanged-page waiting under the original task signal 0ms
+   ✓ requests explicit constraint arrays from the model while retaining legacy batch parsing 0ms
+   ✓ cancels while the observation provider is still pending even if it ignores the signal 0ms
+   ✓ does not inject execution-effect correction instructions into initial planning or invalid history 0ms
+   ✓ provides effect correction instructions through draft, review and repair when valid execution exists 0ms
+   ✓ uses effect-aware tool contracts only for valid execution, without mutating initial tools 0ms
+   ✓ repairs observed technical references in semantic text before accepting a batch 0ms
+   ✓ retains a user-provided literal that happens to equal an observed ID 0ms
+   ✓ does not match ID substrings or ordinary observed labels as technical references 0ms
+   ✓ repairs transient IDs adjacent to Chinese semantic text 0ms
+   ✓ does not exempt a technical ID because the user supplied a different prefixed literal 0ms
+   × retains an unknown historical attempt without inventing a post-action observation 3ms
+     → Cannot read properties of undefined (reading 'page')
+ ✓ tests/jev-local-dispatch.test.ts (49 tests) 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-plan.test.ts > retains an unknown historical attempt without inventing a post-action observation
+TypeError: Cannot read properties of undefined (reading 'page')
+ ❯ ordered src/server/jev-local-plan.ts:102:90
+    100|     ...(context?.execution ? { execution: context.execution.filter(({ …
+    101|       // Check only mechanical contradictions; navigation may change d…
+    102|       const ordered = (a: PageObservation, b: PageObservation) => a.pa…
+       |                                                                                          ^
+    103|         && (a.page.documentId !== b.page.documentId || a.page.pageRevi…
+    104|       if (!ordered(before, after) || !ordered(after, requested.observa…
+ ❯ src/server/jev-local-plan.ts:104:12
+ ❯ localPlanInput src/server/jev-local-plan.ts:100:61
+ ❯ tests/jev-local-plan.test.ts:458:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 104 passed (105)
+   Start at  22:50:42
+   Duration  518ms (transform 75ms, setup 0ms, collect 502ms, tests 41ms, environment 0ms, prepare 54ms)
+

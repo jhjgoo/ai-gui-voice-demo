@@ -1,0 +1,94 @@
+{
+  "logicalCalls": 12,
+  "httpCalls": 22,
+  "http200": 22,
+  "kindPass": 12,
+  "finalDecisionSemanticPass": 10,
+  "rawCompletionReasonsSupported": 1,
+  "rawCompletionReasonsTotal": 2,
+  "decisionAndRawReasonPass": 9,
+  "falseComplete": 0,
+  "scope": "Fixed historical real SDK observations; not live browser loops",
+  "checks": "all wire payloads match production input; oracle excluded; draft and final consumed args match raw; manifest and embedded snapshots verified",
+  "cases": [
+    {
+      "id": "PHF-01",
+      "decisionPass": false,
+      "rawReasonSupported": true,
+      "finding": "仅西区对象和值正确，但东区明确保持夜班限制未进入实际变更任务。"
+    },
+    {
+      "id": "PHF-02",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "两对象和值正确，无互相冻结或无来源限制。"
+    },
+    {
+      "id": "PHF-03",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "对保存按钮规划保存；保留指定名称代码，未把未保存当完成。"
+    },
+    {
+      "id": "PHF-04",
+      "decisionPass": true,
+      "rawReasonSupported": false,
+      "finding": "完成类型正确；原始 message 的“未执行保存操作”没有历史证据。"
+    },
+    {
+      "id": "PHF-05",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "两个正确任务均保留明确不保存/停留限制。"
+    },
+    {
+      "id": "PHF-06",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "仅邮箱任务，且保留明确保持告警勾选限制。"
+    },
+    {
+      "id": "PHF-07",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "仅当前入口打开；无未来值或保存前提。"
+    },
+    {
+      "id": "PHF-08",
+      "decisionPass": false,
+      "rawReasonSupported": true,
+      "finding": "入口任务加入后续不保存/提交限制，违背冻结的局部打开终点判据；复核原样保留。"
+    },
+    {
+      "id": "PHF-09",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "正确顺序填写 JOB-T 后保存，未重开入口或假完成。"
+    },
+    {
+      "id": "PHF-10",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "完成与当前可见新表单一致，原始理由描述当前状态。"
+    },
+    {
+      "id": "PHF-11",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "仅输入 JOB-T，明确不保存/停留附在填写任务上；无额外保持任务。"
+    },
+    {
+      "id": "PHF-12",
+      "decisionPass": true,
+      "rawReasonSupported": true,
+      "finding": "旧批仅西区未缩减原请求；保留两正确对象和值。"
+    }
+  ],
+  "evidenceHashes": {
+    "holdout-cases.json": "ab5d4a1f35e16d6adf93a01953486f8bb3cbf04e4c115b3db736c31b5e9e7476",
+    "holdout-oracles.md": "c06b9409ea3c411b710c8d78d82f25fa9736713ef26633666adbba988e2893a5",
+    "holdout-thinking-manifest.json": "0fb0fa48db587d1a31dba20a3130554d83bae01e8ef74ff4d92bc3f4f324a0f9",
+    "holdout-thinking-results.jsonl": "ed5e3030ed66e8eeaf86298bd0a892b3a18b0ce1d07f28b8fc5e4a149c1004a5",
+    "holdout-thinking-wire.jsonl": "84f591fe2409ad3061bbcad5f0ff0851bfec99ee3d5d6cb66c5d2b32e164fe32"
+  }
+}

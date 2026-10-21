@@ -1,0 +1,55 @@
+--- before/tests/jev-fill-controller.test.ts
++++ after/tests/jev-fill-controller.test.ts
+@@ -5573,3 +5573,52 @@
+         else expect(state.unresolvedActions.size).toBeGreaterThan(0);
+     },
+ );
++
++it.each(['code-conflict', 'jev-conflict', 'document', 'revision', 'target', 'changed-value'] as const)(
++    'returns only current incompatible scalar bindings to PLAN: %s', async variant => {
++    const forceJev = variant === 'jev-conflict';
++    const state = createJevControllerState();
++    state.material = validateTaskMaterial({ version: 1, request: 'Set amount to 12 USD',
++        values: [{ id: 'amount', revision: 1, value: '12', source: 'user-request' }, { id: 'unit', revision: 1, value: 'USD', source: 'user-request' }],
++        goals: [{ id: 'record', outcome: 'Amount 12 USD', objectRef: 'record', completion: 'field_state', dependsOn: [], valueRefs: ['amount', 'unit'],
++            fieldIntents: [{ id: 'amount', meaning: 'Amount', valueRef: 'amount' }, { id: 'unit', meaning: 'Amount unit', valueRef: 'unit' }], hints: [],
++            constraints: forceJev ? [{ text: 'Use the requested values', source: 'user-request' }] : [] }],
++        gaps: [], coverage: [{ requirement: 'Set amount to 12 USD', goalIds: ['record'], gapIds: [] }],
++    });
++    state.taskInput = state.material.request; state.planFactsVersion = 0;
++    const journal = new WorkspaceJournal({ workspaceId: 'conflict' });
++    journal.startRun({ taskId: 'conflict', sessionId: 'conflict' });
++    const evaluate = vi.fn(async (request: JevRequest) => result(request, () => 'c0'));
++    const controller = new JevFillController({ state, objectJournal: journal, taskInput: state.taskInput, model: {} as BaseChatModel, evaluate });
++    const observe = (revision: number, value: string) => {
++        const owner = { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: 'record' };
++        journal.recordObservation({ documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementCount: 2 });
++        return page(revision, [{ tagName: 'form', role: 'form', accessibleName: 'record', handle: owner, availableActions: [] },
++            { accessibleName: 'Amount', value, parentHandle: owner }]);
++    };
++    const first = await controller.next(observe(1, ''));
++    expect(first).toMatchObject({ kind: 'actions', actions: [{ action: { value: '12' } }] });
++    controller.noteActionResult({ status: 'succeeded', effect: 'satisfied' });
++    const binding = state.intentBindings.get('record:amount')!;
++    if (variant === 'document') binding.documentId = 'previous-document';
++    if (variant === 'revision') binding.valueRevision = 0;
++    if (variant === 'target') binding.targetIdentity = 'previous-target';
++    if (variant === 'changed-value') controller.applyPatch({ baseVersion: 1,
++        values: [{ id: 'amount', revision: 2, value: '25', source: 'user-answer' }],
++        goals: [{ ...state.material!.goals[0]!, valueRefs: ['amount'],
++            fieldIntents: [{ id: 'amount', meaning: 'Amount', valueRef: 'amount' }] }], gaps: [], resolvedGapIds: [] });
++    const before = evaluate.mock.calls.length;
++    const decision = await controller.next(observe(2, '12'));
++    if (variant !== 'code-conflict' && variant !== 'jev-conflict') {
++        expect(decision).toMatchObject({ kind: 'actions', actions: [{ action: { value: variant === 'changed-value' ? '25' : 'USD' } }] });
++        return;
++    }
++    expect(decision).toMatchObject({ kind: 'need_patch', reasonCode: 'MATERIAL_INTENT_CONFLICT', stop: { kind: 'need_material', goalId: 'record' } });
++    expect(state.goalDispatches.get('record')?.expectedValue).toBe('12');
++    expect(state.intentBindings.has('record:unit')).toBe(false);
++    if (forceJev) expect(evaluate.mock.calls.length).toBeGreaterThan(before);
++    else expect(evaluate.mock.calls.length).toBe(before);
++    controller.applyPatch({ baseVersion: 1, values: [], goals: [{ ...state.material!.goals[0]!,
++        valueRefs: ['amount'], fieldIntents: [{ id: 'amount', meaning: 'Amount', valueRef: 'amount' }], constraints: [] }], gaps: [], resolvedGapIds: [] });
++    expect((await controller.next(observe(3, '12'))).kind).toBe('complete');
++});

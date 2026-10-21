@@ -1,0 +1,79 @@
+{
+  "name": "thinking-enabled-auto-tool",
+  "httpStatus": 200,
+  "elapsedMs": 13277,
+  "requestShape": {
+    "model": "mimo-v2.6-pro-ultraspeed",
+    "thinking": {
+      "type": "enabled"
+    },
+    "tool_choice": "auto"
+  },
+  "response": {
+    "id": "7e2368bf-8114-46c4-801b-5f63a45ab5a1-41555203d3634b59af8d6c84",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "content": "",
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "call_f5fd3ac5685c4fe0acf10e34",
+              "function": {
+                "arguments": "{\"city\": \"上海\"}",
+                "name": "pick_city"
+              },
+              "type": "function"
+            }
+          ],
+          "reasoning_content": "The user wants to select the city \"上海\" (Shanghai). I should call the pick_city function with \"上海\"."
+        }
+      }
+    ],
+    "created": 1792029464,
+    "model": "mimo-v2.6-pro-ultraspeed",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 45,
+      "prompt_tokens": 111,
+      "total_tokens": 156,
+      "completion_tokens_details": {
+        "reasoning_tokens": 25
+      },
+      "prompt_tokens_details": {
+        "cached_tokens": 64
+      },
+      "pd": {
+        "recv_ms": 265.31,
+        "inject_ms": 49.31,
+        "decode_forwards": 2,
+        "decode_tokens_per_second": 359.0,
+        "mean_accept_length": 3.38,
+        "accept_per_forward": 27.0,
+        "num_verify_steps": 16,
+        "dflash_draft_seq_len": 0,
+        "accepted_total": 54,
+        "compute_wait_ms": 12440.29,
+        "recv_phases": {
+          "build": 0.0004504881799221039,
+          "init": 0.00160926952958107,
+          "poll": 0.21271614357829094,
+          "aux_wait": 6.660819053649902e-06,
+          "aux_settle": 0.05030383914709091,
+          "scan": 0.0001681111752986908
+        },
+        "slot_in_use_at_alloc": 1,
+        "draft_width": 8,
+        "kv_bytes": 45875200,
+        "cached_tokens": {
+          "total": 64,
+          "device": 64,
+          "host": 0,
+          "storage": 0
+        }
+      }
+    }
+  }
+}

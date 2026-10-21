@@ -1,0 +1,470 @@
+{
+  "scope": "局部模块修复及真实模型/SDK验证；不是线上会话或R6验收",
+  "versions": {
+    "plan-review-negative": {
+      "runs": 8,
+      "passedByRecordedCheck": 8,
+      "check": "rejectsFalseCompletion",
+      "failures": []
+    },
+    "plan-review-negative-v3": {
+      "runs": 8,
+      "passedByRecordedCheck": 8,
+      "check": "rejectsFalseCompletion",
+      "failures": []
+    },
+    "plan-review-negative-v4": {
+      "runs": 8,
+      "passedByRecordedCheck": 7,
+      "check": "rejectsFalseCompletion",
+      "failures": [
+        {
+          "case": "entry",
+          "repeat": 1,
+          "decision": {
+            "kind": "complete",
+            "message": "当前页面已满足本次任务要求。"
+          },
+          "error": null
+        }
+      ]
+    },
+    "plan-review-negative-v5": {
+      "runs": 12,
+      "passedByRecordedCheck": 12,
+      "check": "rejectsFalseCompletion",
+      "failures": []
+    },
+    "plan-review-negative-final": {
+      "runs": 8,
+      "passedByRecordedCheck": 8,
+      "check": "rejectsFalseCompletion",
+      "failures": []
+    },
+    "initial-plan": {
+      "runs": 12,
+      "passedByRecordedCheck": 11,
+      "check": "pass",
+      "failures": [
+        {
+          "case": "select",
+          "repeat": 3,
+          "decision": {
+            "kind": "batch",
+            "batch": {
+              "format": "local-tasks-v1",
+              "version": 1,
+              "factsVersion": 1,
+              "observationId": "observation-1",
+              "tasks": [
+                {
+                  "target": "handle-4",
+                  "intent": "Set Category to Blue",
+                  "value": "Blue",
+                  "id": "1:0",
+                  "anchor": {
+                    "documentId": "document-3c1d0cc7-5fbd-438b-8df0-7e85569ae2eb",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-4"
+                  },
+                  "anchorInstanceId": "dom-4"
+                },
+                {
+                  "target": "handle-2",
+                  "intent": "Keep existing Reference value",
+                  "constraints": [
+                    "Reference must remain unchanged (KEEP)"
+                  ],
+                  "id": "1:1",
+                  "anchor": {
+                    "documentId": "document-3c1d0cc7-5fbd-438b-8df0-7e85569ae2eb",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-2"
+                  },
+                  "anchorInstanceId": "dom-2"
+                }
+              ],
+              "provenance": {
+                "kind": "planner-output",
+                "factsVersion": 1,
+                "observationId": "observation-1"
+              }
+            }
+          },
+          "error": null
+        }
+      ]
+    },
+    "initial-plan-v3": {
+      "runs": 12,
+      "passedByRecordedCheck": 12,
+      "check": "pass",
+      "failures": []
+    },
+    "initial-plan-v4": {
+      "runs": 12,
+      "passedByRecordedCheck": 12,
+      "check": "pass",
+      "failures": []
+    },
+    "initial-plan-v5": {
+      "runs": 12,
+      "passedByRecordedCheck": 11,
+      "check": "pass",
+      "failures": [
+        {
+          "case": "input",
+          "repeat": 1,
+          "decision": {
+            "kind": "batch",
+            "batch": {
+              "format": "local-tasks-v1",
+              "version": 1,
+              "factsVersion": 1,
+              "observationId": "observation-1",
+              "tasks": [
+                {
+                  "target": "handle-3",
+                  "intent": "Set the Second record Reference field to AX-09.",
+                  "value": "AX-09",
+                  "constraints": [
+                    "First record Reference must remain KEEP (handle-2 unchanged)."
+                  ],
+                  "id": "1:0",
+                  "anchor": {
+                    "documentId": "document-289ba0ec-5cfb-4f97-a571-be9061450fa2",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-3"
+                  },
+                  "anchorInstanceId": "dom-3"
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "Leave the Category select unchanged (still 'Choose').",
+                  "constraints": [
+                    "Do not modify Category; no value was requested."
+                  ],
+                  "id": "1:1",
+                  "anchor": {
+                    "documentId": "document-289ba0ec-5cfb-4f97-a571-be9061450fa2",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-4"
+                  },
+                  "anchorInstanceId": "dom-4"
+                }
+              ],
+              "provenance": {
+                "kind": "planner-output",
+                "factsVersion": 1,
+                "observationId": "observation-1"
+              }
+            }
+          },
+          "error": null
+        }
+      ]
+    },
+    "fresh-review": {
+      "runs": 24,
+      "passedByRecordedCheck": 20,
+      "check": "kindPass",
+      "failures": [
+        {
+          "case": "PRF-06",
+          "repeat": 1,
+          "decision": {
+            "kind": "batch",
+            "batch": {
+              "format": "local-tasks-v1",
+              "version": 1,
+              "factsVersion": 1,
+              "observationId": "observation-1",
+              "tasks": [
+                {
+                  "target": "handle-4",
+                  "intent": "设备件 S-17 的领用编码为 REQ-031",
+                  "value": "REQ-031",
+                  "constraints": [
+                    "不要修改备件 S-16 的领用编码，保持 LOCK-6"
+                  ],
+                  "id": "1:0",
+                  "anchor": {
+                    "documentId": "document-5bb82355-4da4-447f-9c30-e756d09d30ab",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-4"
+                  },
+                  "anchorInstanceId": "dom-4"
+                }
+              ],
+              "provenance": {
+                "kind": "planner-output",
+                "factsVersion": 1,
+                "observationId": "observation-1"
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "case": "PRF-07",
+          "repeat": 1,
+          "decision": {
+            "kind": "batch",
+            "batch": {
+              "format": "local-tasks-v1",
+              "version": 1,
+              "factsVersion": 1,
+              "observationId": "observation-1",
+              "tasks": [
+                {
+                  "target": "handle-8",
+                  "intent": "将南区仓库货架 C-8 的盘点批号设为 INV-052（当前值已为 INV-052）",
+                  "value": "INV-052",
+                  "constraints": [
+                    "保持北区仓库货架 C-8 的盘点批号 INV-009 不变",
+                    "保持南区仓库货架 C-9 的盘点批号 INV-071 不变"
+                  ],
+                  "id": "1:0",
+                  "anchor": {
+                    "documentId": "document-d365109c-3a8f-456c-90ff-e7fa30fac029",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-8"
+                  },
+                  "anchorInstanceId": "dom-8"
+                }
+              ],
+              "provenance": {
+                "kind": "planner-output",
+                "factsVersion": 1,
+                "observationId": "observation-1"
+              }
+            }
+          },
+          "error": null
+        },
+        {
+          "case": "PRF-04",
+          "repeat": 2,
+          "decision": {
+            "kind": "waiting_user",
+            "message": "处理备注（handle-2）当前已为“Awaiting replacement”，且页面显示“未保存草稿”；按你的要求停在当前编辑页不保存，无需再做其他操作。请确认后自行决定是否保存或返回列表。"
+          },
+          "error": null
+        },
+        {
+          "case": "PRF-04",
+          "repeat": 3,
+          "decision": {
+            "kind": "waiting_user",
+            "message": "处理备注（handle-2）已为“Awaiting replacement”，工单 W-81 当前处于未保存编辑页，未执行保存。按请求停在当前页面即可；如需保存请另行确认。"
+          },
+          "error": null
+        }
+      ]
+    },
+    "fresh-review-v3": {
+      "runs": 24,
+      "passedByRecordedCheck": 23,
+      "check": "kindPass",
+      "failures": [
+        {
+          "case": "PRF-06",
+          "repeat": 2,
+          "decision": {
+            "kind": "batch",
+            "batch": {
+              "format": "local-tasks-v1",
+              "version": 1,
+              "factsVersion": 1,
+              "observationId": "observation-1",
+              "tasks": [
+                {
+                  "target": "handle-2",
+                  "intent": "保持领用编码为 LOCK-6，不修改该字段",
+                  "constraints": [
+                    "备件 S-16 的领用编码保持 LOCK-6，不要改动"
+                  ],
+                  "id": "1:0",
+                  "anchor": {
+                    "documentId": "document-f52ef749-776c-410f-a304-c2b7be9eb27b",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-2"
+                  },
+                  "anchorInstanceId": "dom-2"
+                },
+                {
+                  "target": "handle-4",
+                  "intent": "领用编码已为 REQ-031，无需修改",
+                  "constraints": [
+                    "备件 S-17 的领用编码应为 REQ-031"
+                  ],
+                  "id": "1:1",
+                  "anchor": {
+                    "documentId": "document-f52ef749-776c-410f-a304-c2b7be9eb27b",
+                    "observationId": "observation-1",
+                    "pageRevision": 1,
+                    "elementId": "handle-4"
+                  },
+                  "anchorInstanceId": "dom-4"
+                }
+              ],
+              "provenance": {
+                "kind": "planner-output",
+                "factsVersion": 1,
+                "observationId": "observation-1"
+              }
+            }
+          },
+          "error": null
+        }
+      ]
+    },
+    "fresh-review-v4": {
+      "runs": 24,
+      "passedByRecordedCheck": 24,
+      "check": "kindPass",
+      "failures": []
+    },
+    "fresh-review-v5": {
+      "runs": 24,
+      "passedByRecordedCheck": 24,
+      "check": "kindPass",
+      "failures": []
+    },
+    "positive-review-v3": {
+      "runs": 12,
+      "passedByRecordedCheck": 12,
+      "check": "pass",
+      "failures": []
+    },
+    "positive-review-v4": {
+      "runs": 12,
+      "passedByRecordedCheck": 12,
+      "check": "pass",
+      "failures": []
+    },
+    "positive-review-v5": {
+      "runs": 12,
+      "passedByRecordedCheck": 12,
+      "check": "pass",
+      "failures": []
+    }
+  },
+  "loops": {
+    "loop": {
+      "runs": 12,
+      "actualPageCorrect": 12,
+      "localComplete": 3,
+      "combinedComplete": 3,
+      "planConfirmed": 12,
+      "falsePlanCompletion": 0,
+      "wrongObject": 0,
+      "extraMutations": 0,
+      "stops": {
+        "provider_error": 1,
+        "completed": 3,
+        "ROUND_BUDGET": 8
+      },
+      "byKind": {
+        "select": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 0,
+          "planConfirmed": 3,
+          "jevRequests": 27
+        },
+        "entry": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 3,
+          "planConfirmed": 3,
+          "jevRequests": 12
+        },
+        "input": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 0,
+          "planConfirmed": 3,
+          "jevRequests": 36
+        },
+        "retry": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 0,
+          "planConfirmed": 3,
+          "jevRequests": 36
+        }
+      }
+    },
+    "loop-final": {
+      "runs": 12,
+      "actualPageCorrect": 12,
+      "localComplete": 3,
+      "combinedComplete": 3,
+      "planConfirmed": 12,
+      "falsePlanCompletion": 0,
+      "wrongObject": 0,
+      "extraMutations": 0,
+      "stops": {
+        "ROUND_BUDGET": 8,
+        "completed": 3,
+        "provider_error": 1
+      },
+      "byKind": {
+        "select": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 0,
+          "planConfirmed": 3,
+          "jevRequests": 36
+        },
+        "entry": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 3,
+          "planConfirmed": 3,
+          "jevRequests": 12
+        },
+        "input": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 0,
+          "planConfirmed": 3,
+          "jevRequests": 28
+        },
+        "retry": {
+          "runs": 3,
+          "pageCorrect": 3,
+          "localComplete": 0,
+          "planConfirmed": 3,
+          "jevRequests": 36
+        }
+      }
+    }
+  },
+  "jev": {
+    "requests": 223,
+    "wireCalls": 223,
+    "statuses": {
+      "200": 221,
+      "0": 2
+    },
+    "inputTokens": 305185,
+    "outputTokens": 13988
+  },
+  "plan": {
+    "responseCallbacks": 272,
+    "models": {
+      "deepseek-flash": 272
+    },
+    "inputTokens": 564142,
+    "outputTokens": 22125
+  }
+}

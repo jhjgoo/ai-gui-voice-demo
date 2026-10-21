@@ -1,0 +1,59 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-plan-eval.test.ts (20 tests | 2 failed) 9ms
+   × compares identical repair configurations without silently omitting the baseline repair instruction 2ms
+     → (0 , planEvaluationPrompt) is not a function
+   × rejects invented authorization gaps but preserves a independently expected missing-data gap 3ms
+     → expected [] to include 'count:gaps'
+   ✓ rejects a schema-legal dangling reference instead of scoring it as a valid PLAN 0ms
+   ✓ rejects a stale patch without changing the input fixture 1ms
+   ✓ keeps semantic review pending even for structurally valid material 0ms
+   ✓ checks required object data independently of generated goal IDs and order 0ms
+   ✓ rejects semantically wrong swapped material even when its schema is valid 0ms
+   ✓ rejects semantically wrong instruction material even when its schema is valid 0ms
+   ✓ rejects semantically wrong unresolved material even when its schema is valid 0ms
+   ✓ rejects object completion for a fixture that explicitly asks only for field edits 0ms
+   ✓ checks generated value '301' against task bounds 0ms
+   ✓ checks generated value '150.5' against task bounds 0ms
+   ✓ checks generated value '100到300' against task bounds 0ms
+   ✓ checks generated value '' against task bounds 0ms
+   ✓ checks generated value '0xB4' against task bounds 0ms
+   ✓ checks generated value '1.8e2' against task bounds 0ms
+   ✓ checks generated value '180' against task bounds 0ms
+   ✓ checks generated value '季度检查计划' against task bounds 0ms
+   ✓ checks generated value '设备检查' against task bounds 0ms
+   ✓ does not pass a bound for a missing goal or an empty value set 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-plan-eval.test.ts > compares identical repair configurations without silently omitting the baseline repair instruction
+TypeError: (0 , planEvaluationPrompt) is not a function
+ ❯ tests/jev-plan-eval.test.ts:7:10
+      5| it('compares identical repair configurations without silently omitting…
+      6|   const prompts = { initial: 'Initial contract', patch: 'Patch contrac…
+      7|   expect(planEvaluationPrompt(prompts, 'repair')).toBe('Initial contra…
+       |          ^
+      8|   expect(planEvaluationPrompt({ ...prompts }, 'repair')).toBe(planEval…
+      9|   expect(planEvaluationPrompt(prompts, 'initial')).toBe('Initial contr…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/jev-plan-eval.test.ts > rejects invented authorization gaps but preserves a independently expected missing-data gap
+AssertionError: expected [] to include 'count:gaps'
+ ❯ tests/jev-plan-eval.test.ts:20:60
+     18|   const calls = [{ name: 'fill_plan', args: material }]
+     19|   const row = { id: 'gap-boundary', stage: 'initial', payload: {}, che…
+     20|   expect(checkPlanOutput(row, calls, {}).semanticFailures).toContain('…
+       |                                                            ^
+     21|   expect(checkPlanOutput({ ...row, checks: { counts: { gaps: 1 } } }, …
+     22| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  03:32:27
+   Duration  495ms (transform 84ms, setup 0ms, collect 297ms, tests 9ms, environment 0ms, prepare 36ms)
+

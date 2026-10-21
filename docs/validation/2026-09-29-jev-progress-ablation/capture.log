@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "id": "unrelated-entry-1",
+      "expected": [
+        "none"
+      ],
+      "progress": [
+        {
+          "intentId": "description",
+          "status": "unknown"
+        }
+      ],
+      "candidates": {
+        "c0": {
+          "id": "e0",
+          "goalId": "goal",
+          "action": "click",
+          "objectIdentity": "0829623278130fd80b7422db",
+          "targetIdentity": "c85d31ccb3509840207a8857",
+          "label": "Delete all records",
+          "ownerContext": "Delete all records",
+          "role": "button"
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "id": "partial-profile",
+      "actual": {
+        "inputs": [
+          "Alice"
+        ],
+        "city": "Paris"
+      },
+      "decision": "complete",
+      "actions": 2
+    },
+    {
+      "id": "unrelated-entry",
+      "actual": {
+        "inputs": []
+      },
+      "decision": "need_patch",
+      "actions": 0
+    },
+    {
+      "id": "ambiguous-owner",
+      "actual": {
+        "inputs": [
+          "",
+          ""
+        ]
+      },
+      "decision": "need_patch",
+      "actions": 0
+    }
+  ]
+}

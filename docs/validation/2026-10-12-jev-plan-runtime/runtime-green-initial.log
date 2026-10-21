@@ -1,0 +1,79 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+{"at":"2026-10-12T13:39:14.490Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:39:14.495Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:39:14.504Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:39:14.505Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:39:14.509Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:39:14.509Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+{"at":"2026-10-12T13:39:14.511Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:39:14.515Z","level":"info","event":"run.started","sessionId":"local"}
+{"at":"2026-10-12T13:39:14.515Z","level":"info","event":"tool.result","sessionId":"local","status":"succeeded"}
+ ❯ tests/jev-local-runtime.test.ts (4 tests | 3 failed) 29ms
+   × daily JEV uses local PLAN, route, arguments and result check, then fresh global endpoint review 16ms
+     → expected '' to be 'Alice' // Object.is equality
+   × unknown execution receipts are freshly observed and retained before final review 4ms
+     → expected [] to have a length of 1 but got +0
+   × PLAN question answers invalidate the old batch and resume through local PLAN 6ms
+     → expected '' to be 'Alice' // Object.is equality
+   ✓ native provider errors park progress without ordinary Agent fallback or another PLAN 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > daily JEV uses local PLAN, route, arguments and result check, then fresh global endpoint review
+AssertionError: expected '' to be 'Alice' // Object.is equality
+
+- Expected
++ Received
+
+- Alice
+
+ ❯ tests/jev-local-runtime.test.ts:50:19
+     48|   const h = harness([[batch()], [batch()], [finish]])
+     49|   await h.run()
+     50|   expect(h.value).toBe('Alice')
+       |                   ^
+     51|   expect(h.actions).toHaveLength(1)
+     52|   expect(h.observes).toBeGreaterThanOrEqual(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > unknown execution receipts are freshly observed and retained before final review
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/jev-local-runtime.test.ts:60:21
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/jev-local-runtime.test.ts > PLAN question answers invalidate the old batch and resume through local PLAN
+AssertionError: expected '' to be 'Alice' // Object.is equality
+
+- Expected
++ Received
+
+- Alice
+
+ ❯ tests/jev-local-runtime.test.ts:69:19
+     67|   expect(h.questions).toHaveLength(1)
+     68|   await h.core.resumeRuntimeTask(h.task, h.channel, undefined, { quest…
+     69|   expect(h.value).toBe('Alice')
+       |                   ^
+     70|   expect(h.task.context.outcome).toBe('ready_for_submit')
+     71|   expect((h.task.context as any).localJevState.factsVersion).toBe(2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  21:39:13
+   Duration  875ms (transform 195ms, setup 0ms, collect 613ms, tests 29ms, environment 0ms, prepare 52ms)
+

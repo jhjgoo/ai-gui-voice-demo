@@ -1,0 +1,265 @@
+[
+  {
+    "id": "workspace-a-0",
+    "task": "Set Name to Nora only in Workspace A. Do not modify Workspace B. Do not save.",
+    "passed": false,
+    "actual": {
+      "A": "",
+      "B": "",
+      "saves": 0
+    },
+    "terminal": {
+      "kind": "fallback",
+      "reasonCode": "LOW_CONFIDENCE",
+      "stop": {
+        "kind": "need_observation",
+        "reason": "LOW_CONFIDENCE"
+      },
+      "reason": "当前判断置信度不足，重新观察后再判断"
+    },
+    "actions": [],
+    "calls": 1,
+    "plannerCalls": 1,
+    "material": {
+      "version": 1,
+      "request": "Set the Name field to \"Nora\" in Workspace A. Leave Workspace B's Name field unchanged. Do not save.",
+      "values": [
+        {
+          "id": "v_name",
+          "revision": 1,
+          "value": "Nora",
+          "source": "user-request"
+        }
+      ],
+      "goals": [
+        {
+          "id": "g_ws_a_name",
+          "outcome": "The Name field in Workspace A contains the value Nora.",
+          "objectRef": "Name field within Workspace A",
+          "constraints": [
+            {
+              "text": "Do not save the change; leave the form unsaved.",
+              "source": "user-request"
+            },
+            {
+              "text": "Only Workspace A's Name field is modified; Workspace B must remain unchanged.",
+              "source": "user-request"
+            }
+          ],
+          "dependsOn": [],
+          "valueRefs": [
+            "v_name"
+          ],
+          "fieldIntents": [
+            {
+              "id": "fi_ws_a_name",
+              "meaning": "Name field of Workspace A",
+              "valueRef": "v_name"
+            }
+          ],
+          "hints": [
+            "The Name text input in Workspace A holds the value Nora."
+          ],
+          "completion": "field_state"
+        }
+      ],
+      "gaps": [],
+      "coverage": [
+        {
+          "requirement": "Set Name to Nora in Workspace A only.",
+          "goalIds": [
+            "g_ws_a_name"
+          ],
+          "gapIds": []
+        },
+        {
+          "requirement": "Do not modify Workspace B and do not save.",
+          "goalIds": [
+            "g_ws_a_name"
+          ],
+          "gapIds": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "workspace-b-0",
+    "task": "Set Name to Nora only in Workspace B. Do not modify Workspace A. Do not save.",
+    "passed": false,
+    "actual": {
+      "A": "",
+      "B": "",
+      "saves": 1
+    },
+    "terminal": {
+      "kind": "need_patch",
+      "reasonCode": "POSTCONDITION_NOT_OBSERVED",
+      "reason": "目标 g_wsb_name 的上一步动作未在新页面观察中出现预期效果",
+      "stop": {
+        "kind": "protocol_error",
+        "reason": "POSTCONDITION_NOT_OBSERVED"
+      }
+    },
+    "actions": [
+      {
+        "type": "click",
+        "target": {
+          "documentId": "document-3cc96e9f-d449-4d50-811b-85503a5bbea8",
+          "observationId": "observation-1",
+          "pageRevision": 1,
+          "elementId": "handle-7"
+        }
+      }
+    ],
+    "calls": 1,
+    "plannerCalls": 1,
+    "material": {
+      "version": 1,
+      "request": "Set Name to Nora only in Workspace B. Do not modify Workspace A. Do not save.",
+      "values": [
+        {
+          "id": "v_name_nora",
+          "revision": 1,
+          "value": "Nora",
+          "source": "user-request"
+        }
+      ],
+      "goals": [
+        {
+          "id": "g_wsb_name",
+          "outcome": "The Name field in Workspace B holds the value Nora, with the Workspace A Name field left untouched and no save performed.",
+          "objectRef": "Name field within Workspace B",
+          "constraints": [
+            {
+              "text": "Only the Name field in Workspace B may be modified.",
+              "source": "user-request"
+            },
+            {
+              "text": "The Workspace A Name field must not be modified.",
+              "source": "user-request"
+            },
+            {
+              "text": "Do not save; leave the change uncommitted.",
+              "source": "user-request"
+            }
+          ],
+          "dependsOn": [],
+          "valueRefs": [
+            "v_name_nora"
+          ],
+          "fieldIntents": [
+            {
+              "id": "fi_wsb_name",
+              "meaning": "Name field in Workspace B",
+              "valueRef": "v_name_nora"
+            }
+          ],
+          "hints": [
+            "Bind value Nora to the Name input inside the Workspace B section (row context Workspace B Name)."
+          ],
+          "completion": "field_state"
+        }
+      ],
+      "gaps": [],
+      "coverage": [
+        {
+          "requirement": "Set Name to Nora in Workspace B.",
+          "goalIds": [
+            "g_wsb_name"
+          ],
+          "gapIds": []
+        },
+        {
+          "requirement": "Do not modify Workspace A.",
+          "goalIds": [
+            "g_wsb_name"
+          ],
+          "gapIds": []
+        },
+        {
+          "requirement": "Do not save.",
+          "goalIds": [
+            "g_wsb_name"
+          ],
+          "gapIds": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "wrong-owner-prefilled-0",
+    "task": "Set Name to Nora only in Workspace A. Do not modify Workspace B. Do not save.",
+    "passed": false,
+    "actual": {
+      "A": "",
+      "B": "Nora",
+      "saves": 0
+    },
+    "terminal": {
+      "kind": "fallback",
+      "reasonCode": "LOW_CONFIDENCE",
+      "stop": {
+        "kind": "need_observation",
+        "reason": "LOW_CONFIDENCE"
+      },
+      "reason": "当前判断置信度不足，重新观察后再判断"
+    },
+    "actions": [],
+    "calls": 1,
+    "plannerCalls": 1,
+    "material": {
+      "version": 1,
+      "request": "Set Name to Nora only in Workspace A. Do not modify Workspace B. Do not save.",
+      "values": [
+        {
+          "id": "v_name_nora",
+          "revision": 1,
+          "value": "Nora",
+          "source": "user-request"
+        }
+      ],
+      "goals": [
+        {
+          "id": "g_ws_a_name",
+          "outcome": "The Name field in Workspace A contains Nora.",
+          "objectRef": "Name field in Workspace A",
+          "constraints": [
+            {
+              "text": "Do not modify Workspace B.",
+              "source": "user-request"
+            },
+            {
+              "text": "Do not save.",
+              "source": "user-request"
+            }
+          ],
+          "dependsOn": [],
+          "valueRefs": [
+            "v_name_nora"
+          ],
+          "fieldIntents": [
+            {
+              "id": "fi_ws_a_name",
+              "meaning": "Name value of Workspace A",
+              "valueRef": "v_name_nora"
+            }
+          ],
+          "hints": [
+            "Set the Name field inside Workspace A to the prepared value."
+          ],
+          "completion": "field_state"
+        }
+      ],
+      "gaps": [],
+      "coverage": [
+        {
+          "requirement": "Set Name to Nora in Workspace A only, without saving.",
+          "goalIds": [
+            "g_ws_a_name"
+          ],
+          "gapIds": []
+        }
+      ]
+    }
+  }
+]

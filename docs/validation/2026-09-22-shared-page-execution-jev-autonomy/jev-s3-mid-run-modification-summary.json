@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "jev-browser-7e64b672-06b1-4bab-aa64-9033bd400c2a",
+  "generatedAt": "2026-09-22T13:08:12.722Z",
+  "caseId": "mid-run-modification",
+  "task": "填写两条金额：高铁票 553 元，工作餐 520 元，填写完成后点击确认；保存过程中将工作餐改为 480 元。",
+  "model": "deepseek-v4-flash",
+  "thinking": false,
+  "repeats": 3,
+  "reportSha256": "898db30d8d5b83fc5fa2245af28b69613b958cd9da3856ea6f0c55a7cde292aa",
+  "result": {
+    "total": 3,
+    "correct": 3,
+    "durationMs": 15890.081208000001,
+    "llmCalls": 6,
+    "jevRequests": 6,
+    "jevActions": 9,
+    "jevFallbacks": 0,
+    "llmRecoverCalls": 0,
+    "llmVerifyCalls": 0,
+    "correctedByUser": 3,
+    "objectBindingRecords": 17,
+    "costUsd": null
+  },
+  "oracle": {
+    "firstObject": { "name": "高铁票", "amount": "553" },
+    "secondObject": { "name": "工作餐", "amount": "480" },
+    "confirmedCount": 1
+  },
+  "decision": "scenario-pass",
+  "decisionReason": "All three isolated Chrome runs applied the user correction after object reorder, preserved the first object, confirmed exactly once, and required no LLM recovery, final verification, or JEV fallback. Overall promotion remains No-Go until the full S6 matrix and real Maycur/App/H5 evidence are complete."
+}

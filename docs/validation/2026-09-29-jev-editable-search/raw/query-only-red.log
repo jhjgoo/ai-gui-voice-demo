@@ -1,0 +1,66 @@
+[WebServer] (node:1665) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1691) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1693) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1721) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1723) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1723) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:1730) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) (641ms)
+(node:1749) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) (679ms)
+
+
+  1) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 
+
+    Error: {"kind":"complete","message":"任务目标已由当前页面证据逐项确认"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "actions"
+    Received: "complete"
+
+      693 |     await expect(page.getByRole('option')).toBeVisible()
+      694 |     const selection = await controller.next(await observe())
+    > 695 |     expect(selection.kind, JSON.stringify(selection)).toBe('actions')
+          |                                                       ^
+      696 |     if (selection.kind !== 'actions') throw new Error('Query text was treated as entity completion')
+      697 |     expect(selection.actions[0]!.action.type).toBe('click')
+      698 |     const selected = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), selection.actions[0]!.action)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:695:55
+
+    Error Context: test-results/jev-observation-editable-s-14dcc--after-query-readback-base--chrome/error-context.md
+
+  2) [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) 
+
+    Error: {"kind":"complete","message":"任务目标已由当前页面证据逐项确认"}
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "actions"
+    Received: "complete"
+
+      693 |     await expect(page.getByRole('option')).toBeVisible()
+      694 |     const selection = await controller.next(await observe())
+    > 695 |     expect(selection.kind, JSON.stringify(selection)).toBe('actions')
+          |                                                       ^
+      696 |     if (selection.kind !== 'actions') throw new Error('Query text was treated as entity completion')
+      697 |     expect(selection.actions[0]!.action.type).toBe('click')
+      698 |     const selected = await page.evaluate(async action => (window as any).__searchRuntime.execute(action), selection.actions[0]!.action)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/jev-observation.spec.ts:695:55
+
+    Error Context: test-results/jev-observation-editable-s-22c56-y-readback-delayed-results--chrome/error-context.md
+
+  2 failed
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (base) 
+    [chrome] › tests/e2e/jev-observation.spec.ts:653:3 › editable search selects an entity after query readback (delayed-results) 

@@ -1,0 +1,58 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-context.test.ts (19 tests | 1 failed) 44ms
+   ✓ does not turn sibling text or current values into persistent field identity 2ms
+   ✓ separates DOM instances sharing the same positional control and row labels 0ms
+   ✓ rebinds native controls when their row moves or its declared business name changes 0ms
+   ✓ keeps document and ancestor instances isolated even when a child node is retained 0ms
+   ✓ projects a complete form on a 250-element page 4ms
+   ✓ refuses ambiguous dialogs instead of dropping duplicate fields 0ms
+   ✓ uses the sole actionable structural scope instead of treating empty forms as ambiguity 0ms
+   × keeps same-name fields and their separate form owners available for semantic selection 5ms
+     → expected { ok: false, …(3) } to match object { ok: true, kind: 'form', …(1) }
+(3 matching properties omitted from actual)
+   ✓ prefers the sole actionable dialog even when the host page and dialog both contain forms 0ms
+   ✓ accepts a compact 245-candidate page when it remains under the byte budget 3ms
+   ✓ never truncates an oversized option set 6ms
+   ✓ stores long shared ancestry once and preserves exact control values 1ms
+   ✓ counts action candidates separately from structural context 2ms
+   ✓ offers native fieldsets as complete large-page scopes without explicit roles 10ms
+   ✓ reports exact projection bytes budget diagnostics without business text 1ms
+   ✓ reports exact projection candidates budget diagnostics without business text 5ms
+   ✓ retains native option IDs and labels exactly and rejects oversized lists without truncating 2ms
+   ✓ excludes omitted optional properties from field byte diagnostics and counts explicit null 0ms
+   ✓ reports the per-question projection budget and expandable omitted regions 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-context.test.ts > keeps same-name fields and their separate form owners available for semantic selection
+AssertionError: expected { ok: false, …(3) } to match object { ok: true, kind: 'form', …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "candidateCount": 2,
+-   "kind": "form",
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ tests/jev-context.test.ts:68:20
+     66|         element(`name-${owner}`, { tagName: 'input', accessibleName: '…
+     67|     ])));
+     68|     expect(result).toMatchObject({ ok: true, kind: 'form', candidateCo…
+       |                    ^
+     69|     if (!result.ok) return;
+     70|     expect(result.elements.map(item => item.handle.elementId)).toEqual…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+   Start at  14:30:25
+   Duration  348ms (transform 43ms, setup 0ms, collect 70ms, tests 44ms, environment 0ms, prepare 52ms)
+

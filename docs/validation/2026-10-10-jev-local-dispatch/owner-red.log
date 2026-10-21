@@ -1,0 +1,48 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-dispatch.test.ts (13 tests | 1 failed) 12ms
+   ✓ chooses a tool before building action arguments and preserves exact value and target 5ms
+   ✓ does not build or query action arguments when observe_local was selected 0ms
+   ✓ does not build or query action arguments when compare_candidates was selected 0ms
+   ✓ does not build or query action arguments when verify_result was selected 0ms
+   ✓ does not build or query action arguments when return_plan was selected 0ms
+   ✓ does not derive a missing literal from intent even if it contains digits 0ms
+   ✓ keeps a refusal choice even when one actionable candidate remains 0ms
+   ✓ does not continue into parameters on a low-confidence route 0ms
+   ✓ rejects a late route after user facts change without querying arguments 0ms
+   ✓ rejects a late argument decision after observation changes 0ms
+   ✓ rejects a route from a replaced batch even when facts and page are unchanged 0ms
+   ✓ propagates a provider failure without recasting it as a semantic failure 0ms
+   × preserves portal option ownership when identical labels belong to different controls 3ms
+     → expected undefined to deeply equal [ 'n0' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-dispatch.test.ts > preserves portal option ownership when identical labels belong to different controls
+AssertionError: expected undefined to deeply equal [ 'n0' ]
+
+- Expected: 
+[
+  "n0",
+]
+
++ Received: 
+undefined
+
+ ❯ tests/jev-local-dispatch.test.ts:110:28
+    108|   const before = states[0].page.nodes
+    109|   const after = states[1].page.nodes
+    110|   expect(before[2].owners).toEqual([before[0].id])
+       |                            ^
+    111|   expect(after[2].owners).toEqual([after[1].id])
+    112|   expect(states[0]).not.toEqual(states[1])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  18:13:28
+   Duration  497ms (transform 52ms, setup 0ms, collect 257ms, tests 12ms, environment 0ms, prepare 33ms)
+

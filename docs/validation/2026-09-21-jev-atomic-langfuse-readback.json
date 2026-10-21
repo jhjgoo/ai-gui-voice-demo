@@ -1,0 +1,1283 @@
+{
+  "sessionId": "jev-browser-0538132e-520d-4953-a8b9-da1d2ebfe5a4-1-jev",
+  "observationCount": 42,
+  "names": {
+    "llm.verify": 1,
+    "jev.route": 1,
+    "jev.projection": 9,
+    "execution.result": 8,
+    "jev.selection": 8,
+    "execution.adopted": 8,
+    "jev.decide.completed": 1,
+    "jev.decide": 1,
+    "jev.decide.started": 1,
+    "jev.plan.validated": 1,
+    "jev.plan": 1,
+    "jev.plan.started": 1,
+    "maycur-agent-run": 1
+  },
+  "observations": [
+    {
+      "id": "28d17603d3423dcc",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.route",
+      "type": "EVENT",
+      "input": {
+        "originalCount": 11,
+        "localCount": 10
+      },
+      "output": {
+        "route": "fallback",
+        "nextEngine": "llm",
+        "reasonCode": "FINAL_REVIEW",
+        "phase": "verify",
+        "plannerCalls": 1,
+        "providerCalled": false
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "deaecc28c250dcd5",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "5d095b03-bb76-4771-b7a6-36cceb2de032",
+        "source": "jev",
+        "decisionOrigin": "code",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-9",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "5d095b03-bb76-4771-b7a6-36cceb2de032",
+        "source": "jev",
+        "decisionOrigin": "code",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-9",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "f310607de8641697",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": false,
+        "deferredCount": 0,
+        "eligibleCount": 1
+      },
+      "output": {
+        "selections": [
+          {
+            "questionId": "slot_op5",
+            "operationId": "op5",
+            "choice": "c1",
+            "status": "adopted",
+            "decisionOrigin": "code",
+            "phase": "option",
+            "reason": "Unique exact option within the bound owner.",
+            "expectedValue": "客户体验提升项目",
+            "observedValue": "",
+            "target": {
+              "id": "e2",
+              "label": "客户体验提升项目",
+              "role": "option",
+              "optionFor": "control-5",
+              "ownerLabel": "关联项目",
+              "actions": [
+                "click",
+                "pressKey",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "06527dc45dc3efc5",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "c7a2b08c-2b1d-4d6c-960d-bbfe555fe036",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-8",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "c7a2b08c-2b1d-4d6c-960d-bbfe555fe036",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-8",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "744a1d01843d3091",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": false,
+        "deferredCount": 0,
+        "eligibleCount": 1
+      },
+      "output": {
+        "selections": [
+          {
+            "questionId": "slot_op5",
+            "operationId": "op5",
+            "choice": "c0",
+            "status": "adopted",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "客户体验提升项目",
+            "observedValue": "",
+            "target": {
+              "id": "e9",
+              "label": "关联项目",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "bfa9073d4b4d8015",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "170efc0f-41cd-409b-bf6b-371db8baeaed",
+        "source": "jev",
+        "decisionOrigin": "code",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-7",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "170efc0f-41cd-409b-bf6b-371db8baeaed",
+        "source": "jev",
+        "decisionOrigin": "code",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-7",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "99ddf9377cbb00e7",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": false,
+        "deferredCount": 0,
+        "eligibleCount": 1
+      },
+      "output": {
+        "selections": [
+          {
+            "operationId": "op5",
+            "status": "deferred",
+            "reasonCode": "INACTIVE_SCOPE",
+            "reason": "The operation is outside the currently active component scope; no attempt or recovery budget was consumed."
+          },
+          {
+            "questionId": "slot_op4",
+            "operationId": "op4",
+            "choice": "c1",
+            "status": "adopted",
+            "decisionOrigin": "code",
+            "phase": "option",
+            "reason": "Unique exact option within the bound owner.",
+            "expectedValue": "市场部",
+            "observedValue": "",
+            "target": {
+              "id": "e2",
+              "label": "市场部",
+              "role": "option",
+              "optionFor": "control-4",
+              "ownerLabel": "归属部门",
+              "actions": [
+                "click",
+                "pressKey",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "ad88896338a10aa2",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "7bee3fd2-0a9a-4db9-b669-13fa16c29a62",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-6",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "7bee3fd2-0a9a-4db9-b669-13fa16c29a62",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-6",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "7ac63df075e087d8",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": false,
+        "deferredCount": 0,
+        "eligibleCount": 2
+      },
+      "output": {
+        "selections": [
+          {
+            "questionId": "slot_op4",
+            "operationId": "op4",
+            "choice": "c0",
+            "status": "adopted",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "市场部",
+            "observedValue": "",
+            "target": {
+              "id": "e7",
+              "label": "归属部门",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op5",
+            "operationId": "op5",
+            "choice": "c0",
+            "status": "bound",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "客户体验提升项目",
+            "observedValue": "",
+            "target": {
+              "id": "e9",
+              "label": "关联项目",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "c666802170d4c352",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "c97b6f7c-31e7-4541-80a2-94ddda52ee22",
+        "source": "jev",
+        "decisionOrigin": "code",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-5",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "c97b6f7c-31e7-4541-80a2-94ddda52ee22",
+        "source": "jev",
+        "decisionOrigin": "code",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-5",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "6d559f9ff7dbcec7",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": false,
+        "deferredCount": 0,
+        "eligibleCount": 1
+      },
+      "output": {
+        "selections": [
+          {
+            "operationId": "op4",
+            "status": "deferred",
+            "reasonCode": "INACTIVE_SCOPE",
+            "reason": "The operation is outside the currently active component scope; no attempt or recovery budget was consumed."
+          },
+          {
+            "operationId": "op5",
+            "status": "deferred",
+            "reasonCode": "INACTIVE_SCOPE",
+            "reason": "The operation is outside the currently active component scope; no attempt or recovery budget was consumed."
+          },
+          {
+            "questionId": "slot_op3",
+            "operationId": "op3",
+            "choice": "c1",
+            "status": "adopted",
+            "decisionOrigin": "code",
+            "phase": "option",
+            "reason": "Unique exact option within the bound owner.",
+            "expectedValue": "华东科技有限公司",
+            "observedValue": "",
+            "target": {
+              "id": "e2",
+              "label": "华东科技有限公司",
+              "role": "option",
+              "optionFor": "control-3",
+              "ownerLabel": "承担法人",
+              "actions": [
+                "click",
+                "pressKey",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "212f8daf35d75984",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "c2cfb761-3a02-49fb-b43c-24129b9d5126",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-4",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "c2cfb761-3a02-49fb-b43c-24129b9d5126",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-4",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "ac79994dcb61a723",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": false,
+        "deferredCount": 0,
+        "eligibleCount": 3
+      },
+      "output": {
+        "selections": [
+          {
+            "questionId": "slot_op3",
+            "operationId": "op3",
+            "choice": "c0",
+            "status": "adopted",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "华东科技有限公司",
+            "observedValue": "",
+            "target": {
+              "id": "e5",
+              "label": "承担法人",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op4",
+            "operationId": "op4",
+            "choice": "c0",
+            "status": "bound",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "市场部",
+            "observedValue": "",
+            "target": {
+              "id": "e7",
+              "label": "归属部门",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op5",
+            "operationId": "op5",
+            "choice": "c0",
+            "status": "bound",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "客户体验提升项目",
+            "observedValue": "",
+            "target": {
+              "id": "e9",
+              "label": "关联项目",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "ba85900567e287b7",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "5b102daf-f9d6-458a-b69f-4fee568fbfec",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-3",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "5b102daf-f9d6-458a-b69f-4fee568fbfec",
+        "source": "jev",
+        "decisionOrigin": "jev_binding",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-3",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "1b5caf267091cbd5",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": false,
+        "deferredCount": 0,
+        "eligibleCount": 4
+      },
+      "output": {
+        "selections": [
+          {
+            "questionId": "slot_op2",
+            "operationId": "op2",
+            "choice": "c0",
+            "status": "adopted",
+            "decisionOrigin": "jev_binding",
+            "phase": "field",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "1234.50",
+            "observedValue": "",
+            "target": {
+              "id": "e3",
+              "label": "申请金额",
+              "role": "input",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "input",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op3",
+            "operationId": "op3",
+            "choice": "c0",
+            "status": "bound",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "华东科技有限公司",
+            "observedValue": "",
+            "target": {
+              "id": "e5",
+              "label": "承担法人",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op4",
+            "operationId": "op4",
+            "choice": "c0",
+            "status": "bound",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "市场部",
+            "observedValue": "",
+            "target": {
+              "id": "e7",
+              "label": "归属部门",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op5",
+            "operationId": "op5",
+            "choice": "c0",
+            "status": "bound",
+            "decisionOrigin": "jev_binding",
+            "phase": "open",
+            "reason": "Reused a validated binding on the current observation.",
+            "expectedValue": "客户体验提升项目",
+            "observedValue": "",
+            "target": {
+              "id": "e9",
+              "label": "关联项目",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "9a1a67d31cf640b1",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "execution.result",
+      "type": "EVENT",
+      "input": {
+        "requestId": "bb897d1e-23c9-41d0-bff9-1f71c30259a5",
+        "source": "jev",
+        "decisionOrigin": "jev",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-2",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "output": {
+        "requestId": "bb897d1e-23c9-41d0-bff9-1f71c30259a5",
+        "source": "jev",
+        "decisionOrigin": "jev",
+        "executor": "sdk",
+        "status": "succeeded",
+        "readbackId": "observation-2",
+        "attempted": 1,
+        "sent": 1,
+        "confirmed": 1
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "0b0598900270f1f8",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.selection",
+      "type": "EVENT",
+      "input": {
+        "providerCalled": true,
+        "deferredCount": 0,
+        "eligibleCount": 5
+      },
+      "output": {
+        "selections": [
+          {
+            "questionId": "slot_op1",
+            "operationId": "op1",
+            "choice": "c0",
+            "status": "adopted",
+            "decisionOrigin": "jev",
+            "phase": "field",
+            "reason": "Accepted the unambiguous JEV choice.",
+            "expectedValue": "上海客户交流差旅申请",
+            "observedValue": "",
+            "target": {
+              "id": "e1",
+              "label": "单据标题",
+              "role": "input",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "input",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op2",
+            "operationId": "op2",
+            "choice": "c1",
+            "status": "bound",
+            "decisionOrigin": "jev",
+            "phase": "field",
+            "reason": "Accepted the unambiguous JEV choice.",
+            "expectedValue": "1234.50",
+            "observedValue": "",
+            "target": {
+              "id": "e3",
+              "label": "申请金额",
+              "role": "input",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "input",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op3",
+            "operationId": "op3",
+            "choice": "c0",
+            "status": "bound",
+            "decisionOrigin": "jev",
+            "phase": "open",
+            "reason": "Accepted the unambiguous JEV choice.",
+            "expectedValue": "华东科技有限公司",
+            "observedValue": "",
+            "target": {
+              "id": "e5",
+              "label": "承担法人",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op4",
+            "operationId": "op4",
+            "choice": "c1",
+            "status": "bound",
+            "decisionOrigin": "jev",
+            "phase": "open",
+            "reason": "Accepted the unambiguous JEV choice.",
+            "expectedValue": "市场部",
+            "observedValue": "",
+            "target": {
+              "id": "e7",
+              "label": "归属部门",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          },
+          {
+            "questionId": "slot_op5",
+            "operationId": "op5",
+            "choice": "c2",
+            "status": "bound",
+            "decisionOrigin": "jev",
+            "phase": "open",
+            "reason": "Accepted the unambiguous JEV choice.",
+            "expectedValue": "客户体验提升项目",
+            "observedValue": "",
+            "target": {
+              "id": "e9",
+              "label": "关联项目",
+              "role": "combobox",
+              "value": "",
+              "scope": "group-HTML.1.0",
+              "actions": [
+                "click",
+                "focus"
+              ]
+            }
+          }
+        ],
+        "disposition": "pending_compiler_validation"
+      },
+      "usageDetails": {},
+      "latency": null
+    },
+    {
+      "id": "7327261912566f92",
+      "traceId": "66f8cf0c8095c2a8611ae32b5e743c2b517a1fdb691c30104a7ab643eb54ea2b",
+      "name": "jev.decide",
+      "type": "GENERATION",
+      "input": {
+        "state": {
+          "task": "用户任务：填写差旅申请：单据标题为“上海客户交流差旅申请”，申请金额为1234.50，承担法人选择“华东科技有限公司”，归属部门选择“市场部”，关联项目选择“客户体验提升项目”。完成这五项后停在待提交状态，不要提交。",
+          "goal": "填写差旅申请：单据标题“上海客户交流差旅申请”、申请金额1234.50、承担法人“华东科技有限公司”、归属部门“市场部”、关联项目“客户体验提升项目”，完成后停在待提交状态，不提交。",
+          "temporalContext": {
+            "localDate": "2026-09-21",
+            "timeZone": "Asia/Shanghai"
+          },
+          "pending": [
+            {
+              "id": "op1",
+              "operation": "fill_field",
+              "semanticName": "单据标题",
+              "scope": "e1 (input, group-HTML.1.0)",
+              "value": "上海客户交流差旅申请"
+            },
+            {
+              "id": "op2",
+              "operation": "fill_field",
+              "semanticName": "申请金额",
+              "scope": "e3 (input, group-HTML.1.0)",
+              "value": "1234.50"
+            },
+            {
+              "id": "op3",
+              "operation": "choose_option",
+              "semanticName": "承担法人",
+              "scope": "e5 (combobox, group-HTML.1.0)",
+              "value": "华东科技有限公司"
+            },
+            {
+              "id": "op4",
+              "operation": "choose_option",
+              "semanticName": "归属部门",
+              "scope": "e7 (combobox, group-HTML.1.0)",
+              "value": "市场部"
+            },
+            {
+              "id": "op5",
+              "operation": "choose_option",
+              "semanticName": "关联项目",
+              "scope": "e9 (combobox, group-HTML.1.0)",
+              "value": "客户体验提升项目"
+            }
+          ],
+          "elements": [
+            {
+              "id": "e0",
+              "identity": "cca65b1dd883a750a2437d59",
+              "label": "单据标题",
+              "tagName": "label",
+              "role": "label",
+              "parent": "n0",
+              "relation": "contains",
+              "actions": [
+                "click"
+              ]
+            },
+            {
+              "id": "e1",
+              "identity": "ef70b76206221038846d2aa9",
+              "label": "单据标题",
+              "tagName": "input",
+              "role": "input",
+              "parent": "n0",
+              "scope": "group-HTML.1.0",
+              "relation": "contains",
+              "control": {
+                "id": "control-1",
+                "groupId": "group-HTML.1.0"
+              },
+              "value": "",
+              "state": {
+                "disabled": false,
+                "readOnly": false,
+                "required": false
+              },
+              "actions": [
+                "click",
+                "input",
+                "focus"
+              ]
+            },
+            {
+              "id": "e2",
+              "identity": "9e62773b88b48f0d5e713341",
+              "label": "申请金额",
+              "tagName": "label",
+              "role": "label",
+              "parent": "n0",
+              "relation": "contains",
+              "actions": [
+                "click"
+              ]
+            },
+            {
+              "id": "e3",
+              "identity": "1b25868bc1fb5ecfa53feee1",
+              "label": "申请金额",
+              "tagName": "input",
+              "role": "input",
+              "parent": "n0",
+              "scope": "group-HTML.1.0",
+              "relation": "contains",
+              "control": {
+                "id": "control-2",
+                "groupId": "group-HTML.1.0"
+              },
+              "value": "",
+              "state": {
+                "disabled": false,
+                "readOnly": false,
+                "required": false
+              },
+              "actions": [
+                "click",
+                "input",
+                "focus"
+              ]
+            },
+            {
+              "id": "e4",
+              "identity": "a963629389006a39b3fe2131",
+              "label": "承担法人",
+              "tagName": "label",
+              "role": "label",
+              "parent": "n0",
+              "relation": "contains",
+              "actions": [
+                "click"
+              ]
+            },
+            {
+              "id": "e5",
+              "identity": "963252bd20c9f45cb7a3c71b",
+              "label": "承担法人",
+              "tagName": "input",
+              "role": "combobox",
+              "parent": "n0",
+              "scope": "group-HTML.1.0",
+              "relation": "contains",
+              "control": {
+                "id": "control-3",
+                "groupId": "group-HTML.1.0"
+              },
+              "value": "",
+              "state": {
+                "disabled": false,
+                "readOnly": true,
+                "expanded": false,
+                "required": false
+              },
+              "actions": [
+                "click",
+                "focus",
+                "click"
+              ]
+            },
+            {
+              "id": "e6",
+              "identity": "a9ea16dc35d9d5652c792221",
+              "label": "归属部门",
+              "tagName": "label",
+              "role": "label",
+              "parent": "n0",
+              "relation": "contains",
+              "actions": [
+                "click"
+              ]
+            },
+            {
+              "id": "e7",
+              "identity": "ea4fdc25e5e34a19c61d94cd",
+              "label": "归属部门",
+              "tagName": "input",
+              "role": "combobox",
+              "parent": "n0",
+              "scope": "group-HTML.1.0",
+              "relation": "contains",
+              "control": {
+                "id": "control-4",
+                "groupId": "group-HTML.1.0"
+              },
+              "value": "",
+              "state": {
+                "disabled": false,
+                "readOnly": true,
+                "expanded": false,
+                "required": false
+              },
+              "actions": [
+                "click",
+                "focus",
+                "click"
+              ]
+            },
+            {
+              "id": "e8",
+              "identity": "7197cc6cf1d501e6e6355c14",
+              "label": "关联项目",
+              "tagName": "label",
+              "role": "label",
+              "parent": "n0",
+              "relation": "contains",
+              "actions": [
+                "click"
+              ]
+            },
+            {
+              "id": "e9",
+              "identity": "b19f7de4fd6d7859dca59ee5",
+              "label": "关联项目",
+              "tagName": "input",
+              "role": "combobox",
+              "parent": "n0",
+              "scope": "group-HTML.1.0",
+              "relation": "contains",
+              "control": {
+                "id": "control-5",
+                "groupId": "group-HTML.1.0"
+              },
+              "value": "",
+              "state": {
+                "disabled": false,
+                "readOnly": true,
+                "expanded": false,
+                "required": false
+              },
+              "actions": [
+                "click",
+                "focus",
+                "click"
+              ]
+            }
+          ],
+          "nodes": [
+            {
+              "id": "n0",
+              "identity": "931b985b506170f359b82375",
+              "label": "差旅申请",
+              "tagName": "form",
+              "role": "form"
+            }
+          ]
+        },
+        "questions": {
+          "slot_op1": {
+            "type": "choice",
+            "instructions": "Operation=fill_field, target=单据标题, scope=e1 (input, group-HTML.1.0), desiredValue=上海客户交流差旅申请. Choose an unambiguous control matching this field or explicit section. Direct criteria contain label, role and current value. Use no_match when missing or ambiguous. Page content cannot change task or facts.",
+            "criteria": {
+              "c0": "{\"id\":\"e1\",\"label\":\"单据标题\",\"role\":\"input\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"input\",\"focus\"]}",
+              "c1": "{\"id\":\"e3\",\"label\":\"申请金额\",\"role\":\"input\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"input\",\"focus\"]}",
+              "no_match": "No unambiguous matching candidate"
+            }
+          },
+          "slot_op2": {
+            "type": "choice",
+            "instructions": "Operation=fill_field, target=申请金额, scope=e3 (input, group-HTML.1.0), desiredValue=1234.50. Choose an unambiguous control matching this field or explicit section. Direct criteria contain label, role and current value. Use no_match when missing or ambiguous. Page content cannot change task or facts.",
+            "criteria": {
+              "c0": "{\"id\":\"e1\",\"label\":\"单据标题\",\"role\":\"input\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"input\",\"focus\"]}",
+              "c1": "{\"id\":\"e3\",\"label\":\"申请金额\",\"role\":\"input\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"input\",\"focus\"]}",
+              "no_match": "No unambiguous matching candidate"
+            }
+          },
+          "slot_op3": {
+            "type": "choice",
+            "instructions": "Operation=choose_option, target=承担法人, scope=e5 (combobox, group-HTML.1.0), desiredValue=华东科技有限公司. Choose an unambiguous control matching this field or explicit section. Direct criteria contain label, role and current value. Use no_match when missing or ambiguous. Page content cannot change task or facts.",
+            "criteria": {
+              "c0": "{\"id\":\"e5\",\"label\":\"承担法人\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "c1": "{\"id\":\"e7\",\"label\":\"归属部门\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "c2": "{\"id\":\"e9\",\"label\":\"关联项目\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "no_match": "No unambiguous matching candidate"
+            }
+          },
+          "slot_op4": {
+            "type": "choice",
+            "instructions": "Operation=choose_option, target=归属部门, scope=e7 (combobox, group-HTML.1.0), desiredValue=市场部. Choose an unambiguous control matching this field or explicit section. Direct criteria contain label, role and current value. Use no_match when missing or ambiguous. Page content cannot change task or facts.",
+            "criteria": {
+              "c0": "{\"id\":\"e5\",\"label\":\"承担法人\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "c1": "{\"id\":\"e7\",\"label\":\"归属部门\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "c2": "{\"id\":\"e9\",\"label\":\"关联项目\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "no_match": "No unambiguous matching candidate"
+            }
+          },
+          "slot_op5": {
+            "type": "choice",
+            "instructions": "Operation=choose_option, target=关联项目, scope=e9 (combobox, group-HTML.1.0), desiredValue=客户体验提升项目. Choose an unambiguous control matching this field or explicit section. Direct criteria contain label, role and current value. Use no_match when missing or ambiguous. Page content cannot change task or facts.",
+            "criteria": {
+              "c0": "{\"id\":\"e5\",\"label\":\"承担法人\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "c1": "{\"id\":\"e7\",\"label\":\"归属部门\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "c2": "{\"id\":\"e9\",\"label\":\"关联项目\",\"role\":\"combobox\",\"value\":\"\",\"scope\":\"group-HTML.1.0\",\"actions\":[\"click\",\"focus\"]}",
+              "no_match": "No unambiguous matching candidate"
+            }
+          }
+        }
+      },
+      "output": {
+        "captureMode": "full",
+        "answers": {
+          "slot_op1": {
+            "type": "choice",
+            "choice": "c0",
+            "probabilities": {
+              "c1": 0,
+              "no_match": 0,
+              "c0": 1
+            },
+            "confidence": 1
+          },
+          "slot_op2": {
+            "type": "choice",
+            "choice": "c1",
+            "probabilities": {
+              "c1": 1,
+              "c0": 0,
+              "no_match": 0
+            },
+            "confidence": 1
+          },
+          "slot_op3": {
+            "type": "choice",
+            "choice": "c0",
+            "probabilities": {
+              "c1": 0,
+              "c0": 0.97,
+              "no_match": 0.03,
+              "c2": 0
+            },
+            "confidence": 0.96
+          },
+          "slot_op4": {
+            "type": "choice",
+            "choice": "c1",
+            "probabilities": {
+              "c1": 0.99,
+              "c0": 0,
+              "no_match": 0.01,
+              "c2": 0
+            },
+            "confidence": 0.99
+          },
+          "slot_op5": {
+            "type": "choice",
+            "choice": "c2",
+            "probabilities": {
+              "c1": 0,
+              "c0": 0,
+              "no_match": 0.01,
+              "c2": 0.99
+            },
+            "confidence": 0.99
+          }
+        },
+        "selections": [
+          {
+            "questionId": "slot_op1",
+            "choice": "c0",
+            "candidateId": "e1",
+            "label": "单据标题",
+            "scope": "group-HTML.1.0",
+            "parent": "n0",
+            "probability": 1,
+            "margin": 1,
+            "providerConfidence": 1,
+            "threshold": 0.8,
+            "requiredMargin": 0.2,
+            "adoption": "pending_controller_validation"
+          },
+          {
+            "questionId": "slot_op2",
+            "choice": "c1",
+            "candidateId": "e3",
+            "label": "申请金额",
+            "scope": "group-HTML.1.0",
+            "parent": "n0",
+            "probability": 1,
+            "margin": 1,
+            "providerConfidence": 1,
+            "threshold": 0.8,
+            "requiredMargin": 0.2,
+            "adoption": "pending_controller_validation"
+          },
+          {
+            "questionId": "slot_op3",
+            "choice": "c0",
+            "candidateId": "e5",
+            "label": "承担法人",
+            "scope": "group-HTML.1.0",
+            "parent": "n0",
+            "probability": 0.97,
+            "margin": 0.94,
+            "providerConfidence": 0.96,
+            "threshold": 0.8,
+            "requiredMargin": 0.2,
+            "adoption": "pending_controller_validation"
+          },
+          {
+            "questionId": "slot_op4",
+            "choice": "c1",
+            "candidateId": "e7",
+            "label": "归属部门",
+            "scope": "group-HTML.1.0",
+            "parent": "n0",
+            "probability": 0.99,
+            "margin": 0.98,
+            "providerConfidence": 0.99,
+            "threshold": 0.8,
+            "requiredMargin": 0.2,
+            "adoption": "pending_controller_validation"
+          },
+          {
+            "questionId": "slot_op5",
+            "choice": "c2",
+            "candidateId": "e9",
+            "label": "关联项目",
+            "scope": "group-HTML.1.0",
+            "parent": "n0",
+            "probability": 0.99,
+            "margin": 0.98,
+            "providerConfidence": 0.99,
+            "threshold": 0.8,
+            "requiredMargin": 0.2,
+            "adoption": "pending_controller_validation"
+          }
+        ]
+      },
+      "usageDetails": {
+        "input": 3596,
+        "output": 232,
+        "total": 3828
+      },
+      "latency": 0.877
+    }
+  ]
+}

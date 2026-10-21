@@ -1,0 +1,11 @@
+--- before/scripts/benchmark-jev-browser.ts
++++ after/scripts/benchmark-jev-browser.ts
+@@ -599,7 +599,7 @@
+   })
+   if (presetMaterial && context.jevState) {
+     context.jevState.material = structuredClone(presetMaterial)
+-    context.jevState.taskInput = agentTaskMessage(scenario.task)
++    context.jevState.taskInput = context.taskInput ?? ''
+     context.jevState.plan = undefined
+     context.jevState.planVersion = presetMaterial.version
+     context.jevState.planFactsVersion = context.jevState.factsVersion

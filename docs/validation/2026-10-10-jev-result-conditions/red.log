@@ -1,0 +1,94 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-primitives.test.ts (17 tests | 8 failed) 10ms
+   ✓ consumes evidence probabilities 0.99/0.01 as satisfied 2ms
+   ✓ consumes evidence probabilities 0.01/0.99 as unsatisfied 0ms
+   ✓ consumes evidence probabilities 0.01/0.01 as unknown 0ms
+   ✓ consumes evidence probabilities 0.99/0.99 as unknown 0ms
+   ✓ consumes evidence probabilities 0.5/0.5 as unknown 0ms
+   ✓ consumes evidence probabilities 0.94/0.01 as unknown 0ms
+   ✓ does not reuse one provider calibration for another response model 0ms
+   ✓ rejects missing answers, wrong types, invalid policies and malformed probability 1ms
+   ✓ preserves all score distributions including ties and all-unsuitable; produces no winner action 1ms
+   × asks for each explicit constraint separately without combining it with the primary outcome 4ms
+     → expected [ 'satisfied', 'unsatisfied' ] to deeply equal [ 'satisfied', 'unsatisfied', …(4) ]
+   × does not let a satisfied primary outcome hide constraint results [1,0]/[1,0] 1ms
+     → Invalid Jev answer keys
+   × does not let a satisfied primary outcome hide constraint results [0,1]/[1,0] 0ms
+     → Invalid Jev answer keys
+   × does not let a satisfied primary outcome hide constraint results [1,0]/[0,1] 0ms
+     → Invalid Jev answer keys
+   × does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[1,0] 0ms
+     → Invalid Jev answer keys
+   × does not let a satisfied primary outcome hide constraint results [1,0]/[1,1] 0ms
+     → Invalid Jev answer keys
+   × does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[0,1] 0ms
+     → Invalid Jev answer keys
+   × rejects missing constraint answers rather than accepting the primary outcome 1ms
+     → expected [Function] to throw an error
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-primitives.test.ts > asks for each explicit constraint separately without combining it with the primary outcome
+AssertionError: expected [ 'satisfied', 'unsatisfied' ] to deeply equal [ 'satisfied', 'unsatisfied', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "satisfied",
+    "unsatisfied",
+-   "constraint_0_satisfied",
+-   "constraint_0_unsatisfied",
+-   "constraint_1_satisfied",
+-   "constraint_1_unsatisfied",
+  ]
+
+ ❯ tests/jev-local-primitives.test.ts:39:42
+     37| it('asks for each explicit constraint separately without combining it …
+     38|   const request = localResultRequest(constrainedState)
+     39|   expect(Object.keys(request.questions)).toEqual(['satisfied', 'unsati…
+       |                                          ^
+     40|   expect(request.questions.satisfied!.instructions).not.toContain('Kee…
+     41|   expect(request.questions.constraint_0_satisfied!.instructions).toCon…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/jev-local-primitives.test.ts > does not let a satisfied primary outcome hide constraint results [1,0]/[1,0]
+ FAIL  tests/jev-local-primitives.test.ts > does not let a satisfied primary outcome hide constraint results [0,1]/[1,0]
+ FAIL  tests/jev-local-primitives.test.ts > does not let a satisfied primary outcome hide constraint results [1,0]/[0,1]
+ FAIL  tests/jev-local-primitives.test.ts > does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[1,0]
+ FAIL  tests/jev-local-primitives.test.ts > does not let a satisfied primary outcome hide constraint results [1,0]/[1,1]
+ FAIL  tests/jev-local-primitives.test.ts > does not let a satisfied primary outcome hide constraint results [0.5,0.5]/[0,1]
+Error: Invalid Jev answer keys
+ ❯ validateJevResponse src/server/jev-client.ts:64:15
+     62|     const result = parsed.data;
+     63|     if (!sameKeys(request.questions, result.answers))
+     64|         throw new Error('Invalid Jev answer keys');
+       |               ^
+     65|     for (const [key, question] of Object.entries(request.questions)) {
+     66|         const answer = result.answers[key]!;
+ ❯ consumeLocalResult src/server/jev-local-primitives.ts:38:20
+ ❯ tests/jev-local-primitives.test.ts:50:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/jev-local-primitives.test.ts > rejects missing constraint answers rather than accepting the primary outcome
+AssertionError: expected [Function] to throw an error
+ ❯ tests/jev-local-primitives.test.ts:59:98
+     57| })
+     58| it('rejects missing constraint answers rather than accepting the prima…
+     59|   expect(() => consumeLocalResult(localResultRequest(constrainedState)…
+       |                                                                                                  ^
+     60| })
+     61| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 9 passed (17)
+   Start at  19:51:32
+   Duration  299ms (transform 29ms, setup 0ms, collect 52ms, tests 10ms, environment 0ms, prepare 51ms)
+

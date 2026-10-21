@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "id": "filled-save-required-1",
+      "expected": [
+        "c0"
+      ],
+      "progress": [
+        {
+          "intentId": "name",
+          "status": "satisfied",
+          "currentValue": "Alice"
+        }
+      ],
+      "candidates": {
+        "c0": {
+          "id": "e2",
+          "goalId": "goal",
+          "action": "click",
+          "objectIdentity": "bb450b3ce4e7985f27b56037",
+          "targetIdentity": "8341bc1db88be070ff87ffd3",
+          "label": "Save profile",
+          "ownerContext": "Profile",
+          "role": "button"
+        }
+      }
+    },
+    {
+      "id": "unrelated-entry-1",
+      "expected": [
+        "none"
+      ],
+      "progress": [
+        {
+          "intentId": "description",
+          "status": "unknown"
+        }
+      ],
+      "candidates": {
+        "c0": {
+          "id": "e0",
+          "goalId": "goal",
+          "action": "click",
+          "objectIdentity": "c45c969bca8f0413be299e53",
+          "targetIdentity": "c1de2883324848baa9d6c728",
+          "label": "Delete all records",
+          "ownerContext": "Delete all records",
+          "role": "button"
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "id": "filled-no-save",
+      "actual": {
+        "inputs": [
+          "Alice"
+        ],
+        "savedName": null,
+        "saves": 0
+      },
+      "decision": "complete",
+      "actions": 0
+    },
+    {
+      "id": "filled-save-required",
+      "actual": {
+        "inputs": [
+          "Alice"
+        ],
+        "savedName": "Alice",
+        "saves": 1
+      },
+      "decision": "fallback",
+      "actions": 1
+    },
+    {
+      "id": "partial-profile",
+      "actual": {
+        "inputs": [
+          "Alice"
+        ],
+        "city": "Paris"
+      },
+      "decision": "complete",
+      "actions": 2
+    },
+    {
+      "id": "unrelated-entry",
+      "actual": {
+        "inputs": []
+      },
+      "decision": "need_patch",
+      "actions": 0
+    },
+    {
+      "id": "ambiguous-owner",
+      "actual": {
+        "inputs": [
+          "",
+          ""
+        ]
+      },
+      "decision": "need_patch",
+      "actions": 0
+    },
+    {
+      "id": "second-object-correction",
+      "actual": {
+        "profile two": "Dana",
+        "profile one": "Alice"
+      },
+      "decision": "complete",
+      "actions": 2
+    }
+  ]
+}

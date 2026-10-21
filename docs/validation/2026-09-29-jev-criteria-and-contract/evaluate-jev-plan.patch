@@ -1,0 +1,29 @@
+--- docs/validation/2026-09-29-jev-criteria-and-contract/evaluate-jev-plan-before.ts
++++ scripts/evaluate-jev-plan.ts
+@@ -8,7 +8,7 @@
+ import { planTool, planPatchTool } from '../src/server/jev-fill-controller.js'
+ import { applyTaskPatch, taskPatchSchema, validateTaskMaterial, TaskMaterialValidationError, type TaskMaterialIssue } from '../src/server/task-material.js'
+ 
+-type EvalCase = { id: string; stage: string; materialFixture?: string; payload: Record<string, unknown>; expected?: string[]; checks?: { goalValues?: Record<string, string[]>; valueGroups?: string[][]; forbiddenValues?: string[]; absentGapIds?: string[]; allowedCompletions?: string[] } }
++type EvalCase = { id: string; stage: string; materialFixture?: string; payload: Record<string, unknown>; expected?: string[]; checks?: { goalValues?: Record<string, string[]>; valueGroups?: string[][]; forbiddenValues?: string[]; absentGapIds?: string[]; allowedCompletions?: string[]; valueBounds?: Array<{ goalId?: string; source?: string; min?: number; max?: number; integer?: boolean; maxLength?: number }> } }
+ type ToolCall = { name: string; args: unknown }
+ export function checkPlanOutput(row: EvalCase, calls: ToolCall[], fixtures: Record<string, unknown>) {
+   try {
+@@ -43,6 +43,17 @@
+       if (material.gaps.some(gap => gap.id === gapId)) semanticFailures.push(`unresolvedGap:${gapId}`)
+     if (row.checks?.allowedCompletions) for (const goal of material.goals)
+       if (!row.checks.allowedCompletions.includes(goal.completion ?? '')) semanticFailures.push(`completion:${goal.id}`)
++    for (const [index, bound] of (row.checks?.valueBounds ?? []).entries()) {
++      const values = material.values.filter(value => (!bound.source || value.source === bound.source)
++        && (!bound.goalId || material.goals.some(goal => goal.id === bound.goalId && goal.valueRefs.includes(value.id))))
++      const numeric = bound.min !== undefined || bound.max !== undefined || bound.integer
++      if (!values.length || values.some(({ value }) => numeric
++        && (!/^-?(?:\d+|\d*\.\d+)(?:[eE][+-]?\d+)?$/.test(value) || !Number.isFinite(Number(value))
++          || bound.min !== undefined && Number(value) < bound.min
++          || bound.max !== undefined && Number(value) > bound.max
++          || bound.integer && !Number.isInteger(Number(value)))
++        || bound.maxLength !== undefined && [...value].length > bound.maxLength)) semanticFailures.push(`valueBounds:${index}`)
++    }
+     return { structuralValid: true, semanticVerdict: semanticFailures.length ? 'fail' as const : 'pending' as const, semanticFailures, material }
+   } catch (error) {
+     const issues: TaskMaterialIssue[] = error instanceof TaskMaterialValidationError ? error.issues

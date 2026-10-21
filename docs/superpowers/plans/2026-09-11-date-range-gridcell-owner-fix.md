@@ -21,7 +21,7 @@
 - 不修改 Runtime wire schema；`control` 与 `optionFor` 继续为可选字段，旧 observation 必须可解析。
 - `mode=scripted`、M1 Harness、M2b 接管、最终提交/审批/付款/删除保护保持兼容。
 - 只有 owner 证据唯一时才设置 `optionFor`；匹配 0 个或多个时省略，不猜测。
-- 同一 `control.id + choice value` 的重复动作仍由 exact duplicate guard 拦截。
+- 同一 `control.id + choice value` 且上次派发没有可观察进展时，仍由 exact duplicate guard 拦截。
 - 不回滚当前工作区无关修改；没有用户明确要求时不创建 Git commit。
 - 每个任务先写失败测试，再做最小实现；命令统一使用 `rtk` 前缀。
 - 默认不记录完整页面内容；调试日志只在显式 `logLevel=debug` 时使用。
@@ -244,7 +244,7 @@
 
  - [x] **Step 2: 写防重负例**
 
-  同一 `end-control + 11` 连续两次请求时，第二次必须本地拒绝；不得因为 page revision 或 grid 重挂载而解除防重。
+  同一 `end-control + 11` 在上次派发没有页面/字段进展时，第二次必须本地拒绝；不得仅因 page revision 或 grid 重挂载而解除防重。
 
  - [x] **Step 3: 写 Scripted 兼容断言**
 
@@ -309,7 +309,7 @@
 
 - 同日开始/结束日期可以连续选择，两个 outer control value 都正确。
 - 两次 gridcell 即使 accessibleName 相同，也因不同 owner 被视为不同逻辑动作。
-- 同一 owner、同一值的重复动作仍被 duplicate guard 拦截。
+- 同一 owner、同一值且上次派发无进展的重复动作仍被 duplicate guard 拦截。
 - owner 不明确时不猜测、不写入 `optionFor`，沿用安全停止路径。
 - 普通 option、背景 grid、dialog/tooltip grid 不发生 owner 误绑定。
 - Scripted 模式模型调用数为 0，M1/M2b 和不可逆动作边界不回归。
@@ -322,9 +322,9 @@
 
 ## Execution Handoff
 
-当前阶段：实现与自动验证已完成；真实 Maycur UAT 未执行。
+当前阶段：真实 Maycur 首轮 UAT 已暴露异步挂载时序缺口；通用修复与自动验证已完成，修复后的真实 Maycur 复测待执行。
 
-下一动作：先处理既有 `records a structured provider failure once` 基线失败；获得真实页面执行授权后，再完成 Task 5 Step 3 的 UAT smoke。
+下一动作：刷新真实 Maycur 页面以重新注入最新 IIFE，同时复测同日开始/结束日期与连续两笔费用明细。优先确认 gridcell 携带正确 `optionFor`；owner 仍无法证明时，确认进展感知防重最多只放行一次受控重试。
 
 ## Execution Record — 2026-09-11
 
@@ -339,3 +339,24 @@
 - UAT：真实 Maycur smoke 未执行；需要用户授权和真实页面运行环境，保留为 M3/UAT 后续项。
 - Follow-up：`tests/agent.test.ts` 的 provider-observability 断言已从旧 Langfuse Batch payload 更新为当前 OTLP `resourceSpans` payload；全量单测现为 450 passed、2 skipped。
 - Remaining risk：真实 UAT 尚未证明 production page 的 owner 证据与模型耗时变化。
+
+## Follow-up Execution Record — 2026-09-17
+
+- 真实证据：Maycur trace `e83e2a9f-9bb3-4260-8973-a90eb74faeff` 中，开始/结束日期面板分别出现临时 editable control `control-14` / `control-15`，但同名 gridcell `e116` / `e118` 都缺失 `optionFor`，第二次点击因此被压成同一逻辑动作。
+- 根因：`setActiveControl()` 在 click dispatch 返回时立即解析 owner，早于 Maycur 异步挂载日历和转移焦点；同步 fixture 遮蔽了该时序差异。
+- RED：将 shared-calendar fixture 改为异步挂载后，定向 Playwright 稳定失败，`firstOwner` 为 `undefined`。
+- GREEN：保留点击时的 owner hint，并在 post-action settle 后的 `observe()` 开始时重新解析唯一 active popup trigger；未放宽 duplicate guard，未增加日期或 Maycur 业务特判。
+- 安全复核：owner hint 仅允许紧接动作的一次 observation 消费；settle 后无法重新证明唯一 owner 时使旧 popup evidence 失效，不沿用开始字段 owner。
+- 定向回归：owner/calendar/composite Playwright 11/11 通过；Agent + projection + semantic 137/137 通过。
+- 全量验证：Vitest 484 passed / 3 skipped；build 通过；Playwright 126 passed / 4 skipped；`git diff --check` 通过。
+- 剩余风险：自动测试已覆盖 Maycur 的异步挂载同形结构，但修复后真实页面复测仍需刷新页面重新注入 Runtime 后完成。
+
+## Follow-up Execution Record — 2026-09-17（进展感知防重）
+
+- 真实证据：trace `8fa05f90-980e-43b7-a999-d8ef7953eb6f` 中，选择第二段开始日期 `2026-09-19` 后 `control-9` 已从空值变为 `2026-09-19`，但结束日期的同名 gridcell 仍无 `optionFor`，随后合法点击被 exact duplicate 拒绝。
+- 真实证据：trace `b7485361-689e-452c-81af-96e1e1fdf46e` 中，第一次点击“添加费用”已派发，且页面 fingerprint 已发生变化，但目标弹层未出现；Agent 立即重试时被 at-most-once 规则拒绝。
+- 根因：旧 guard 只比较“上次动作后 fingerprint”与“当前 fingerprint”，忽略“上次动作本身是否已推动页面”，因而把合法的下一语义步骤/异步弹层重试也当成重放。
+- 设计：保留无进展的 exact duplicate 硬拦截；“进展”严格按既有 journal 口径计算为 `semanticProgress=changed`，或 `semanticProgress=unknown` 且页面 fingerprint 变化。Agent 基于最新页面仍显式选择同一非授权动作时，允许一次受控重试；同一原子动作最多连续派发两次，fingerprint 漂移和普通恢复不刷新预算，第三次仍本地拒绝；人工接管可重置该局部状态。高副作用授权与 Runtime Safety Gateway 不变。
+- 回归：新增“添加费用后页面有进展但目标未出现”的紧凑 RED→GREEN；保留“无进展不重放”、“同 owner 无进展日期仍拦截”、“第三次停止”等负例。
+- 验证：Vitest 487 passed / 3 skipped；build 通过；Playwright 126 passed / 4 skipped；`git diff --check` 通过。
+- 未证明：上述两条真实 trace 是否已加载最新 IIFE 缓存无法从现有日志证明；修复后真实 Maycur UAT 仍为必要门禁。

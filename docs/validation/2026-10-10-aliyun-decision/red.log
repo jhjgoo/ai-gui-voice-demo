@@ -1,0 +1,228 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/collaboration-overlay.test.ts (39 tests | 2 failed) 70ms
+   ✓ compact workbench starts on acceptance and respects manual expansion 2ms
+   ✓ initially renders only an accessible floating launcher 1ms
+   ✓ compact controls do not repeat across activity updates and preserve terminal state 0ms
+   ✓ compact candidate remains accessible while waiting for user and confirms once 1ms
+   ✓ compact ready keeps its terminal message after late activity and resets for a new run 0ms
+   ✓ compact failed keeps its terminal message after late activity and resets for a new run 0ms
+   ✓ compact cancelled keeps its terminal message after late activity and resets for a new run 0ms
+   ✓ compact view switches preserve 200 activities without task commands and destroy is final 1ms
+   ✓ opens and closes the floating panel without removing its launcher 0ms
+   ✓ shows only raw script JSON for scripted execution and locks it after start 1ms
+   ✓ shows taskInput and model settings only for Agent execution 0ms
+   × preserves selected decision provider bocha-jev-v1 for the next run 4ms
+     → expected 'TypeSafe Jev 1.13博查 Jev v1' to contain '阿里云决策模型'
+   × preserves selected decision provider decision-model-preview for the next run 0ms
+     → expected 'TypeSafe Jev 1.13博查 Jev v1' to contain '阿里云决策模型'
+   ✓ distinguishes selected JEV mode from the latest execution engine and absolute counters 0ms
+   ✓ keeps a running task after the panel is closed and reopened 0ms
+   ✓ renders a direct end collaboration button beside the primary pause control 0ms
+   ✓ renders an offered summary without a second execute gate 0ms
+   ✓ shows only server activity text and retains the complete task activity history 1ms
+   ✓ positions a long activity timeline at its newest entry by default 0ms
+   ✓ renders an activity title and its verifiable detail as separate timeline content 0ms
+   ✓ renders model usage as compact title metadata 0ms
+   ✓ renders model usage after action evidence as compact title metadata 0ms
+   ✓ renders model usage after completion summary as compact title metadata 0ms
+   ✓ renders transfer bytes in title metadata when token usage is unavailable 0ms
+   ✓ keeps a failed model call reason beneath compact title metadata 0ms
+   ✓ maps running, paused, ready, and failed task states to user-visible status 0ms
+   ✓ keeps a failed task visible with its reason until the user starts a new task 0ms
+   ✓ leaves only an explicit continue action for a paused task 0ms
+   ✓ keeps the configured resume control when a task is normally paused 0ms
+   ✓ restores a clean clickable start entry after an offered task fails 0ms
+   ✓ renders two and four candidate options as exact quick-choice buttons and confirms once 0ms
+   ✓ does not resend a confirmed candidate while activity rerenders the panel 0ms
+   ✓ constrains the activity timeline and keeps the floating panel scrollable 0ms
+   ✓ guides five candidates to the native form without recreating a picker 0ms
+   ✓ keeps a large candidate paused with a current-form guide when it has no target 0ms
+   ✓ draws a temporary Shadow-DOM guide only after a current target produces opaque geometry 52ms
+   ✓ does not draw a Shadow-DOM guide when PageRuntime reports a stale candidate handle 0ms
+   ✓ drops a late highlight result after a newer candidate replaces it 0ms
+   ✓ drops a late highlight result after the overlay is destroyed 0ms
+ ❯ tests/benchmark/jev-autonomy-metrics.test.ts (30 tests | 1 failed) 805ms
+   ✓ JEV autonomy benchmark metrics > hashes behavior source manifests by stable path and file content 1ms
+   ✓ JEV autonomy benchmark metrics > binds evidence identity to user answers, arm, provider, model and build inputs 1ms
+   ✓ JEV autonomy benchmark metrics > treats missing-value supplements separately from corrections 0ms
+   ✓ JEV autonomy benchmark metrics > requires persisted state for async selections and saved dialog objects 0ms
+   ✓ JEV autonomy benchmark metrics > rejects typed-but-unselected and filled-but-unsaved page state 0ms
+   ✓ JEV autonomy benchmark metrics > classifies split Dispatch and Gate generations as JEV provider calls 0ms
+   ✓ JEV autonomy benchmark metrics > separates planning, patch, recovery and verification calls without losing total calls 0ms
+   ✓ JEV autonomy benchmark metrics > keeps failed runs in totals and preserves unknown cost 0ms
+   ✓ JEV autonomy benchmark metrics > separates JEV-selected actions from deterministic actions in JEV mode 0ms
+   ✓ JEV autonomy benchmark metrics > requires an adopted JEV decision and no ReAct recovery for autonomous correctness 0ms
+   ✓ JEV autonomy benchmark metrics > counts every terminal outcome without treating a zero-action JEV run as autonomous 0ms
+   ✓ JEV autonomy benchmark metrics > reports an exact total when every run has measured cost 0ms
+   ✓ JEV autonomy benchmark metrics > prices JEV input tokens at the published rate while keeping output free 0ms
+   ✓ JEV autonomy benchmark metrics > retains the known JEV subtotal when main-model pricing is unavailable 0ms
+   ✓ JEV autonomy benchmark metrics > computes total cost only when every call has usage and an applicable rate 0ms
+   ✓ JEV autonomy benchmark metrics > preserves a partial known subtotal in run summaries 0ms
+   ✓ JEV autonomy benchmark metrics > marks request-to-decision-to-readback gaps as incomplete 0ms
+   ✓ JEV autonomy benchmark metrics > does not reward a fast failed candidate against a slower correct baseline 0ms
+   ✓ JEV autonomy benchmark metrics > compares duration and calls only for pairs independently verified correct 0ms
+   ✓ JEV autonomy benchmark metrics > compares fixed-seed dispatch shapes while keeping an incorrect A run in accuracy and cost only 0ms
+   ✓ JEV autonomy benchmark metrics > rejects dispatch-shape pairs whose controlled inputs or fixed seed differ 0ms
+   ✓ JEV autonomy benchmark metrics > proposes scheme C only when both shapes fail budget or coverage with the correct action in the full index 0ms
+   ✓ JEV autonomy benchmark metrics > does not propose scheme C from failures with different seeds or comparison identities 0ms
+   ✓ JEV autonomy benchmark metrics > keeps cost per correct unknown when any attempt has unknown cost or there are zero successes 0ms
+   ✓ JEV autonomy benchmark metrics > preserves unknown shared PLAN cost while retaining known subtotals 0ms
+   ✓ JEV autonomy benchmark metrics > counts user-corrected runs outside autonomous correctness 0ms
+   ✓ JEV autonomy benchmark metrics > keeps unsupported deterministic executions in the C/D denominator 0ms
+   ✓ JEV autonomy benchmark metrics > counts missing arms as non-completions while timing only both-correct pairs 0ms
+   ✓ benchmark provider pricing > does not bill bocha-jev-v1 usage at the Typesafe price  794ms
+   × benchmark provider pricing > does not bill decision-model-preview usage at the Typesafe price 5ms
+     → expected { knownCostUsd: 0.000042, …(3) } to match object { totalCostUsd: null, unknownCalls: 1 }
+(4 matching properties omitted from actual)
+ ❯ tests/jev-client.test.ts (32 tests | 6 failed) 1031ms
+   ✓ sends a bounded typed request and returns validated token usage 5ms
+   ✓ uses the Bocha endpoint, key and model when selected 0ms
+   ✓ retries one short Bocha rate limit before returning a decision  1001ms
+   ✓ rejects malformed answers without leaking secret or response details 1ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ rejects malformed answers without leaking secret or response details 0ms
+   ✓ bounds requests even when transport ignores abort 6ms
+   ✓ cancels in-flight requests and does not retry 1ms
+   ✓ rejects missing credentials immediately before any planner work 0ms
+   ✓ classifies HTTP 401 safely 0ms
+   ✓ classifies HTTP 403 safely 0ms
+   ✓ classifies HTTP 503 safely 0ms
+   ✓ classifies timeouts independently of caller cancellation 6ms
+   ✓ classifies HTTP 422 without exposing the provider response body 1ms
+   ✓ classifies HTTP 413 without exposing the provider response body 0ms
+   ✓ classifies HTTP 429 without exposing the provider response body 0ms
+   ✓ classifies structured HTTP 422 too_short without confusing request shape with input size 0ms
+   ✓ classifies structured HTTP 422 too_long without confusing request shape with input size 0ms
+   ✓ classifies malformed provider responses separately from service availability 0ms
+   ✓ preserves a native Score distribution and weighted score through the Bocha adapter 1ms
+   ✓ rejects Score out of range instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score inconsistent mean instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score missing level instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score invalid distribution instead of treating it as a choice or valid ranking 0ms
+   ✓ rejects Score wrong legend instead of treating it as a choice or valid ranking 0ms
+   × uses Aliyun credentials and compatible endpoint, preserving provider metadata and distributions 2ms
+     → Jev evaluation failed
+   × uses an explicitly configured Aliyun workspace endpoint without falling back to another provider 0ms
+     → TYPESAFE_API_KEY is required for Jev
+   × requires the Aliyun key even when other providers are configured 1ms
+     → expected [Function] to throw an error
+   × does not invent Aliyun input usage or hide invalid usage {"output_tokens":0} 0ms
+     → TYPESAFE_API_KEY is required for Jev
+   × does not invent Aliyun input usage or hide invalid usage {"input_tokens":-1} 0ms
+     → TYPESAFE_API_KEY is required for Jev
+   × does not invent Aliyun input usage or hide invalid usage {"input_tokens":1,"output_tokens":null} 0ms
+     → TYPESAFE_API_KEY is required for Jev
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/collaboration-overlay.test.ts > preserves selected decision provider bocha-jev-v1 for the next run
+ FAIL  tests/collaboration-overlay.test.ts > preserves selected decision provider decision-model-preview for the next run
+AssertionError: expected 'TypeSafe Jev 1.13博查 Jev v1' to contain '阿里云决策模型'
+
+Expected: "阿里云决策模型"
+Received: "TypeSafe Jev 1.13博查 Jev v1"
+
+ ❯ tests/collaboration-overlay.test.ts:354:26
+    352|   const jevModel = find(panel(root)!, (item) => item.attributes.get('a…
+    353|   expect(text(jevModel)).toContain('博查 Jev v1')
+    354|   expect(text(jevModel)).toContain('阿里云决策模型')
+       |                          ^
+    355|   jevModel.value = decisionModel
+    356|   const taskInput = find(panel(root)!, (item) => item.attributes.get('…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/jev-client.test.ts > uses Aliyun credentials and compatible endpoint, preserving provider metadata and distributions
+Error: Jev evaluation failed
+ ❯ operation src/server/jev-client.ts:162:27
+    160|                 }
+    161|                 catch {
+    162|                     throw new JevProviderError('PROVIDER_MALFORMED_RES…
+       |                           ^
+    163|                 }
+    164|             };
+ ❯ src/server/jev-client.ts:165:20
+ ❯ tests/jev-client.test.ts:151:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/jev-client.test.ts > uses an explicitly configured Aliyun workspace endpoint without falling back to another provider
+Error: TYPESAFE_API_KEY is required for Jev
+ ❯ createJevEvaluator src/server/jev-client.ts:103:15
+    101|     const key = process.env[keyName];
+    102|     if (!key?.trim())
+    103|         throw new Error(`${keyName} is required for Jev`);
+       |               ^
+    104|     const timeout = Number(process.env.JEV_TIMEOUT_MS || 15000);
+    105|     const base = bocha ? process.env.BOCHA_JEV_BASE_URL || 'https://je…
+ ❯ tests/jev-client.test.ts:162:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/jev-client.test.ts > requires the Aliyun key even when other providers are configured
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/jev-client.test.ts:169:75
+    167|     vi.stubEnv('DASHSCOPE_API_KEY', '');
+    168|     vi.stubEnv('TYPESAFE_API_KEY', 'other-key');
+    169|     expect(() => createJevEvaluator({ model: 'decision-model-preview' …
+       |                                                                           ^
+    170| });
+    171| it.each([{ output_tokens: 0 }, { input_tokens: -1 }, { input_tokens: 1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/jev-client.test.ts > does not invent Aliyun input usage or hide invalid usage {"output_tokens":0}
+ FAIL  tests/jev-client.test.ts > does not invent Aliyun input usage or hide invalid usage {"input_tokens":-1}
+ FAIL  tests/jev-client.test.ts > does not invent Aliyun input usage or hide invalid usage {"input_tokens":1,"output_tokens":null}
+Error: TYPESAFE_API_KEY is required for Jev
+ ❯ createJevEvaluator src/server/jev-client.ts:103:15
+    101|     const key = process.env[keyName];
+    102|     if (!key?.trim())
+    103|         throw new Error(`${keyName} is required for Jev`);
+       |               ^
+    104|     const timeout = Number(process.env.JEV_TIMEOUT_MS || 15000);
+    105|     const base = bocha ? process.env.BOCHA_JEV_BASE_URL || 'https://je…
+ ❯ tests/jev-client.test.ts:174:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/benchmark/jev-autonomy-metrics.test.ts > benchmark provider pricing > does not bill decision-model-preview usage at the Typesafe price
+AssertionError: expected { knownCostUsd: 0.000042, …(3) } to match object { totalCostUsd: null, unknownCalls: 1 }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "totalCostUsd": null,
+-   "unknownCalls": 1,
++   "totalCostUsd": 0.000042,
++   "unknownCalls": 0,
+  }
+
+ ❯ tests/benchmark/jev-autonomy-metrics.test.ts:484:111
+    482|     expect(typeof pricing).toBe('function')
+    483|     const bocha = pricing(model)
+    484|     expect(priceUsage([{ purpose: 'jev_dispatch_action', inputTokens: …
+       |                                                                                                               ^
+    485|       totalCostUsd: null, unknownCalls: 1,
+    486|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  9 failed | 92 passed (101)
+   Start at  21:23:49
+   Duration  1.41s (transform 319ms, setup 0ms, collect 243ms, tests 1.91s, environment 0ms, prepare 136ms)
+

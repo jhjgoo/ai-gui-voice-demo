@@ -1,0 +1,85 @@
+--- before/src/server/jev-context.ts
++++ after/src/server/jev-context.ts
+@@ -191,12 +191,6 @@
+     const budget = jevBudget('projection', projection, all.length, elements.length, [...projection.elements, ...projection.nodes], limitKind);
+     if (budget.actual > budget.limit)
+         return { ok: false, reasonCode: 'SCOPE_TOO_LARGE', originalCount: all.length, localCount: elements.length, budget, scopes: kind === 'control' || selectedRoot ? undefined : partitionScopes(local, all, index) };
+-    // A modal commonly contains its own <form> while the blocked host page keeps
+-    // another form mounted behind it. Once a unique higher-priority dialog was
+-    // selected, those nested/background forms no longer make the action scope
+-    // ambiguous.
+-    if (!selectedRoot && kind !== 'dialog' && kind !== 'control' && actionableForms.length > 1)
+-        return fail('SCOPE_AMBIGUOUS', elements.length);
+     const includedElements = new Set([...projection.elements, ...projection.nodes].map(node => node.id)).size;
+     const values = new Set(projection.elements.flatMap(node => node.value === undefined || node.value === '' ? [] : [JSON.stringify(node.value)])).size;
+     const summary: JevProjectionSummary = {
+--- before/src/server/task-material.ts
++++ after/src/server/task-material.ts
+@@ -55,7 +55,7 @@
+     requirement: z.string().trim().min(1).max(1_000),
+     goalIds: z.array(idSchema).max(24),
+     gapIds: z.array(idSchema).max(24),
+-  }).strict()).min(1).max(64),
++  }).strict()).min(1).max(64).describe('Coverage of positive requested outcomes only. Each row must link at least one existing goalId or gapId; the two lists cannot both be empty. Do not add rows for prohibitions, stopping conditions, safeguards or review: preserve those in the affected goal.constraints instead.'),
+ }).strict()
+ 
+ export type TaskValue = z.infer<typeof taskValueSchema>
+--- before/tests/jev-context.test.ts
++++ after/tests/jev-context.test.ts
+@@ -59,6 +59,17 @@
+     ]));
+     expect(result).toMatchObject({ ok: true, kind: 'form', candidateCount: 1 });
+     if (result.ok) expect(result.elements.map(item => item.handle.elementId)).toEqual(['field']);
++});
++it('keeps same-name fields and their separate form owners available for semantic selection', () => {
++    const result = buildJevContext(page(['A', 'B'].flatMap(owner => [
++        element(`form-${owner}`, { tagName: 'form', accessibleName: `Workspace ${owner}`, availableActions: [] }),
++        element(`name-${owner}`, { tagName: 'input', accessibleName: 'Name', availableActions: ['input'], parentHandle: handle(`form-${owner}`), value: '' }),
++    ])));
++    expect(result).toMatchObject({ ok: true, kind: 'form', candidateCount: 2 });
++    if (!result.ok) return;
++    expect(result.elements.map(item => item.handle.elementId)).toEqual(['name-A', 'name-B']);
++    const owners = new Map(result.nodes.map(node => [node.id, node.label]));
++    expect(result.descriptions.map(field => owners.get(field.parent!))).toEqual(['Workspace A', 'Workspace B']);
+ });
+ it('prefers the sole actionable dialog even when the host page and dialog both contain forms', () => {
+     const result = buildJevContext(page([
+--- before/tests/e2e/jev-observation.spec.ts
++++ after/tests/e2e/jev-observation.spec.ts
+@@ -530,18 +530,22 @@
+   expect((await controller.next(await page.evaluate(async () => (window as any).__jevProgressRuntime.observe()))).kind).toBe('complete')
+ })
+ 
+-test('same-name fields remain selectable and row context cannot hide a command name', async ({ page }) => {
++for (const layout of ['single-form', 'separate-forms'] as const) test(`same-name fields remain selectable and row context cannot hide a command name: ${layout}`, async ({ page }) => {
+   await page.goto('/')
+   const { JevFillController, createJevControllerState } = await import('../../src/server/jev-fill-controller.js')
+-  const initial = await page.evaluate(async () => {
++  const initial = await page.evaluate(async layout => {
+     const path = '/src/web/sdk-runtime/PageRuntime.ts'
+     const { createPageRuntime } = await import(/* @vite-ignore */ path) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+     document.body.innerHTML = '<form aria-label="Editor"><section role="group" aria-label="Workspace A"><label>Name<input aria-label="Name"></label><button type="button">Save</button></section><section role="group" aria-label="Workspace B"><label>Name<input aria-label="Name"></label><button type="button">Save</button></section></form>'
++    if (layout === 'separate-forms') document.body.innerHTML = document.body.innerHTML
++      .replace('<form aria-label="Editor"><section role="group" aria-label="Workspace A">', '<form aria-label="Workspace A">')
++      .replace('</section><section role="group" aria-label="Workspace B">', '</form><form aria-label="Workspace B">')
++      .replace('</section></form>', '</form>')
+     ;(window as any).__saves = 0
+     document.querySelectorAll('button').forEach(button => button.onclick = () => { (window as any).__saves++ })
+     const runtime = await createPageRuntime(); (window as any).__scopeRuntime = runtime
+     return runtime.observe()
+-  })
++  }, layout)
+   const state = createJevControllerState()
+   state.material = {
+     version: 1, request: 'Fill Name Nora only in Workspace B; do not save.',
+@@ -568,8 +572,8 @@
+   expect(candidates.filter(c => c.action === 'click').every(c => c.label === 'Save')).toBe(true)
+   const applied = await page.evaluate(async action => (window as any).__scopeRuntime.execute(action), decision.actions[0]!.action)
+   controller.noteActionResult(applied)
+-  await expect(page.locator('section[aria-label="Workspace A"] input')).toHaveValue('')
+-  await expect(page.locator('section[aria-label="Workspace B"] input')).toHaveValue('Nora')
++  await expect(page.locator('[aria-label="Workspace A"] input')).toHaveValue('')
++  await expect(page.locator('[aria-label="Workspace B"] input')).toHaveValue('Nora')
+   expect(await page.evaluate(() => (window as any).__saves)).toBe(0)
+   expect((await controller.next(await page.evaluate(() => (window as any).__scopeRuntime.observe()))).kind).toBe('complete')
+   expect(requests).toHaveLength(2)

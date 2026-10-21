@@ -1,0 +1,587 @@
+--- agent-before.ts
++++ src/server/agent.ts
+@@ -37,6 +37,7 @@
+ import { JevFillController, RouteError, createJevControllerState, type JevControllerState, type JevRecoveryContext, type JevDecisionOrigin, type JevDecisionMetadata } from './jev-fill-controller.js'
+ import { projectJevRecoveryPage } from './jev-recovery-context.js'
+ import { JevActionGate, type ActionGateResult, type RetryHistory } from './jev-action-gate.js'
++import { jevIdentity } from './jev-context.js'
+ 
+ export const MAX_AGENT_STEPS = 40
+ 
+@@ -134,6 +135,27 @@
+     requiresUserAuthorization: element.requiresUserAuthorization,
+   })),
+ })
++
++const rebindObservedAction = (action: RuntimePageAction, before: PageObservation | undefined, after: PageObservation): RuntimePageAction | undefined => {
++  if (!before || before.page.documentId !== after.page.documentId) return undefined
++  const refresh = (handle: NonNullable<RuntimePageAction['target']>) => {
++    const previous = before.elements.find(element => handleKey(element.handle) === handleKey(handle))
++    if (!previous) return undefined
++    const identity = jevIdentity(previous, before.elements)
++    const matches = after.elements.filter(element => jevIdentity(element, after.elements) === identity
++      && (previous.instanceId || element.handle.elementId === previous.handle.elementId))
++    return matches.length === 1 ? matches[0]!.handle : undefined
++  }
++  const target = action.target ? refresh(action.target) : undefined
++  if (action.target && !target) return undefined
++  let expectedEffect = action.expectedEffect
++  if (expectedEffect?.target) {
++    const effectTarget = refresh(expectedEffect.target)
++    if (!effectTarget) return undefined
++    expectedEffect = { ...expectedEffect, target: effectTarget }
++  }
++  return { ...action, ...(target ? { target } : {}), ...(expectedEffect ? { expectedEffect } : {}) } as RuntimePageAction
++}
+ 
+ const actionMetaOptionPatterns = [
+   /(?:我|由我|用户|你|您).*(?:填写|提供|补充|输入|录入|操作|处理)/u,
+@@ -1015,17 +1037,13 @@
+               parkRecovery('授权时页面证据已变化，原单次授权失效，请重新观察后提议动作')
+               return
+             }
++            const rebound = rebindObservedAction(approvedAction, task.context.latestObservation, freshObservation)
++            if (!rebound) {
++              parkRecovery('授权时原动作目标已失效，请重新观察后提议动作')
++              return
++            }
++            approvedAction = rebound
+             registerObservation(recovery, freshObservation)
+-            if (approvedAction.target) {
+-              const freshTarget = freshObservation.elements.find(element =>
+-                element.handle.documentId === approvedAction.target?.documentId
+-                && element.handle.elementId === approvedAction.target?.elementId)
+-              if (!freshTarget) {
+-                parkRecovery('授权时原动作目标已失效，请重新观察后提议动作')
+-                return
+-              }
+-              approvedAction = { ...approvedAction, target: freshTarget.handle }
+-            }
+           }
+           if (pendingAuthorization.gateOnly) {
+             recovery.gateApproval = {
+@@ -1183,6 +1201,7 @@
+     const gateObserver = new ModelObserver({
+       traceId: randomUUID(), taskId: context.taskId ?? context.session.sessionId,
+       sessionId: context.session.sessionId, model: context.runOptions.model,
++      capturePrompts: process.env.LANGFUSE_CAPTURE_PROMPTS === '1',
+     })
+     context.gateObserver = gateObserver
+     try { await this.runWith(context, () => runner({
+@@ -1246,8 +1265,8 @@
+     return this.options.maxSteps ?? MAX_AGENT_STEPS
+   }
+ 
+-  private async gateExecution(context: RunContext, action: RuntimePageAction): Promise<PageActionResult | undefined> {
+-    if (context.runOptions.gateEnabled !== true) return undefined
++  private async gateExecution(context: RunContext, action: RuntimePageAction): Promise<PageActionResult | { action: RuntimePageAction }> {
++    if (context.runOptions.gateEnabled !== true) return { action }
+     if (!context.latestObservation) await this.request(context, { type: 'page.observe.request', payload: {} })
+     let observation = context.latestObservation
+     if (!observation) throw new TerminalAgentError('JEV Gate 缺少当前页面观察')
+@@ -1258,29 +1277,32 @@
+       && context.gateApproval.pageRevision === observation.page.pageRevision) {
+       context.gateApproval = undefined
+       context.gateObserver?.recordEvent({ event: 'jev.gate.approval_consumed', details: { mode: context.runOptions.mode, pageRevision: observation.page.pageRevision } })
+-      return undefined
++      return { action: gatedAction }
+     }
+     let evaluator: JevEvaluator | undefined
+     try { evaluator = this.options.jevEvaluate ?? createJevEvaluator({ model: context.runOptions.jevModel }) } catch { /* A missing provider requires one-action user authorization. */ }
+     context.gate ??= new JevActionGate({
+       ...(evaluator ? { evaluate: async (request, signal) => {
++        const observer = context.gateObserver
++        const callIndex = observer?.nextCall()
+         const startedAt = new Date().toISOString()
+         const started = Date.now()
+         try {
+           const response = await evaluator(request, signal)
+-          context.gateObserver?.record({
+-            model: response.model, purpose: 'jev_gate', startedAt, endedAt: new Date().toISOString(),
++          observer?.record({
++            callIndex, model: response.model, purpose: 'jev_gate', startedAt, endedAt: new Date().toISOString(),
+             durationMs: Date.now() - started, inputBytes: Buffer.byteLength(JSON.stringify(request)),
+-            outputBytes: Buffer.byteLength(JSON.stringify(response)), toolCalls: [], input: request,
+-            output: response.answers, inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens,
++            outputBytes: Buffer.byteLength(JSON.stringify(response)), toolCalls: [], input: observer.observationIO(request),
++            output: observer.observationIO(response.answers), inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens,
+             details: { mode: context.runOptions.mode, gateEnabled: true, pageRevision: context.latestObservation?.page.pageRevision },
+           })
+           return response
+         } catch (error) {
+-          context.gateObserver?.record({
+-            model: 'jev', purpose: 'jev_gate', startedAt, endedAt: new Date().toISOString(),
++          observer?.record({
++            callIndex, model: 'jev', purpose: 'jev_gate', startedAt, endedAt: new Date().toISOString(),
+             durationMs: Date.now() - started, inputBytes: Buffer.byteLength(JSON.stringify(request)),
+-            outputBytes: 0, toolCalls: [], input: request, failure: error instanceof Error ? error.message : 'JEV_UNAVAILABLE',
++            outputBytes: 0, toolCalls: [], input: observer.observationIO(request),
++            failure: signal?.aborted ? 'JEV_CANCELLED' : error instanceof JevProviderError ? error.reasonCode : 'JEV_REQUEST_FAILED',
+             details: { mode: context.runOptions.mode, gateEnabled: true, pageRevision: context.latestObservation?.page.pageRevision },
+           })
+           throw error
+@@ -1317,22 +1339,18 @@
+         return { status: 'rejected', message: '无法刷新 Gate 所需的页面证据', dispatch: 'not-sent',
+           effect: 'not-applicable', failure: { code: 'ACTION_NOT_AVAILABLE' }, evidence: [], observation }
+       }
++      const rebound = rebindObservedAction(gatedAction, observation, refreshed.observation)
+       observation = refreshed.observation
+-      if (gatedAction.target) {
+-        const refreshedTarget = observation.elements.find(element =>
+-          element.handle.documentId === gatedAction.target?.documentId
+-          && element.handle.elementId === gatedAction.target?.elementId)
+-        if (!refreshedTarget) {
+-          return { status: 'rejected', message: '刷新页面后原动作目标已失效', dispatch: 'not-sent',
+-            effect: 'not-applicable', failure: { code: 'ACTION_NOT_AVAILABLE' }, evidence: [], observation }
+-        }
+-        gatedAction = { ...gatedAction, target: refreshedTarget.handle }
+-        actionKey = JSON.stringify(gatedAction)
+-      }
++      if (!rebound) {
++        return { status: 'rejected', message: '刷新页面后原动作目标已失效', dispatch: 'not-sent',
++          effect: 'not-applicable', failure: { code: 'ACTION_NOT_AVAILABLE' }, evidence: [], observation }
++      }
++      gatedAction = rebound
++      actionKey = JSON.stringify(gatedAction)
+       decision = await decide()
+       recordDecision(decision)
+     }
+-    if (decision.verdict === 'execute' || decision.verdict === 'retry') return undefined
++    if (decision.verdict === 'execute' || decision.verdict === 'retry') return { action: gatedAction }
+     if (decision.verdict === 'authorize') {
+       context.gateApproval = { actionKey, documentId: observation.page.documentId, pageRevision: observation.page.pageRevision }
+       if (decision.reasonCode === 'HOST_AUTHORIZATION_REQUIRED' && gatedAction.target) return this.request(context, {
+@@ -1362,7 +1380,8 @@
+     if (context.terminal) throw new TerminalAgentError('本次执行已经结束')
+     if (command.type === 'page.execute.request') {
+       const guarded = await this.gateExecution(context, command.payload.action)
+-      if (guarded) return guarded
++      if (!('action' in guarded)) return guarded
++      command = { ...command, payload: { action: guarded.action } }
+     }
+     if (command.type === 'page.execute.batch.request' && context.runOptions.gateEnabled === true) {
+       const first = await this.request(context, { type: 'page.execute.request', payload: { action: command.payload.actions[0]! } }, priority) as PageActionResult
+--- action-gate-before.ts
++++ src/server/jev-action-gate.ts
+@@ -1,6 +1,7 @@
+ import type { PageObservation, RuntimePageAction } from '../shared/page-protocol.js'
+ import { createHash } from 'node:crypto'
+ import { validateJevResponse, type JevEvaluator, type JevRequest } from './jev-client.js'
++import { jevIdentity } from './jev-context.js'
+ 
+ export type RetryDecision = 'retry' | 'reobserve' | 'already_satisfied'
+ 
+@@ -178,17 +179,24 @@
+   constructor(private readonly options: Options = {}) {}
+ 
+   async decide(input: ActionGateInput): Promise<ActionGateResult> {
++    const stableTarget = (handle: RuntimePageAction['target']) => {
++      if (!handle) return undefined
++      const element = input.observation.elements.find(element => element.handle.documentId === handle.documentId
++        && element.handle.elementId === handle.elementId)
++      return element?.instanceId ? jevIdentity(element, input.observation.elements)
++        : [handle.documentId, handle.elementId]
++    }
+     const attemptKey = JSON.stringify({
+       taskVersion: input.taskVersion,
+       goalVersion: input.goalVersion,
+       goal: input.goal,
+       valueVersions: input.valueVersions,
++      documentId: input.observation.page.documentId,
+       action: {
+         ...input.action,
+-        target: input.action.target ? {
+-          documentId: input.action.target.documentId,
+-          elementId: input.action.target.elementId,
+-        } : undefined,
++        target: stableTarget(input.action.target),
++        expectedEffect: input.action.expectedEffect ? { ...input.action.expectedEffect,
++          target: stableTarget(input.action.expectedEffect.target) } : undefined,
+       },
+       targetIdentity: input.targetIdentity,
+     })
+--- model-observer-before.ts
++++ src/server/model-observer.ts
+@@ -397,7 +397,7 @@
+     void pending.finally(() => this.pending.delete(pending))
+   }
+ 
+-  private observationIO(value: unknown): unknown {
++  observationIO(value: unknown): unknown {
+     if (this.options.capturePrompts && value !== undefined) return redactCredentials(value)
+     return { ...summaryFields(value), captureMode: 'summary', contentAvailable: value !== undefined,
+       ...(value === undefined ? {} : { serializedBytes: jsonBytes(value) }) }
+--- benchmark-before.ts
++++ scripts/benchmark-jev-browser.ts
+@@ -15,7 +15,7 @@
+ import type { JevEvaluator, JevRequest, JevResponse } from '../src/server/jev-client.js'
+ import type { ModelCallObservation } from '../src/server/model-observer.js'
+ import { validateTaskMaterial, type TaskMaterial } from '../src/server/task-material.js'
+-import { toolResultMessageSchema, type PageObservation, type RuntimePageAction, type ToolRequestMessage, type ToolResultMessage } from '../src/shared/page-protocol.js'
++import { pageActionSchema, toolResultMessageSchema, type PageObservation, type RuntimePageAction, type ToolRequestMessage, type ToolResultMessage } from '../src/shared/page-protocol.js'
+ import type { AgentEvent, RunOptions } from '../src/shared/protocol.js'
+ import type { ExecutionSnapshot } from '../src/shared/runtime-protocol.js'
+ import { assessSchemeC, buildContentManifestHash, buildEvidenceIdentity, combineUsageCosts, compareDispatchShapeRuns, comparePairedRuns, correlateExecution, isJevProviderCall, priceUsage, summarizeCallPurposes, summarizeRuns, type BenchmarkPricing, type MeasuredRun, type UsageCall } from '../tests/benchmark/jev-autonomy-metrics.js'
+@@ -40,7 +40,7 @@
+ type BenchmarkComparison = 'bd' | 'cd' | 'ab'
+ type DispatchShape = 'A' | 'B'
+ type ScenarioCohort = 'debug' | 'heldout' | 'all'
+-type Cli = { langfuse: boolean; live: boolean; dryRun: boolean; help: boolean; pairs: number; repeats: number; suite?: 'autonomy'; arm?: BenchmarkArm; comparison: BenchmarkComparison; dispatchShape?: DispatchShape; caseId?: string; cohort?: ScenarioCohort; seed?: string; out: string; model: RunOptions['model']; thinking: boolean; timeoutMs: number; channel: string }
++type Cli = { gateEnabled: boolean; langfuse: boolean; live: boolean; dryRun: boolean; help: boolean; pairs: number; repeats: number; suite?: 'autonomy'; arm?: BenchmarkArm; comparison: BenchmarkComparison; dispatchShape?: DispatchShape; caseId?: string; cohort?: ScenarioCohort; seed?: string; out: string; model: RunOptions['model']; thinking: boolean; timeoutMs: number; channel: string }
+ const usage = `Usage:
+   node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --pairs 5 --out /tmp/jev-browser.json
+   node --env-file-if-exists=.env --import tsx scripts/benchmark-jev-browser.ts --live --suite autonomy --arm plan-jev --repeats 3 --out /tmp/jev-autonomy-plan-jev.json
+@@ -55,6 +55,7 @@
+   --suite autonomy --arm shared-agent|plan-deterministic|plan-jev --comparison bd|cd|ab --dispatch-shape A|B --case SCENARIO_ID|all --cohort debug|heldout|all --seed TEXT --repeats N,
+   --model deepseek-v4-flash|deepseek-v4-pro, --thinking, --channel chrome|chromium.
+ --live calls configured main and JEV providers; OPENAI_API_KEY and TYPESAFE_API_KEY are required.
++--gate enables the independent action Gate for AgentCore runs (default off); unavailable for direct SDK deterministic comparisons.
+ --langfuse additionally uploads the isolated fixture traces using configured Langfuse credentials.
+ --dry-run calls no model: it checks the real SDK bridge and independent DOM oracle only.
+ The browser is isolated with all page network requests blocked. Reports retain raw model logs,
+@@ -90,12 +91,13 @@
+   },
+ })
+ 
+-function parseCli(argv: string[]): Cli {
+-  const cli: Cli = { langfuse: false, live: false, dryRun: false, help: false, pairs: 1, repeats: 1, comparison: 'bd', out: '', model: 'deepseek-v4-flash', thinking: false, timeoutMs: 120_000, channel: 'chrome' }
++export function parseCli(argv: string[]): Cli {
++  const cli: Cli = { gateEnabled: false, langfuse: false, live: false, dryRun: false, help: false, pairs: 1, repeats: 1, comparison: 'bd', out: '', model: 'deepseek-v4-flash', thinking: false, timeoutMs: 120_000, channel: 'chrome' }
+   for (let i = 0; i < argv.length; i++) {
+     const arg = argv[i]
+     if (arg === '--live') cli.live = true
+     else if (arg === '--langfuse') cli.langfuse = true
++    else if (arg === '--gate') cli.gateEnabled = true
+     else if (arg === '--dry-run') cli.dryRun = true
+     else if (arg === '--help' || arg === '-h') cli.help = true
+     else if (arg === '--thinking') cli.thinking = true
+@@ -123,6 +125,8 @@
+   if (cli.arm && !cli.suite) throw new Error('--arm requires --suite autonomy')
+   if (cli.arm && cli.comparison !== 'bd') throw new Error('--comparison cd/ab cannot be combined with --arm')
+   if (cli.dispatchShape && cli.arm !== 'plan-jev') throw new Error('--dispatch-shape requires --arm plan-jev')
++  if (cli.gateEnabled && (cli.arm === 'plan-deterministic' || cli.comparison === 'cd'))
++    throw new Error('Gate requires AgentCore execution; direct SDK deterministic comparisons do not apply it')
+   if (cli.caseId && !cli.suite) throw new Error('--case requires --suite autonomy')
+   if (cli.cohort && !['debug', 'heldout', 'all'].includes(cli.cohort)) throw new Error('--cohort must be debug, heldout or all')
+   if (cli.cohort && !cli.suite) throw new Error('--cohort requires --suite autonomy')
+@@ -467,7 +471,7 @@
+         sessionId,
+         requestId: randomUUID(),
+         type: 'page.execute.request',
+-        payload: { action: decision.actions[0]!.action },
++        payload: { action: pageActionSchema.parse(decision.actions[0]!.action) },
+       }
+       const actionStarted = performance.now()
+       const result = await send(page, request)
+@@ -567,7 +571,7 @@
+         }
+       }
+     })
+-  }, { mode, model: cli.model, thinking: cli.thinking }, scenario.task, (text, execution) => {
++  }, { mode, model: cli.model, thinking: cli.thinking, gateEnabled: cli.gateEnabled }, scenario.task, (text, execution) => {
+     snapshots.push({ elapsedMs: performance.now() - started, text, execution: execution ? structuredClone(execution) : undefined })
+   })
+   if (presetMaterial && context.jevState) {
+@@ -587,7 +591,7 @@
+     wakeTurn = undefined
+     return true
+   }
+-  task = { taskId: context.taskId, context }
++  task = { taskId: context.taskId!, context }
+   const resumeChannel = {
+     offer: () => true,
+     sendTool: () => true,
+@@ -843,7 +847,7 @@
+     models,
+     parameters: {
+       comparison: cli.comparison, cohort, seed: benchmarkSeed, repeats, thinking: cli.thinking,
+-      timeoutMs: cli.timeoutMs, channel: cli.channel,
++      timeoutMs: cli.timeoutMs, channel: cli.channel, gateEnabled: cli.gateEnabled,
+     },
+     codeRevision,
+     sdkBundle,
+@@ -858,7 +862,7 @@
+     scenarioCatalog: autonomyScenarios.map(({ id }) => id),
+     scenarioRuns: scenarios.map(({ runId, baseScenarioId, variantId }) => ({ runId, baseScenarioId, variantId })),
+     scenarioCohorts: Object.fromEntries(autonomyScenarios.map(({ id, cohort: scenarioCohort }) => [id, scenarioCohort])),
+-    pairs: cli.pairs, repeats, model: cli.model, thinking: cli.thinking,
++    pairs: cli.pairs, repeats, model: cli.model, thinking: cli.thinking, gateEnabled: cli.gateEnabled,
+     evidenceIdentity: { ...reportIdentity, harnessHash, sourceManifestFileCount: behaviorSourceEntries.length },
+     versions: { code: reportIdentity.codeRevision, workspaceDirty: reportIdentity.workspaceDirty,
+       workspaceStateHash: reportIdentity.workspaceStateHash, sdkBundleHash: reportIdentity.sdkBundleHash,
+@@ -1031,4 +1035,5 @@
+   if (runs.some(run => !run.correct)) process.exitCode = 1
+ }
+ 
+-main().catch(error => { console.error(errorText(error)); process.exitCode = 1 })
++if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
++  main().catch(error => { console.error(errorText(error)); process.exitCode = 1 })
+--- agent-before.test.ts
++++ tests/agent.test.ts
+@@ -5198,7 +5198,11 @@
+ it('rebinds a user-approved Gate action to the fresh observation before its one-time dispatch', async () => {
+   const current = observation('gate-approved-old')
+   const fresh = observation('gate-approved-fresh')
+-  const action = { type: 'input' as const, target: current.elements[0]!.handle, value: 'value' }
++  current.elements[0]!.instanceId = 'approved-input'
++  fresh.elements[0]!.instanceId = 'approved-input'
++  fresh.elements[0]!.handle.elementId = 'rotated-approved-handle'
++  const action = { type: 'input' as const, target: current.elements[0]!.handle, value: 'value',
++    expectedEffect: { kind: 'value' as const, target: current.elements[0]!.handle, equals: 'value' } }
+   const requests: ToolMessage[] = []
+   const core = new AgentCore({
+     model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done', args: {
+@@ -5240,6 +5244,9 @@
+   })
+ 
+   const dispatched = requests.find(request => request.type === 'page.execute.request')
++  if (dispatched?.type === 'page.execute.request') expect(dispatched.payload.action).toMatchObject({
++    target: fresh.elements[0]!.handle, expectedEffect: { target: fresh.elements[0]!.handle },
++  })
+   expect(dispatched?.type === 'page.execute.request' ? dispatched.payload.action.target?.observationId : undefined)
+     .toBe(fresh.page.observationId)
+ })
+--- common-gate-before.test.ts
++++ tests/jev-common-gate.test.ts
+@@ -1,8 +1,45 @@
+-import { expect, it, vi } from 'vitest'
++import { afterEach, expect, it, vi } from 'vitest'
+ import { AgentCore, type RunContext, type RuntimeTask } from '../src/server/agent.js'
+ import { pageObservationSchema, type RuntimePageAction } from '../src/shared/page-protocol.js'
+ import type { JevRequest, JevResponse } from '../src/server/jev-client.js'
+ import type { ToolMessage } from '../src/shared/protocol.js'
++import { ModelObserver } from '../src/server/model-observer.js'
++
++afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks() })
++
++it.each([false, true])('Gate IO respects capturePrompts on success and failure (capture=%s)', async capture => {
++  vi.stubEnv('LANGFUSE_CAPTURE_PROMPTS', capture ? '1' : '0')
++  const record = vi.spyOn(ModelObserver.prototype, 'record')
++  for (const fails of [false, true]) {
++    const core = new AgentCore({ jevEvaluate: async request => {
++      if (fails) throw new Error('provider unavailable: private-error-marker')
++      return answer(request)
++    } })
++    let context!: RunContext
++    context = core.createRun(`gate-private-${fails}`, event => {
++      if (event.type !== 'tool.request') return
++      queueMicrotask(() => context.gateway.resolve({
++        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
++        type: 'page.execute.result', payload: { result: { status: 'succeeded', message: 'done', dispatch: 'sent',
++          effect: 'satisfied', evidence: [], observation } },
++      }))
++    }, { mode: 'scripted', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true },
++    'private-task-marker', undefined, undefined, undefined, undefined, () => true)
++    context.latestObservation = observation
++    await core.runScripted(context, async port => { await port.execute({ type: 'input', target: observation.elements[0]!.handle, value: 'private-value-marker' }) })
++  }
++  const entries = record.mock.calls.map(([entry]) => entry).filter(entry => entry.purpose === 'jev_gate')
++  expect(entries).toHaveLength(2)
++  expect(entries[1]!.failure).toBe('JEV_REQUEST_FAILED')
++  expect(JSON.stringify(entries)).not.toContain('private-error-marker')
++  for (const entry of entries) {
++    expect(entry.callIndex).toBe(1)
++    expect(JSON.stringify(entry.input).includes('private-task-marker')).toBe(capture)
++    expect(JSON.stringify(entry.input).includes('private-value-marker')).toBe(capture)
++    if (!capture) expect(entry.input).toMatchObject({ captureMode: 'summary' })
++  }
++  if (!capture) expect(entries[0]!.output).toMatchObject({ captureMode: 'summary' })
++})
+ 
+ const observation = pageObservationSchema.parse({
+   page: { runtimeId: 'r', documentId: 'd', observationId: 'o1', pageRevision: 1, url: 'https://example.test', title: 'Form' },
+@@ -135,3 +172,77 @@
+   expect(requests.map(item => item.type)).toEqual(['page.execute.request'])
+   expect(evaluate).toHaveBeenCalledOnce()
+ })
++
++it.each(['stable', 'low-again', 'remounted', 'other-document', 'ambiguous', 'moved-owner', 'relabeled'] as const)(
++  'rebinds a Gate refresh by observed instance and owner, never by stale handle (%s)', async change => {
++    const before = structuredClone(observation)
++    before.elements[0]!.instanceId = 'input-instance'
++    const owner = { ...before.elements[0]!, handle: { ...before.elements[0]!.handle, elementId: 'owner' },
++      instanceId: 'owner-instance', tagName: 'form', role: 'form', accessibleName: 'Record', availableActions: [] }
++    before.elements.push(owner)
++    before.elements[0]!.parentHandle = owner.handle
++    const fresh = structuredClone(before)
++    fresh.page.observationId = 'o2'; fresh.page.pageRevision = 2
++    fresh.elements.forEach(element => {
++      element.handle = { ...element.handle, observationId: 'o2', pageRevision: 2, elementId: `${element.handle.elementId}-fresh` }
++    })
++    fresh.elements[0]!.parentHandle = fresh.elements[1]!.handle
++    if (change === 'remounted') fresh.elements[0]!.instanceId = 'replacement'
++    if (change === 'moved-owner') fresh.elements[1]!.instanceId = 'other-owner'
++    if (change === 'relabeled') fresh.elements[0]!.accessibleName = 'Different field'
++    if (change === 'other-document') {
++      fresh.page.documentId = 'other-document'
++      fresh.elements.forEach(element => { element.handle.documentId = 'other-document' })
++    }
++    if (change === 'ambiguous') fresh.elements.push({ ...structuredClone(fresh.elements[0]!), handle: { ...fresh.elements[0]!.handle, elementId: 'duplicate' } })
++    const evaluate = vi.fn(async (request: JevRequest) => {
++      const response = answer(request)
++      if (evaluate.mock.calls.length === 1 || change === 'low-again') for (const [id, value] of Object.entries(response.answers)) {
++        value.confidence = .5
++        value.probabilities = Object.fromEntries(Object.keys(request.questions[id]!.criteria!).map(key => [key, key === value.choice ? .51 : .245]))
++      }
++      return response
++    })
++    const core = new AgentCore({ jevEvaluate: evaluate, toolTimeoutMs: 1_000 })
++    const requests: ToolMessage[] = []
++    let context!: RunContext
++    context = core.createRun(`gate-refresh-${change}`, event => {
++      if (event.type !== 'tool.request') return
++      requests.push(event.message)
++      queueMicrotask(() => context.gateway.resolve({
++        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
++        type: event.message.type === 'page.observe.request' ? 'page.observe.result' : 'page.execute.result',
++        payload: { result: event.message.type === 'page.observe.request' ? { status: 'succeeded', observation: fresh }
++          : { status: 'succeeded', message: 'Applied', dispatch: 'sent', effect: 'satisfied', evidence: [], observation: fresh } },
++      } as Parameters<typeof context.gateway.resolve>[0]))
++    }, { mode: 'scripted', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Set reference')
++    context.latestObservation = before
++    const questions: unknown[] = []
++    context.askUser = question => { questions.push(question); return true }
++    const proposal: RuntimePageAction = { ...action, target: before.elements[0]!.handle,
++      expectedEffect: { kind: 'value', target: before.elements[0]!.handle, equals: '123' } }
++    const unchangedProposal = structuredClone(proposal)
++    const record = vi.spyOn(ModelObserver.prototype, 'record')
++    await core.runScripted(context, async port => { await port.execute(proposal) })
++    const gateCalls = record.mock.calls.map(([entry]) => entry).filter(entry => entry.purpose === 'jev_gate')
++    record.mockRestore()
++    expect(gateCalls.map(entry => entry.callIndex)).toEqual(gateCalls.map((_, i) => i + 1))
++    expect(proposal).toEqual(unchangedProposal)
++    expect(requests.map(request => request.type)).toEqual(change === 'stable'
++      ? ['page.observe.request', 'page.execute.request'] : ['page.observe.request'])
++    expect(evaluate).toHaveBeenCalledTimes(change === 'stable' || change === 'low-again' ? 2 : 1)
++    if (change === 'low-again') {
++      expect(questions).toHaveLength(1)
++      expect(context.pendingAuthorization?.action).toMatchObject({ target: fresh.elements[0]!.handle,
++        expectedEffect: { target: fresh.elements[0]!.handle } })
++    }
++    if (change === 'stable') {
++      const sent = requests[1]!
++      expect(sent.type).toBe('page.execute.request')
++      if (sent.type === 'page.execute.request') expect(sent.payload.action).toMatchObject({
++        target: fresh.elements[0]!.handle, expectedEffect: { target: fresh.elements[0]!.handle },
++      })
++      expect(evaluate.mock.calls[1]![0].state).toMatchObject({ action: { target: fresh.elements[0]!.handle } })
++    }
++  },
++)
+--- action-gate-before.test.ts
++++ tests/jev-action-gate.test.ts
+@@ -200,6 +200,7 @@
+ 
+   it('reobserves once before asking the user when JEV confidence stays low', async () => {
+     const current = observation(2)
++    current.elements[0]!.instanceId = 'same-dom-input'
+     const evaluate: JevEvaluator = vi.fn(async request => ({
+       model: 'jev-test', usage: { input_tokens: JSON.stringify(request).length, output_tokens: 1 },
+       answers: {
+@@ -212,7 +213,7 @@
+     const gate = new JevActionGate({ evaluate })
+ 
+     const base = {
+-      action: action(current), goal: 'Set reference', observation: current,
++      action: { ...action(current), expectedEffect: { kind: 'value' as const, target: current.elements[0]!.handle, equals: '001.2300' } }, goal: 'Set reference', observation: current,
+       history: { dispatch: 'not-sent', effect: 'not-applicable', hasReadback: true },
+       taskVersion: 1, goalVersion: 1, valueVersions: {}, targetIdentity: 'logical-field-1',
+       authorization: { requiredByHost: false },
+@@ -223,7 +224,9 @@
+     })
+ 
+     const refreshed = observation(3)
+-    await expect(gate.decide({ ...base, observation: refreshed, action: action(refreshed) })).resolves.toMatchObject({
++    refreshed.elements[0]!.instanceId = 'same-dom-input'
++    refreshed.elements[0]!.handle.elementId = 'new-handle'
++    await expect(gate.decide({ ...base, observation: refreshed, action: { ...action(refreshed), expectedEffect: { kind: 'value', target: refreshed.elements[0]!.handle, equals: '001.2300' } } })).resolves.toMatchObject({
+       kind: 'ask_user', verdict: 'authorize', reason: 'LOW_CONFIDENCE', reasonCode: 'JEV_LOW_CONFIDENCE',
+     })
+     expect(evaluate).toHaveBeenCalledTimes(2)
+--- observation-before.spec.ts
++++ tests/e2e/jev-observation.spec.ts
+@@ -1,6 +1,84 @@
+ import { expect, test } from '@playwright/test'
+ import { buildJevContext, jevIdentity } from '../../src/server/jev-context.js'
+ import { autonomyScenarios, evaluateScenarioState } from '../fixtures/jev-autonomy-scenarios.js'
++import { AgentCore, type RuntimeTask } from '../../src/server/agent.js'
++import type { JevRequest, JevResponse } from '../../src/server/jev-client.js'
++import type { PageActionResult, PageObservation } from '../../src/shared/page-protocol.js'
++
++for (const lowAgain of [false, true]) {
++  test(`Gate uses real SDK fresh handles after controlled low confidence (authorization=${lowAgain})`, async ({ page }) => {
++    await page.goto('/')
++    await page.setContent('<label>Reference<input aria-label="Reference"></label>')
++    const initial: PageObservation = await page.evaluate(async () => {
++      const path = '/src/web/sdk-runtime/PageRuntime.ts'
++      const { createPageRuntime } = await import(/* @vite-ignore */ path)
++      ;(window as any).__gateRuntime = await createPageRuntime()
++      ;(window as any).__inputEvents = 0
++      document.querySelector('input')!.addEventListener('input', () => (window as any).__inputEvents++)
++      return (window as any).__gateRuntime.observe()
++    })
++    let calls = 0
++    const observations: PageObservation[] = [initial]
++    const results: PageActionResult[] = []
++    const questions: unknown[] = []
++    const failures: unknown[] = []
++    const core = new AgentCore({ toolTimeoutMs: 5_000,
++      model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done',
++        args: { kind: 'ready_for_submit', message: 'done' } }] }) }) } as never,
++      jevEvaluate: async (request: JevRequest): Promise<JevResponse> => {
++        const low = ++calls === 1 || lowAgain
++        return { model: 'controlled-gate', usage: { input_tokens: 0, output_tokens: 0 },
++          answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
++            const choice = id === 'repeat_judgment' ? 'needed' : 'ordinary'
++            return [id, { type: 'choice', choice, confidence: low ? .5 : 1,
++              probabilities: Object.fromEntries(Object.keys(question.criteria!).map(key =>
++                [key, key === choice ? (low ? .51 : 1) : (low ? .245 : 0)])) }]
++          })) }
++      } })
++    let task!: RuntimeTask
++    const context = core.createRun(`gate-sdk-${lowAgain}`, event => {
++      if (event.type !== 'tool.request') return
++      const message = event.message
++      void (async () => {
++        const gateway = (task.recovery ?? task.context).gateway
++        if (message.type === 'page.observe.request') {
++          const observation = await page.evaluate(() => (window as any).__gateRuntime.observe())
++          observations.push(observation)
++          gateway.resolve({ protocolVersion: 1, sessionId: message.sessionId, requestId: message.requestId,
++            type: 'page.observe.result', payload: { result: { status: 'succeeded', observation } } })
++        } else if (message.type === 'page.execute.request') {
++          const result = await page.evaluate(action => (window as any).__gateRuntime.execute(action), message.payload.action)
++          results.push(result)
++          gateway.resolve({ protocolVersion: 1, sessionId: message.sessionId, requestId: message.requestId,
++            type: 'page.execute.result', payload: { result } })
++        } else throw new Error(`Unexpected SDK request: ${message.type}`)
++      })().catch(error => failures.push(error))
++    }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Fill Reference with ABC',
++    undefined, undefined, undefined, undefined, question => { questions.push(question); return true })
++    task = { taskId: context.taskId!, context }
++    context.latestObservation = initial
++    const target = initial.elements.find(element => element.tagName === 'input')!.handle
++    await core.runScripted(context, async port => { await port.execute({ type: 'input', target, value: 'ABC',
++      expectedEffect: { kind: 'value', target, equals: 'ABC' } }) })
++    expect(calls).toBe(2)
++    expect(observations[1]!.elements.find(element => element.tagName === 'input')!.handle.elementId).not.toBe(target.elementId)
++    if (lowAgain) {
++      expect(results).toHaveLength(0)
++      expect(questions).toHaveLength(1)
++      await expect(page.getByRole('textbox')).toHaveValue('')
++      await core.resumeRuntimeTask(task, { offer: () => true, sendTool: () => true, sendStatus: () => true,
++        sendActivity: () => true, pause: () => {}, resume: () => {} }, undefined, {
++        questionId: context.pendingAuthorization!.questionId, value: '确认执行一次', source: 'option', optionId: 'authorize',
++      })
++    }
++    expect(failures).toEqual([])
++    expect(results).toHaveLength(1)
++    expect(results[0]).toMatchObject({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++    await expect(page.getByRole('textbox')).toHaveValue('ABC')
++    expect(await page.evaluate(() => (window as any).__inputEvents)).toBe(1)
++    expect(calls).toBe(2)
++  })
++}
+ 
+ 
+ for (const variant of ['base', 'non-button-menu-item']) {

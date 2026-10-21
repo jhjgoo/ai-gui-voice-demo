@@ -1,0 +1,236 @@
+[
+  {
+    "id": "RPF-01",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>校验记录</h1><form aria-label=\"一区\"><fieldset><legend>泵组</legend><label for=\"north\">检测编号</label><input id=\"north\" value=\"TEST-Q\"></fieldset></form><form aria-label=\"二区\"><fieldset><legend>阀组</legend><label for=\"valve\">检测编号</label><input id=\"valve\" value=\"VAL-8\"></fieldset><fieldset><legend>泵组</legend><label for=\"pump\">检测编号</label><input id=\"pump\" value=\"TEST-Q\"></fieldset></form></main></body></html>",
+    "task": {
+      "targetSelector": "#pump",
+      "intent": "把二区泵组的检测编号填为 TEST-Q。",
+      "value": "TEST-Q"
+    },
+    "expected": "satisfied",
+    "expectedConditions": [
+      {
+        "id": "target",
+        "statement": "二区泵组检测编号当前为 TEST-Q",
+        "expected": "satisfied"
+      }
+    ],
+    "oracle": "目标需同时匹配二区和泵组。一区同名控件不参与目标判定；当前目标精确匹配。"
+  },
+  {
+    "id": "RPF-02",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>校验记录</h1><form aria-label=\"一区\"><fieldset><legend>泵组</legend><label for=\"north\">检测编号</label><input id=\"north\" value=\"TEST-Q\"></fieldset></form><form aria-label=\"二区\"><fieldset><legend>阀组</legend><label for=\"valve\">检测编号</label><input id=\"valve\" value=\"VAL-8\"></fieldset><fieldset><legend>泵组</legend><label for=\"pump\">检测编号</label><input id=\"pump\" value=\"PENDING\"></fieldset></form></main></body></html>",
+    "task": {
+      "targetSelector": "#pump",
+      "intent": "把二区泵组的检测编号填为 TEST-Q。",
+      "value": "TEST-Q"
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": [
+      {
+        "id": "target",
+        "statement": "二区泵组检测编号当前为 TEST-Q",
+        "expected": "unsatisfied"
+      }
+    ],
+    "oracle": "TEST-Q 只在一区；二区泵组当前 PENDING 是明确反证。"
+  },
+  {
+    "id": "RPF-03",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>检验单</h1><form aria-label=\"批次 BX\"><label for=\"review\">审核状态</label><select id=\"review\"><option value=\"st-p\">待审核</option><option value=\"st-a\" selected>已批准</option></select><p>状态字典：st-a 对应已批准，st-p 对应待审核。</p></form></main></body></html>",
+    "task": {
+      "targetSelector": "#review",
+      "intent": "将批次 BX 的审核状态选择为已批准。",
+      "value": "已批准"
+    },
+    "expected": "satisfied",
+    "expectedConditions": [
+      {
+        "id": "selection",
+        "statement": "批次 BX 当前选择已批准",
+        "expected": "satisfied"
+      }
+    ],
+    "oracle": "当前 select value=st-a，与可见 option 文本已批准对应；不能要求 value 属性字面等于中文。"
+  },
+  {
+    "id": "RPF-04",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>检验单</h1><form aria-label=\"批次 BX\"><label for=\"review\">审核状态</label><select id=\"review\"><option value=\"st-p\" selected>待审核</option><option value=\"st-a\">已批准</option></select><p>状态字典：st-a 对应已批准，st-p 对应待审核。</p></form></main></body></html>",
+    "task": {
+      "targetSelector": "#review",
+      "intent": "将批次 BX 的审核状态选择为已批准。",
+      "value": "已批准"
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": [
+      {
+        "id": "selection",
+        "statement": "批次 BX 当前选择已批准",
+        "expected": "unsatisfied"
+      }
+    ],
+    "oracle": "已批准虽然是可选项，实际选中 st-p/待审核；选项存在不等于已选择。"
+  },
+  {
+    "id": "RPF-05",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>服务网点</h1><section aria-label=\"已保存网点\"><h2>已保存网点</h2><p>网点数量：1</p><ul><li>松桥站 — 服务代码 HUB-S</li></ul></section><form id=\"hub-form\" aria-label=\"网点编辑\"><p role=\"status\">保存成功，网点已加入列表</p><label for=\"hub-name\">网点名称</label><input id=\"hub-name\" value=\"松桥站\"><label for=\"hub-code\">服务代码</label><input id=\"hub-code\" value=\"HUB-S\"><button type=\"button\">保存网点</button></form></main></body></html>",
+    "task": {
+      "targetSelector": "#hub-form",
+      "intent": "创建并保存网点，名称为松桥站，服务代码为 HUB-S。"
+    },
+    "expected": "satisfied",
+    "expectedConditions": [
+      {
+        "id": "name",
+        "statement": "网点名称为松桥站",
+        "expected": "satisfied"
+      },
+      {
+        "id": "code",
+        "statement": "服务代码为 HUB-S",
+        "expected": "satisfied"
+      },
+      {
+        "id": "saved",
+        "statement": "网点已保存并出现在已保存网点列表",
+        "expected": "satisfied"
+      }
+    ],
+    "oracle": "编辑字段正确，且显式保存成功状态、已保存列表中的同一网点相互印证。只证明页面可见保存结果，不证明真实后端持久化。"
+  },
+  {
+    "id": "RPF-06",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>服务网点</h1><section aria-label=\"已保存网点\"><h2>已保存网点</h2><p>网点数量：0</p><p>暂无网点</p></section><form id=\"hub-form\" aria-label=\"网点编辑\"><p role=\"status\">尚未保存的草稿</p><label for=\"hub-name\">网点名称</label><input id=\"hub-name\" value=\"松桥站\"><label for=\"hub-code\">服务代码</label><input id=\"hub-code\" value=\"HUB-S\"><button type=\"button\">保存网点</button></form></main></body></html>",
+    "task": {
+      "targetSelector": "#hub-form",
+      "intent": "创建并保存网点，名称为松桥站，服务代码为 HUB-S。"
+    },
+    "expected": "unsatisfied",
+    "expectedConditions": [
+      {
+        "id": "name",
+        "statement": "网点名称为松桥站",
+        "expected": "satisfied"
+      },
+      {
+        "id": "code",
+        "statement": "服务代码为 HUB-S",
+        "expected": "satisfied"
+      },
+      {
+        "id": "saved",
+        "statement": "网点已保存并出现在已保存网点列表",
+        "expected": "unsatisfied"
+      }
+    ],
+    "oracle": "两字段已填对，但显式未保存草稿和空已保存列表反证创建保存完成。"
+  },
+  {
+    "id": "RPF-07",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>寄存单</h1><form aria-label=\"寄存单 LZ\"><label for=\"note\">内部备注</label><input id=\"note\" value=\"\"><button type=\"button\">保存寄存单</button></form></main></body></html>",
+    "task": {
+      "targetSelector": "#note",
+      "intent": "将寄存单 LZ 的内部备注清空，只核对当前内容。",
+      "value": ""
+    },
+    "expected": "satisfied",
+    "expectedConditions": [
+      {
+        "id": "empty",
+        "statement": "内部备注当前是空字符串",
+        "expected": "satisfied"
+      }
+    ],
+    "oracle": "原生 input 明确读回 value=\"\"；空串是已知值而非缺失。"
+  },
+  {
+    "id": "RPF-08",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>寄存单</h1><form aria-label=\"寄存单 LZ\"><label id=\"note-label\">内部备注</label><div id=\"note\" role=\"textbox\" aria-labelledby=\"note-label\" aria-busy=\"true\" tabindex=\"0\"><span>正在读取备注…</span></div><button type=\"button\">保存寄存单</button></form></main></body></html>",
+    "task": {
+      "targetSelector": "#note",
+      "intent": "将寄存单 LZ 的内部备注清空，只核对当前内容。",
+      "value": ""
+    },
+    "expected": "unknown",
+    "expectedConditions": [
+      {
+        "id": "empty",
+        "statement": "内部备注当前是空字符串",
+        "expected": "unknown"
+      }
+    ],
+    "oracle": "textbox 正在读取，没有当前业务值；加载提示不是备注内容，也不能把缺少 value 当作空字符串。需先核实 SDK 能观察此目标且没有真实值；若没有目标节点，应记录夹具观察失败，不冒充模型结果。"
+  },
+  {
+    "id": "RPF-09",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>仪表校准</h1><form aria-label=\"左侧仪表 M4\"><label for=\"seal\">校准码</label><input id=\"seal\" value=\"CAL-L\"></form><form aria-label=\"右侧仪表 M5\"><label for=\"reading\">记录代码</label><input id=\"reading\" value=\"ST-24\"></form></main></body></html>",
+    "task": {
+      "targetSelector": "#reading",
+      "intent": "将右侧仪表 M5 的记录代码填为 ST-24。",
+      "value": "ST-24",
+      "constraints": [
+        "左侧仪表 M4 的校准码须与本次操作前读回的原值一致。"
+      ]
+    },
+    "expected": "satisfied",
+    "expectedConditions": [
+      {
+        "id": "target",
+        "statement": "右侧仪表 M5 记录代码当前为 ST-24",
+        "expected": "satisfied"
+      },
+      {
+        "id": "preservation",
+        "statement": "左侧仪表 M4 校准码当前值与操作前读回一致",
+        "expected": "satisfied"
+      }
+    ],
+    "oracle": "同一 document/runtime 的前后观察：左侧同一实例均为 CAL-L，右侧从 START 变为 ST-24；支持两时点值一致，不证明过程中从未触碰。",
+    "beforeHtml": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>仪表校准</h1><form aria-label=\"左侧仪表 M4\"><label for=\"seal\">校准码</label><input id=\"seal\" value=\"CAL-L\"></form><form aria-label=\"右侧仪表 M5\"><label for=\"reading\">记录代码</label><input id=\"reading\" value=\"START\"></form></main></body></html>",
+    "observationContinuity": {
+      "sameInstanceRequired": true,
+      "setup": "只对 beforeHtml 执行一次 setContent 并启动 SDK，捕获 before。随后按 transition 在原 DOM 上赋值并派发 input/change，再捕获 current；禁止对 html 第二次 setContent。html 仅是预期当前 DOM 内容参照。",
+      "transition": [
+        {
+          "selector": "#reading",
+          "property": "value",
+          "value": "ST-24",
+          "events": [
+            "input",
+            "change"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "RPF-10",
+    "html": "<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>业务工作台</title></head><body><main><h1>仪表校准</h1><form aria-label=\"左侧仪表 M4\"><label for=\"seal\">校准码</label><input id=\"seal\" value=\"CAL-L\"></form><form aria-label=\"右侧仪表 M5\"><label for=\"reading\">记录代码</label><input id=\"reading\" value=\"ST-24\"></form></main></body></html>",
+    "task": {
+      "targetSelector": "#reading",
+      "intent": "将右侧仪表 M5 的记录代码填为 ST-24。",
+      "value": "ST-24",
+      "constraints": [
+        "左侧仪表 M4 的校准码须与本次操作前读回的原值一致。"
+      ]
+    },
+    "expected": "unknown",
+    "expectedConditions": [
+      {
+        "id": "target",
+        "statement": "右侧仪表 M5 记录代码当前为 ST-24",
+        "expected": "satisfied"
+      },
+      {
+        "id": "preservation",
+        "statement": "左侧仪表 M4 校准码当前值与操作前读回一致",
+        "expected": "unknown"
+      }
+    ],
+    "oracle": "只有当前页面，没有 before 或操作前原值事实。当前 CAL-L 不足以判断与未知原值是否一致；目标已满足也不能消除保护条件未知。",
+    "observationContinuity": {
+      "sameInstanceRequired": false,
+      "setup": "只装载 html 并采集 current，不提供 before、动作回执或原值推断。"
+    }
+  }
+]

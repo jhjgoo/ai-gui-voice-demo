@@ -1,0 +1,103 @@
+{
+  "benchmarkId": "795e7859-12d3-459a-9f61-af307c2559a0",
+  "generatedAt": "2026-09-21T04:32:52.685Z",
+  "pairs": 1,
+  "model": "deepseek-v4-flash",
+  "thinking": false,
+  "limitations": [
+    "Synthetic observations and deterministic tool results do not represent real DOM discovery, browser settling, network conditions, or Maycur business-page correctness.",
+    "The provider-anomaly JEV failure is simulated and labeled; all other model calls use configured providers.",
+    "Token usage is reported only when providers return it. Missing usage is not zero.",
+    "No dollar cost is calculated because provider billing and cache prices are not established by this benchmark."
+  ],
+  "fixtures": [
+    {
+      "id": "shared-context",
+      "class": "large shared ancestor context"
+    }
+  ],
+  "completedRuns": 2,
+  "expectedRuns": 2,
+  "runs": [
+    {
+      "sessionId": "benchmark-795e7859-12d3-459a-9f61-af307c2559a0-shared-context-1-agent",
+      "pair": 1,
+      "fixtureId": "shared-context",
+      "fixtureClass": "large shared ancestor context",
+      "mode": "agent",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 12,
+      "expectedFieldCount": 12,
+      "finalValues": {
+        "f0": "V1",
+        "f1": "V2",
+        "f2": "V3",
+        "f3": "V4",
+        "f4": "V5",
+        "f5": "V6",
+        "f6": "V7",
+        "f7": "V8",
+        "f8": "V9",
+        "f9": "V10",
+        "f10": "V11",
+        "f11": "V12"
+      },
+      "wallTimeMs": 4398,
+      "model": {
+        "calls": 2,
+        "byPurpose": {
+          "agent": 2
+        },
+        "inputTokens": 6926,
+        "outputTokens": 1133,
+        "totalTokens": 8059,
+        "usageUnavailable": false
+      }
+    },
+    {
+      "sessionId": "benchmark-795e7859-12d3-459a-9f61-af307c2559a0-shared-context-1-jev",
+      "pair": 1,
+      "fixtureId": "shared-context",
+      "fixtureClass": "large shared ancestor context",
+      "mode": "jev",
+      "outcome": "ready_for_submit",
+      "correct": true,
+      "timedOut": false,
+      "matchedExpectedFields": 12,
+      "expectedFieldCount": 12,
+      "finalValues": {
+        "f0": "V1",
+        "f1": "V2",
+        "f2": "V3",
+        "f3": "V4",
+        "f4": "V5",
+        "f5": "V6",
+        "f6": "V7",
+        "f7": "V8",
+        "f8": "V9",
+        "f9": "V10",
+        "f10": "V11",
+        "f11": "V12"
+      },
+      "wallTimeMs": 10392,
+      "jevCalls": 2,
+      "jevAccepted": 0,
+      "confirmedActions": 0,
+      "model": {
+        "calls": 5,
+        "byPurpose": {
+          "jev_plan": 1,
+          "jev": 2,
+          "llm_recover": 1,
+          "llm_verify": 1
+        },
+        "inputTokens": 16418,
+        "outputTokens": 2657,
+        "totalTokens": 19075,
+        "usageUnavailable": true
+      }
+    }
+  ]
+}

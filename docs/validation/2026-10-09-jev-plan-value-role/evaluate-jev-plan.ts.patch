@@ -1,0 +1,39 @@
+--- before/scripts/evaluate-jev-plan.ts
++++ after/scripts/evaluate-jev-plan.ts
+@@ -104,9 +104,10 @@
+     scope: 'offline PLAN only; no browser, Gate, or JEV requests; manual semantic scoring required' }, null, 2))
+   const results: Record<string, unknown>[] = []
+   let cursor = 0
++  let stoppedFor: number | null = null
+   // Four independent model requests at a time; all attempts are retained, no hidden provider retries.
+   await Promise.all(Array.from({ length: Math.min(4, schedule.length) }, async () => {
+-    while (cursor < schedule.length) {
++    while (cursor < schedule.length && stoppedFor === null) {
+       const { row, arm, repetition } = schedule[cursor++]!
+       const patch = row.stage === 'patch'
+       const selectedTool = patch ? planPatchTool : planTool
+@@ -126,14 +127,23 @@
+           responseMetadata: response.response_metadata,
+           ...checkPlanOutput(row, response.tool_calls ?? [], data.fixtures) }
+       } catch (error) {
++        const failure = error as { status?: unknown; code?: unknown } | null
++        const providerStatus = typeof failure?.status === 'number' ? failure.status : null
++        if (providerStatus !== null && [401, 402, 403].includes(providerStatus)) stoppedFor = providerStatus
+         result = { caseId: row.id, stage: row.stage, arm, repetition, startedAt, durationMs: performance.now() - start,
+-          providerFailure: error instanceof Error ? error.name : 'UnknownError', semanticVerdict: 'pending', structuralValid: null }
++          providerFailure: error instanceof Error ? error.name : 'UnknownError', providerStatus,
++          providerCode: typeof failure?.code === 'string' ? failure.code : null,
++          semanticVerdict: 'pending', structuralValid: null }
+       }
+       appendFileSync(out, JSON.stringify(result) + '\n')
+       results.push(result)
+       console.log(JSON.stringify({ completed: results.length, total: schedule.length, case: row.id, arm, structuralValid: result.structuralValid }))
+     }
+   }))
++  writeFileSync(out + '.execution.json', JSON.stringify({ planned: schedule.length, attempted: results.length, stoppedFor,
++    notSent: schedule.slice(cursor).map(({ row, arm, repetition }) => ({ caseId: row.id, arm, repetition })),
++    finishedAt: new Date().toISOString() }, null, 2))
++  if (stoppedFor !== null) process.exitCode = 1
+   const summary = ['baseline', 'candidate'].map(arm => {
+     const rows = results.filter(row => row.arm === arm)
+     return { arm, attempts: rows.length, structuralValid: rows.filter(row => row.structuralValid === true).length,

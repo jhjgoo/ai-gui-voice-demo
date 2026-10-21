@@ -1,0 +1,59 @@
+--- before/tests/jev-agent.test.ts
++++ after/tests/jev-agent.test.ts
+@@ -193,7 +193,7 @@
+   await expect(jevEvaluatorFor({ kind: 'timeout' })(request)).rejects.toMatchObject({ reasonCode: 'PROVIDER_TIMEOUT' })
+ })
+ 
+-function startForm(mode: 'agent' | 'jev', evaluate: JevEvaluator, required = false, options: { largeFirst?: boolean; noEffect?: boolean; failFirstEffect?: boolean; pauseOnResult?: boolean; plainCompletion?: boolean; wrongValue?: boolean; resultEffect?: 'satisfied' | 'not-applicable'; delayedReadback?: boolean; recoverName?: boolean; freshRecoveryAlias?: boolean; extraRecoveryAction?: boolean; recoverOutside?: true | 'batch' | 'effect'; materialPlan?: boolean; ambiguousName?: boolean; initialNavigation?: boolean; uncertainFirst?: 'effect-happened' | 'effect-absent'; dropFirstResultAfterEffect?: boolean; maxSteps?: number; model?: FakeToolCallingModel; thinking?: boolean; taskInput?: string } = {}) {
++function startForm(mode: 'agent' | 'jev', evaluate: JevEvaluator, required = false, options: { largeFirst?: boolean; noEffect?: boolean; failFirstEffect?: boolean; pauseOnResult?: boolean; plainCompletion?: boolean; wrongValue?: boolean; resultEffect?: 'satisfied' | 'not-applicable'; delayedReadback?: boolean; recoverName?: boolean; freshRecoveryAlias?: boolean; extraRecoveryAction?: boolean; recoverOutside?: true | 'batch' | 'effect'; materialPlan?: boolean; ambiguousName?: boolean; initialNavigation?: boolean; uncertainFirst?: 'effect-happened' | 'effect-absent'; dropFirstResultAfterEffect?: boolean; maxSteps?: number; model?: FakeToolCallingModel; thinking?: boolean; taskInput?: string; formOwner?: boolean } = {}) {
+   const values = ['', '', '']
+   let revision = 0
+   let observations = 0
+@@ -202,9 +202,10 @@
+     page: { runtimeId: 'r', documentId: 'd', observationId: `o${revision}`, pageRevision: revision,
+       url: 'https://example.test/form', title: 'Form' },
+     state: 'ready', content: 'Form', validationErrors: [],
+-    elements: options.initialNavigation ? ['Open editor', 'Show help'].map((name, i) => ({ handle: { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: `nav-${i}` }, tagName: 'button', accessibleName: name, availableActions: ['click'] })) : [...['Name', 'Amount', 'City'].map((name, i) => ({
++    elements: options.initialNavigation ? ['Open editor', 'Show help'].map((name, i) => ({ handle: { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: `nav-${i}` }, tagName: 'button', accessibleName: name, availableActions: ['click'] })) : [...(options.formOwner ? [{ handle: { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: 'form' }, tagName: 'form', role: 'form', accessibleName: 'form', availableActions: [] }] : []), ...['Name', 'Amount', 'City'].map((name, i) => ({
+       handle: { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: `field-${i}` },
+       tagName: 'input', role: 'textbox', accessibleName: name, value: values[i],
++      ...(options.formOwner ? { parentHandle: { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: 'form' } } : {}),
+       state: { required },
+       affordances: [{ action: 'input', source: 'native', evidence: [{ kind: 'native-editable' }] }],
+     })), ...(options.ambiguousName ? [{ handle: { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: 'field-name-duplicate' }, tagName: 'input', role: 'textbox', accessibleName: 'Name', value: '', availableActions: ['input'] }] : []), ...(options.recoverOutside ? [{ handle: { documentId: 'd', observationId: `o${revision}`, pageRevision: revision, elementId: 'outside' }, tagName: 'button', accessibleName: 'Unrelated operation', availableActions: ['click'] }] : [])],
+@@ -1083,3 +1084,35 @@
+   expect(form.events.some(event => event.type === 'task.ready_for_submit')).toBe(false)
+   expect(form.context.lastActionStatus).toBe('uncertain')
+ })
++
++it.each([false, true])('routes conflicting field intents to PLAN patch without sending the conflicting value (empty patch=%s)', async emptyPatch => {
++  const goal = { ...materialPlan.goals[1]!, dependsOn: [], valueRefs: ['v-amount', 'v-unit'],
++    fieldIntents: [{ id: 'i-amount', meaning: 'Amount', valueRef: 'v-amount' }, { id: 'i-unit', meaning: 'Amount unit', valueRef: 'v-unit' }] }
++  const initial = { version: 1, request: 'Set amount to 001.2300 USD',
++    values: [materialPlan.values[1]!, { id: 'v-unit', revision: 1, value: 'USD', source: 'user-request' }],
++    goals: [goal], gaps: [], coverage: [{ requirement: 'Set amount to 001.2300 USD', goalIds: ['amount'], gapIds: [] }] }
++  const model = new FakeToolCallingModel({ toolCalls: [
++    [{ id: 'plan', name: 'fill_plan', args: initial }],
++    [{ id: 'patch', name: 'fill_plan_patch', args: { baseVersion: 1, values: [], goals: emptyPatch ? [] : [{ ...goal,
++      valueRefs: ['v-amount'], fieldIntents: [goal.fieldIntents[0]!] }], gaps: [], resolvedGapIds: [] } }],
++  ] })
++  const calls = vi.spyOn(ModelObserver.prototype, 'record')
++  const evaluate: JevEvaluator = async request => ({ model: 'injected-wrong-high', usage: { input_tokens: 1, output_tokens: 1 },
++    answers: Object.fromEntries(Object.entries(request.questions).map(([id,q]) => {
++      const choice = id.startsWith('feasible_') || id === 'readback_matches_goal' ? 'yes' : 'c0'
++      return [id, { type: 'choice', choice, confidence: .95, probabilities: gradedProbabilities(Object.keys(q.criteria!), choice, .95) }]
++    })) })
++  const form = startForm('jev', evaluate, false, { model, taskInput: initial.request, formOwner: true })
++  await form.core.run(form.context)
++  expect(form.values).toEqual(['', '001.2300', ''])
++  expect(form.executeRequests).toHaveLength(1)
++  expect(calls.mock.calls.map(([entry]) => entry.purpose).filter(p => p.startsWith('jev_plan'))).toEqual(['jev_plan', 'jev_plan_patch'])
++  expect(form.context.executionSnapshot?.llmRecoverCalls).toBe(0)
++  if (emptyPatch) {
++    expect(form.context.waitingForUser).toBe(true)
++    expect(form.context.jevState?.material?.version).toBe(1)
++  } else {
++    expect(form.context.outcome).toBe('ready_for_submit')
++    expect(form.context.jevState?.material?.version).toBe(2)
++  }
++})

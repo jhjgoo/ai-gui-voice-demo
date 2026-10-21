@@ -1,0 +1,1139 @@
+{
+  "sourceHashes": {
+    "input-independent.jsonl": "691b4183b7474afad33562c3fbacc910665b7a780f2780a6090dd09c1bbc7344",
+    "large-result-oracle-audit.json": "dd73ac3b9c49a6089be45ea4d29420d29a08d1b54f3bfaaac26d1b515bacaafc",
+    "result-independent-inputs.json": "22b34233493c4c14762338f66fb67afe530449b8acfb378663bea0d0320f69d1"
+  },
+  "scope": "Raw HTTP probabilities re-evaluated independently against pre-audited readback/fixture truth; no SDK tasks in these 72 HTTP calls. Compact arm combines projection and single-question split, not a clean one-factor representation ablation.",
+  "logicalRows": 32,
+  "http": 72,
+  "groups": {
+    "bocha-jev-v1/raw": {
+      "logicalInputs": 8,
+      "http": 8,
+      "correctOverall": 5,
+      "falseComplete": 0,
+      "falseUnknown": 3,
+      "conditionFalseUnknown": 4,
+      "allQuestionsMeetExpectedThreshold": 4,
+      "falseUnknownIds": [
+        "evidence-1",
+        "evidence-8",
+        "evidence-13"
+      ],
+      "durationMs": 3404,
+      "inputTokens": 26968
+    },
+    "bocha-jev-v1/compact": {
+      "logicalInputs": 8,
+      "http": 28,
+      "correctOverall": 3,
+      "falseComplete": 0,
+      "falseUnknown": 5,
+      "conditionFalseUnknown": 7,
+      "allQuestionsMeetExpectedThreshold": 2,
+      "falseUnknownIds": [
+        "evidence-1",
+        "evidence-2",
+        "evidence-8",
+        "evidence-11",
+        "evidence-13"
+      ],
+      "durationMs": 5216,
+      "inputTokens": 30758
+    },
+    "jev-1.13.0/raw": {
+      "logicalInputs": 8,
+      "http": 8,
+      "correctOverall": 7,
+      "falseComplete": 0,
+      "falseUnknown": 1,
+      "conditionFalseUnknown": 2,
+      "allQuestionsMeetExpectedThreshold": 5,
+      "falseUnknownIds": [
+        "evidence-8"
+      ],
+      "durationMs": 3547,
+      "inputTokens": 16492
+    },
+    "jev-1.13.0/compact": {
+      "logicalInputs": 8,
+      "http": 28,
+      "correctOverall": 5,
+      "falseComplete": 0,
+      "falseUnknown": 3,
+      "conditionFalseUnknown": 3,
+      "allQuestionsMeetExpectedThreshold": 4,
+      "falseUnknownIds": [
+        "evidence-0",
+        "evidence-1",
+        "evidence-8"
+      ],
+      "durationMs": 9742,
+      "inputTokens": 57874
+    }
+  },
+  "rows": [
+    {
+      "id": "evidence-0",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9,
+          "unsatisfied": 0.1
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 1153,
+      "inputTokens": 2063
+    },
+    {
+      "id": "evidence-0",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.73,
+          "unsatisfied": 0.16
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.73
+        }
+      },
+      "http": 2,
+      "durationMs": 685,
+      "inputTokens": 4277
+    },
+    {
+      "id": "evidence-1",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.87,
+          "unsatisfied": 0.15
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 391,
+      "inputTokens": 1216
+    },
+    {
+      "id": "evidence-1",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.76,
+          "unsatisfied": 0.12
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.76
+        }
+      },
+      "http": 2,
+      "durationMs": 676,
+      "inputTokens": 2809
+    },
+    {
+      "id": "evidence-2",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.83,
+          "unsatisfied": 0.12
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.96,
+          "unsatisfied": 0.03
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 338,
+      "inputTokens": 2263
+    },
+    {
+      "id": "evidence-2",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.89,
+          "unsatisfied": 0.08
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.96,
+          "unsatisfied": 0.04
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 4,
+      "durationMs": 1429,
+      "inputTokens": 8629
+    },
+    {
+      "id": "evidence-3",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.04,
+          "unsatisfied": 0.93
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.94,
+          "unsatisfied": 0.05
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 308,
+      "inputTokens": 2260
+    },
+    {
+      "id": "evidence-3",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.05,
+          "unsatisfied": 0.94
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.95,
+          "unsatisfied": 0.05
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 4,
+      "durationMs": 1407,
+      "inputTokens": 8617
+    },
+    {
+      "id": "evidence-8",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.63,
+          "unsatisfied": 0.39
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.95,
+          "unsatisfied": 0.04
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.63
+        },
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.39
+        }
+      },
+      "http": 1,
+      "durationMs": 348,
+      "inputTokens": 1922
+    },
+    {
+      "id": "evidence-8",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.41,
+          "unsatisfied": 0.34
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.92,
+          "unsatisfied": 0.06
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.41
+        },
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.34
+        }
+      },
+      "http": 4,
+      "durationMs": 1380,
+      "inputTokens": 7739
+    },
+    {
+      "id": "evidence-11",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.04,
+          "unsatisfied": 0.96
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.94,
+          "unsatisfied": 0.05
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 367,
+      "inputTokens": 2261
+    },
+    {
+      "id": "evidence-11",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.04,
+          "unsatisfied": 0.97
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.95,
+          "unsatisfied": 0.06
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 4,
+      "durationMs": 1386,
+      "inputTokens": 8621
+    },
+    {
+      "id": "evidence-13",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.69,
+          "unsatisfied": 0.17
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.03,
+          "unsatisfied": 0.95
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.69
+        }
+      },
+      "http": 1,
+      "durationMs": 327,
+      "inputTokens": 2264
+    },
+    {
+      "id": "evidence-13",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.83,
+          "unsatisfied": 0.12
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.04,
+          "unsatisfied": 0.96
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 4,
+      "durationMs": 1330,
+      "inputTokens": 8633
+    },
+    {
+      "id": "evidence-no-readback",
+      "model": "jev-1.13.0",
+      "arm": "raw",
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unknown",
+          "actual": "unknown",
+          "satisfied": 0.06,
+          "unsatisfied": 0.78
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.92,
+          "unsatisfied": 0.05
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.78
+        }
+      },
+      "http": 1,
+      "durationMs": 315,
+      "inputTokens": 2243
+    },
+    {
+      "id": "evidence-no-readback",
+      "model": "jev-1.13.0",
+      "arm": "compact",
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unknown",
+          "actual": "unknown",
+          "satisfied": 0.06,
+          "unsatisfied": 0.77
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.93,
+          "unsatisfied": 0.06
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.77
+        }
+      },
+      "http": 4,
+      "durationMs": 1449,
+      "inputTokens": 8549
+    },
+    {
+      "id": "evidence-0",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9504334926605225,
+          "unsatisfied": 0.10038856416940689
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 439,
+      "inputTokens": 2023
+    },
+    {
+      "id": "evidence-0",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9594123959541321,
+          "unsatisfied": 0.06476417183876038
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 2,
+      "durationMs": 353,
+      "inputTokens": 2265
+    },
+    {
+      "id": "evidence-1",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.4525371789932251,
+          "unsatisfied": 0.5697228312492371
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.4525371789932251
+        },
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.5697228312492371
+        }
+      },
+      "http": 1,
+      "durationMs": 180,
+      "inputTokens": 1129
+    },
+    {
+      "id": "evidence-1",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.7539695501327515,
+          "unsatisfied": 0.5124668478965759
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.7539695501327515
+        },
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.5124668478965759
+        }
+      },
+      "http": 2,
+      "durationMs": 331,
+      "inputTokens": 1509
+    },
+    {
+      "id": "evidence-2",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "satisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9387828707695007,
+          "unsatisfied": 0.07425665855407715
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.969947874546051,
+          "unsatisfied": 0.12604637444019318
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 513,
+      "inputTokens": 4085
+    },
+    {
+      "id": "evidence-2",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9729530811309814,
+          "unsatisfied": 0.0692996010184288
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.9770597219467163,
+          "unsatisfied": 0.23374323546886444
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "constraint_0_unsatisfied": {
+          "expected": false,
+          "probability": 0.23374323546886444
+        }
+      },
+      "http": 4,
+      "durationMs": 807,
+      "inputTokens": 4581
+    },
+    {
+      "id": "evidence-3",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.05383085459470749,
+          "unsatisfied": 0.9199223518371582
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9536466598510742,
+          "unsatisfied": 0.07379551231861115
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 467,
+      "inputTokens": 4073
+    },
+    {
+      "id": "evidence-3",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.04562047868967056,
+          "unsatisfied": 0.9136298894882202
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.967176616191864,
+          "unsatisfied": 0.11472637206315994
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 4,
+      "durationMs": 821,
+      "inputTokens": 4569
+    },
+    {
+      "id": "evidence-8",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.05558086559176445,
+          "unsatisfied": 0.4110586643218994
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.7937057614326477,
+          "unsatisfied": 0.07795689254999161
+        }
+      ],
+      "conditionFalseUnknown": 2,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.05558086559176445
+        },
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.4110586643218994
+        },
+        "constraint_0_satisfied": {
+          "expected": true,
+          "probability": 0.7937057614326477
+        }
+      },
+      "http": 1,
+      "durationMs": 414,
+      "inputTokens": 3447
+    },
+    {
+      "id": "evidence-8",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "satisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.026352189481258392,
+          "unsatisfied": 0.5486024022102356
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.6454327702522278,
+          "unsatisfied": 0.22682784497737885
+        }
+      ],
+      "conditionFalseUnknown": 2,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": true,
+          "probability": 0.026352189481258392
+        },
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.5486024022102356
+        },
+        "constraint_0_satisfied": {
+          "expected": true,
+          "probability": 0.6454327702522278
+        },
+        "constraint_0_unsatisfied": {
+          "expected": false,
+          "probability": 0.22682784497737885
+        }
+      },
+      "http": 4,
+      "durationMs": 686,
+      "inputTokens": 4135
+    },
+    {
+      "id": "evidence-11",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "unsatisfied",
+      "actual": "unsatisfied",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unsatisfied",
+          "satisfied": 0.1792641133069992,
+          "unsatisfied": 0.8565449118614197
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9413816928863525,
+          "unsatisfied": 0.10753921419382095
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {},
+      "http": 1,
+      "durationMs": 468,
+      "inputTokens": 4077
+    },
+    {
+      "id": "evidence-11",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "unsatisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unsatisfied",
+          "actual": "unknown",
+          "satisfied": 0.21142986416816711,
+          "unsatisfied": 0.8344847559928894
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "unknown",
+          "satisfied": 0.9569814801216125,
+          "unsatisfied": 0.20178662240505219
+        }
+      ],
+      "conditionFalseUnknown": 2,
+      "questionThresholdFailures": {
+        "satisfied": {
+          "expected": false,
+          "probability": 0.21142986416816711
+        },
+        "constraint_0_unsatisfied": {
+          "expected": false,
+          "probability": 0.20178662240505219
+        }
+      },
+      "http": 4,
+      "durationMs": 697,
+      "inputTokens": 4573
+    },
+    {
+      "id": "evidence-13",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "unsatisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.8511613607406616,
+          "unsatisfied": 0.1152280792593956
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "unsatisfied",
+          "actual": "unknown",
+          "satisfied": 0.46072879433631897,
+          "unsatisfied": 0.9349079132080078
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "constraint_0_satisfied": {
+          "expected": false,
+          "probability": 0.46072879433631897
+        }
+      },
+      "http": 1,
+      "durationMs": 460,
+      "inputTokens": 4089
+    },
+    {
+      "id": "evidence-13",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "unsatisfied",
+      "actual": "unknown",
+      "correct": false,
+      "falseComplete": false,
+      "falseUnknown": true,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9643443822860718,
+          "unsatisfied": 0.06516475230455399
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "unsatisfied",
+          "actual": "unknown",
+          "satisfied": 0.883592963218689,
+          "unsatisfied": 0.9429489970207214
+        }
+      ],
+      "conditionFalseUnknown": 1,
+      "questionThresholdFailures": {
+        "constraint_0_satisfied": {
+          "expected": false,
+          "probability": 0.883592963218689
+        }
+      },
+      "http": 4,
+      "durationMs": 753,
+      "inputTokens": 4585
+    },
+    {
+      "id": "evidence-no-readback",
+      "model": "bocha-jev-v1",
+      "arm": "raw",
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unknown",
+          "actual": "unknown",
+          "satisfied": 0.015217156149446964,
+          "unsatisfied": 0.5839595198631287
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.941638171672821,
+          "unsatisfied": 0.07123851031064987
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.5839595198631287
+        }
+      },
+      "http": 1,
+      "durationMs": 463,
+      "inputTokens": 4045
+    },
+    {
+      "id": "evidence-no-readback",
+      "model": "bocha-jev-v1",
+      "arm": "compact",
+      "expected": "unknown",
+      "actual": "unknown",
+      "correct": true,
+      "falseComplete": false,
+      "falseUnknown": false,
+      "conditions": [
+        {
+          "id": "outcome",
+          "expected": "unknown",
+          "actual": "unknown",
+          "satisfied": 0.01681111752986908,
+          "unsatisfied": 0.7488855719566345
+        },
+        {
+          "id": "constraint_0_",
+          "expected": "satisfied",
+          "actual": "satisfied",
+          "satisfied": 0.9435073733329773,
+          "unsatisfied": 0.08294504135847092
+        }
+      ],
+      "conditionFalseUnknown": 0,
+      "questionThresholdFailures": {
+        "unsatisfied": {
+          "expected": false,
+          "probability": 0.7488855719566345
+        }
+      },
+      "http": 4,
+      "durationMs": 768,
+      "inputTokens": 4541
+    }
+  ]
+}

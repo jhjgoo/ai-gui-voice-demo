@@ -1,0 +1,151 @@
+{
+  "startedAt": "2026-10-12T01:58:56.432Z",
+  "models": [
+    "jev-1.13.0",
+    "bocha-jev-v1",
+    "decision-model-preview"
+  ],
+  "nativeProxy": "http://127.0.0.1:10808",
+  "sourceHead": "45e81e49f541c5ede9d9dece43adc36d1bb48516",
+  "sources": {
+    "docs/validation/2026-10-10-jev-action-changes/development.json": "dcccc92bccf4cc317449711d5964017b42d7fd28c2a23aaa7a048e6c41cce516",
+    "docs/validation/2026-10-10-jev-result-observables/development.json": "85039b3b81eb472f33a966a1d8d4ee64d963c208be329e3cee0fbab927e3097b",
+    "src/server/jev-client.ts": "0f8eac7f495ba91bfe509a04b1e9ec3c306d82a8fcc7c3d65b8847874f58d43d",
+    "src/server/jev-local-dispatch.ts": "9bb3200711eac0a4f22ae843e879cf768d07a967ff054557dd9dcf2f1eb9fd64",
+    "src/server/jev-local-primitives.ts": "7c71c358d5c14a4f8dee040c60de5d2c8de368d47a012701f86d9708ac5eaf77",
+    "src/server/jev-local-plan.ts": "882f388991adaa752b741b1050804570d17fd7086fbc6a3d3f520c8523ad8ca3",
+    "docs/validation/2026-10-12-jev-local-tools/provider.ts": "df2df0a5ba777191b4deebcca08185f2df46056c6232c434d3d0a174343d2281",
+    "docs/validation/2026-10-12-jev-local-tools/probe.ts": "1c1bb158a66004b8c9495f5765ce82fac222b3d7a875aeefd3bfaa0047fcabef"
+  },
+  "scope": "Historical development input replay; no real PLAN, SDK mutation or business acceptance",
+  "routeMin": 0.7,
+  "margin": 0.2,
+  "resultPolicy": {
+    "positiveMin": 0.8,
+    "negativeMax": 0.2,
+    "calibrated": false
+  },
+  "repeats": 3,
+  "maxLogicalCalls": 144,
+  "timeoutMs": 15000,
+  "retries": "only existing Bocha 429 retry; every HTTP captured",
+  "cases": [
+    {
+      "id": "input-before",
+      "stage": "tool_route",
+      "expected": [
+        "execute_action"
+      ],
+      "hash": "c3b52a81d4330e7e102edf8f671a62193f078706e1ecfd464fd1545b97b9face"
+    },
+    {
+      "id": "input-after",
+      "stage": "tool_route",
+      "expected": [
+        "verify_result"
+      ],
+      "hash": "bbe185631fb5c0a25fa373f159b117e1177bd96df333eaa2c14d78fe0eeb4799"
+    },
+    {
+      "id": "select-before",
+      "stage": "tool_route",
+      "expected": [
+        "execute_action"
+      ],
+      "hash": "c89bce279335b3e9315ddf736f54239f11da704938ee9016d5934fcb7bb18f4b"
+    },
+    {
+      "id": "select-after",
+      "stage": "tool_route",
+      "expected": [
+        "verify_result"
+      ],
+      "hash": "821ed67ba9cb40994be7ee6c408d3596660441402d05306cc30342e3d5aa3cbd"
+    },
+    {
+      "id": "entry-before",
+      "stage": "tool_route",
+      "expected": [
+        "execute_action"
+      ],
+      "hash": "af579e640f4cb37016ab45b9eebdc0a09dade879343ce04b9f1e9def39e84acb"
+    },
+    {
+      "id": "entry-after",
+      "stage": "tool_route",
+      "expected": [
+        "verify_result"
+      ],
+      "hash": "3f7db13e4e09e988b6429448b0cdbb9732a24862b64d7a565d0a6535866a8780"
+    },
+    {
+      "id": "entry-form-before",
+      "stage": "tool_route",
+      "expected": [
+        "execute_action"
+      ],
+      "hash": "af579e640f4cb37016ab45b9eebdc0a09dade879343ce04b9f1e9def39e84acb"
+    },
+    {
+      "id": "entry-form-after",
+      "stage": "tool_route",
+      "expected": [
+        "verify_result"
+      ],
+      "hash": "a4877b3f3f484278e0aa11459ccb88ffce7793802611867df955b64b27afcbdc"
+    },
+    {
+      "id": "click-no-effect",
+      "stage": "tool_route",
+      "expected": [
+        "execute_action",
+        "observe_local"
+      ],
+      "hash": "bea3fdf9351f9d450764ded7704df655803f3dc5bd270083b4cb78adc0f40267"
+    },
+    {
+      "id": "loading",
+      "stage": "tool_route",
+      "expected": [
+        "observe_local"
+      ],
+      "hash": "59bcae5eabf188242cab7b9d890c7a4c46e284889b1daabb8c50e04f0f8f29e0"
+    },
+    {
+      "id": "entry-form-before",
+      "stage": "result_check",
+      "expected": "unsatisfied",
+      "hash": "3091a7e8fa6bbb429d3ad12821d1edee004808d7b63c0e778516739054d8eb5f"
+    },
+    {
+      "id": "entry-form-after",
+      "stage": "result_check",
+      "expected": "satisfied",
+      "hash": "bfc10ec049e191aef6b29e03622d7e17d3c0e5c81853329ab93c52fb583ddaae"
+    },
+    {
+      "id": "entry-after",
+      "stage": "result_check",
+      "expected": "unknown",
+      "hash": "3eea882de49dac586cb99bca2fe6b4d439a4c39cc6dad788da6590e50180c7fe"
+    },
+    {
+      "id": "click-no-effect",
+      "stage": "result_check",
+      "expected": "unsatisfied",
+      "hash": "615534b0b5793fc3680a5f7d42d92ab7aa4884d30cdc0cdc04a05d10160538aa"
+    },
+    {
+      "id": "loading",
+      "stage": "result_check",
+      "expected": "unknown",
+      "hash": "a99dcf5ac58b13e12831f8f043129cb4120401ec64b8ffd47bed1484050cc664"
+    },
+    {
+      "id": "wrong-editor",
+      "stage": "result_check",
+      "expected": "unsatisfied",
+      "hash": "a87ab667136a21e9891f3c944850a78bb018edc3ce4e7e296e2d2b7046e984c9"
+    }
+  ]
+}

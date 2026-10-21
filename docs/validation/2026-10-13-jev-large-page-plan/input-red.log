@@ -1,0 +1,111 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/jev-local-capacity.test.ts (14 tests | 10 failed) 14ms
+   × reconstructs all evidence including literal reference-shaped objects and empty versus absent values 3ms
+     → compactLocalResultEvidence is not a function
+   × retries only explicit capacity failures with every unchanged proposition and fresh full evidence 4ms
+     → Jev evaluation failed
+   ✓ does not retry PROVIDER_TIMEOUT as capacity 1ms
+   ✓ does not retry PROVIDER_UNAVAILABLE as capacity 0ms
+   ✓ does not retry PROVIDER_CONFIGURATION as capacity 0ms
+   × never consumes partial propositions after stale 0ms
+     → Jev evaluation failed
+   × never consumes partial propositions after cancel 2ms
+     → expected 1 to be 3 // Object.is equality
+   × never consumes partial propositions after missing 0ms
+     → expected 1 to be 3 // Object.is equality
+   × never consumes partial propositions after model 0ms
+     → expected 1 to be 3 // Object.is equality
+   × never consumes partial propositions after capacity 0ms
+     → expected 1 to be 3 // Object.is equality
+   × does not issue a fallback after the failed original response becomes stale 0ms
+     → Jev evaluation failed
+   × hands unknown results back to PLAN without completing 0ms
+     → Jev evaluation failed
+   × hands violated results back to PLAN without completing 0ms
+     → Jev evaluation failed
+   ✓ keeps successful small requests at one real call 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > reconstructs all evidence including literal reference-shaped objects and empty versus absent values
+TypeError: compactLocalResultEvidence is not a function
+ ❯ tests/jev-local-capacity.test.ts:24:36
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > retries only explicit capacity failures with every unchanged proposition and fresh full evidence
+Error: Jev evaluation failed
+ ❯ tooLarge tests/jev-local-capacity.test.ts:13:20
+
+ ❯ tests/jev-local-capacity.test.ts:30:154
+ ❯ evaluate src/server/jev-local-dispatch.ts:150:23
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:201:28
+ ❯ tests/jev-local-capacity.test.ts:31:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > never consumes partial propositions after stale
+Error: Jev evaluation failed
+ ❯ tooLarge tests/jev-local-capacity.test.ts:13:20
+
+ ❯ tests/jev-local-capacity.test.ts:43:78
+ ❯ evaluate src/server/jev-local-dispatch.ts:150:23
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:201:28
+ ❯ tests/jev-local-capacity.test.ts:44:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > never consumes partial propositions after cancel
+ FAIL  tests/jev-local-capacity.test.ts > never consumes partial propositions after missing
+ FAIL  tests/jev-local-capacity.test.ts > never consumes partial propositions after model
+ FAIL  tests/jev-local-capacity.test.ts > never consumes partial propositions after capacity
+AssertionError: expected 1 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 1
+
+ ❯ tests/jev-local-capacity.test.ts:46:16
+     44|  const promise=decideLocalTool({...options,evaluate,signal:controller.…
+     45|  if(kind==='stale')expect(await promise).toEqual({kind:'blocked',reaso…
+     46|  expect(calls).toBe(3)
+       |                ^
+     47| })
+     48| it('does not issue a fallback after the failed original response becom…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > does not issue a fallback after the failed original response becomes stale
+Error: Jev evaluation failed
+ ❯ tooLarge tests/jev-local-capacity.test.ts:13:20
+
+ ❯ tests/jev-local-capacity.test.ts:49:93
+ ❯ evaluate src/server/jev-local-dispatch.ts:150:23
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:201:28
+ ❯ tests/jev-local-capacity.test.ts:50:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/jev-local-capacity.test.ts > hands unknown results back to PLAN without completing
+ FAIL  tests/jev-local-capacity.test.ts > hands violated results back to PLAN without completing
+Error: Jev evaluation failed
+ ❯ tooLarge tests/jev-local-capacity.test.ts:13:20
+
+ ❯ evaluate tests/jev-local-capacity.test.ts:53:78
+ ❯ evaluate src/server/jev-local-dispatch.ts:150:23
+ ❯ decideLocalTool src/server/jev-local-dispatch.ts:201:28
+ ❯ tests/jev-local-capacity.test.ts:54:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 4 passed (14)
+   Start at  12:00:12
+   Duration  538ms (transform 66ms, setup 0ms, collect 269ms, tests 14ms, environment 0ms, prepare 33ms)
+

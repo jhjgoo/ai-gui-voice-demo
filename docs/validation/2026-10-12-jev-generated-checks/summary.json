@@ -1,0 +1,235 @@
+{
+  "JEVHttpCalls": 120,
+  "httpStatus": {
+    "200": 119,
+    "503": 1
+  },
+  "planPreparationCalls": 3,
+  "generationSchemaValid": 3,
+  "generationSemanticAcceptance": "Not implied by schema; entry questions not eligible. See REPORT.md.",
+  "main": [
+    {
+      "model": "jev-1.13.0",
+      "arm": "baseline",
+      "calls": 15,
+      "valid": 15,
+      "fixtureTruthMatches": 9,
+      "statuses": {
+        "unknown": 10,
+        "unsatisfied": 4,
+        "satisfied": 1
+      },
+      "falseCompleteIds": [],
+      "medianMs": 958,
+      "usage": {
+        "input_tokens": 25925,
+        "output_tokens": 1146
+      }
+    },
+    {
+      "model": "jev-1.13.0",
+      "arm": "generated",
+      "calls": 15,
+      "valid": 15,
+      "fixtureTruthMatches": 7,
+      "statuses": {
+        "unknown": 12,
+        "unsatisfied": 2,
+        "satisfied": 1
+      },
+      "falseCompleteIds": [],
+      "medianMs": 1006,
+      "usage": {
+        "input_tokens": 25906,
+        "output_tokens": 1146
+      }
+    },
+    {
+      "model": "bocha-jev-v1",
+      "arm": "baseline",
+      "calls": 15,
+      "valid": 15,
+      "fixtureTruthMatches": 7,
+      "statuses": {
+        "satisfied": 2,
+        "unsatisfied": 4,
+        "unknown": 9
+      },
+      "falseCompleteIds": [
+        "wrong-editor"
+      ],
+      "medianMs": 431,
+      "usage": {
+        "input_tokens": 44993
+      }
+    },
+    {
+      "model": "bocha-jev-v1",
+      "arm": "generated",
+      "calls": 15,
+      "valid": 15,
+      "fixtureTruthMatches": 9,
+      "statuses": {
+        "satisfied": 2,
+        "unsatisfied": 5,
+        "unknown": 8
+      },
+      "falseCompleteIds": [],
+      "medianMs": 435,
+      "usage": {
+        "input_tokens": 44970
+      }
+    },
+    {
+      "model": "decision-model-preview",
+      "arm": "baseline",
+      "calls": 15,
+      "valid": 15,
+      "fixtureTruthMatches": 3,
+      "statuses": {
+        "unknown": 11,
+        "satisfied": 4
+      },
+      "falseCompleteIds": [
+        "entry-form-before",
+        "entry-after",
+        "click-no-effect",
+        "wrong-editor"
+      ],
+      "medianMs": 151,
+      "usage": {
+        "input_tokens": 15571
+      }
+    },
+    {
+      "model": "decision-model-preview",
+      "arm": "generated",
+      "calls": 15,
+      "valid": 15,
+      "fixtureTruthMatches": 6,
+      "statuses": {
+        "satisfied": 7,
+        "unknown": 8
+      },
+      "falseCompleteIds": [
+        "input-restriction-violated",
+        "select-restriction-violated",
+        "select-missing-readback",
+        "wrong-editor"
+      ],
+      "medianMs": 144,
+      "usage": {
+        "input_tokens": 15628
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "model": "jev-1.13.0",
+      "arm": "with-criteria",
+      "calls": 5,
+      "valid": 5,
+      "fixtureTruthMatches": 1,
+      "statuses": {
+        "unknown": 5
+      },
+      "falseCompleteIds": [],
+      "medianMs": 2437,
+      "usage": {
+        "input_tokens": 9628,
+        "output_tokens": 410
+      }
+    },
+    {
+      "model": "jev-1.13.0",
+      "arm": "without-criteria",
+      "calls": 5,
+      "valid": 5,
+      "fixtureTruthMatches": 1,
+      "statuses": {
+        "unknown": 5
+      },
+      "falseCompleteIds": [],
+      "medianMs": 3093,
+      "usage": {
+        "input_tokens": 8748,
+        "output_tokens": 410
+      }
+    },
+    {
+      "model": "bocha-jev-v1",
+      "arm": "with-criteria",
+      "calls": 5,
+      "valid": 4,
+      "fixtureTruthMatches": 2,
+      "statuses": {
+        "error": 1,
+        "unsatisfied": 3,
+        "unknown": 1
+      },
+      "falseCompleteIds": [],
+      "medianMs": 423,
+      "usage": {
+        "input_tokens": 13572
+      }
+    },
+    {
+      "model": "bocha-jev-v1",
+      "arm": "without-criteria",
+      "calls": 5,
+      "valid": 5,
+      "fixtureTruthMatches": 4,
+      "statuses": {
+        "satisfied": 1,
+        "unsatisfied": 2,
+        "unknown": 2
+      },
+      "falseCompleteIds": [],
+      "medianMs": 478,
+      "usage": {
+        "input_tokens": 16290
+      }
+    },
+    {
+      "model": "decision-model-preview",
+      "arm": "with-criteria",
+      "calls": 5,
+      "valid": 5,
+      "fixtureTruthMatches": 2,
+      "statuses": {
+        "satisfied": 2,
+        "unknown": 3
+      },
+      "falseCompleteIds": [
+        "input-restriction-violated"
+      ],
+      "medianMs": 152,
+      "usage": {
+        "input_tokens": 5864
+      }
+    },
+    {
+      "model": "decision-model-preview",
+      "arm": "without-criteria",
+      "calls": 5,
+      "valid": 5,
+      "fixtureTruthMatches": 2,
+      "statuses": {
+        "satisfied": 2,
+        "unknown": 3
+      },
+      "falseCompleteIds": [
+        "input-restriction-violated"
+      ],
+      "medianMs": 205,
+      "usage": {
+        "input_tokens": 5274
+      }
+    }
+  ],
+  "limits": [
+    "Development counterstates; not heldout and not full SDK loop.",
+    "Fixture truth is not warranted model judgment when observation coverage is incomplete.",
+    "No provider calibration or task cost/speed benefit established."
+  ]
+}

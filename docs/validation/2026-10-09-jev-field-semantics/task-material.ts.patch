@@ -1,0 +1,45 @@
+--- before/src/server/task-material.ts
++++ after/src/server/task-material.ts
+@@ -78,6 +78,11 @@
+ export class TaskMaterialValidationError extends Error {
+   constructor(readonly issues: TaskMaterialIssue[]) { super(issues.map(issue => issue.message).join('; ')) }
+ }
++
++const referencedValueIds = (material: Pick<TaskMaterial, 'goals' | 'gaps'>) => new Set([
++  ...material.goals.flatMap(goal => goal.valueRefs),
++  ...material.gaps.flatMap(gap => gap.question?.options.flatMap(option => option.valueRef ? [option.valueRef] : []) ?? []),
++])
+ 
+ export const validateTaskMaterial = (input: unknown): TaskMaterial => {
+   const parsed = taskMaterialSchema.safeParse(input)
+@@ -122,7 +127,7 @@
+     if (!row.goalIds.length && !row.gapIds.length) issue('UNCOVERED_REQUIREMENT', `coverage.${ri}`, `Uncovered requirement: ${row.requirement}`)
+     if (row.goalIds.some(ref => !goals.has(ref)) || row.gapIds.some(ref => !gaps.has(ref))) issue('INVALID_COVERAGE_REF', `coverage.${ri}`, `Invalid coverage reference: ${row.requirement}`)
+   })
+-  const referenced = new Set([...material.goals.flatMap(goal => goal.valueRefs), ...material.gaps.flatMap(gap => gap.question?.options.flatMap(o => o.valueRef ? [o.valueRef] : []) ?? [])])
++  const referenced = referencedValueIds(material)
+   material.values.forEach((value, index) => { if (!referenced.has(value.id)) issue('UNREFERENCED_VALUE', `values.${index}.id`, 'Unreferenced task value', value.id) })
+   const complete = new Set<string>()
+   const visit = (id: string, path: Set<string>): void => {
+@@ -189,7 +194,6 @@
+     }
+   }
+   const resolved = new Set(patch.resolvedGapIds)
+-  const values = upsertById(material.values, patch.values)
+   const goals = upsertById(material.goals, patch.goals.map(goal => {
+     const previous = material.goals.find(candidate => candidate.id === goal.id)
+     return goal.constraints === undefined && previous?.constraints !== undefined
+@@ -197,6 +201,13 @@
+   }))
+   const mergedGaps = upsertById(material.gaps, patch.gaps)
+   const gaps = mergedGaps.filter(gap => !resolved.has(gap.id))
++  const previousRefs = referencedValueIds(material)
++  const currentRefs = referencedValueIds({ goals, gaps })
++  const explicitValues = new Set(patch.values.map(value => value.id))
++  // Whole-goal/gap replacement can retire a value's last reference. Do not hide
++  // new or explicitly reintroduced orphan values from the validator.
++  const values = upsertById(material.values, patch.values).filter(value =>
++    !previousRefs.has(value.id) || currentRefs.has(value.id) || explicitValues.has(value.id))
+   const oldGoalIds = new Set(material.goals.map(goal => goal.id))
+   const oldGapIds = new Set(material.gaps.map(gap => gap.id))
+   const gapsById = new Map(mergedGaps.map(gap => [gap.id, gap]))
