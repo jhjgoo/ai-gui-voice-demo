@@ -54,7 +54,12 @@ const scrollStateSchema = z.object({
 
 export const pageElementSchema = z.object({
   handle: elementHandleSchema,
+  // Stable DOM/controller instance within the document; execution handles rotate per observation.
+  instanceId: z.string().min(1).optional(),
+  // Local non-control row text is separate from names and mutable field values.
+  rowContext: z.string().min(1).optional(),
   tagName: z.string().min(1),
+  inputType: z.string().min(1).optional(),
   role: z.string().min(1).optional(),
   accessibleName: z.string().min(1).optional(),
   parentHandle: elementHandleSchema.optional(),
@@ -329,6 +334,11 @@ const pageExecuteRequestMessageSchema = envelopeSchema.extend({
   payload: z.object({ action: pageActionSchema }).strict(),
 })
 
+const pageAuthorizationPrepareRequestMessageSchema = envelopeSchema.extend({
+  type: z.literal('page.authorization.prepare.request'),
+  payload: z.object({ action: pageActionSchema }).strict(),
+})
+
 const pageExecuteAuthorizedRequestMessageSchema = envelopeSchema.extend({
   type: z.literal('page.execute.authorized.request'),
   payload: z.object({ action: pageActionSchema, authorizationId: z.string().min(1) }).strict(),
@@ -352,6 +362,7 @@ const pageExecuteBatchResultMessageSchema = envelopeSchema.extend({
 export const toolRequestMessageSchema = z.discriminatedUnion('type', [
   pageObserveRequestMessageSchema,
   pageExecuteRequestMessageSchema,
+  pageAuthorizationPrepareRequestMessageSchema,
   pageExecuteAuthorizedRequestMessageSchema,
   pageExecuteBatchRequestMessageSchema,
 ])
@@ -370,6 +381,7 @@ export const toolMessageSchema = z.discriminatedUnion('type', [
   pageObserveRequestMessageSchema,
   pageObserveResultMessageSchema,
   pageExecuteRequestMessageSchema,
+  pageAuthorizationPrepareRequestMessageSchema,
   pageExecuteAuthorizedRequestMessageSchema,
   pageExecuteBatchRequestMessageSchema,
   pageExecuteResultMessageSchema,

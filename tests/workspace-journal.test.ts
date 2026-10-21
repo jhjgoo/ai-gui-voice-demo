@@ -128,3 +128,84 @@ it('clears task history when a different task starts in the same workspace', () 
   expect(journal.checkpoint()).toBeUndefined()
   expect(journal.baseline()).toBeUndefined()
 })
+
+it('retires goals only from an explicitly recorded user withdrawal and retains the evidence', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })
+  journal.recordUserChange({ userTurnId: 'turn-2', text: '第二条不用创建了', retiredGoalIds: ['g-second'] })
+
+  expect(journal.retireGoals(3, ['g-second'], 'unknown')).toBe(false)
+  expect(journal.retireGoals(3, ['g-first'], 'turn-2')).toBe(false)
+  expect(journal.retireGoals(3, ['g-second'], 'turn-2')).toBe(true)
+  expect(journal.retiredGoals()).toEqual([{
+    materialVersion: 3,
+    goalIds: ['g-second'],
+    userTurnId: 'turn-2',
+    userText: '第二条不用创建了',
+  }])
+})
+
+it('retains object binding evidence across runs of the same task and clears it for a different task', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })
+  journal.recordObservation(observation(1))
+
+  expect(journal.recordObjectBinding({
+    materialVersion: 1,
+    goalId: 'g-second',
+    objectRef: '第二条费用',
+    ownerIdentity: 'row-second-v1',
+    ownerInstanceId: 'row-second-instance',
+    ownerContext: '工作餐 520',
+    anchors: ['工作餐', '520'],
+  })).toBe(true)
+
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-b' })
+  expect(journal.objectBinding('g-second')).toMatchObject({
+    materialVersion: 1,
+    goalId: 'g-second',
+    objectRef: '第二条费用',
+    documentId: 'document-1',
+    pageRevision: 1,
+    ownerIdentity: 'row-second-v1',
+    ownerInstanceId: 'row-second-instance',
+    ownerContext: '工作餐 520',
+    anchors: ['工作餐', '520'],
+    transactionSequence: expect.any(Number),
+  })
+  expect(journal.objectBindingHistory()).toHaveLength(1)
+
+  journal.recordObservation(observation(2))
+  expect(journal.recordObjectBinding({
+    materialVersion: 2,
+    goalId: 'g-second',
+    objectRef: '第二条费用',
+    ownerIdentity: 'row-second-v2',
+    ownerContext: '工作餐 480',
+    anchors: ['工作餐', '480'],
+  })).toBe(true)
+  expect(journal.objectBinding('g-second')).toMatchObject({
+    materialVersion: 2,
+    ownerIdentity: 'row-second-v2',
+    anchors: ['工作餐', '480'],
+  })
+  expect(journal.objectBindingHistory()).toHaveLength(2)
+
+  journal.startRun({ taskId: 'task-b', sessionId: 'session-c' })
+  expect(journal.objectBinding('g-second')).toBeUndefined()
+  expect(journal.objectBindingHistory()).toEqual([])
+})
+
+it('does not record an object binding without current observation evidence', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })
+
+  expect(journal.recordObjectBinding({
+    materialVersion: 1,
+    goalId: 'g-second',
+    objectRef: '第二条费用',
+    ownerIdentity: 'row-second',
+    anchors: ['520'],
+  })).toBe(false)
+  expect(journal.objectBinding('g-second')).toBeUndefined()
+})

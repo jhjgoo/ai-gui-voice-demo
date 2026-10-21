@@ -1,3 +1,4 @@
+import type { AgentModel, JevModel } from '../../shared/protocol.js'
 import { createUuid } from './Uuid.js'
 import { pageActionBatchResultSchema, pageActionResultSchema, type PageObservation, type RuntimePageAction } from '../../shared/page-protocol.js'
 import {
@@ -18,6 +19,7 @@ type UserTakeoverFact = {
 type RuntimePort = {
   observe(): Promise<PageObservation>
   execute(action: RuntimePageAction): Promise<unknown>
+  prepareAuthorization?(action: RuntimePageAction): Promise<unknown>
   executeAuthorized?(action: RuntimePageAction, authorizationId: string): Promise<unknown>
   executeBatch?(actions: RuntimePageAction[]): Promise<unknown>
   invalidateForUserTakeover?(target: EventTarget | null): UserTakeoverFact
@@ -40,8 +42,8 @@ type PageMetadata = {
 }
 
 export type RuntimeExecutionOptions =
-  | { mode: 'scripted', formSession: string }
-  | { mode: 'agent', model: 'deepseek-v4-pro' | 'deepseek-v4-flash', thinking: boolean, taskInput: string }
+  | { mode: 'scripted', formSession: string, gateEnabled?: boolean, jevModel?: JevModel }
+  | { mode: 'agent' | 'jev', model: AgentModel, thinking: boolean, taskInput: string, gateEnabled?: boolean, jevModel?: JevModel }
 
 export type RuntimeClientOptions = {
   gatewayUrl: string
@@ -193,7 +195,7 @@ export class RuntimeClient {
     })
   }
 
-  resume(): boolean {
+  resume(amendment?: string): boolean {
     if (!this.sessionId) return false
     const handoff = this.journal.freeze()
     this.logger.debug('user.takeover.handoff.frozen', { sessionId: this.sessionId, handoff })
@@ -202,6 +204,7 @@ export class RuntimeClient {
       messageId: this.messageId(),
       type: 'task.resume',
       sessionId: this.sessionId,
+      ...(amendment?.trim() ? { amendment: amendment.trim() } : {}),
       ...(handoff.entries.length ? { handoff } : {}),
     })
   }
@@ -229,7 +232,7 @@ export class RuntimeClient {
       protocolVersion: 3,
       messageId: this.messageId(),
       type: 'sdk.hello',
-      sdkVersion: 'm2a',
+      sdkVersion: 'm2a-jev-metrics-v1',
       page: this.options.page,
     })) return
     this.send({
@@ -303,7 +306,7 @@ export class RuntimeClient {
 
   private async handleTool(request: ToolRequest, generation: number): Promise<void> {
     if (this.destroyed || !this.socket || generation !== this.connectionGeneration) return
-    if (request.payload.command.type === 'page.execute.request' || request.payload.command.type === 'page.execute.authorized.request' || request.payload.command.type === 'page.execute.batch.request') {
+    if (request.payload.command.type === 'page.execute.request' || request.payload.command.type === 'page.authorization.prepare.request' || request.payload.command.type === 'page.execute.authorized.request' || request.payload.command.type === 'page.execute.batch.request') {
       if (this.userTookOver) {
         const observation = await this.options.runtime.observe()
         this.sendToolResult(request, {
@@ -323,11 +326,29 @@ export class RuntimeClient {
         return
       }
       if (request.payload.command.type === 'page.execute.batch.request') await this.executeBatch(request)
+      else if (request.payload.command.type === 'page.authorization.prepare.request') await this.prepareAuthorization(request)
       else if (request.payload.command.type === 'page.execute.authorized.request') await this.executeAuthorized(request)
       else await this.execute(request)
       return
     }
     await this.observe(request)
+  }
+
+  private async prepareAuthorization(request: ToolRequest): Promise<void> {
+    if (request.payload.command.type !== 'page.authorization.prepare.request') return
+    try {
+      if (!this.options.runtime.prepareAuthorization) throw new Error('Runtime does not support authorization preparation')
+      const result = pageActionResultSchema.parse(
+        await this.options.runtime.prepareAuthorization(request.payload.command.payload.action),
+      )
+      this.sendToolResult(request, { type: 'page.execute.result', payload: { result } })
+    } catch (error) {
+      this.logger.error('runtime.authorization.prepare.failed', { message: error instanceof Error ? error.message : 'Authorization preparation did not complete' })
+      this.sendToolResult(request, {
+        type: 'page.execute.result',
+        payload: { result: { status: 'uncertain', message: error instanceof Error ? error.message : 'Authorization preparation did not complete', observation: null } },
+      })
+    }
   }
 
   private async observe(request: ToolRequest): Promise<void> {
@@ -503,7 +524,7 @@ export class RuntimeClient {
   async startRun(execution = this.options.execution): Promise<void> {
     if (this.destroyed || this.runStarted || !this.registered) return
     this.runStarted = true
-    if (execution.mode === 'agent') {
+    if (execution.mode !== 'scripted') {
       if (this.send({ protocolVersion: 3, messageId: this.messageId(), type: 'run.start', workspaceId: this.workspaceId, ...execution })) this.waitForStartup('task.offered')
       return
     }
@@ -517,7 +538,7 @@ export class RuntimeClient {
       const runRef = payload && typeof payload === 'object' && 'runRef' in payload
         && typeof payload.runRef === 'string' ? payload.runRef : undefined
       if (!response.ok || !runRef) throw new Error('脚本任务无效')
-      if (this.send({ protocolVersion: 3, messageId: this.messageId(), type: 'run.start', workspaceId: this.workspaceId, mode: 'scripted', runRef })) this.waitForStartup('task.offered')
+      if (this.send({ protocolVersion: 3, messageId: this.messageId(), type: 'run.start', workspaceId: this.workspaceId, mode: 'scripted', runRef, gateEnabled: execution.gateEnabled ?? false, jevModel: execution.jevModel })) this.waitForStartup('task.offered')
     } catch (error) {
       this.runStarted = false
       this.logger.error('runtime.scripted_run.failed', { message: error instanceof Error ? error.message : '脚本任务无效' })

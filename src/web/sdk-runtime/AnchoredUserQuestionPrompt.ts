@@ -61,6 +61,11 @@ export class AnchoredUserQuestionPrompt {
   private destroyed = false
   private refreshing = false
 
+  /** Keep host modal focus traps from treating this shadow-DOM prompt as an outside click. */
+  private readonly handlePromptFocus = (event: FocusEvent): void => {
+    if (event.composedPath().includes(this.layer)) event.stopImmediatePropagation()
+  }
+
   constructor(options: AnchoredUserQuestionPromptOptions) {
     this.document = options.document
     this.shadowRoot = options.shadowRoot
@@ -187,10 +192,17 @@ export class AnchoredUserQuestionPrompt {
     this.layer.append(receipt)
 
     this.shadowRoot.append(this.style, this.layer)
+    const view = this.document.defaultView
+    view?.addEventListener('focusin', this.handlePromptFocus, true)
     this.positionFromCurrentRect()
     if (request.target) void this.refreshTarget(true)
 
-    const view = this.document.defaultView
+    if (request.allowFreeText && request.options.length === 0) {
+      view?.queueMicrotask(() => {
+        if (!this.destroyed) this.layer.querySelector<HTMLTextAreaElement>('[data-maycur-ai-question-input="true"]')?.focus()
+      })
+    }
+
     view?.addEventListener('resize', this.handleReposition)
     this.document.addEventListener('scroll', this.handleReposition, { capture: true, passive: true })
     if (typeof this.document.defaultView?.MutationObserver === 'function') {
@@ -203,6 +215,7 @@ export class AnchoredUserQuestionPrompt {
     if (this.destroyed) return
     this.destroyed = true
     const view = this.document.defaultView
+    view?.removeEventListener('focusin', this.handlePromptFocus, true)
     view?.removeEventListener('resize', this.handleReposition)
     this.document.removeEventListener('scroll', this.handleReposition, { capture: true })
     this.mutationObserver?.disconnect()

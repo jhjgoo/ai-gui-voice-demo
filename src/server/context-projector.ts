@@ -1,6 +1,6 @@
 import type { PageObservation } from '../shared/protocol.js'
 import type { ContextCheckpoint, JournalObservation, JournalTransaction, WorkspaceJournal } from './workspace-journal.js'
-import { projectPageObservation } from './model-projection.js'
+import { projectAgentPageObservation } from './model-projection.js'
 
 export type ContextBudget = {
   contextWindowTokens: number
@@ -16,7 +16,7 @@ export type ContextProjection = {
   checkpoint?: ContextCheckpoint
   agentHistory: JournalTransaction[]
   taskBaseline?: JournalObservation
-  browserState?: ReturnType<typeof projectPageObservation> | JournalObservation
+  browserState?: ReturnType<typeof projectAgentPageObservation> | JournalObservation
   estimatedTokens: number
   withinBudget: boolean
 }
@@ -26,15 +26,16 @@ type ProjectContextInput = {
   journal: WorkspaceJournal
   budget: ContextBudget
   latestObservation?: PageObservation
+  agentScopeIds?: string[]
 }
 
 const estimateTokens = (value: Omit<ContextProjection, 'estimatedTokens' | 'withinBudget'>): number =>
   Math.ceil(Buffer.byteLength(JSON.stringify(value), 'utf8') / 4)
 
-export const projectContext = ({ taskInput, journal, budget, latestObservation: observedPage }: ProjectContextInput): ContextProjection => {
+export const projectContext = ({ taskInput, journal, budget, latestObservation: observedPage, agentScopeIds }: ProjectContextInput): ContextProjection => {
   const limit = Math.max(0, budget.recentTransactionLimit)
   const maximumTokens = Math.max(0, budget.contextWindowTokens - budget.reserveTokens)
-  const latestObservation = observedPage ? projectPageObservation(observedPage) : journal.latestObservation()
+  const latestObservation = observedPage ? projectAgentPageObservation(observedPage, agentScopeIds) : journal.latestObservation()
   const checkpoint = journal.checkpoint()
   const maxSteps = budget.recentTransactionLimit
 

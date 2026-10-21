@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { elementHandleSchema } from './page-protocol.js'
 
 const modelTargetSchema = z.union([z.string().trim().min(1), elementHandleSchema])
-const modelActionSchema = z.discriminatedUnion('type', [
+export const modelActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('click'), target: modelTargetSchema }).strict(),
   z.object({ type: z.literal('input'), target: modelTargetSchema, value: z.string() }).strict(),
   z.object({ type: z.literal('select'), target: modelTargetSchema, value: z.string() }).strict(),
@@ -13,7 +13,7 @@ const modelActionSchema = z.discriminatedUnion('type', [
 
 const agentActionSchema = z.object({
   action: modelActionSchema,
-  reason: z.string().trim().min(1).max(80),
+  reason: z.string().trim().min(1).max(1_000),
 }).strict()
 
 const decisionOptionSchema = z.object({
@@ -29,9 +29,10 @@ export const agentDecisionSchema = z.object({
   evaluationPreviousGoal: z.string().trim().min(1).max(500),
   memory: z.string().trim().min(1).max(1_000),
   nextGoal: z.string().max(500),
-  kind: z.enum(['actions', 'ask_user', 'waiting_user', 'ready_for_submit', 'wait_page']),
+  kind: z.enum(['actions', 'inspect_scope', 'ask_user', 'waiting_user', 'ready_for_submit', 'wait_page']),
   message: z.string().max(500),
   actions: z.array(agentActionSchema).max(12),
+  scopeIds: z.array(z.string().trim().min(1).max(80)).max(8).default([]),
   target: z.string().trim().max(240).optional(),
   questionId: z.string().max(80),
   question: z.string().max(500),
@@ -39,6 +40,8 @@ export const agentDecisionSchema = z.object({
   allowFreeText: z.boolean(),
 }).strict().superRefine((decision, context) => {
   if (decision.kind === 'actions' && decision.actions.length === 0) context.addIssue({ code: 'custom', path: ['actions'], message: 'actions must not be empty' })
+  if (decision.kind === 'inspect_scope' && decision.scopeIds.length === 0) context.addIssue({ code: 'custom', path: ['scopeIds'], message: 'inspect_scope requires scopeIds' })
+  if (decision.kind !== 'inspect_scope' && decision.scopeIds.length > 0) context.addIssue({ code: 'custom', path: ['scopeIds'], message: 'scopeIds are only valid for inspect_scope' })
   if (decision.kind === 'ask_user' && (!decision.questionId || !decision.question)) context.addIssue({ code: 'custom', path: ['question'], message: 'ask_user requires questionId and question' })
   if ((decision.kind === 'waiting_user' || decision.kind === 'ready_for_submit') && !decision.message) context.addIssue({ code: 'custom', path: ['message'], message: 'terminal decisions require message' })
 })
@@ -49,33 +52,34 @@ export type AskUserDecision = AgentDecision & { kind: 'ask_user' }
 
 const agentActionWireSchema = z.object({
   type: z.enum(['click', 'input', 'select', 'scroll', 'pressKey', 'focus']),
-  target: z.string(),
-  value: z.string(),
-  direction: z.enum(['', 'up', 'down', 'left', 'right']),
-  amount: z.number(),
-  key: z.enum(['', 'Enter', 'Space', 'Escape', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']),
-  reason: z.string(),
+  target: z.string().describe('Current browserState element id; use an empty string only when the action type allows no target.'),
+  value: z.string().describe('Input/select value; use an empty string for other action types.'),
+  direction: z.enum(['', 'up', 'down', 'left', 'right']).describe('Scroll direction; use an empty string for non-scroll actions.'),
+  amount: z.number().describe('Scroll amount; use 0 for non-scroll actions.'),
+  key: z.enum(['', 'Enter', 'Space', 'Escape', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']).describe('Keyboard key; use an empty string for non-pressKey actions.'),
+  reason: z.string().describe('Short reason grounded only in userRequest and current browserState.'),
 }).strict()
 
 const decisionOptionWireSchema = z.object({
   id: z.string(),
   label: z.string(),
   description: z.string(),
-  recommended: z.boolean(),
+  recommended: z.boolean().default(false),
 }).strict()
 
 export const agentDecisionWireSchema = z.object({
   evaluationPreviousGoal: z.string(),
   memory: z.string(),
   nextGoal: z.string(),
-  kind: z.enum(['actions', 'ask_user', 'waiting_user', 'ready_for_submit', 'wait_page']),
-  message: z.string(),
-  actions: z.array(agentActionWireSchema),
-  target: z.string(),
-  questionId: z.string(),
-  question: z.string(),
-  options: z.array(decisionOptionWireSchema),
-  allowFreeText: z.boolean(),
+  kind: z.enum(['actions', 'inspect_scope', 'ask_user', 'waiting_user', 'ready_for_submit', 'wait_page']),
+  message: z.string().describe('Terminal message for waiting_user/ready_for_submit; use an empty string for other kinds.'),
+  actions: z.array(agentActionWireSchema).describe('Actions for kind=actions; use an empty array for other kinds.'),
+  scopeIds: z.array(z.string()).default([]).describe('Current browserState actionSpace scope ids for kind=inspect_scope; use an empty array for other kinds.'),
+  target: z.string().describe('ask_user anchor id; use an empty string when unused.'),
+  questionId: z.string().describe('Stable id for ask_user; use an empty string for other kinds.'),
+  question: z.string().describe('User-facing ask_user question; use an empty string for other kinds.'),
+  options: z.array(decisionOptionWireSchema).describe('Directly selectable ask_user answers; use an empty array for other kinds.'),
+  allowFreeText: z.boolean().describe('Whether ask_user accepts free text; use false for other kinds.'),
 }).strict()
 
 export type AgentDecisionWire = z.infer<typeof agentDecisionWireSchema>

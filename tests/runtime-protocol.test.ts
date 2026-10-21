@@ -11,6 +11,14 @@ const envelope = {
   messageId: 'message-1',
 }
 
+it('accepts JEV as its own natural-language run mode and rejects missing task input', () => {
+  const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-jev',
+    mode: 'jev', taskInput: '填写费用申请', model: 'deepseek-v4-flash', thinking: false }
+  expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ mode: 'jev', taskInput: '填写费用申请' })
+  expect(sdkToCoreMessageSchema.safeParse({ ...request, taskInput: undefined }).success).toBe(false)
+  expect(sdkToCoreMessageSchema.safeParse({ ...request, mode: 'unknown' }).success).toBe(false)
+})
+
 const pageObservation = {
   page: {
     runtimeId: 'runtime-1', documentId: 'document-1', observationId: 'observation-1',
@@ -59,6 +67,22 @@ it('accepts both V3 run.start variants', () => {
     mode: 'scripted',
     runRef: 'expense-demo-001',
   })).toMatchObject({ type: 'run.start', mode: 'scripted' })
+})
+
+it('carries an independent Gate switch in all execution modes', () => {
+  for (const mode of ['agent', 'jev', 'scripted'] as const) {
+    const request = mode === 'scripted'
+      ? { ...envelope, type: 'run.start', workspaceId: 'w', mode, runRef: 'ref', gateEnabled: true }
+      : { ...envelope, type: 'run.start', workspaceId: 'w', mode, taskInput: 'Fill form', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }
+    expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ mode, gateEnabled: true })
+  }
+})
+
+it('keeps Runtime model selection on the shared Agent whitelist', () => {
+  const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-model',
+    mode: 'agent', taskInput: '填写费用申请', model: 'mimo-v2.6-pro-ultraspeed', thinking: false }
+  expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ model: 'mimo-v2.6-pro-ultraspeed' })
+  expect(sdkToCoreMessageSchema.safeParse({ ...request, model: 'mimo-v2.6' }).success).toBe(false)
 })
 
 it('requires a workspace for every run and accepts explicit run controls', () => {
@@ -212,6 +236,40 @@ it('keeps a dispatched unconfirmed fallback as a succeeded action', () => {
   })
 })
 
+it('accepts absolute execution snapshots on activity while keeping legacy activity valid', () => {
+  const activity = {
+    ...envelope,
+    type: 'activity.append',
+    sessionId: 'session-1',
+    activity: { id: 'activity-1', kind: 'progress', text: '正在执行', at: '2026-09-21T00:00:00.000Z' },
+  }
+  expect(coreToSdkMessageSchema.parse(activity)).toMatchObject({ activity: { text: '正在执行' } })
+  expect(coreToSdkMessageSchema.parse({
+    ...activity,
+    activity: {
+      ...activity.activity,
+      execution: {
+        sequence: 3, engine: 'llm_recover', jevCalls: 2, jevAccepted: 1, jevActions: 4,
+        jevDispatched: 5, jevReadbacks: 4, jevFallbacks: 1,
+        llmPlanCalls: 1, llmRecoverCalls: 1, llmVerifyCalls: 0,
+        reasonCode: 'LOW_CONFIDENCE', reason: 'JEV 置信度不足，正在恢复',
+      },
+    },
+  })).toMatchObject({ activity: { execution: {
+    sequence: 3, engine: 'llm_recover', jevActions: 4, jevDispatched: 5, jevReadbacks: 4, jevFallbacks: 1,
+  } } })
+  expect(() => coreToSdkMessageSchema.parse({
+    ...activity,
+    activity: {
+      ...activity.activity,
+      execution: {
+        sequence: 4, engine: 'jev', jevCalls: -1, jevAccepted: 0, jevActions: 0,
+        llmPlanCalls: 0, llmRecoverCalls: 0, llmVerifyCalls: 0,
+      },
+    },
+  })).toThrow()
+})
+
 it('accepts an authorization-required result and an authorized execute command', () => {
   expect(pageActionResultSchema.parse({
     status: 'authorization_required',
@@ -243,6 +301,16 @@ it('accepts an authorization-required result and an authorized execute command',
       },
     },
   })).toMatchObject({ type: 'tool.request' })
+
+  expect(coreToSdkMessageSchema.parse({
+    ...envelope,
+    type: 'tool.request',
+    sessionId: 'session-1', pageId: 'page-1', requestId: 'request-prepare', pageRevision: 3,
+    payload: { command: {
+      type: 'page.authorization.prepare.request',
+      payload: { action: { type: 'click', target: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 3, elementId: 'handle-1' } } },
+    } },
+  })).toMatchObject({ payload: { command: { type: 'page.authorization.prepare.request' } } })
 })
 
 it('uses generic V3 page tool contracts', () => {
@@ -352,4 +420,19 @@ it('rejects V2 and removed FormSession business messages in the SDK schema', () 
     type: 'session.assigned',
     session: formSession,
   })).toThrow()
+})
+
+it('keeps bounded task amendments separate from question answers', () => {
+  const message = { ...envelope, type: 'task.resume', sessionId: 'session-1', amendment: '  Change Amount to 25  ' }
+  expect(sdkToCoreMessageSchema.parse(message)).toMatchObject({ amendment: 'Change Amount to 25' })
+  for (const amendment of ['', '   ', 'x'.repeat(2001)])
+    expect(() => sdkToCoreMessageSchema.parse({ ...message, amendment })).toThrow()
+})
+
+it.each(['jev', 'agent', 'scripted'])('accepts Aliyun for %s without accepting secrets from the browser', mode => {
+  const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-aliyun', mode,
+    jevModel: 'decision-model-preview', gateEnabled: true,
+    ...(mode === 'scripted' ? { runRef: 'run-1' } : { taskInput: '填写说明', model: 'deepseek-v4-flash', thinking: false }) }
+  expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ jevModel: 'decision-model-preview' })
+  expect(sdkToCoreMessageSchema.safeParse({ ...request, apiKey: 'browser-secret' }).success).toBe(false)
 })

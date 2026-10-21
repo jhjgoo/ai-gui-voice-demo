@@ -2,6 +2,10 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { AddressInfo } from 'node:net'
 import { createServer, type Server } from 'node:http'
 import { WebSocket } from 'ws'
+import { randomUUID } from 'node:crypto'
+import { readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { FakeToolCallingModel } from 'langchain'
 import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages'
 import { createAgentServer, type AgentServerOptions } from '../src/server/server.js'
@@ -14,6 +18,7 @@ import { procurementObservation, repeatedAddDecision } from './fixtures/agent-re
 import { cityPickerLoopTraceFixture } from './fixtures/agent-city-picker-loop-trace.js'
 import { malformedDecisionTraceFixture } from './fixtures/agent-malformed-decision-trace.js'
 import { modelAliasesFor } from '../src/server/model-projection.js'
+import type { JevRequest } from '../src/server/jev-client.js'
 
 const session: FormSession = {
   sessionId: 'demo-expense-001',
@@ -192,13 +197,36 @@ type RuntimeRunExecution = typeof defaultRuntimeExecution | {
   taskInput: string
 }
 
-it('instructs the model to finish immediately after completing the user task', () => {
-  expect(systemPrompt).toContain('完成用户任务要求的最后一个非提交操作后，立即返回最终答复')
-  expect(systemPrompt).toContain('不得为额外验证再次调用页面工具')
-  expect(systemPrompt).toContain('select.value 必须与当前观察 choices 中的 text 完全一致')
-  expect(systemPrompt).toContain('rejected 或 stale 后必须重新观察并重新规划')
-  expect(systemPrompt).toContain('优先调用 execute_page_actions 一次返回整批动作')
-  expect(systemPrompt).toContain('expectedEffect 是可选的 DOM 审计提示')
+it('keeps the page collaboration prompt generic, grounded, efficient, and bounded', () => {
+  expect(systemPrompt).toContain('用户任务定义本次目标')
+  expect(systemPrompt).toContain('agentState.userRequest 是不可改写的任务契约')
+  expect(systemPrompt).toContain('evaluationPreviousGoal、memory、nextGoal、message、reason 和 actions 都不得新增、删除或替换用户明确表达的业务对象、类型和限定词')
+  expect(systemPrompt).toContain('候选出现前不得提前补成更具体的业务类型')
+  expect(systemPrompt).toContain('候选出现后，可以选择保留用户显式对象词且由其他显式任务上下文唯一支持的候选')
+  expect(systemPrompt).toContain('不得仅靠场景联想选择省略或替换该对象词的候选')
+  expect(systemPrompt).toContain('返回前逐项与 userRequest 对照')
+  expect(systemPrompt).toContain('agentHistory 只是可纠错的执行笔记')
+  expect(systemPrompt).toContain('与 userRequest 冲突时以 userRequest 为准')
+  expect(systemPrompt).toContain('用户明确提供的对象、类型、动作和约束在理解、记忆、规划和执行中保持原意')
+  expect(systemPrompt).toContain('需要把用户原词改写为另一业务类型时 ask_user')
+  expect(systemPrompt).toContain('browserState 是当前页面事实')
+  expect(systemPrompt).toMatch(/browserState[\s\S]*不可信[\s\S]*userRequest/)
+  expect(systemPrompt).toContain('当前 browserState 优先于旧句柄和旧页面状态')
+  expect(systemPrompt).toContain('用户明确提供的文本、数值和选项在写入页面时原样保留')
+  expect(systemPrompt).toContain('与当前可见字段语义唯一匹配的具体值直接使用')
+  expect(systemPrompt).toContain('只在缺少必要信息或存在多个合理映射时 ask_user')
+  expect(systemPrompt).toContain('state.required=true 且值未完成时，任务尚未完成')
+  expect(systemPrompt).not.toContain('choices 中的 value 或 text')
+  expect(systemPrompt).toContain('互不依赖的原生输入和原生下拉动作可以组成一个批次')
+  expect(systemPrompt).toMatch(/rejected、stale[\s\S]*不同动作/)
+  expect(systemPrompt).toContain('可基于最新页面受控重试一次')
+  expect(systemPrompt).toContain('requiresAuthorization=true 的动作只在用户明确要求时提出一次')
+  expect(systemPrompt).toContain('不根据按钮文案或具体业务名称硬编码')
+  expect(systemPrompt).not.toContain('succeeded 表示动作已经派发')
+  expect(systemPrompt).not.toContain('未明确要求高副作用动作时，直接返回 ready_for_submit')
+  expect(systemPrompt).toContain('Runtime 的协议、授权和安全结果是最终边界')
+  expect(systemPrompt).toContain('不为重复确认而额外操作页面')
+  expect(systemPrompt).not.toMatch(/差旅|报销|发票|票据|金额|币种|法人实体|收款账户|业务 Skill|个人 Skill/)
 })
 
 it('gives Agent inference only the user task, never the seeded FormSession', () => {
@@ -755,6 +783,31 @@ it('repairs a malformed decision once with error feedback and only the agent_dec
   expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
 })
 
+it('binds the decision tool with auto while thinking is enabled, since DeepSeek rejects a forced tool choice', async () => {
+  const wire = {
+    evaluationPreviousGoal: 'success', memory: '已观察', nextGoal: '',
+    kind: 'ready_for_submit', message: '页面已准备好', actions: [], target: '', questionId: '', question: '', options: [], allowFreeText: false,
+  }
+  const invoke = vi.fn(async () => ({ tool_calls: [{ id: 'thinking-auto', name: 'agent_decision', args: JSON.stringify(wire) }] }))
+  const bindTools = vi.fn((_tools: unknown[], _options?: unknown) => ({ invoke }))
+  const core = new AgentCore({ structuredDecisions: true, pageWaitMs: 1, model: { bindTools } as never })
+  const context = core.createRun(
+    session.sessionId,
+    (event) => {
+      if (event.type !== 'tool.request') return
+      queueMicrotask(() => context.gateway.resolve(resultFor(event.message)))
+    },
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: true },
+    '观察当前页面',
+  )
+
+  await core.run(context)
+
+  expect(bindTools.mock.calls.filter(call => (call[1] as { tool_choice?: string } | undefined)?.tool_choice === 'auto')).toHaveLength(2)
+  expect(bindTools.mock.calls.every(call => (call[1] as { tool_choice?: string } | undefined)?.tool_choice === 'auto')).toBe(true)
+})
+
+
 it('fails after one structured repair attempt without dispatching a page action', async () => {
   const structuredInvoke = vi.fn<(input: unknown) => Promise<unknown>>()
     .mockResolvedValue(malformedDecisionTraceFixture.response.raw)
@@ -787,9 +840,9 @@ it('fails after one structured repair attempt without dispatching a page action'
 it('awaits pending model observations at an Agent terminal boundary', async () => {
   vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
   vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
-  let release!: () => void
+  const releases: Array<() => void> = []
   const fetch = vi.fn(() => new Promise<Response>((resolve) => {
-    release = () => resolve(new Response('{}', { status: 200 }))
+    releases.push(() => resolve(new Response('{}', { status: 200 })))
   }))
   vi.stubGlobal('fetch', fetch)
   const decision = {
@@ -805,9 +858,9 @@ it('awaits pending model observations at an Agent terminal boundary', async () =
   let settled = false
   const running = core.run(context).then(() => { settled = true })
 
-  await waitFor(() => fetch.mock.calls.length === 1)
+  await waitFor(() => fetch.mock.calls.length === 2)
   expect(settled).toBe(false)
-  release()
+  releases.forEach(release => release())
   await running
   expect(settled).toBe(true)
   vi.unstubAllGlobals()
@@ -828,15 +881,18 @@ it('records a structured provider failure once', async () => {
 
   await core.run(context)
 
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(fetch).toHaveBeenCalledTimes(2)
   expect(String(fetch.mock.calls[0]![0])).toContain('/api/public/otel/v1/traces')
   const payload = JSON.parse(String(fetch.mock.calls[0]![1]?.body)) as {
     resourceSpans?: Array<{ scopeSpans?: Array<{ spans?: Array<{ name?: string; status?: { code?: number; message?: string } }> }> }>
   }
   const spans = payload.resourceSpans?.flatMap((resource) => resource.scopeSpans ?? [])
     .flatMap((scope) => scope.spans ?? []) ?? []
+  expect(spans.filter(span => span.name === 'llm.agent')).toHaveLength(1)
+  const rootPayload = JSON.parse(String(fetch.mock.calls[1]![1]?.body))
+  expect(rootPayload.resourceSpans[0].scopeSpans[0].spans).toEqual([expect.objectContaining({ name: 'maycur-agent-run', status: expect.objectContaining({ code: 2 }) })])
   expect(spans).toContainEqual(expect.objectContaining({
-    name: 'model-call-1',
+    name: 'llm.agent',
     status: expect.objectContaining({ code: 2, message: 'provider unavailable' }),
   }))
   vi.unstubAllGlobals()
@@ -1372,7 +1428,7 @@ afterEach(async () => {
 })
 
 const start = async (options: AgentServerOptions = { toolTimeoutMs: 1_000 }) => {
-  const server = createAgentServer(options)
+  const server = createAgentServer({ ...options, structuredDecisions: options.structuredDecisions ?? false })
   servers.push(server)
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
   const { port } = server.address() as AddressInfo
@@ -1683,7 +1739,7 @@ it('uses execution settings from run.start for the offered Runtime task', async 
 
     const task = offerRuntimeTask.mock.results[0]?.value
     expect(task).not.toBeNull()
-    expect(task?.context.runOptions).toEqual({ mode: 'agent', model: 'deepseek-v4-flash', thinking: true })
+    expect(task?.context.runOptions).toEqual({ mode: 'agent', model: 'deepseek-v4-flash', thinking: true, gateEnabled: false })
     expect(task?.context.taskInput).toBe('填写客户拜访费用报销单')
   } finally {
     socket.close()
@@ -2405,7 +2461,7 @@ it('advertises unavailable Agent inference without exposing provider configurati
 
     expect(health.status).toBe(200)
     expect(health.headers.get('access-control-allow-methods')).toContain('GET')
-    expect(await health.json()).toEqual({ agentAvailable: false })
+    expect(await health.json()).toEqual({ agentAvailable: false, jevAvailable: false })
   } finally {
     if (previousApiKey === undefined) delete process.env.OPENAI_API_KEY
     else process.env.OPENAI_API_KEY = previousApiKey
@@ -2716,7 +2772,7 @@ it('returns a rejected select observation to the Agent so a different valid choi
   generate.mockRestore()
 })
 
-it('does not replay a dispatched action when only its expected effect changes', async () => {
+it('lets the Agent reconsider an action after an unconfirmed effect when Gate is off', async () => {
   const first = observation('observation-1')
   const refreshed = observation('observation-2')
   const baseUrl = await start({
@@ -2750,13 +2806,20 @@ it('does not replay a dispatched action when only its expected effect changes', 
   expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[1]!.message!, {
     status: 'succeeded', message: '展开状态尚未确认', observation: refreshed, effect: 'not-observed',
   })).toMatchObject({ status: 204 })
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
+  const afterRetry = observation('observation-3')
+  afterRetry.page.pageRevision = 2
+  const reply = await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
+    status: 'succeeded', message: '重试已派发', observation: afterRetry,
+  })
+  expect(reply.status, await reply.text()).toBe(204)
   await done
 
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
 })
 
-it('does not replay the same atomic action after an unconfirmed dispatched result', async () => {
+it('lets the Agent retry an unconfirmed action when Gate is off', async () => {
   const first = observation('observation-1')
   const refreshed = observation('observation-2')
   const baseUrl = await start({
@@ -2791,10 +2854,135 @@ it('does not replay the same atomic action after an unconfirmed dispatched resul
     status: 'succeeded', message: '页面变化尚未确认', observation: refreshed, effect: 'not-observed',
   })).toMatchObject({ status: 204 })
 
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
+  const afterRetry = observation('observation-3')
+  afterRetry.page.pageRevision = 2
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
+    status: 'succeeded', message: '重试已派发', observation: afterRetry,
+  })).toMatchObject({ status: 204 })
+
   await done
 
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+})
+
+it('does not impose a local retry cap when Gate is off', async () => {
+  const first = observation('observation-progressive-retry-1')
+  first.elements[5] = { ...first.elements[5]!, accessibleName: '添加费用' }
+  const afterFirst = observation('observation-progressive-retry-2')
+  afterFirst.elements[5] = { ...afterFirst.elements[5]!, accessibleName: '添加费用' }
+  afterFirst.content = '申请明细（1）'
+  const afterSecond = observation('observation-progressive-retry-3')
+  afterSecond.elements[5] = { ...afterSecond.elements[5]!, accessibleName: '添加费用' }
+  afterSecond.content = '申请明细（2）'
+  const baseUrl = await start({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-progressive-retry' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: first.elements[5]!.handle }, reason: '打开第二笔费用。',
+      }, id: 'progressive-retry-first' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: afterFirst.elements[5]!.handle }, reason: '页面有进展但弹层未出现，受控重试一次。',
+      }, id: 'progressive-retry-second' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: afterSecond.elements[5]!.handle }, reason: '不应继续第三次重试。',
+      }, id: 'progressive-retry-third' }],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ session, options: { mode: 'agent', model: 'deepseek-v4-pro', thinking: false } }),
+  })
+  const { events, done } = streamEvents(response)
+
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 1)
+  expect(await postToolResult(baseUrl, events[1]!.message!, { status: 'succeeded', observation: first })).toMatchObject({ status: 204 })
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 2)
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[1]!.message!, {
+    status: 'succeeded', message: '已派发打开动作', observation: afterFirst,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
+    status: 'succeeded', message: '受控重试已派发', observation: afterSecond,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 4)
+  const afterThird = observation('observation-progressive-retry-4')
+  afterThird.page.pageRevision = 2
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[3]!.message!, {
+    status: 'succeeded', message: '第三次动作已派发', observation: afterThird,
+  })).toMatchObject({ status: 204 })
+
+  await done
+
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(4)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+})
+
+it('lets a new Agent decision after wait proceed when Gate is off', async () => {
+  const first = observation('observation-retry-cap-1')
+  first.elements[5] = { ...first.elements[5]!, accessibleName: '添加费用' }
+  const afterFirst = observation('observation-retry-cap-2')
+  afterFirst.elements[5] = { ...afterFirst.elements[5]!, accessibleName: '添加费用' }
+  afterFirst.content = '中间态 1'
+  const afterSecond = observation('observation-retry-cap-3')
+  afterSecond.elements[5] = { ...afterSecond.elements[5]!, accessibleName: '添加费用' }
+  afterSecond.content = '中间态 2'
+  const drifted = observation('observation-retry-cap-4')
+  drifted.elements[5] = { ...drifted.elements[5]!, accessibleName: '添加费用' }
+  drifted.content = '异步页面漂移'
+  const baseUrl = await start({
+    model: new FakeToolCallingModel({ toolCalls: [
+      [{ name: 'observe_page', args: {}, id: 'observe-retry-cap' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: first.elements[5]!.handle }, reason: '首次打开。',
+      }, id: 'retry-cap-first' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: afterFirst.elements[5]!.handle }, reason: '受控重试。',
+      }, id: 'retry-cap-second' }],
+      [{ name: 'wait_page', args: {}, id: 'retry-cap-wait' }],
+      [{ name: 'execute_page_action', args: {
+        action: { type: 'click', target: drifted.elements[5]!.handle }, reason: '不应被页面漂移解除的第三次。',
+      }, id: 'retry-cap-third' }],
+      [],
+    ] }),
+    toolTimeoutMs: 1_000,
+    pageWaitMs: 0,
+  })
+  const response = await fetch(`${baseUrl}/api/sessions/${session.sessionId}/runs`, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ session, options: { mode: 'agent', model: 'deepseek-v4-pro', thinking: false } }),
+  })
+  const { events, done } = streamEvents(response)
+  const requests = () => events.filter((event) => event.type === 'tool.request').map((event) => event.message!)
+
+  await waitFor(() => requests().length === 1)
+  expect(await postToolResult(baseUrl, requests()[0]!, { status: 'succeeded', observation: first })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 2)
+  expect(await postToolResult(baseUrl, requests()[1]!, {
+    status: 'succeeded', message: '首次派发', observation: afterFirst,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 3)
+  expect(await postToolResult(baseUrl, requests()[2]!, {
+    status: 'succeeded', message: '第二次派发', observation: afterSecond,
+    dispatch: 'sent', effect: 'not-applicable', evidence: [{ kind: 'event-dispatched' }],
+  })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 4)
+  expect(requests()[3]).toMatchObject({ type: 'page.observe.request' })
+  expect(await postToolResult(baseUrl, requests()[3]!, { status: 'succeeded', observation: drifted })).toMatchObject({ status: 204 })
+  await waitFor(() => requests().length === 5)
+  const afterThird = observation('observation-retry-cap-5')
+  afterThird.page.pageRevision = 2
+  expect(await postToolResult(baseUrl, requests()[4]!, { status: 'succeeded', message: '等待后动作已派发', observation: afterThird })).toMatchObject({ status: 204 })
+  await done
+
+  expect(requests().filter((request) => request.type === 'page.execute.request')).toHaveLength(3)
 })
 
 it('treats same-named date choices for different controls as distinct actions', async () => {
@@ -2850,16 +3038,84 @@ it('treats same-named date choices for different controls as distinct actions', 
   expect(context.waitingForUser).toBe(false)
 })
 
-it('still rejects the same date choice when its owner is unchanged', async () => {
+it('correlates Agent page execution with its decision and runtime request', async () => {
+  const logFile = join(tmpdir(), `agent-execution-correlation-${randomUUID()}.jsonl`)
+  const previousLogFile = process.env.MODEL_LOG_FILE
+  process.env.MODEL_LOG_FILE = logFile
+  const before = observation('agent-correlation-before')
+  before.elements[0] = {
+    ...before.elements[0]!,
+    control: { id: 'title', label: '报销标题', value: '' },
+    value: '',
+    availableActions: ['input'],
+  }
+  const after: PageObservation = structuredClone(before)
+  after.page = { ...after.page, observationId: 'agent-correlation-after', pageRevision: 2 }
+  after.elements = after.elements.map((element) => ({
+    ...element,
+    handle: { ...element.handle, observationId: after.page.observationId, pageRevision: after.page.pageRevision },
+  }))
+  after.elements[0] = {
+    ...after.elements[0]!,
+    control: { id: 'title', label: '报销标题', value: '上海差旅' },
+    value: '上海差旅',
+  }
+  let modelCalls = 0
+  const model = {
+    bindTools: () => ({ invoke: async () => {
+      modelCalls++
+      if (modelCalls === 1) return { tool_calls: [{ name: 'execute_page_action', args: {
+        action: { type: 'input', target: before.elements[0]!.handle, value: '上海差旅' }, reason: '填写标题',
+      }, id: 'execute-agent-correlation' }] }
+      return { tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: '完成' }, id: 'finish-agent-correlation' }] }
+    } }),
+  }
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  const context = core.createRun('agent-correlation', (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, '填写报销标题')
+  primeAgentContext(context, before)
+
+  try {
+    const running = core.run(context)
+    await waitFor(() => requests.length === 1)
+    const executeRequest = requests[0]!
+    expect(executeRequest.type).toBe('page.execute.request')
+    expect(context.gateway.resolve({
+      protocolVersion: 1, sessionId: executeRequest.sessionId, requestId: executeRequest.requestId,
+      type: 'page.execute.result', payload: { result: {
+        status: 'succeeded', message: '已填写', observation: after,
+        dispatch: 'sent', effect: 'not-applicable',
+        evidence: [{ kind: 'event-dispatched' }],
+      } },
+    })).toBe(true)
+    await running
+    const rows = readFileSync(logFile, 'utf8').trim().split('\n').map(line => JSON.parse(line))
+    const execution = rows.find(row => row.event === 'execution.result' && row.details?.requestId === executeRequest?.requestId)
+    expect(execution).toMatchObject({
+      sessionId: 'agent-correlation',
+      decisionId: expect.any(String),
+      details: { requestId: executeRequest?.requestId, source: 'llm', status: 'succeeded' },
+    })
+  } finally {
+    if (previousLogFile === undefined) delete process.env.MODEL_LOG_FILE
+    else process.env.MODEL_LOG_FILE = previousLogFile
+    rmSync(logFile, { force: true })
+  }
+})
+
+it('does not apply a local semantic veto to a repeated date choice when Gate is off', async () => {
   const current = dateRangeObservation('range-1', 1, 'end-control')
   let modelCalls = 0
   const model = {
     bindTools: () => ({
       invoke: async () => {
         modelCalls += 1
-        return { tool_calls: [{ name: 'execute_page_action', args: {
+        return modelCalls <= 2 ? { tool_calls: [{ name: 'execute_page_action', args: {
           action: { type: 'click', target: current.elements[2]!.handle }, reason: '重复选择结束日期。',
-        }, id: `repeat-date-${modelCalls}` }] }
+        }, id: `repeat-date-${modelCalls}` }] } : { tool_calls: [] }
       },
     }),
   }
@@ -2885,11 +3141,9 @@ it('still rejects the same date choice when its owner is unchanged', async () =>
         } },
       }))
   }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
-
   await core.run(context)
 
-  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(1)
-  expect(context.waitingForUser).toBe(true)
+  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(2)
 })
 
 it('allows the same logical atomic action after a different successful action advances the page task', async () => {
@@ -2956,7 +3210,7 @@ it('allows the same logical atomic action after a different successful action ad
   generate.mockRestore()
 })
 
-it('does not replay a dispatched action when only its expected-effect target changes', async () => {
+it('lets the Agent retry after changing an expected-effect target when Gate is off', async () => {
   const first = duplicateNameObservation('observation-1')
   const refreshed = duplicateNameObservation('observation-2')
   const baseUrl = await start({
@@ -2990,12 +3244,18 @@ it('does not replay a dispatched action when only its expected-effect target cha
   expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[1]!.message!, {
     status: 'succeeded', message: '第一个后置条件尚未确认', observation: refreshed, effect: 'not-observed',
   })).toMatchObject({ status: 204 })
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
+  const afterRetry = duplicateNameObservation('observation-3')
+  afterRetry.page.pageRevision = 2
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
+    status: 'succeeded', message: '已重新派发', observation: afterRetry,
+  })).toMatchObject({ status: 204 })
   await done
 
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
 })
 
-it('rejects the exact same recovery action locally without a second gateway execution', async () => {
+it('lets the Agent reconsider a rejected recovery action when Gate is off', async () => {
   const first = selectObservation('observation-1')
   const refreshed = selectObservation('observation-2')
   const baseUrl = await start({
@@ -3029,8 +3289,14 @@ it('rejects the exact same recovery action locally without a second gateway exec
     failure: { code: 'OPTION_NOT_AVAILABLE' },
     observation: refreshed,
   })).toMatchObject({ status: 204 })
+  await waitFor(() => events.filter((event) => event.type === 'tool.request').length === 3)
+  const afterRetry = selectObservation('observation-3')
+  afterRetry.page.pageRevision = 2
+  expect(await postToolResult(baseUrl, events.filter((event) => event.type === 'tool.request')[2]!.message!, {
+    status: 'succeeded', message: '已按新决策重试', observation: afterRetry,
+  })).toMatchObject({ status: 204 })
   await done
-  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(2)
+  expect(events.filter((event) => event.type === 'tool.request')).toHaveLength(3)
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
 })
 
@@ -3427,6 +3693,76 @@ it('resumes an Agent after an ask_user answer and observes before continuing', a
   expect(channel.sendStatus).toHaveBeenCalledWith(session.sessionId, 'waiting_user')
 })
 
+it('turns a waiting_user finish decision into a resumable input question', async () => {
+  const current = observation('finish-waiting-user')
+  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [[{
+      name: 'finish_task',
+      args: { kind: 'waiting_user', message: '请补充费用金额后继续。' },
+      id: 'finish-waiting',
+    }]] }),
+  })
+  const context = core.createRun(
+    'finish-waiting-user-session',
+    () => {},
+    { mode: 'agent', model: 'deepseek-v4-pro', thinking: false },
+    '补充费用金额',
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    question => { questions.push(question); return true },
+  )
+  primeAgentContext(context, current)
+  await core.run(context)
+  expect(questions).toHaveLength(1)
+  expect(questions[0]).toMatchObject({
+    question: '请补充费用金额后继续。',
+    options: [],
+    allowFreeText: true,
+    purpose: 'input',
+  })
+  expect(context.waitingForUser).toBe(true)
+})
+
+it('preserves the duplicate dispatch budget across an ordinary resume', async () => {
+  const current = observation('resume-duplicate-budget')
+  const core = new AgentCore({
+    model: new FakeToolCallingModel({ toolCalls: [[]] }),
+    toolTimeoutMs: 1_000,
+  })
+  let task: ReturnType<AgentCore['offerRuntimeTask']>
+  const channel = {
+    offer: vi.fn(() => true),
+    sendTool: vi.fn((_sessionId: string, message: ToolMessage) => {
+      queueMicrotask(() => core.resolveRuntimeToolResult(task!, {
+        protocolVersion: 1, sessionId: message.sessionId, requestId: message.requestId,
+        type: 'page.observe.result',
+        payload: { result: { status: 'succeeded', observation: current } },
+      }))
+      return true
+    }),
+    sendStatus: vi.fn(() => true), sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn(),
+  }
+  task = core.offerRuntimeTask('socket-duplicate-budget', session.sessionId, {
+    mode: 'agent', model: 'deepseek-v4-pro', thinking: false,
+  }, channel, '继续当前任务')
+  expect(task).not.toBeNull()
+  task!.context.lastDispatchedAtomicSignature = 'click:target:'
+  task!.context.lastDispatchedMadeProgress = true
+  task!.context.consecutiveAtomicDispatches = 2
+  core.takeoverRuntimeTask(task!, 2, channel)
+
+  await core.resumeRuntimeTask(task!, channel)
+
+  expect(task!.context).toMatchObject({
+    lastDispatchedAtomicSignature: 'click:target:',
+    lastDispatchedMadeProgress: true,
+    consecutiveAtomicDispatches: 2,
+  })
+})
+
 it('resolves a structured ask_user target alias and preserves option metadata', async () => {
   const current = observation('ask-user-anchor-observation')
   const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
@@ -3755,13 +4091,8 @@ it('writes task offer, acceptance, and tool dispatch with the same Runtime sessi
 
 it('instructs the Agent to ground relative dates in browser temporal facts', () => {
   expect(systemPrompt).toContain('browserState.page.temporalContext')
-  expect(systemPrompt).toContain('browserState.state 为 loading')
-  expect(systemPrompt).toContain('wait_page')
   expect(systemPrompt).toContain('localDate')
   expect(systemPrompt).toContain('timeZone')
-  expect(systemPrompt).toContain('evaluationPreviousGoal')
-  expect(systemPrompt).toContain('memory')
-  expect(systemPrompt).toContain('nextGoal')
 })
 
 it('turns an authorization-required page result into a one-shot user question', async () => {
@@ -3813,13 +4144,13 @@ it('turns an authorization-required page result into a one-shot user question', 
     options: [
       {
         id: 'cancel',
-        label: '暂不提交',
-        description: '保留当前内容，AI 不执行该动作',
+        label: '暂不执行',
+        description: '保留当前页面状态，AI 不执行该动作',
         recommended: true,
       },
       {
         id: 'authorize',
-        label: '确认提交',
+        label: '确认执行',
         description: 'AI 将点击该按钮一次',
       },
     ],
@@ -3884,7 +4215,7 @@ it('describes authorization questions without technical action enums', async () 
   }
 })
 
-it('does not let ready_for_submit bypass authorization for a visible high-impact control', async () => {
+it('does not infer an authorization action from a visible control when the model finishes', async () => {
   const current = observation('observation-ready-authorization')
   const submit = { ...current.elements.at(-1)!, tagName: 'button', role: 'button', requiresUserAuthorization: true }
   current.elements[current.elements.length - 1] = submit
@@ -3916,8 +4247,59 @@ it('does not let ready_for_submit bypass authorization for a visible high-impact
 
   await core.run(context)
 
-  expect(questions[0]).toMatchObject({ purpose: 'action_authorization', options: [{ id: 'cancel' }, { id: 'authorize' }] })
-  expect(context.waitingForUser).toBe(true)
+  expect(questions).toHaveLength(0)
+  expect(context.waitingForUser).toBe(false)
+  expect(context.outcome).toBe('ready_for_submit')
+})
+
+it('blocks submit authorization until visible required fields are complete', async () => {
+  const current = observation('observation-required-before-authorization')
+  current.elements[0] = {
+    ...current.elements[0]!, value: '', state: { required: true },
+  }
+  const submit = { ...current.elements.at(-1)!, tagName: 'button', role: 'button', requiresUserAuthorization: true }
+  current.elements[current.elements.length - 1] = submit
+  const requests: ToolMessage[] = []
+  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+  const activities: string[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'finish_task', id: 'required-before-authorization-ready', args: { kind: 'ready_for_submit', message: '已完成' },
+    }] }) }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(
+    session.sessionId,
+    (event) => {
+      if (event.type !== 'tool.request') return
+      requests.push(event.message)
+      queueMicrotask(() => context.gateway.resolve({
+        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result', payload: { result: {
+          status: 'authorization_required', message: '需要用户授权', dispatch: 'not-sent', effect: 'not-applicable',
+          failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+          authorization: {
+            authorizationId: 'auth-required-1', target: { elementId: submit.handle.elementId, accessibleName: '提交报销单' },
+            actionType: 'click', pageRevision: current.page.pageRevision,
+          },
+          evidence: [{ kind: 'user-takeover' }], observation: current,
+        } },
+      }))
+    },
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+    '填写并提交当前页面',
+    (text) => activities.push(text),
+    undefined, undefined, undefined,
+    (question) => { questions.push(question); return true },
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(requests).toHaveLength(0)
+  expect(questions).toHaveLength(0)
+  expect(activities).toContain('以下必填项尚未完成：报销标题')
 })
 
 it('executes the exact authorized action after the user selects allow once', async () => {
@@ -3957,6 +4339,111 @@ it('executes the exact authorized action after the user selects allow once', asy
 
   expect(events.map((event) => event.type === 'tool.request' ? event.message?.type : event.type)).toContain('page.execute.authorized.request')
   expect(channel.sendStatus).toHaveBeenCalledWith('authorization-resume', 'executing')
+})
+
+it('dispatches no page action when the user rejects a prepared authorization', async () => {
+  const current = observation('observation-authorization-rejected')
+  const action = { type: 'click' as const, target: current.elements.at(-1)!.handle }
+  const events: AgentEvent[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [] }) }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const context = core.createRun('authorization-rejected', event => events.push(event), {
+    mode: 'agent', model: 'deepseek-v4-pro', thinking: false,
+  })
+  primeAgentContext(context, current)
+  context.coordinator.takeover(current.page.pageRevision)
+  context.session = context.coordinator.snapshot()
+  context.pendingAuthorization = { questionId: 'authorize-auth-rejected', authorizationId: 'auth-rejected', action }
+  const task: RuntimeTask = { taskId: 'task-authorization-rejected', context }
+  const channel = {
+    offer: () => true, sendTool: () => true, sendStatus: vi.fn(() => true),
+    sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn(),
+  }
+
+  await core.resumeRuntimeTask(task, channel, undefined, {
+    questionId: 'authorize-auth-rejected', value: '暂不执行', source: 'option', optionId: 'cancel',
+  })
+
+  expect(events.filter(event => event.type === 'tool.request')).toHaveLength(0)
+  expect(channel.sendStatus).toHaveBeenCalledWith('authorization-rejected', 'waiting_user')
+})
+
+it('lets SDK reject an expired targeted authorization without invalidating it by observing first', async () => {
+  const current = observation('gate-approval-before')
+  const changed = observation('gate-approval-after')
+  changed.page.pageRevision = current.page.pageRevision + 1
+  const action = { type: 'click' as const, target: current.elements[0]!.handle }
+  const events: AgentEvent[] = []
+  const core = new AgentCore({ toolTimeoutMs: 1_000 })
+  let task: RuntimeTask
+  const context = core.createRun('gate-approval-stale', event => {
+    events.push(event)
+    if (event.type !== 'tool.request') return
+    if (event.message.type !== 'page.execute.authorized.request') return
+    queueMicrotask(() => task.recovery?.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.result', payload: { result: {
+        status: 'rejected', message: 'Authorization is invalid or expired', observation: changed,
+        dispatch: 'not-sent', effect: 'not-applicable', evidence: [],
+        failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+      } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true })
+  primeAgentContext(context, current)
+  context.coordinator.takeover(current.page.pageRevision)
+  context.session = context.coordinator.snapshot()
+  context.pendingAuthorization = { questionId: 'gate-auth', authorizationId: 'gate-auth', action,
+    documentId: current.page.documentId, pageRevision: current.page.pageRevision }
+  task = { taskId: 'gate-approval-stale', context }
+  const channel = { offer: () => true, sendTool: () => true, sendStatus: vi.fn(() => true),
+    sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn() }
+  await core.resumeRuntimeTask(task, channel, undefined, {
+    questionId: 'gate-auth', value: '允许一次', source: 'option', optionId: 'authorize',
+  })
+  expect(events.filter(event => event.type === 'tool.request').map(event => event.message.type)).toEqual(['page.execute.authorized.request'])
+  expect(channel.sendStatus).toHaveBeenCalledWith('gate-approval-stale', 'waiting_user')
+})
+
+it('prepares authorization before dispatching any action from a mixed batch', async () => {
+  const current = observation('observation-batch-authorization')
+  current.elements[1] = { ...current.elements[1]!, requiresUserAuthorization: true }
+  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+  const requests: ToolMessage[] = []
+  const model = {
+    bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'execute_page_actions', id: 'batch-with-authorization', args: { actions: [
+        { action: { type: 'input', target: current.elements[0]!.handle, value: '普通输入' }, reason: '填写普通字段' },
+        { action: { type: 'click', target: current.elements[1]!.handle }, reason: '执行需要确认的动作' },
+      ] },
+    }] }) }),
+  }
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun('batch-authorization', event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.result', payload: { result: {
+        status: 'authorization_required', message: '需要用户授权', dispatch: 'not-sent', effect: 'not-applicable',
+        failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
+        authorization: {
+          authorizationId: 'auth-batch-1', target: { elementId: current.elements[1]!.handle.elementId },
+          actionType: 'click', pageRevision: current.page.pageRevision,
+        },
+        evidence: [{ kind: 'user-takeover' }], observation: current,
+      } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, '填写并执行当前操作', undefined, undefined, undefined, undefined,
+  question => { questions.push(question); return true })
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(requests.map(request => request.type)).toEqual(['page.authorization.prepare.request'])
+  expect(questions).toHaveLength(1)
 })
 
 it('rebuilds each AgentCore model call from the current projection instead of accumulating tool transcripts', async () => {
@@ -4006,7 +4493,7 @@ it('rebuilds each AgentCore model call from the current projection instead of ac
   expect(JSON.stringify(inputs)).not.toContain('tool_call_id')
 })
 
-it('projects a duplicate preflight outcome so the model can stop after one physical dispatch', async () => {
+it('projects the actual second dispatch when Gate is off', async () => {
   const current = observation('observation-save-detail')
   const saveDetail = current.elements[10]!
   const inputs: unknown[] = []
@@ -4064,13 +4551,12 @@ it('projects a duplicate preflight outcome so the model can stop after one physi
 
   await core.run(context)
 
-  expect(requests).toHaveLength(2)
-  expect(modelCall).toBe(4)
+  expect(requests).toHaveLength(3)
+  expect(modelCall).toBe(3)
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
-  const projected = JSON.parse(String((inputs[3] as Array<{ content?: unknown }>)[1]!.content))
-  expect(projected.agentHistory.at(-1).entries).toEqual(expect.arrayContaining([
+  expect(context.journal.recentTransactions(1)[0]?.entries).toEqual(expect.arrayContaining([
     expect.objectContaining({ type: 'action', targetName: '保存明细' }),
-    expect.objectContaining({ type: 'action.result', duplicate: true, dispatch: 'not-sent' }),
+    expect.objectContaining({ type: 'action.result', dispatch: 'sent' }),
   ]))
 })
 
@@ -4127,7 +4613,7 @@ it('observes before the first model decision and does not expose observe_page as
   expect(firstProjection.browserState.page.revision).toBe(1)
 })
 
-it('stops a repeated add decision within three model generations after one physical dispatch', async () => {
+it('keeps Gate-off retries under the Agent model generation limit', async () => {
   const initial = procurementObservation(1, 1)
   const added = procurementObservation(2, 2)
   let modelCalls = 0
@@ -4166,8 +4652,8 @@ it('stops a repeated add decision within three model generations after one physi
 
   await core.run(context)
 
-  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(1)
-  expect(modelCalls).toBeLessThanOrEqual(3)
+  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(3)
+  expect(modelCalls).toBeLessThanOrEqual(4)
   expect(context.waitingForUser).toBe(true)
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
 })
@@ -4219,6 +4705,9 @@ it('keeps every batch action and result in the next model projection', async () 
         } },
       }))
   }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+  context.lastDispatchedAtomicSignature = 'click:old-target:'
+  context.lastDispatchedMadeProgress = true
+  context.consecutiveAtomicDispatches = 2
 
   await core.run(context)
 
@@ -4236,9 +4725,14 @@ it('keeps every batch action and result in the next model projection', async () 
       expect.objectContaining({ after: '签字笔' }),
     ]) },
   })
+  expect(context).toMatchObject({
+    lastDispatchedAtomicSignature: undefined,
+    lastDispatchedMadeProgress: false,
+    consecutiveAtomicDispatches: 0,
+  })
 })
 
-it('does not dispatch another observation after a locally rejected duplicate', async () => {
+it('does not force an extra observation after a Gate-off repeat', async () => {
   const current = procurementObservation(1, 1)
   let modelCalls = 0
   const responses = [
@@ -4278,7 +4772,7 @@ it('does not dispatch another observation after a locally rejected duplicate', a
   await core.run(context)
 
   expect(requests.filter((request) => request.type === 'page.observe.request')).toHaveLength(1)
-  expect(modelCalls).toBe(5)
+  expect(modelCalls).toBe(3)
 })
 
 it('does not accept ready_for_submit immediately after a rejected action', async () => {
@@ -4314,6 +4808,161 @@ it('does not accept ready_for_submit immediately after a rejected action', async
   expect(context.waitingForUser).toBe(true)
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
   expect(requests).toHaveLength(1)
+})
+
+it('does not accept ready_for_submit while a visible required field is empty', async () => {
+  const current = observation('observation-required-empty')
+  current.elements[0] = {
+    ...current.elements[0]!, value: '', state: { required: true },
+  }
+  const events: AgentEvent[] = []
+  const activities: string[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'finish_task', id: 'required-empty-ready', args: { kind: 'ready_for_submit', message: '已完成' },
+    }] }) }) } as never,
+  })
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+    '填写当前页面',
+    (text) => activities.push(text),
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(context.waitingForUser).toBe(true)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+  expect(activities).toContain('以下必填项尚未完成：报销标题')
+})
+
+it('does not accept ready_for_submit while a combobox still has an expanded option list', async () => {
+  const current = observation('observation-expanded-before-ready')
+  current.elements[0] = {
+    ...current.elements[0]!, role: 'combobox', value: '上海示例供应商', state: { expanded: true },
+  }
+  current.elements.push({
+    handle: { documentId: 'document-1', observationId: current.page.observationId, pageRevision: 1, elementId: 'supplier-option' },
+    tagName: 'button', role: 'option', accessibleName: '上海示例供应商', optionFor: current.elements[0]!.handle.elementId,
+    affordances: [{ action: 'click', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+    availableActions: ['click'],
+  })
+  const events: AgentEvent[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'finish_task', id: 'expanded-combobox-ready', args: { kind: 'ready_for_submit', message: '已完成' },
+    }] }) }) } as never,
+  })
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+    '搜索并选择上海示例供应商',
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(context.waitingForUser).toBe(true)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('does not auto-complete without tool calls while a visible required field is empty', async () => {
+  const current = observation('observation-required-auto-finish')
+  current.elements[0] = {
+    ...current.elements[0]!, value: '  ', state: { required: true },
+  }
+  const events: AgentEvent[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [] }) }) } as never,
+  })
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(context.waitingForUser).toBe(true)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('treats an unchecked required choice as incomplete even when it has a DOM value', async () => {
+  const current = observation('observation-required-unchecked')
+  current.elements[0] = {
+    ...current.elements[0]!, role: 'input', value: 'on', state: { required: true, checked: false },
+  }
+  const events: AgentEvent[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'finish_task', id: 'required-unchecked-ready', args: { kind: 'ready_for_submit', message: '已完成' },
+    }] }) }) } as never,
+  })
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(context.waitingForUser).toBe(true)
+  expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('allows completion when required values are valid or their controls are disabled', async () => {
+  const current = observation('observation-required-complete')
+  current.elements[0] = {
+    ...current.elements[0]!, value: 0, state: { required: true },
+  }
+  current.elements[1] = {
+    ...current.elements[1]!, value: '', state: { required: true, disabled: true },
+  }
+  current.elements[2] = {
+    ...current.elements[2]!, value: '', state: { required: false },
+  }
+  const events: AgentEvent[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{
+      name: 'finish_task', id: 'required-complete-ready', args: { kind: 'ready_for_submit', message: '已完成' },
+    }] }) }) } as never,
+  })
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'agent', model: 'deepseek-v4-flash', thinking: false },
+  )
+  primeAgentContext(context, current)
+
+  await core.run(context)
+
+  expect(context.waitingForUser).toBe(false)
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
+})
+
+it('keeps scripted completion independent from the Agent required-field guard', async () => {
+  const current = observation('observation-scripted-required-empty')
+  current.elements[0] = {
+    ...current.elements[0]!, value: '', state: { required: true },
+  }
+  const events: AgentEvent[] = []
+  const core = new AgentCore()
+  const context = core.createRun(
+    session.sessionId,
+    (event) => events.push(event),
+    { mode: 'scripted', model: 'deepseek-v4-flash', thinking: false },
+  )
+  primeAgentContext(context, current)
+
+  await core.runScripted(context, async () => {})
+
+  expect(context.waitingForUser).toBe(false)
+  expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
 })
 
 it('executes a valid serialized page action returned by the model', async () => {
@@ -4481,6 +5130,183 @@ it('keeps only directly selectable ask_user answers and falls back to free text'
     options: [{ id: 'provide', label: '我直接提供各明细的金额' }],
     allowFreeText: false,
   })).toMatchObject({ options: [], allowFreeText: true })
+})
+
+it('requires bounded alternatives to be emitted as quick options and keeps element IDs distinct from scope IDs', () => {
+  expect(systemPrompt).toContain('问题中存在明确备选答案时，必须把每个备选答案放入 options')
+  expect(systemPrompt).toContain('browserState.elements 的短 id 不是 scope ID')
+})
+
+it('uses the JEV action gate instead of locally vetoing a repeated action', async () => {
+  const current = procurementObservation(1, 1)
+  let modelCalls = 0
+  const model = {
+    bindTools: () => ({
+      invoke: async (input?: { tool_calls?: Array<{ args?: unknown }> }) => {
+        modelCalls += 1
+        return modelCalls <= 2
+          ? { tool_calls: [repeatedAddDecision(current, `gated-add-${modelCalls}`)] }
+          : { tool_calls: [] }
+      },
+    }),
+  }
+  const jevEvaluate = vi.fn(async (request: JevRequest) => {
+    return {
+      model: 'jev-test',
+      answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
+        const choice = id === 'repeat_judgment' ? 'needed' : 'ordinary'
+        return [id, { type: 'choice', choice, confidence: 1,
+          probabilities: Object.fromEntries(Object.keys(question.criteria ?? {}).map(key => [key, key === choice ? 1 : 0])) }]
+      })),
+      usage: { input_tokens: 1, output_tokens: 1 },
+    }
+  })
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ model: model as never, jevEvaluate, toolTimeoutMs: 1_000, maxSteps: 4 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const,
+        payload: { result: { status: 'succeeded' as const, observation: current } },
+      }
+      : {
+        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result' as const,
+        payload: { result: {
+          status: 'succeeded' as const, message: 'Action completed', observation: current,
+          dispatch: 'sent' as const, effect: 'not-applicable' as const,
+          evidence: [{ kind: 'event-dispatched' as const }],
+        } },
+      }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false, gateEnabled: true }, '新增两条采购明细')
+
+  await core.run(context)
+
+  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(2)
+  expect(jevEvaluate).toHaveBeenCalledTimes(3)
+})
+
+it('reobserves once at the common Agent dispatch seam before asking on persistent low Gate confidence', async () => {
+  const first = observation('gate-low-o1')
+  const refreshed = observation('gate-low-o2')
+  refreshed.page.pageRevision = 2
+  refreshed.elements.forEach(element => {
+    element.handle.pageRevision = 2
+    element.handle.observationId = refreshed.page.observationId
+  })
+  const evaluate = vi.fn(async (request: JevRequest) => ({
+    model: 'jev-test', usage: { input_tokens: 1, output_tokens: 1 },
+    answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
+      const choice = id === 'repeat_judgment' ? 'needed' : 'ordinary'
+      return [id, { type: 'choice', choice, confidence: .5,
+        probabilities: Object.fromEntries(Object.keys(question.criteria ?? {}).map(key => [key, key === choice ? .51 : .245])) }]
+    })),
+  }))
+  const requests: ToolMessage[] = []
+  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
+  const core = new AgentCore({ jevEvaluate: evaluate, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun('agent-gate-low', event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    if (event.message.type !== 'page.observe.request') return
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: refreshed } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Fill reference',
+  undefined, undefined, undefined, undefined, question => { questions.push(question); return true })
+  context.latestObservation = first
+
+  await core.runScripted(context, async port => {
+    await port.execute({ type: 'input', target: first.elements[0]!.handle, value: 'value' })
+  })
+
+  expect(requests.map(request => request.type)).toEqual(['page.observe.request'])
+  expect(evaluate).toHaveBeenCalledTimes(2)
+  expect(questions).toHaveLength(1)
+  expect(context.waitingForUser).toBe(true)
+})
+
+it('keeps scripted execution on the product-default Gate-off path', async () => {
+  const current = observation('scripted-gate-default')
+  const evaluate = vi.fn()
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({ jevEvaluate: evaluate, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun('scripted-gate-default', event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve(resultFor(event.message)))
+  }, { mode: 'scripted', model: 'deepseek-v4-pro', thinking: false })
+  context.latestObservation = current
+
+  await core.runScripted(context, async port => {
+    await port.execute({ type: 'input', target: current.elements[0]!.handle, value: 'value' })
+  })
+
+  expect(evaluate).not.toHaveBeenCalled()
+  expect(requests.map(request => request.type)).toEqual(['page.execute.request'])
+})
+
+it('rebinds a user-approved Gate action to the fresh observation before its one-time dispatch', async () => {
+  const current = observation('gate-approved-old')
+  const fresh = observation('gate-approved-fresh')
+  current.elements[0]!.instanceId = 'approved-input'
+  fresh.elements[0]!.instanceId = 'approved-input'
+  fresh.elements[0]!.handle.elementId = 'rotated-approved-handle'
+  const action = { type: 'input' as const, target: current.elements[0]!.handle, value: 'value',
+    expectedEffect: { kind: 'value' as const, target: current.elements[0]!.handle, equals: 'value' } }
+  const requests: ToolMessage[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done', args: {
+      kind: 'ready_for_submit', message: 'done',
+    } }] }) }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  let task!: RuntimeTask
+  const context = core.createRun('gate-approved-fresh', event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => task.recovery?.gateway.resolve(event.message.type === 'page.observe.request'
+      ? { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result' as const, payload: { result: { status: 'succeeded' as const, observation: fresh } } }
+      : { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.execute.result' as const, payload: { result: { status: 'succeeded' as const, message: 'done',
+          dispatch: 'sent' as const, effect: 'satisfied' as const, evidence: [], observation: fresh } } }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Fill reference')
+  context.latestObservation = current
+  context.coordinator.takeover(current.page.pageRevision)
+  context.session = context.coordinator.snapshot()
+  context.waitingForUser = true
+  context.pendingAuthorization = { questionId: 'gate-approved', authorizationId: 'gate-approved', action, gateOnly: true,
+    documentId: current.page.documentId, pageRevision: current.page.pageRevision,
+    pageFingerprint: JSON.stringify({
+      documentId: current.page.documentId, url: current.page.url, title: current.page.title,
+      state: current.state, content: current.content,
+      elements: current.elements.map(element => ({ tagName: element.tagName, role: element.role,
+        accessibleName: element.accessibleName, value: element.control?.value ?? element.value,
+        state: element.state, availableActions: element.availableActions, choices: element.choices,
+        requiresUserAuthorization: element.requiresUserAuthorization })),
+    }) }
+  task = { taskId: 'gate-approved-fresh', context }
+  const channel = { offer: () => true, sendTool: () => true, sendStatus: vi.fn(() => true),
+    sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn() }
+
+  await core.resumeRuntimeTask(task, channel, undefined, {
+    questionId: 'gate-approved', value: '确认执行一次', source: 'option', optionId: 'authorize',
+  })
+
+  const dispatched = requests.find(request => request.type === 'page.execute.request')
+  if (dispatched?.type === 'page.execute.request') expect(dispatched.payload.action).toMatchObject({
+    target: fresh.elements[0]!.handle, expectedEffect: { target: fresh.elements[0]!.handle },
+  })
+  expect(dispatched?.type === 'page.execute.request' ? dispatched.payload.action.target?.observationId : undefined)
+    .toBe(fresh.page.observationId)
 })
 
 it('normalizes anchored question options and keeps only the first recommendation', () => {

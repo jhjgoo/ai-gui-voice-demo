@@ -253,6 +253,9 @@ export function AgentPanel({ testBridge = false }: { testBridge?: boolean }) {
         >
           <option value="deepseek-v4-pro">deepseek-v4-pro</option>
           <option value="deepseek-v4-flash">deepseek-v4-flash</option>
+          <option value="glm-5.3-flashx">GLM-5.3-FlashX 高速</option>
+          <option value="mimo-v2.6-pro-ultraspeed">MiMo V2.6 Pro UltraSpeed</option>
+          <option value="qwen3.8-flash">Qwen3.8-Flash 高速</option>
         </select>
       </label>
       <label>

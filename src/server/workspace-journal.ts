@@ -72,6 +72,36 @@ export type ContextCheckpoint = {
   nextStep?: string
 }
 
+export type JournalUserChange = {
+  userTurnId: string
+  text: string
+  retiredGoalIds: string[]
+}
+
+export type RetiredGoalEvidence = {
+  materialVersion: number
+  goalIds: string[]
+  userTurnId: string
+  userText: string
+}
+
+export type ObjectBindingInput = {
+  materialVersion: number
+  goalId: string
+  objectRef: string
+  ownerIdentity: string
+  ownerInstanceId?: string
+  ownerContext?: string
+  anchors: string[]
+}
+
+export type ObjectBindingEvidence = ObjectBindingInput & {
+  documentId: string
+  observationId: string
+  pageRevision: number
+  transactionSequence: number
+}
+
 export class WorkspaceJournal {
   private sequence = 0
   private taskId?: string
@@ -82,6 +112,10 @@ export class WorkspaceJournal {
   private taskBaseline?: JournalObservation
   private currentCheckpoint?: ContextCheckpoint
   private readonly transactions: JournalTransaction[] = []
+  private readonly userChanges = new Map<string, JournalUserChange>()
+  private readonly retiredGoalEvidence: RetiredGoalEvidence[] = []
+  private readonly objectBindings = new Map<string, ObjectBindingEvidence>()
+  private readonly objectBindingsHistory: ObjectBindingEvidence[] = []
 
   constructor(private readonly workspace: Pick<WorkspaceScope, 'workspaceId'>) {}
 
@@ -91,6 +125,10 @@ export class WorkspaceJournal {
       this.currentCheckpoint = undefined
       this.taskBaseline = undefined
       this.sequence = 0
+      this.userChanges.clear()
+      this.retiredGoalEvidence.length = 0
+      this.objectBindings.clear()
+      this.objectBindingsHistory.length = 0
     }
     this.taskId = scope.taskId
     this.currentRun = { workspaceId: this.workspace.workspaceId, ...scope }
@@ -163,6 +201,59 @@ export class WorkspaceJournal {
 
   checkpoint(): ContextCheckpoint | undefined {
     return this.currentCheckpoint
+  }
+
+  recordUserChange(change: JournalUserChange): void {
+    this.userChanges.set(change.userTurnId, {
+      ...change,
+      retiredGoalIds: [...new Set(change.retiredGoalIds)],
+    })
+  }
+
+  retireGoals(materialVersion: number, goalIds: string[], userTurnId: string): boolean {
+    const change = this.userChanges.get(userTurnId)
+    const unique = [...new Set(goalIds)]
+    if (!change || !unique.length || unique.some(id => !change.retiredGoalIds.includes(id))) return false
+    this.retiredGoalEvidence.push({ materialVersion, goalIds: unique, userTurnId, userText: change.text })
+    return true
+  }
+
+  retiredGoals(): RetiredGoalEvidence[] {
+    return this.retiredGoalEvidence.map(evidence => ({ ...evidence, goalIds: [...evidence.goalIds] }))
+  }
+
+  recordObjectBinding(input: ObjectBindingInput): boolean {
+    if (!this.currentRun || !this.currentObservation) return false
+    const anchors = [...new Set(input.anchors.map(value => value.trim()).filter(Boolean))]
+    if (!input.goalId.trim() || !input.objectRef.trim() || !input.ownerIdentity.trim() || !anchors.length) return false
+    const evidence: ObjectBindingEvidence = {
+      ...input,
+      goalId: input.goalId.trim(),
+      objectRef: input.objectRef.trim(),
+      ownerIdentity: input.ownerIdentity.trim(),
+      ...(input.ownerContext?.trim() ? { ownerContext: input.ownerContext.trim() } : {}),
+      anchors,
+      documentId: this.currentObservation.documentId,
+      observationId: this.currentObservation.observationId,
+      pageRevision: this.currentObservation.pageRevision,
+      transactionSequence: this.sequence,
+    }
+    this.objectBindings.set(evidence.goalId, evidence)
+    this.objectBindingsHistory.push(evidence)
+    return true
+  }
+
+  objectBinding(goalId: string): ObjectBindingEvidence | undefined {
+    const evidence = this.objectBindings.get(goalId)
+    return evidence ? { ...evidence, anchors: [...evidence.anchors] } : undefined
+  }
+
+  clearObjectBinding(goalId: string): void {
+    this.objectBindings.delete(goalId)
+  }
+
+  objectBindingHistory(): ObjectBindingEvidence[] {
+    return this.objectBindingsHistory.map(evidence => ({ ...evidence, anchors: [...evidence.anchors] }))
   }
 
   latestObservation(): JournalObservation | undefined {

@@ -14,6 +14,10 @@ type ExecuteRequest = Extract<
   ToolMessage,
   { type: 'page.execute.request' }
 >
+type AuthorizationPrepareRequest = Extract<
+  ToolMessage,
+  { type: 'page.authorization.prepare.request' }
+>
 type ExecuteAuthorizedRequest = Extract<
   ToolMessage,
   { type: 'page.execute.authorized.request' }
@@ -30,6 +34,7 @@ export type ToolResult = Extract<
 export type ToolCommand =
   | Omit<ObserveRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
   | Omit<ExecuteRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
+  | Omit<AuthorizationPrepareRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
   | Omit<ExecuteAuthorizedRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
   | Omit<ExecuteBatchRequest, 'protocolVersion' | 'sessionId' | 'requestId'>
 
@@ -74,6 +79,8 @@ export class ClientToolGateway {
           message.type === 'page.observe.request'
           ? 'page.observe.result'
             : message.type === 'page.execute.request'
+              || message.type === 'page.execute.authorized.request'
+              || message.type === 'page.authorization.prepare.request'
             ? 'page.execute.result'
             : 'page.execute.batch.result',
         resolve,

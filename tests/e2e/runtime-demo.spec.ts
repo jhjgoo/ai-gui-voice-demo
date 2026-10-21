@@ -85,14 +85,84 @@ test('Ant Design travel title updates the travel acceptance state', async ({ pag
 test('Runtime observes the rendered value of a selected Ant Design combobox', async ({ page }) => {
   await page.goto('/runtime?fixture=adversarial&adapter=off')
 
-  const legalEntity = await page.evaluate<PageObservation['elements'][number] | undefined>(async () => {
+  const result = await page.evaluate(async () => {
     const runtimeModulePath = '/src/web/sdk-runtime/PageRuntime.ts'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
-    return (await createPageRuntime()).observe()
-      .then(({ elements }) => elements.find((element) => element.role === 'combobox' && element.accessibleName === '法人实体'))
+    const runtime = await createPageRuntime()
+    const before = await runtime.observe()
+    const owner = before.elements.find((element) => element.role === 'combobox' && element.accessibleName === '法人实体')
+    if (!owner?.control) throw new Error('法人实体 combobox was not observed')
+    const opening = await runtime.execute({ type: 'click', target: owner.handle })
+    if (!opening.observation) throw new Error('Opening the combobox returned no settled observation')
+    const opened = opening.observation
+    const matching = opened.elements.filter((element) => element.accessibleName === '每刻科技'
+      && element.availableActions?.includes('click'))
+    const option = matching.find((element) => element.role === 'option' && element.optionFor === owner.control!.id)
+    if (!option) return { ownerId: owner.control.id, matching }
+    const selected = await runtime.execute({ type: 'click', target: option.handle })
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const after = await runtime.observe()
+    return {
+      ownerId: owner.control.id,
+      matching,
+      selected: { status: selected.status, dispatch: selected.status === 'succeeded' ? selected.dispatch : undefined },
+      value: after.elements.find((element) => element.role === 'combobox'
+        && element.accessibleName === '法人实体')?.control?.value,
+    }
   })
 
-  expect(legalEntity).toEqual(expect.objectContaining({ value: '' }))
+  expect(result.matching).toEqual([
+    expect.objectContaining({ role: 'option', optionFor: result.ownerId }),
+  ])
+  expect(result.selected).toEqual({ status: 'succeeded', dispatch: 'sent' })
+  await expect.poll(() => acceptanceState(page)).toEqual(expect.objectContaining({ legalEntity: '每刻科技' }))
+  expect(result.value).toBe('每刻科技')
+})
+
+test('Runtime stages Ant Design TreeSelect and Cascader choices under their active owners', async ({ page }) => {
+  await page.goto('/runtime?fixture=adversarial&adapter=off')
+
+  const result = await page.evaluate(async () => {
+    const runtimeModulePath = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const owner = (observation: Awaited<ReturnType<typeof runtime.observe>>, label: string) => observation.elements.find(element => element.role === 'combobox' && element.accessibleName === label)!
+
+    let observation = await runtime.observe()
+    const department = owner(observation, '费用承担部门')
+    observation = (await runtime.execute({ type: 'click', target: department.handle })).observation!
+    const departmentChoice = observation.elements.find(element => element.role === 'treeitem' && element.accessibleName === '华东销售部')
+    if (!departmentChoice) throw new Error('TreeSelect choice was not observed')
+    const departmentOwner = departmentChoice.optionFor
+    observation = (await runtime.execute({ type: 'click', target: departmentChoice.handle })).observation!
+    const departmentValue = owner(observation, '费用承担部门').control?.value
+
+    const project = owner(observation, '项目')
+    observation = (await runtime.execute({ type: 'click', target: project.handle })).observation!
+    const branch = observation.elements.find(element => element.role === 'menuitemcheckbox' && element.accessibleName === '客户')
+    if (!branch) throw new Error('Cascader branch was not observed')
+    const branchOwner = branch.optionFor
+    observation = (await runtime.execute({ type: 'click', target: branch.handle })).observation!
+    const projectChoice = observation.elements.find(element => element.role === 'menuitemcheckbox' && element.accessibleName === '客户拜访')
+    if (!projectChoice) throw new Error('Cascader leaf was not observed')
+    const leafOwner = projectChoice.optionFor
+    observation = (await runtime.execute({ type: 'click', target: projectChoice.handle })).observation!
+
+    return {
+      departmentControl: department.control?.id,
+      departmentOwner,
+      departmentValue,
+      projectControl: project.control?.id,
+      branchOwner,
+      leafOwner,
+      projectValue: owner(observation, '项目').control?.value,
+    }
+  })
+
+  expect(result).toEqual({
+    departmentControl: expect.any(String), departmentOwner: result.departmentControl, departmentValue: '华东销售部',
+    projectControl: expect.any(String), branchOwner: result.projectControl, leafOwner: result.projectControl, projectValue: '客户 / 客户拜访',
+  })
 })
 
 test('Ant Design travel fixture exposes a real itinerary workflow', async ({ page }) => {

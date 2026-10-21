@@ -25,7 +25,7 @@ const startServer = async (responses: unknown[]) => {
   process.env.DEMO_RUNTIME_AUTH = 'disabled'; process.env.DEMO_ALLOW_ANY_ORIGIN = '1'
   let calls = 0
   const model = { bindTools: () => ({ invoke: async (messages: BaseMessage[]) => { calls += 1; const response = responses.shift(); return typeof response === 'function' ? response(messages) : response } }) }
-  const server = createAgentServer({ model: model as never, structuredDecisions: true, validateBootstrapToken: () => true, toolTimeoutMs: 2_000 })
+  const server = createAgentServer({ model: model as never, validateBootstrapToken: () => true, toolTimeoutMs: 2_000 })
   await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen))
   const address = server.address(); if (!address || typeof address === 'string') throw new Error('Injected server did not bind')
   return { server, calls: () => calls, gateway: `ws://127.0.0.1:${address.port}/runtime` }

@@ -1,5 +1,6 @@
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models'
-import { HumanMessage, type BaseMessage } from '@langchain/core/messages'
+import { AIMessage, HumanMessage, type BaseMessage } from '@langchain/core/messages'
+import { ChatOpenAI } from '@langchain/openai'
 import { tool } from 'langchain'
 import { ZodError } from 'zod'
 import {
@@ -13,6 +14,7 @@ export type DecisionFailureStage =
   | 'invalid_json'
   | 'wire_schema'
   | 'domain_schema'
+  | 'invalid_target'
 
 export type DecisionAttempt = {
   decision?: AgentDecision
@@ -25,13 +27,15 @@ export type DecisionAttempt = {
   raw: unknown
 }
 
+type DecisionFailure = NonNullable<DecisionAttempt['failure']>
+
 type BoundDecisionModel = {
   invoke: (messages: BaseMessage[], options?: unknown) => Promise<unknown>
 }
 
 const decisionTool = tool(async (input) => input, {
   name: 'agent_decision',
-  description: 'Return the next bounded Agent decision for the supplied browser state.',
+  description: 'Return exactly one bounded Agent decision for the supplied browser state. Every schema property is required; use the documented inactive value when a field is unused.',
   schema: agentDecisionWireSchema,
 })
 
@@ -79,6 +83,11 @@ const failureAttempt = (
   failure: { stage, message: messageFor(error), issuePaths: issuesFor(error), ...(rawArguments === undefined ? {} : { rawArguments }) },
 })
 
+const missingToolText = (failure: DecisionFailure, raw: unknown): string | undefined => {
+  const content = valueRecord(raw)?.content
+  return failure.stage === 'missing_tool_call' && typeof content === 'string' && content.trim() ? content : undefined
+}
+
 const MAX_REPAIR_FEEDBACK_BYTES = 12 * 1024
 const MAX_REPAIR_ERROR_BYTES = 2 * 1024
 const MAX_REPAIR_RAW_ARGUMENT_BYTES = 8 * 1024
@@ -100,17 +109,33 @@ const utf8Prefix = (value: string, maxBytes: number): string => {
 export class AgentDecisionInvoker {
   private readonly model: BoundDecisionModel
   private readonly invokeOptions?: unknown
+  private readonly namedToolModel: BoundDecisionModel
+  private readonly repairModel: BoundDecisionModel
+  private lastRaw: unknown
 
-  constructor(model: BaseChatModel, invokeOptions?: unknown) {
+  constructor(model: BaseChatModel, invokeOptions?: unknown,
+    // DeepSeek rejects a forced named tool while thinking is on; the caller decides per provider capability.
+    toolChoice: string = 'agent_decision') {
     const bindTools = model.bindTools as unknown as (
       tools: unknown[], options: { tool_choice: string },
     ) => BoundDecisionModel
-    this.model = bindTools.call(model, [decisionTool], { tool_choice: 'agent_decision' })
+    this.namedToolModel = bindTools.call(model, [decisionTool], { tool_choice: toolChoice })
+    this.model = toolChoice === 'agent_decision'
+      ? this.namedToolModel
+      : bindTools.call(model, [decisionTool], { tool_choice: 'auto' })
+    this.repairModel = toolChoice === 'agent_decision' && model instanceof ChatOpenAI
+      ? bindTools.call(model, [decisionTool], { tool_choice: 'auto' })
+      : this.model
     this.invokeOptions = invokeOptions
   }
 
   async invoke(messages: BaseMessage[]): Promise<DecisionAttempt> {
-    const raw = await this.model.invoke(messages, this.invokeOptions)
+    return this.parse(this.model.invoke(messages, this.invokeOptions))
+  }
+
+  private async parse(invoke: Promise<unknown>): Promise<DecisionAttempt> {
+    const raw = await invoke
+    this.lastRaw = raw
     const rawArguments = rawArgumentsFor(raw)
     if (rawArguments === undefined) return failureAttempt(raw, 'missing_tool_call', new Error('agent_decision tool call is missing'))
 
@@ -132,7 +157,12 @@ export class AgentDecisionInvoker {
   }
 
   repair(messages: BaseMessage[], failure: NonNullable<DecisionAttempt['failure']>): Promise<DecisionAttempt> {
-    return this.invoke(this.repairInput(messages, failure))
+    if (failure.stage !== 'missing_tool_call') return this.invoke(this.repairInput(messages, failure))
+    // MiMo turns a second consecutive named-tool request into ordinary JSON text.
+    const content = missingToolText(failure, this.lastRaw)
+    const repairInput = this.repairInput(messages, failure)
+    const fallback = content === undefined ? [] : [new AIMessage(content)]
+    return this.parse(this.repairModel.invoke([...messages, ...fallback, ...repairInput.slice(messages.length)], this.invokeOptions))
   }
 
   repairInput(messages: BaseMessage[], failure: NonNullable<DecisionAttempt['failure']>): BaseMessage[] {
@@ -146,7 +176,7 @@ export class AgentDecisionInvoker {
       `error: ${utf8Prefix(failure.message, MAX_REPAIR_ERROR_BYTES)}`,
       `issuePaths (showing ${issuePaths.length} of ${failure.issuePaths.length}; omitted ${omittedIssues}): ${JSON.stringify(issuePaths)}`,
       `rawArguments: ${failure.rawArguments === undefined ? '(none)' : utf8Prefix(failure.rawArguments, MAX_REPAIR_RAW_ARGUMENT_BYTES)}`,
-      'Do not add page facts. Return only the bound agent_decision tool.',
+      'Do not add page facts. Return only the bound agent_decision tool. Do not add or rename schema properties.'
     ].join('\n'), MAX_REPAIR_FEEDBACK_BYTES)
     return [...messages, new HumanMessage(feedback)]
   }

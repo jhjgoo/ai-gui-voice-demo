@@ -72,7 +72,7 @@ const routeFor = (request: IncomingMessage) => {
 
 export function createAgentServer(options: AgentServerOptions = {}): Server {
   const logger = createServerLogger()
-  const core = new AgentCore(options)
+  const core = new AgentCore({ ...options, structuredDecisions: options.structuredDecisions ?? true })
   const runs = new Map<string, RunContext>()
   const channel = new ExecutionChannel()
   const runtimeServer = new WebSocketServer({ noServer: true })
@@ -86,8 +86,11 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
     socketId: string
     pageId: string
     state: 'running' | 'pausing' | 'waiting_user' | 'paused' | 'resuming' | 'cancelling'
+    runGeneration: number
+    markWaiting: () => void
   }>()
   const runtimeSockets = new Map<string, WebSocket>()
+  const executionSnapshotSockets = new Set<string>()
   const runtimeSocketBySession = new Map<string, string>()
   const inFlightToolRequestIds = new Map<string, string>()
   const staleToolRequestIds = new Map<string, Set<string>>()
@@ -149,6 +152,12 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       const socket = socketId ? runtimeSockets.get(socketId) : undefined
       if (!socket) return false
       try {
+        // A visible answer entry must be routable before the run finishes flushing telemetry.
+        const active = activeRuntimeTasks.get(sessionId)
+        if (status === 'waiting_user' && active && (active.state === 'running' || active.state === 'resuming')) {
+          active.state = 'waiting_user'
+          active.markWaiting()
+        }
         send(socket, runtimeMessageSchema.parse({
           protocolVersion: 3,
           messageId: randomUUID(),
@@ -161,7 +170,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         return false
       }
     },
-    sendActivity: (sessionId, text) => {
+    sendActivity: (sessionId, text, execution) => {
       const socketId = runtimeSocketBySession.get(sessionId)
       const socket = socketId ? runtimeSockets.get(socketId) : undefined
       if (!socket) return false
@@ -171,7 +180,9 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
           messageId: randomUUID(),
           type: 'activity.append',
           sessionId,
-          activity: { id: randomUUID(), kind: 'progress', text, at: new Date().toISOString() },
+          activity: { id: randomUUID(), kind: 'progress', text, at: new Date().toISOString(),
+            ...(execution && socketId && executionSnapshotSockets.has(socketId) ? { execution } : {}),
+          },
         }))
         return true
       } catch {
@@ -231,10 +242,10 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       return false
     }
     const runOptions: RunOptions = execution.mode === 'scripted'
-      ? m1DefaultRunOptions
-      : { mode: 'agent', model: execution.model, thinking: execution.thinking }
+      ? { ...m1DefaultRunOptions, gateEnabled: execution.gateEnabled ?? false, jevModel: execution.jevModel }
+      : { mode: execution.mode, model: execution.model, thinking: execution.thinking, gateEnabled: execution.gateEnabled ?? false, jevModel: execution.jevModel }
     const task = core.offerRuntimeTask(socketId, script?.sessionId ?? randomUUID(), runOptions, runtimeChannel,
-      execution.mode === 'agent' ? execution.taskInput : undefined, execution.workspaceId)
+      execution.mode !== 'scripted' ? execution.taskInput : undefined, execution.workspaceId)
     if (!task) {
       logger.error('run.offer.failed', { workspaceId: execution.workspaceId }, { socketId, failureCode: 'OFFER_FAILED', messageId: execution.messageId })
       return false
@@ -266,6 +277,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       core.pauseRuntimeTask(active.task, runtimeChannel)
     }
     runtimeSockets.delete(socketId)
+    executionSnapshotSockets.delete(socketId)
   }
 
   runtimeServer.on('connection', (socket) => {
@@ -279,6 +291,23 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       socket.close(1008, reason)
     }
     const sendToSocket = (message: RuntimeMessage) => send(socket, message)
+    const failRuntimeTask = (sessionId: string, error: unknown) => {
+      const active = activeRuntimeTasks.get(sessionId)
+      if (!active || active.socketId !== socketId) return
+      console.error('[MaycurAgentRuntime][run.failed]', error)
+      logger.error('run.terminal', { taskId: active.task.taskId, sessionId, pageId: active.pageId }, {
+        status: 'failed', failureCode: 'AGENT_EXECUTION_FAILED',
+      })
+      core.pauseRuntimeTask(active.task, runtimeChannel)
+      runtimeChannel.sendActivity(sessionId, '本次任务执行失败，请重新开始')
+      runtimeChannel.sendStatus(sessionId, 'failed')
+      channel.complete(sessionId)
+      activeRuntimeTasks.delete(sessionId)
+      runtimeSocketBySession.delete(sessionId)
+      inFlightToolRequestIds.delete(sessionId)
+      staleToolRequestIds.delete(sessionId)
+      if (socket.readyState === WebSocket.OPEN) phase = 'ready'
+    }
 
     socket.on('message', (raw) => {
       let payload: unknown
@@ -316,6 +345,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       }
 
       if (phase === 'hello' && message.type === 'sdk.hello') {
+        if (message.sdkVersion === 'm2a-jev-metrics-v1') executionSnapshotSockets.add(socketId)
         phase = 'register'
         return
       }
@@ -356,6 +386,8 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         runtimeTasks.delete(message.taskId)
         activeRuntimeTasks.set(entry.task.context.session.sessionId, {
           task: entry.task, socketId, pageId: message.pageId, state: 'running',
+          runGeneration: 0,
+          markWaiting: () => { if (phase === 'tools' || phase === 'resuming') phase = 'waiting_user' },
         })
         logger.info('run.accepted', {
           taskId: entry.task.taskId,
@@ -365,7 +397,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         phase = 'tools'
         const finishRuntimeTask = () => {
           const active = activeRuntimeTasks.get(entry.task.context.session.sessionId)
-          if (!active || active.task !== entry.task || active.socketId !== socketId) return
+          if (!active || active.task !== entry.task || active.socketId !== socketId || active.runGeneration !== 0) return
           if (active.state !== 'running') return
           if (active.task.context.waitingForUser) {
             active.state = 'waiting_user'
@@ -380,7 +412,9 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         }
         void (entry.runner
           ? core.runScripted(entry.task.context, entry.runner)
-          : core.run(entry.task.context)).finally(finishRuntimeTask)
+          : core.run(entry.task.context)).catch(error => {
+            if (activeRuntimeTasks.get(entry.task.context.session.sessionId)?.runGeneration === 0) failRuntimeTask(entry.task.context.session.sessionId, error)
+          }).finally(finishRuntimeTask)
         return
       }
       if (phase === 'task' && message.type === 'task.declined') {
@@ -524,9 +558,12 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         }
         active.state = 'resuming'
         phase = 'resuming'
-        void core.resumeRuntimeTask(active.task, runtimeChannel, message.handoff).finally(() => {
+        const runGeneration = ++active.runGeneration
+        void core.resumeRuntimeTask(active.task, runtimeChannel, message.handoff, undefined, message.amendment).catch(error => {
+          if (activeRuntimeTasks.get(message.sessionId)?.runGeneration === runGeneration) failRuntimeTask(message.sessionId, error)
+        }).finally(() => {
           const current = activeRuntimeTasks.get(message.sessionId)
-          if (!current || current !== active || current.state !== 'resuming') return
+          if (!current || current !== active || current.state !== 'resuming' || current.runGeneration !== runGeneration) return
           if (current.task.context.waitingForUser) {
             current.state = 'waiting_user'
             if (phase === 'resuming') phase = 'waiting_user'
@@ -551,14 +588,17 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         }
         active.state = 'resuming'
         phase = 'resuming'
+        const runGeneration = ++active.runGeneration
         void core.resumeRuntimeTask(active.task, runtimeChannel, undefined, {
           questionId: message.questionId,
           value: message.value,
           source: message.source,
           ...(message.optionId ? { optionId: message.optionId } : {}),
-        } satisfies RuntimeUserAnswer).finally(() => {
+        } satisfies RuntimeUserAnswer).catch(error => {
+          if (activeRuntimeTasks.get(message.sessionId)?.runGeneration === runGeneration) failRuntimeTask(message.sessionId, error)
+        }).finally(() => {
           const current = activeRuntimeTasks.get(message.sessionId)
-          if (!current || current !== active || current.state !== 'resuming') return
+          if (!current || current !== active || current.state !== 'resuming' || current.runGeneration !== runGeneration) return
           if (current.task.context.waitingForUser) {
             current.state = 'waiting_user'
             phase = 'waiting_user'
@@ -593,7 +633,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
   const server = createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {
       withCors(request, response)
-      writeJson(response, 200, { agentAvailable: core.agentAvailable() })
+      writeJson(response, 200, { agentAvailable: core.agentAvailable(), jevAvailable: core.jevAvailable() })
       return
     }
     if (request.url === '/demo/scripted-runs' && request.method === 'OPTIONS') {
@@ -680,9 +720,13 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         writeJson(response, 409, { message: 'Session already has an active run' })
         return
       }
-      if (run.options.mode === 'agent'
+      if (run.options.mode !== 'scripted'
         && !core.agentAvailable()) {
         writeJson(response, 409, { message: 'Agent inference is unavailable' })
+        return
+      }
+      if (run.options.mode === 'jev' && !core.jevAvailable(run.options.jevModel ?? 'jev-1.13.0')) {
+        writeJson(response, 409, { message: 'JEV inference is unavailable: configure the selected provider API key' })
         return
       }
 

@@ -29,6 +29,7 @@ export type InteractiveElementSnapshot = {
   tagName: string
   role?: string
   accessibleName?: string
+  rowContext?: string
   value?: unknown
   state?: PageElement['state']
   choices?: PageElement['choices']
@@ -84,16 +85,12 @@ export type UserTakeoverFact = { pageRevision: number, target: { elementId: stri
 type SafetyDescriptor = { tag: string, role?: string, accessibleName?: string, value?: string, type?: string, requiresUserAuthorization?: boolean }
 type IndexedElement = { element: HTMLElement, snapshot: InteractiveElementSnapshot }
 
-const isUnsafeControl = ({ tag, role, accessibleName, value, type, requiresUserAuthorization }: SafetyDescriptor) =>
+const isUnsafeControl = ({ tag, type, requiresUserAuthorization }: SafetyDescriptor) =>
   (tag === 'input' && ['file', 'image'].includes(type?.toLowerCase() ?? ''))
-  || ((tag === 'button' || tag === 'input') && type?.toLowerCase() === 'submit')
   || Boolean(requiresUserAuthorization)
-  || Boolean(accessibleName && (['button', 'input'].includes(tag) || role === 'button') && /(?:提交|提\s*交|审批|审\s*批|发送|submit|approve|send)/iu.test(accessibleName))
 
 const requiresAuthorization = (descriptor: SafetyDescriptor) =>
   Boolean(descriptor.requiresUserAuthorization)
-  || ((descriptor.tag === 'button' || descriptor.tag === 'input') && descriptor.type?.toLowerCase() === 'submit')
-  || Boolean(descriptor.accessibleName && (['button', 'input'].includes(descriptor.tag) || descriptor.role === 'button') && /(?:提交|提\s*交|审批|审\s*批|发送|submit|approve|send)/iu.test(descriptor.accessibleName))
 
 const completePostActionSettle = async (settle: PostActionSettle | undefined): Promise<void> => {
   try { await settle?.() } catch { /* Settlement evidence must not rewrite the dispatch outcome. */ }
@@ -447,7 +444,8 @@ export class PageRuntime {
       const identityBase = JSON.stringify([documentId, snapshot.tagName.toLowerCase(), snapshot.role ?? '', snapshot.accessibleName ?? '', snapshot.type ?? ''])
       const occurrence = identityOccurrences.get(identityBase) ?? 0
       identityOccurrences.set(identityBase, occurrence + 1)
-      const identity = await this.controller.getElementIdentity?.(snapshot.index) ?? `${identityBase}:${occurrence}`
+      const instanceId = await this.controller.getElementIdentity?.(snapshot.index)
+      const identity = instanceId ?? `${identityBase}:${occurrence}`
       this.indexByElementId.set(elementId, snapshot.index)
       this.identityByElementId.set(elementId, identity)
       this.documentIdByElementId.set(elementId, documentId)
@@ -461,16 +459,19 @@ export class PageRuntime {
       this.markerByElementId.set(elementId, marker)
       if (snapshot.unsupportedBoundary) this.boundaryByElementId.set(elementId, snapshot.unsupportedBoundary)
       if (snapshot.scrollOffset) this.scrollOffsetsByControllerIndex.set(snapshot.index, snapshot.scrollOffset)
-      return { handle, snapshot, identity }
+      return { handle, snapshot, identity, instanceId }
     }))
     const handlesByIndex = new Map(records.map(({ handle, snapshot }) => [snapshot.index, handle]))
-    const elements = records.map(({ handle, snapshot }) => {
+    const elements = records.map(({ handle, snapshot, instanceId }) => {
       const safety = { tag: snapshot.tagName.toLowerCase(), role: snapshot.role, accessibleName: snapshot.accessibleName, value: typeof snapshot.value === 'string' ? snapshot.value : undefined, type: snapshot.type, requiresUserAuthorization: snapshot.requiresUserAuthorization }
       return ({
       handle,
+      ...(instanceId ? { instanceId } : {}),
       tagName: snapshot.tagName,
+      ...(snapshot.tagName.toLowerCase() === 'input' && snapshot.type ? { inputType: snapshot.type } : {}),
       role: snapshot.role ?? snapshot.tagName.toLowerCase(),
       ...(snapshot.accessibleName ? { accessibleName: snapshot.accessibleName } : {}),
+      ...(snapshot.rowContext ? { rowContext: snapshot.rowContext } : {}),
       ...(snapshot.parentIndex !== undefined && handlesByIndex.get(snapshot.parentIndex)
         ? { parentHandle: handlesByIndex.get(snapshot.parentIndex), relation: snapshot.relation ?? 'contains' as const }
         : {}),
@@ -514,6 +515,10 @@ export class PageRuntime {
     return this.executeCore(action, { authorizationId })
   }
 
+  async prepareAuthorization(action: RuntimePageAction): Promise<PageActionResult> {
+    return this.executeCore(action, { prepareAuthorization: true })
+  }
+
   async executeBatch(actions: RuntimePageAction[]): Promise<PageActionBatchResult> {
     const results: PageActionResult[] = []
     for (const action of actions) {
@@ -533,7 +538,7 @@ export class PageRuntime {
     }
   }
 
-  private async executeCore(action: RuntimePageAction, options: { observeAfter?: boolean, authorizationId?: string } = {}): Promise<PageActionResult> {
+  private async executeCore(action: RuntimePageAction, options: { observeAfter?: boolean, authorizationId?: string, prepareAuthorization?: boolean } = {}): Promise<PageActionResult> {
     const target = action.target
     const effectTarget = action.expectedEffect && 'target' in action.expectedEffect ? action.expectedEffect.target : undefined
     const effectIdentity = effectTarget ? this.identityByElementId.get(effectTarget.elementId) : undefined
@@ -553,6 +558,12 @@ export class PageRuntime {
     if (options.authorizationId && (!pending || pending.expiresAt < Date.now() || pending.pageRevision !== this.pageRevision
       || JSON.stringify(pending.action) !== JSON.stringify(action))) {
       return this.logExecution(action, await this.rejectedResult('Authorization is invalid or expired', 'TRUSTED_ACTIVATION_REQUIRED', [{ kind: 'preflight-rejected' }]), evidence)
+    }
+    if (options.prepareAuthorization) {
+      if (!action.target) return this.logExecution(action, await this.rejectedResult('Authorization requires an explicit target', 'TRUSTED_ACTIVATION_REQUIRED'), evidence)
+      const authorizationId = createUuid()
+      this.pendingAuthorizations.set(authorizationId, { action, pageRevision: this.pageRevision, expiresAt: Date.now() + 120_000 })
+      return this.logExecution(action, await this.authorizationResult(action, authorizationId, safety), evidence)
     }
     const activationAction = action.type === 'click' || action.type === 'pressKey' && Boolean(action.target)
     if (activationAction && isUnsafeControl(safety) && !(options.authorizationId && pending && requiresAuthorization(safety))) {
@@ -720,7 +731,8 @@ export class PageRuntime {
     }
   }
 
-  private async authorizationResult(action: Extract<RuntimePageAction, { type: 'click' | 'pressKey' }>, authorizationId: string, descriptor: SafetyDescriptor): Promise<PageActionResult> {
+  private async authorizationResult(action: RuntimePageAction, authorizationId: string, descriptor: SafetyDescriptor): Promise<PageActionResult> {
+    if (!action.target) return this.rejectedResult('Authorization requires an explicit target', 'TRUSTED_ACTIVATION_REQUIRED')
     return {
       status: 'authorization_required',
       message: 'This action requires explicit user authorization',

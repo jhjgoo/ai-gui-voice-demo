@@ -65,6 +65,14 @@ it('builds generic opaque elements exclusively from controller snapshots', async
   expect(observation.elements).not.toContainEqual(expect.objectContaining({ accessibleName: 'ignored serialized control' }))
 })
 
+it('preserves native input types for action-value compatibility', async () => {
+  const observation = await new PageRuntime(controller([
+    { index: 1, tagName: 'input', type: 'number', accessibleName: '金额', value: '' },
+  ])).observe()
+
+  expect(observation.elements[0]).toMatchObject({ tagName: 'input', inputType: 'number', accessibleName: '金额' })
+})
+
 it('re-observes after initial content arrives instead of returning an empty page immediately', async () => {
   const delayedElements: InteractiveElementSnapshot[] = []
   const runtime = new PageRuntime(controller([], {
@@ -127,18 +135,18 @@ it('labels legacy controller actions as low-confidence compatibility evidence', 
   ])
 })
 
-it('requires authorization for a submit-like click without invoking the PageController', async () => {
+it('does not infer authorization from a submit type', async () => {
   const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
   const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit' }], { clickElement }))
   const observation = await runtime.observe()
 
-  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle })).resolves.toMatchObject({ status: 'authorization_required' })
-  expect(clickElement).not.toHaveBeenCalled()
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle })).resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(clickElement).toHaveBeenCalledOnce()
 })
 
-it('offers one-shot authorization for a submit-like click and consumes it once', async () => {
+it('offers one-shot authorization for an explicitly marked control and consumes it once', async () => {
   const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
-  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit' }], { clickElement }))
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit', requiresUserAuthorization: true }], { clickElement }))
   const observation = await runtime.observe()
   const action = { type: 'click' as const, target: observation.elements[0]!.handle }
 
@@ -158,8 +166,23 @@ it('offers one-shot authorization for a submit-like click and consumes it once',
   await expect(runtime.executeAuthorized(action, authorizationId)).resolves.toMatchObject({ status: 'stale' })
 })
 
-it('requires authorization when Enter targets a submit-like control', async () => {
-  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit', availableActions: ['click', 'pressKey'] }]))
+it('prepares a one-shot authorization for any valid action without dispatching it', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Continue', availableActions: ['click'] }], { clickElement }))
+  const observation = await runtime.observe()
+  const action = { type: 'click' as const, target: observation.elements[0]!.handle }
+
+  const prepared = await runtime.prepareAuthorization(action)
+  expect(clickElement).not.toHaveBeenCalled()
+  expect(prepared).toMatchObject({ status: 'authorization_required', authorization: { actionType: 'click' } })
+  if (prepared.status !== 'authorization_required') throw Error('expected authorization')
+  await expect(runtime.executeAuthorized(action, prepared.authorization.authorizationId)).resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  await runtime.executeAuthorized(action, prepared.authorization.authorizationId)
+  expect(clickElement).toHaveBeenCalledTimes(1)
+})
+
+it('requires authorization when Enter targets an explicitly marked control', async () => {
+  const runtime = new PageRuntime(controller([{ index: 1, tagName: 'button', accessibleName: 'Submit', type: 'submit', availableActions: ['click', 'pressKey'], requiresUserAuthorization: true }]))
   const observation = await runtime.observe()
   await expect(runtime.execute({ type: 'pressKey', target: observation.elements[0]!.handle, key: 'Enter' }))
     .resolves.toMatchObject({ status: 'authorization_required', authorization: { actionType: 'pressKey' } })

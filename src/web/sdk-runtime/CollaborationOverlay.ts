@@ -1,4 +1,4 @@
-import type { RuntimeMessage } from '../../shared/runtime-protocol.js'
+import type { ExecutionSnapshot, RuntimeMessage } from '../../shared/runtime-protocol.js'
 import type { ElementHandle } from '../../shared/page-protocol.js'
 import type { HighlightResult } from './PageRuntime.js'
 import { CandidatePrompt } from './CandidatePrompt.js'
@@ -28,7 +28,7 @@ export class CollaborationOverlay {
   private candidate: CandidateState | undefined
   private taskState: TaskState = 'idle'
   private failureMessage: string | undefined
-  private onResume: (() => void) | undefined
+  private onResume: ((amendment?: string) => void) | undefined
   private onPause: (() => void) | undefined
   private onCancel: (() => void) | undefined
   private validationMessage: string | undefined
@@ -36,8 +36,10 @@ export class CollaborationOverlay {
   private destroyed = false
   private compact: HTMLElement | undefined
   private collapsedForRun = false
+  private amendmentDraft = ''
   private controlPending = false
   private historyScrollTop: number | undefined
+  private executionSnapshot: ExecutionSnapshot | undefined
 
   private onReset: (() => void) | undefined
 
@@ -72,7 +74,7 @@ export class CollaborationOverlay {
     this.onReset = handler
   }
 
-  setRunControls(controls: { pause: () => void, resume: () => void, cancel: () => void }): void {
+  setRunControls(controls: { pause: () => void, resume: (amendment?: string) => void, cancel: () => void }): void {
     this.onPause = controls.pause
     this.onResume = controls.resume
     this.onCancel = controls.cancel
@@ -84,10 +86,15 @@ export class CollaborationOverlay {
     this.renderPanel()
   }
 
-  appendActivity(text: string): void {
+  appendActivity(text: string, execution?: ExecutionSnapshot): void {
     if (this.destroyed) return
     this.activities.push(text)
-    this.renderPanel(true)
+    let snapshotChanged = false
+    if (execution && (!this.executionSnapshot || execution.sequence > this.executionSnapshot.sequence)) {
+      this.executionSnapshot = execution
+      snapshotChanged = true
+    }
+    this.renderPanel(!snapshotChanged)
   }
 
   renderCandidate(
@@ -101,12 +108,13 @@ export class CollaborationOverlay {
     this.renderPanel()
   }
 
-  setTaskState(state: TaskState, onResume?: () => void): void {
+  setTaskState(state: TaskState, onResume?: (amendment?: string) => void): void {
     if (this.destroyed) return
     if (state !== this.taskState) this.controlPending = false
     this.taskState = state
     if (['ready', 'failed', 'cancelled', 'idle'].includes(state)) this.candidate = undefined
     if (onResume) this.onResume = onResume
+    if (state === 'running' || state === 'idle') this.amendmentDraft = ''
     if (state === 'idle') {
       this.offer = undefined
       this.activities.splice(0)
@@ -117,6 +125,7 @@ export class CollaborationOverlay {
       this.collapsedForRun = false
       this.controlPending = false
       this.historyScrollTop = undefined
+      this.executionSnapshot = undefined
       this.compact?.remove()
       this.compact = undefined
       if (this.panel) this.panel.hidden = false
@@ -216,7 +225,7 @@ export class CollaborationOverlay {
     this.controlPending = true
     this.renderPanel()
     if (kind === 'pause') this.onPause?.()
-    else this.onResume?.()
+    else this.onResume?.(this.amendmentDraft.trim() || undefined)
   }
 
   private renderCompact(activityOnly = false): void {
@@ -300,7 +309,7 @@ export class CollaborationOverlay {
     const children: HTMLElement[] = [header]
     if (!this.started) {
       const description = this.document.createElement('p')
-      description.textContent = '在当前页面协助操作；脚本模式执行确定性脚本，Agent 模式理解你的任务描述。'
+      description.textContent = '在当前页面协助操作；脚本模式执行确定性脚本，Agent 模式逐步处理，JEV 模式快速执行并在需要时回退。'
       description.style.cssText = 'margin:12px 0 0;color:#738095;line-height:1.55;'
       children.push(description)
       children.push(this.settings.root)
@@ -334,12 +343,26 @@ export class CollaborationOverlay {
     } else {
       const summary = this.document.createElement('p')
       const execution = this.settings.getValue()
-      summary.textContent = execution.mode === 'agent'
-        ? `执行设置：Agent / ${execution.model} / ${execution.thinking ? '思考' : '不思考'}`
-        : '执行设置：脚本 / JSON'
+      summary.textContent = execution.mode === 'scripted'
+        ? '执行设置：脚本 / JSON'
+        : `执行设置：${execution.mode === 'jev' ? 'JEV' : 'Agent'} / ${execution.model} / ${execution.thinking ? '思考' : '不思考'}`
       summary.className = 'maycur-ai-meta'
       summary.style.cssText = 'margin:8px 0 0;'
       children.push(summary)
+      if (execution.mode !== 'scripted') {
+        const executionSummary = this.document.createElement('p')
+        executionSummary.className = 'maycur-ai-meta'
+        executionSummary.style.cssText = 'margin:4px 0 0;white-space:pre-line;'
+        const snapshot = this.executionSnapshot
+        const reason = snapshot?.reason ?? snapshot?.reasonCode
+        const dispatched = snapshot?.jevDispatched ?? snapshot?.jevAccepted
+        const readbacks = snapshot?.jevReadbacks ?? snapshot?.jevActions
+        const fallbacks = snapshot?.jevFallbacks ?? snapshot?.llmRecoverCalls
+        executionSummary.textContent = snapshot
+          ? `${this.engineLabel(snapshot.engine)}\nJev：调用 ${snapshot.jevCalls}，判断采用 ${snapshot.jevAccepted}，动作发送 ${dispatched}，回读完成 ${readbacks}，转交恢复 ${fallbacks}；LLM：备值 ${snapshot.llmPlanCalls}，恢复 ${snapshot.llmRecoverCalls}，核对 ${snapshot.llmVerifyCalls}${reason ? `\n原因：${reason}` : ''}`
+          : '当前执行：统计不可用'
+        children.push(executionSummary)
+      }
     }
     if (this.offer) {
       const summary = this.document.createElement('p')
@@ -422,6 +445,17 @@ export class CollaborationOverlay {
       primary.addEventListener('click', () => { if (!primary.disabled) this.requestControl('pause') })
       children.push(primary)
     } else if ((this.taskState === 'paused' || this.taskState === 'waiting_user') && !this.candidate) {
+      if (this.started && this.settings.getValue().mode !== 'scripted') {
+        const amendment = this.document.createElement('textarea')
+        amendment.setAttribute('aria-label', '补充或修改当前任务')
+        amendment.placeholder = '可选：补充或修改当前任务，然后继续'
+        amendment.maxLength = 2000
+        amendment.value = this.amendmentDraft
+        amendment.disabled = this.controlPending
+        amendment.style.cssText = 'width:100%;min-height:64px;margin-bottom:8px;'
+        amendment.addEventListener('input', () => { this.amendmentDraft = amendment.value })
+        children.push(amendment)
+      }
       primary.textContent = '继续协作'
       primary.setAttribute('aria-label', '继续协作')
       primary.disabled = this.controlPending
@@ -472,5 +506,14 @@ export class CollaborationOverlay {
         current.onConfirm(value)
       }, current.onGuide)
     }
+  }
+
+  private engineLabel(engine: ExecutionSnapshot['engine']): string {
+    return `当前执行：${{
+      jev: 'Jev',
+      llm_plan: 'LLM 备值',
+      llm_recover: 'LLM 恢复',
+      llm_verify: 'LLM 核对',
+    }[engine]}`
   }
 }

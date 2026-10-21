@@ -118,14 +118,66 @@ test('continues from a native dropdown trigger to a portalled ARIA menu item', a
     const create = sameNamed.find((element) => element.role === 'menuitem')
     if (!create) throw new Error('New expense menu item was not observed')
     const created = await runtime.execute({ type: 'click', target: create.handle })
-    return { opened, sameNamed, menuItem: create, created, createdExpense: document.body.dataset.newExpenseCreated }
+    return { opened, sameNamed, menuItem: create, menu: second.elements.find(element => element.role === 'menu'), created, createdExpense: document.body.dataset.newExpenseCreated }
   })
 
   expect(result.opened).toMatchObject({ status: 'succeeded', effect: 'satisfied' })
-  expect(result.sameNamed).toEqual(expect.arrayContaining([expect.objectContaining({ role: 'menu' })]))
+  expect(result.sameNamed).toHaveLength(1)
+  expect(result.menu).toMatchObject({ role: 'menu', handle: result.menuItem.parentHandle })
+  expect(result.menu).not.toHaveProperty('accessibleName')
   expect(result.menuItem).toMatchObject({ role: 'menuitem', availableActions: expect.arrayContaining(['click']) })
   expect(result.created).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
   expect(result.createdExpense).toBe('true')
+})
+
+test('names and operates an icon-only split-button menu trigger independently from its primary action', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = ''
+    const group = document.createElement('div')
+    group.style.cssText = 'position:fixed;left:20px;top:20px;display:flex;width:124px;height:32px'
+    const primary = document.createElement('button')
+    primary.textContent = '添加费用'
+    primary.style.cssText = 'width:96px;height:32px'
+    primary.addEventListener('click', () => { document.body.dataset.primaryExpenseClicked = 'true' })
+    const toggle = document.createElement('button')
+    toggle.style.cssText = 'width:28px;height:32px'
+    toggle.innerHTML = '<svg role="img" width="10" height="10"><path d="M0 0h10v10z"/></svg>'
+    toggle.addEventListener('click', () => {
+      const menu = document.createElement('ul')
+      menu.setAttribute('role', 'menu')
+      menu.style.cssText = 'position:fixed;left:20px;top:56px;width:124px;height:40px;z-index:2147480000'
+      const item = document.createElement('li')
+      item.setAttribute('role', 'menuitem')
+      item.textContent = '新建费用'
+      item.addEventListener('click', () => { document.body.dataset.newSplitExpenseCreated = 'true' })
+      menu.append(item)
+      document.body.append(menu)
+    })
+    group.append(primary, toggle)
+    document.body.append(group)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const first = await runtime.observe()
+    const trigger = first.elements.find(element => element.accessibleName === '添加费用菜单')
+    if (!trigger) throw new Error('Split-button menu trigger was not named')
+    await runtime.execute({ type: 'click', target: trigger.handle })
+    const second = await runtime.observe()
+    const item = second.elements.find(element => element.accessibleName === '新建费用' && element.role === 'menuitem')
+    if (!item) throw new Error('New expense menu item was not observed')
+    await runtime.execute({ type: 'click', target: item.handle })
+    return {
+      names: first.elements.filter(element => element.accessibleName?.startsWith('添加费用')).map(element => element.accessibleName),
+      primaryClicked: document.body.dataset.primaryExpenseClicked,
+      created: document.body.dataset.newSplitExpenseCreated,
+    }
+  })
+
+  expect(result.names).toEqual(expect.arrayContaining(['添加费用', '添加费用菜单']))
+  expect(result.primaryClicked).toBeUndefined()
+  expect(result.created).toBe('true')
 })
 
 test('dispatches click after a composite option prevents its mousedown default', async ({ page }) => {
@@ -159,9 +211,12 @@ test('reads native controls from DOM snapshots without leaking password values',
     fixture.innerHTML = [
       '<label for="runtime-region">Region</label>',
       '<select id="runtime-region" required><option value="north">North</option><option value="south" disabled>South</option></select>',
+      '<label>Customer<select id="nested-customer"><option value="">Choose</option><option value="a">Customer A</option></select></label>',
       '<label><input type="checkbox" checked required> Receive updates</label>',
+      '<input aria-label="ARIA required note" aria-required="true">',
       '<button aria-expanded="false">More</button>',
       '<input type="password" aria-label="Access key" value="do-not-leak">',
+      '<input type="password" aria-label="Required empty secret" required>',
     ].join('')
     document.body.append(fixture)
   })
@@ -176,9 +231,13 @@ test('reads native controls from DOM snapshots without leaking password values',
     role: 'select', value: 'north', state: { required: true },
     choices: [{ text: 'North', value: 'north', disabled: false }, { text: 'South', value: 'south', disabled: true }],
   })
+  expect(observation.elements.find((element) => element.role === 'select' && element.handle.elementId !== undefined
+    && element.choices?.some((choice) => choice.text === 'Customer A'))).toMatchObject({ accessibleName: 'Customer' })
   expect(observation.elements.find((element) => element.role === 'input' && element.accessibleName === 'Receive updates')).toMatchObject({ state: { checked: true, required: true } })
+  expect(observation.elements.find((element) => element.accessibleName === 'ARIA required note')).toMatchObject({ value: '', state: { required: true } })
   expect(observation.elements.find((element) => element.role === 'button' && element.accessibleName === 'More')).toMatchObject({ state: { expanded: false } })
   expect(observation.elements.find((element) => element.accessibleName === 'Access key')).toMatchObject({ value: '[redacted]' })
+  expect(observation.elements.find((element) => element.accessibleName === 'Required empty secret')).toMatchObject({ value: '', state: { required: true } })
   expect(JSON.stringify(observation)).not.toContain('do-not-leak')
 })
 
@@ -203,6 +262,175 @@ test('offers pointer activation instead of synthetic keyboard input for ARIA com
   const combobox = observation.elements.find((element) => element.accessibleName === 'Expense category')
   expect(combobox?.availableActions).toContain('click')
   expect(combobox?.availableActions).not.toContain('pressKey')
+})
+
+test('does not advertise input solely from an ARIA widget role', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<button role="combobox" aria-label="Select only" aria-expanded="false">Choose</button>'
+      + '<div role="combobox" tabindex="0" aria-label="Container choice">Choose</div>'
+      + '<div role="textbox" tabindex="0" aria-label="Noneditable text">Current</div>'
+      + '<input readonly role="combobox" aria-label="Readonly choice" value="Current">'
+    const button = document.querySelector('button')!
+    button.onclick = () => button.setAttribute('aria-expanded', 'true')
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const before = await runtime.observe()
+    const target = before.elements.find(element => element.accessibleName === 'Select only')!
+    const clicked = await runtime.execute({ type: 'click', target: target.handle })
+    return { before, clicked, expanded: button.getAttribute('aria-expanded') }
+  })
+  for (const name of ['Select only', 'Container choice', 'Noneditable text', 'Readonly choice']) {
+    const element = result.before.elements.find(element => element.accessibleName === name)
+    expect(element, name).toBeDefined()
+    expect(element!.availableActions, name).not.toContain('input')
+  }
+  for (const name of ['Select only', 'Container choice', 'Readonly choice']) {
+    expect(result.before.elements.find(element => element.accessibleName === name)!.availableActions).toContain('click')
+  }
+  expect(result.clicked.status).toBe('succeeded')
+  expect(result.expanded).toBe('true')
+})
+
+test('preserves executable input for native and contenteditable ARIA widgets', async ({ page }) => {
+  await page.goto('/')
+  const results = await page.evaluate(async () => {
+    document.body.innerHTML = '<input role="combobox" aria-label="Editable choice">'
+      + '<textarea role="searchbox" aria-label="Editable search"></textarea>'
+      + '<div role="textbox" contenteditable="true" aria-label="Editable content"></div>'
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const results = []
+    for (const name of ['Editable choice', 'Editable search', 'Editable content']) {
+      const observation = await runtime.observe()
+      const target = observation.elements.find(element => element.accessibleName === name)!
+      const result = await runtime.execute({ type: 'input', target: target.handle, value: 'Written value' })
+      const element = document.querySelector(`[aria-label="${name}"]`) as HTMLElement
+      results.push({ name, actions: target.availableActions, status: result.status,
+        actual: 'value' in element ? element.value : element.textContent })
+    }
+    return results
+  })
+  expect(results).toHaveLength(3)
+  for (const result of results) {
+    expect(result.actions, result.name).toContain('input')
+    expect(result.status, result.name).toBe('succeeded')
+    expect(result.actual, result.name).toBe('Written value')
+  }
+})
+
+test('projects a visible virtual option onto its active combobox and reads the direct host value', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = ''
+    const host = document.createElement('div')
+    host.style.cssText = 'position:fixed;left:20px;top:20px;width:180px;height:32px'
+    host.innerHTML = '<input aria-label="Renamed owner" readonly role="combobox" aria-controls="semantic-choices" aria-expanded="false">'
+    const owner = host.querySelector('input')!
+    const semantics = document.createElement('div')
+    semantics.id = 'semantic-choices'
+    semantics.setAttribute('role', 'listbox')
+    semantics.hidden = true
+    semantics.innerHTML = '<div role="option">Choice Z</div><div role="option">Choice A</div>'
+    owner.addEventListener('click', () => {
+      owner.setAttribute('aria-expanded', 'true')
+      const portal = document.createElement('div')
+      portal.id = 'visible-choices'
+      portal.setAttribute('role', 'listbox')
+      portal.style.cssText = 'position:fixed;left:20px;top:56px;z-index:2147480000;background:white'
+      for (const label of ['Choice A', 'Choice Z']) {
+        const proxy = document.createElement('div')
+        proxy.textContent = label
+        proxy.style.cssText = 'width:180px;height:32px;cursor:pointer'
+        proxy.addEventListener('click', () => {
+          host.title = label
+          host.insertBefore(document.createTextNode(label), owner)
+          owner.setAttribute('aria-expanded', 'false')
+          portal.remove()
+        })
+        portal.append(proxy)
+      }
+      document.body.append(portal)
+    })
+    document.body.append(host, semantics)
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const before = await runtime.observe()
+    const control = before.elements.find((element) => element.control?.label === 'Renamed owner')!
+    const opening = await runtime.execute({ type: 'click', target: control.handle })
+    if (!opening.observation) throw new Error('Opening the combobox returned no settled observation')
+    const opened = opening.observation
+    const proxies = opened.elements.filter((element) => ['Choice A', 'Choice Z'].includes(element.accessibleName ?? '')
+      && element.availableActions?.includes('click'))
+    const choice = proxies.find((element) => element.accessibleName === 'Choice Z'
+      && element.role === 'option' && element.optionFor === control.control!.id)
+    if (!choice) return { control, proxies }
+    const selected = await runtime.execute({ type: 'click', target: choice.handle })
+    const after = selected.observation ?? await runtime.observe()
+    return {
+      control,
+      proxies,
+      selected: { status: selected.status, dispatch: selected.status === 'succeeded' ? selected.dispatch : undefined },
+      value: after.elements.find((element) => element.control?.id === control.control!.id)?.control?.value,
+    }
+  })
+
+  expect(result.proxies).toEqual([
+    expect.objectContaining({ accessibleName: 'Choice A', role: 'option', optionFor: result.control.control!.id }),
+    expect.objectContaining({ accessibleName: 'Choice Z', role: 'option', optionFor: result.control.control!.id }),
+  ])
+  expect(result.selected).toEqual({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.value).toBe('Choice Z')
+})
+
+test('does not infer a combobox value from ancestor titles or sibling text', async ({ page }) => {
+  await page.goto('/')
+  const values = await page.evaluate(async () => {
+    document.body.innerHTML = [
+      '<section title="Ancestor value"><div><input aria-label="Ancestor owner" readonly role="combobox"></div></section>',
+      '<div><span>Sibling value</span><input aria-label="Sibling owner" readonly role="combobox"></div>',
+    ].join('')
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const observation = await (await createPageRuntime()).observe()
+    return Object.fromEntries(observation.elements.filter((element) => element.control)
+      .map((element) => [element.control!.label, element.control!.value]))
+  })
+
+  expect(values).toEqual({ 'Ancestor owner': '', 'Sibling owner': '' })
+})
+
+test('leaves duplicate visible virtual options unowned', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<input aria-label="Ambiguous owner" readonly role="combobox" aria-controls="semantic-list" aria-expanded="false"><div id="semantic-list" role="listbox" hidden><div role="option">Same choice</div></div>'
+    const owner = document.querySelector('input')!
+    owner.addEventListener('click', () => {
+      owner.setAttribute('aria-expanded', 'true')
+      const portal = document.createElement('div')
+      portal.setAttribute('role', 'listbox')
+      portal.style.cssText = 'position:fixed;left:20px;top:56px;z-index:2147480000;background:white'
+      portal.innerHTML = '<div style="width:120px;height:24px;cursor:pointer">Same choice</div><div style="width:120px;height:24px;cursor:pointer">Same choice</div>'
+      document.body.append(portal)
+    })
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime()
+    const before = await runtime.observe()
+    const control = before.elements.find((element) => element.control?.label === 'Ambiguous owner')!
+    const opening = await runtime.execute({ type: 'click', target: control.handle })
+    if (!opening.observation) throw new Error('Opening the combobox returned no settled observation')
+    const opened = opening.observation
+    return opened.elements.filter((element) => element.accessibleName === 'Same choice'
+      && element.availableActions?.includes('click')).map((element) => ({ role: element.role, optionFor: element.optionFor }))
+  })
+
+  expect(result).toHaveLength(2)
+  expect(result.every((element) => element.optionFor === undefined)).toBe(true)
 })
 
 test('selects a native option by its observed choice value using the fresh handle', async ({ page }) => {
@@ -1060,9 +1288,9 @@ test('keeps ARIA IDREF relations inside their originating open ShadowRoot', asyn
   await page.goto('/')
   await page.evaluate(() => {
     const firstHost = document.createElement('div')
-    firstHost.attachShadow({ mode: 'open' }).innerHTML = '<button role="combobox" aria-label="First owner" aria-controls="popup">Open</button><div id="popup" role="listbox" aria-label="First popup"></div>'
+    firstHost.attachShadow({ mode: 'open' }).innerHTML = '<button role="combobox" aria-label="First owner" aria-controls="popup">Open</button><div id="popup" role="listbox" aria-label="First popup" style="height:20px"></div>'
     const secondHost = document.createElement('div')
-    secondHost.attachShadow({ mode: 'open' }).innerHTML = '<div id="popup" role="listbox" aria-label="Second popup"></div>'
+    secondHost.attachShadow({ mode: 'open' }).innerHTML = '<div id="popup" role="listbox" aria-label="Second popup" style="height:20px"></div>'
     document.body.append(firstHost, secondHost)
   })
 
@@ -1563,7 +1791,7 @@ test('blocks image-submit inputs before they can submit a form', async ({ page }
     return { action: await runtime.execute({ type: 'click', target: image.handle }), submitted: document.body.dataset.submitted }
   })
 
-  expect(result.action).toMatchObject({ status: 'authorization_required' })
+  expect(result.action).toMatchObject({ status: 'blocked' })
   expect(result.submitted).toBeUndefined()
 })
 
@@ -1955,7 +2183,7 @@ test('does not assign unrelated dialog or tooltip options to active control', as
   expect(result.options).toEqual(Array(6).fill(undefined))
 })
 
-test('assigns owner to a remounted calendar gridcell through a unique active trigger', async ({ page }) => {
+test('assigns owner to an asynchronously remounted calendar gridcell through a unique active trigger', async ({ page }) => {
   await page.goto('/')
   const result = await page.evaluate(async () => {
     document.body.innerHTML = '<div role="dialog" id="range-dialog"><input readonly placeholder="请选择开始时间"><input readonly placeholder="请选择结束时间"></div>'
@@ -1976,7 +2204,7 @@ test('assigns owner to a remounted calendar gridcell through a unique active tri
         const cell = document.createElement('div')
         cell.setAttribute('role', 'gridcell')
         cell.textContent = day
-        cell.addEventListener('click', () => {
+        cell.addEventListener('click', () => window.setTimeout(() => {
           if (activeLabel === '请选择开始时间') {
             start.value = '2026-09-11'
             renderCalendar('请选择结束时间')
@@ -1985,20 +2213,21 @@ test('assigns owner to a remounted calendar gridcell through a unique active tri
             grid?.remove()
             grid = undefined
           }
-        })
+        }))
         grid.append(cell)
       }
       document.body.append(grid)
       popupInput.focus()
     }
-    start.addEventListener('click', () => renderCalendar('请选择开始时间'))
-    end.addEventListener('click', () => renderCalendar('请选择结束时间'))
+    start.addEventListener('click', () => window.setTimeout(() => renderCalendar('请选择开始时间')))
+    end.addEventListener('click', () => window.setTimeout(() => renderCalendar('请选择结束时间')))
 
     const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
     const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
     const runtime = await createPageRuntime(document)
     const initial = await runtime.observe()
     const startTrigger = initial.elements.find((element) => element.control?.label === '请选择开始时间')!
+    const endTrigger = initial.elements.find((element) => element.control?.label === '请选择结束时间')!
     const opened = await runtime.execute({ type: 'click', target: startTrigger.handle })
     const firstGrid = opened.observation!.elements.find((element) => element.role === 'grid')!
     const firstCell = opened.observation!.elements.find((element) => element.role === 'gridcell' && element.accessibleName === '11')!
@@ -2021,6 +2250,8 @@ test('assigns owner to a remounted calendar gridcell through a unique active tri
       endValue: end.value,
       calendarOpen: Boolean(grid?.isConnected),
       activeAfterStart,
+      startControlId: startTrigger.control!.id,
+      endControlId: endTrigger.control!.id,
     }
   })
 
@@ -2028,10 +2259,125 @@ test('assigns owner to a remounted calendar gridcell through a unique active tri
     opened: 'succeeded', afterStart: 'succeeded', afterEnd: 'succeeded',
     startValue: '2026-09-11', endValue: '2026-09-11', calendarOpen: false,
   })
-  expect(result.firstOwner).toBeTruthy()
-  expect(result.secondOwner).toBeTruthy()
-  expect(result.secondOwner).not.toBe(result.firstOwner)
+  expect(result.firstOwner).toBe(result.startControlId)
+  expect(result.secondOwner).toBe(result.endControlId)
+  expect(result.activeAfterStart).toEqual({ tag: 'input', label: '请选择结束时间', readOnly: false })
   expect(result.firstGrid).not.toBe(result.secondGrid)
+})
+
+test('drops a previous gridcell owner when an asynchronous remount has no uniquely matched trigger', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div role="dialog" id="range-dialog"><input readonly placeholder="请选择开始时间"><input readonly placeholder="请选择结束时间"></div>'
+    const dialog = document.querySelector('#range-dialog')!
+    const [start] = [...dialog.querySelectorAll('input')] as [HTMLInputElement, HTMLInputElement]
+    let grid: HTMLElement | undefined
+
+    const renderCalendar = (label: string, focus: boolean) => {
+      grid?.remove()
+      grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      const popupInput = document.createElement('input')
+      popupInput.placeholder = label
+      grid.append(popupInput)
+      for (const day of ['11', '12']) {
+        const cell = document.createElement('div')
+        cell.setAttribute('role', 'gridcell')
+        cell.textContent = day
+        cell.addEventListener('click', () => window.setTimeout(() => {
+          start.value = '2026-09-11'
+          renderCalendar('未知时间', true)
+        }))
+        grid.append(cell)
+      }
+      document.body.append(grid)
+      if (focus) popupInput.focus()
+    }
+    start.addEventListener('click', () => window.setTimeout(() => renderCalendar('请选择开始时间', true)))
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const opened = await runtime.execute({
+      type: 'click',
+      target: initial.elements.find((element) => element.control?.label === '请选择开始时间')!.handle,
+    })
+    const firstCell = opened.observation!.elements.find((element) => element.role === 'gridcell' && element.accessibleName === '11')!
+    const afterStart = await runtime.execute({ type: 'click', target: firstCell.handle })
+    return afterStart.observation!.elements.find((element) => element.role === 'gridcell' && element.accessibleName === '11')?.optionFor
+  })
+
+  expect(result).toBeUndefined()
+})
+
+test('consumes an inferred popup owner only in the observation after its triggering action', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = '<div role="dialog" id="range-dialog"><input readonly placeholder="请选择开始时间"></div>'
+    const start = document.querySelector('input')!
+    start.addEventListener('click', () => window.setTimeout(() => {
+      const grid = document.createElement('div')
+      grid.setAttribute('role', 'grid')
+      grid.innerHTML = '<input placeholder="请选择开始时间"><div role="gridcell">11</div><div role="gridcell">12</div>'
+      document.body.append(grid)
+      grid.querySelector('input')!.focus()
+    }))
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const opened = await runtime.execute({ type: 'click', target: initial.elements.find((element) => element.control)!.handle })
+    const repeated = await runtime.observe()
+    return {
+      first: opened.observation!.elements.find((element) => element.role === 'gridcell')?.optionFor,
+      second: repeated.elements.find((element) => element.role === 'gridcell')?.optionFor,
+    }
+  })
+
+  expect(result.first).toBeTruthy()
+  expect(result.second).toBeUndefined()
+})
+
+test('restores the clicked editable owner when settled popup inference is no longer valid', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    document.body.innerHTML = [
+      '<div role="dialog" id="owner-dialog">',
+      '<input role="combobox" aria-expanded="true" aria-label="Same">',
+      '<input readonly aria-label="Same">',
+      '</div>',
+    ].join('')
+    const direct = document.querySelector<HTMLInputElement>('[role="combobox"]')!
+    direct.addEventListener('click', () => {
+      const listbox = document.createElement('div')
+      listbox.setAttribute('role', 'listbox')
+      const popupInput = document.createElement('input')
+      popupInput.setAttribute('aria-label', 'Same')
+      listbox.append(popupInput)
+      document.body.append(listbox)
+      popupInput.focus()
+      window.setTimeout(() => {
+        popupInput.remove()
+        listbox.innerHTML = '<div role="option">One</div><div role="option">Two</div>'
+        listbox.querySelector<HTMLElement>('[role="option"]')!.focus()
+      })
+    })
+
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.ts'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    const runtime = await createPageRuntime(document)
+    const initial = await runtime.observe()
+    const directControl = initial.elements.find((element) => element.role === 'combobox')!
+    const opened = await runtime.execute({ type: 'click', target: directControl.handle })
+    return {
+      directControlId: directControl.control!.id,
+      optionOwner: opened.observation!.elements.find((element) => element.role === 'option')?.optionFor,
+    }
+  })
+
+  expect(result.optionOwner).toBe(result.directControlId)
 })
 
 test('does not assign a gridcell owner when the active trigger label is ambiguous', async ({ page }) => {

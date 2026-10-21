@@ -302,7 +302,7 @@ it('shows only raw script JSON for scripted execution and locks it after start',
   script.value = scriptedJson
   find(opened, (item) => item.textContent === '开始执行')!.click()
 
-  expect(onStart).toHaveBeenCalledWith({ mode: 'scripted', formSession: scriptedJson })
+  expect(onStart).toHaveBeenCalledWith({ mode: 'scripted', formSession: scriptedJson, gateEnabled: false })
   expect(script.disabled).toBe(true)
   overlay.destroy()
 })
@@ -318,20 +318,119 @@ it('shows taskInput and model settings only for Agent execution', () => {
   mode.change()
   const model = find(panel(root)!, (item) => item.attributes.get('aria-label') === '模型')!
   const thinking = find(panel(root)!, (item) => item.attributes.get('aria-label') === '启用思考')!
+  const gate = find(panel(root)!, (item) => item.attributes.get('aria-label') === '启用 JEV Gate 风控')!
   const taskInput = find(panel(root)!, (item) => item.attributes.get('aria-label') === '任务描述')!
 
   expect(find(panel(root)!, (item) => item.attributes.get('aria-label') === '脚本 JSON')).toBeUndefined()
-  model.value = 'deepseek-v4-flash'
+  model.value = 'mimo-v2.6-pro-ultraspeed'
   thinking.checked = true
+  gate.checked = true
   taskInput.value = '填写客户拜访费用报销单'
   find(panel(root)!, (item) => item.textContent === '开始执行')!.click()
 
   expect(onStart).toHaveBeenCalledWith({
-    mode: 'agent', model: 'deepseek-v4-flash', thinking: true, taskInput: '填写客户拜访费用报销单',
+    mode: 'agent', model: 'mimo-v2.6-pro-ultraspeed', thinking: true, gateEnabled: true, jevModel: 'jev-1.13.0', taskInput: '填写客户拜访费用报销单',
   })
   expect(model.disabled).toBe(true)
   expect(thinking.disabled).toBe(true)
+  expect(gate.disabled).toBe(true)
   expect(taskInput.disabled).toBe(true)
+  overlay.destroy()
+})
+
+it('keeps high-speed models non-thinking unless GLM is selected', () => {
+  const { shadowRoot } = createShadowRoot(true)
+  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
+  const root = shadowRoot as unknown as FakeElement
+  openPanel(root)
+  const mode = find(panel(root)!, (item) => item.attributes.get('aria-label') === '执行模式')!
+  mode.value = 'agent'
+  mode.change()
+  const model = find(panel(root)!, (item) => item.attributes.get('aria-label') === '模型')!
+  const thinking = find(panel(root)!, (item) => item.attributes.get('aria-label') === '启用思考')!
+  model.value = 'qwen3.8-flash'
+  model.change()
+  expect(thinking.checked).toBe(false)
+  model.value = 'glm-5.3-flashx'
+  model.change()
+  expect(thinking.checked).toBe(true)
+  expect(thinking.disabled).toBe(true)
+  model.value = 'qwen3.8-flash'
+  model.change()
+  expect(thinking.checked).toBe(false)
+  overlay.destroy()
+})
+
+it.each(['bocha-jev-v1', 'decision-model-preview'])('preserves selected decision provider %s for the next run', (decisionModel) => {
+  const { shadowRoot } = createShadowRoot(true)
+  const onStart = vi.fn()
+  const overlay = new CollaborationOverlay(shadowRoot, onStart)
+  const root = shadowRoot as unknown as FakeElement
+  const opened = openPanel(root)
+  const mode = find(opened, (item) => item.attributes.get('aria-label') === '执行模式')!
+
+  expect(text(mode)).toContain('JEV 模式')
+  mode.value = 'jev'
+  mode.change()
+  const jevModel = find(panel(root)!, (item) => item.attributes.get('aria-label') === 'JEV 模型')!
+  expect(text(jevModel)).toContain('博查 Jev v1')
+  expect(text(jevModel)).toContain('阿里云决策模型')
+  jevModel.value = decisionModel
+  const taskInput = find(panel(root)!, (item) => item.attributes.get('aria-label') === '任务描述')!
+  taskInput.value = '填写客户拜访费用报销单'
+  find(panel(root)!, (item) => item.textContent === '开始执行')!.click()
+
+  expect(onStart).toHaveBeenCalledWith({
+    mode: 'jev', model: 'deepseek-v4-pro', thinking: false, gateEnabled: false, jevModel: decisionModel, taskInput: '填写客户拜访费用报销单',
+  })
+  expect(text(panel(root)!)).toContain('执行设置：JEV / deepseek-v4-pro / 不思考')
+
+  overlay.setTaskState('ready')
+  find(panel(root)!, (item) => item.textContent === '开始新任务')!.click()
+  expect(mode.value).toBe('jev')
+  expect(find(panel(root)!, (item) => item.attributes.get('aria-label') === '任务描述')).toBeDefined()
+  overlay.destroy()
+})
+
+it('distinguishes selected JEV mode from the latest execution engine and absolute counters', () => {
+  const { shadowRoot } = createShadowRoot(true)
+  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
+  const root = shadowRoot as unknown as FakeElement
+  const opened = openPanel(root)
+  const mode = find(opened, (item) => item.attributes.get('aria-label') === '执行模式')!
+  mode.value = 'jev'
+  mode.change()
+  find(panel(root)!, (item) => item.attributes.get('aria-label') === '任务描述')!.value = '填写费用单'
+  find(panel(root)!, (item) => item.textContent === '开始执行')!.click()
+
+  expect(text(panel(root)!)).toContain('当前执行：统计不可用')
+  overlay.appendActivity('JEV 正在执行', {
+    sequence: 2, engine: 'jev', jevCalls: 3, jevAccepted: 2, jevActions: 5,
+    jevDispatched: 6, jevReadbacks: 5, jevFallbacks: 1,
+    llmPlanCalls: 1, llmRecoverCalls: 0, llmVerifyCalls: 0,
+  })
+  expect(text(panel(root)!)).toContain('当前执行：Jev')
+  expect(text(panel(root)!)).toContain('Jev：调用 3，判断采用 2，动作发送 6，回读完成 5，转交恢复 1')
+  expect(text(panel(root)!)).toContain('LLM：备值 1，恢复 0，核对 0')
+
+  overlay.appendActivity('重复的恢复消息', {
+    sequence: 2, engine: 'llm_recover', jevCalls: 4, jevAccepted: 3, jevActions: 6,
+    llmPlanCalls: 1, llmRecoverCalls: 1, llmVerifyCalls: 0, reasonCode: 'DUPLICATE',
+  })
+  overlay.appendActivity('迟到的恢复消息', {
+    sequence: 1, engine: 'llm_recover', jevCalls: 1, jevAccepted: 1, jevActions: 1,
+    llmPlanCalls: 1, llmRecoverCalls: 1, llmVerifyCalls: 0, reason: '不应覆盖',
+  })
+  expect(text(panel(root)!)).toContain('当前执行：Jev')
+  expect(text(panel(root)!)).not.toContain('DUPLICATE')
+  expect(text(panel(root)!)).not.toContain('不应覆盖')
+
+  overlay.setTaskState('ready')
+  expect(text(panel(root)!)).toContain('Jev：调用 3，判断采用 2，动作发送 6，回读完成 5，转交恢复 1')
+  find(panel(root)!, (item) => item.textContent === '开始新任务')!.click()
+  find(panel(root)!, (item) => item.attributes.get('aria-label') === '任务描述')!.value = '下一张费用单'
+  find(panel(root)!, (item) => item.textContent === '开始执行')!.click()
+  expect(text(panel(root)!)).toContain('当前执行：统计不可用')
   overlay.destroy()
 })
 

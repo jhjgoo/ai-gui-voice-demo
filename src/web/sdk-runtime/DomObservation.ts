@@ -7,6 +7,7 @@ export type DomElementSnapshot = {
   tagName: string
   role?: string
   accessibleName?: string
+  rowContext?: string
   value?: unknown
   state?: PageElement['state']
   choices?: PageElement['choices']
@@ -33,6 +34,7 @@ type DocumentContext = {
   editableElementsByName: Map<string, HTMLElement[]>
   affordancesByElement: WeakMap<HTMLElement, Affordance[]>
 }
+type ChoiceEvidence = { optionFor?: string, inferredRole?: 'option', selected?: boolean }
 
 const clickRoles = new Set([
   'button', 'link', 'checkbox', 'radio', 'switch', 'option', 'menuitem',
@@ -44,7 +46,7 @@ const keyRoles = new Set([
 const widgetRoles = new Set([
   ...keyRoles, 'menubar', 'tablist', 'slider', 'spinbutton', 'row', 'dialog', 'alertdialog',
 ])
-const structuralRoles = new Set(['listbox', 'menu', 'tree', 'grid', 'menubar', 'tablist', 'dialog', 'alertdialog'])
+const structuralRoles = new Set(['listbox', 'menu', 'tree', 'grid', 'menubar', 'tablist', 'dialog', 'alertdialog', 'form', 'group', 'row'])
 
 export class DomObservation {
   private readonly stableIds = new WeakMap<HTMLElement, number>()
@@ -57,6 +59,11 @@ export class DomObservation {
   private controlIds = new Map<string, string>()
   private controlLabels = new Map<string, string>()
   private activeControlId?: string
+  private activeControlDirectId?: string
+  private activeControlExpectedLabel?: string
+  private activeControlChoiceAnchor?: HTMLElement
+  private activeControlRefreshPending = false
+  private activeControlDirectEvidence = false
   private activeControlEvidence = false
   private readonly existingChoices = new Set<HTMLElement>()
   private activeControlScope?: HTMLElement
@@ -72,6 +79,21 @@ export class DomObservation {
       this.clearActiveControl()
       this.controlDocument = this.document
       this.controlDocumentRoot = this.document.documentElement
+    }
+    if (this.activeControlRefreshPending) {
+      if (!this.refreshActiveControl()) {
+        const choiceWasClicked = Boolean(this.activeControlChoiceAnchor)
+        const choiceStillOpen = Boolean(this.activeControlChoiceAnchor?.isConnected)
+        if (choiceWasClicked && !choiceStillOpen && this.refreshActiveControl(false)) {
+          this.activeControlDirectId = this.activeControlId
+          this.activeControlDirectEvidence = false
+        } else {
+          const keepDirectOwner = !choiceWasClicked || choiceStillOpen
+          this.activeControlId = keepDirectOwner ? this.activeControlDirectId : undefined
+          this.activeControlEvidence = keepDirectOwner && this.activeControlDirectEvidence
+        }
+      }
+      this.activeControlRefreshPending = false
     }
     this.unsupportedBoundaries = new WeakMap()
     this.sameOriginFrameHosts = new WeakSet()
@@ -91,8 +113,10 @@ export class DomObservation {
       if (this.unsupportedBoundaries.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
       if (this.isReachable(element, surfaces) && this.affordancesFor(element, context).length > 0) return true
       if (this.sameOriginFrameHosts.has(element)) return this.isVisible(element) && !this.inRuntimeRoot(element)
-      return structuralRoles.has(element.getAttribute('role') ?? '')
-        && element.isConnected
+      return (structuralRoles.has(element.getAttribute('role') ?? '')
+        || ['list', 'listitem'].includes(element.getAttribute('role') ?? '')
+        || ['FORM', 'FIELDSET', 'TR', 'UL', 'OL', 'LI'].includes(element.tagName))
+        && this.isVisible(element)
         && !this.inRuntimeRoot(element)
         && !element.closest?.('[hidden], [inert], [aria-hidden="true"]')
         && (!surfaces.length || surfaces.some((surface) => this.composedContains(surface, element)))
@@ -110,28 +134,55 @@ export class DomObservation {
 
   mutationRoots(): Node[] { return [...this.observedMutationRoots] }
   setActiveControl(index: number | undefined): void {
-    const element = index === undefined ? undefined : this.observed[index]?.element
+    const selected = index === undefined ? undefined : this.observed[index]
+    const element = selected?.element
     const previousScope = this.activeControlScope
     const clickedControl = element ? this.controlFor(element) : undefined
+    const selectedOwner = selected?.snapshot.optionFor
+      ? this.observed.find(observed => observed.snapshot.control?.id === selected.snapshot.optionFor)
+      : undefined
     this.clearActiveControl()
-    const scope = this.interactionScopeFor(element) ?? previousScope
-    const popupTrigger = this.activePopupTrigger(clickedControl?.label, scope)
-    this.activeControlId = popupTrigger?.control?.id ?? clickedControl?.id
-    this.activeControlScope = popupTrigger?.scope ?? scope
-    this.activeControlEvidence = Boolean(popupTrigger)
-      || Boolean(element && !this.isReadOnly(element) && this.acceptsText(element) && element.hasAttribute('aria-expanded'))
+    const effectiveControl = clickedControl ?? selectedOwner?.snapshot.control
+    const scope = this.interactionScopeFor(clickedControl ? element : selectedOwner?.element) ?? previousScope
+    this.activeControlId = effectiveControl?.id
+    this.activeControlDirectId = effectiveControl?.id
+    this.activeControlExpectedLabel = effectiveControl?.label
+    this.activeControlChoiceAnchor = selectedOwner ? element : undefined
+    this.activeControlScope = scope
+    this.activeControlDirectEvidence = Boolean(selectedOwner || element && clickedControl && element.hasAttribute('aria-expanded')
+      && (element.getAttribute('role') === 'combobox' || !this.isReadOnly(element) && this.acceptsText(element)))
+    this.activeControlEvidence = this.activeControlDirectEvidence
+    this.activeControlRefreshPending = true
+    this.refreshActiveControl()
     if (this.activeControlId) {
       for (const observed of this.observed) {
-        if (observed.snapshot.role === 'option' || observed.snapshot.role === 'gridcell') this.existingChoices.add(observed.element)
+        if (observed.snapshot.optionFor === this.activeControlId) this.existingChoices.add(observed.element)
       }
     }
   }
 
   clearActiveControl(preserveScope = false): void {
     this.activeControlId = undefined
+    this.activeControlDirectId = undefined
+    this.activeControlExpectedLabel = undefined
+    this.activeControlChoiceAnchor = undefined
+    this.activeControlRefreshPending = false
+    this.activeControlDirectEvidence = false
     if (!preserveScope) this.activeControlScope = undefined
     this.activeControlEvidence = false
     this.existingChoices.clear()
+  }
+
+  private refreshActiveControl(matchExpectedLabel = true): boolean {
+    const popupTrigger = this.activePopupTrigger(
+      matchExpectedLabel ? this.activeControlExpectedLabel : undefined,
+      this.activeControlScope,
+    )
+    if (!popupTrigger) return false
+    this.activeControlId = popupTrigger.control.id
+    this.activeControlScope = popupTrigger.scope
+    this.activeControlEvidence = true
+    return true
   }
 
   private interactionScopeFor(element: HTMLElement | undefined): HTMLElement | undefined {
@@ -155,10 +206,33 @@ export class DomObservation {
     return undefined
   }
 
+  private choiceSurfaceGroupFor(element: HTMLElement): HTMLElement | undefined {
+    let group = this.activeChoiceSurfaceFor(element)
+    if (!group) return undefined
+    let parent = this.composedParent(group)
+    while (parent && !['BODY', 'HTML'].includes(parent.tagName) && this.isVisible(parent)) {
+      if (this.isOverlayPortal(parent)) group = parent
+      parent = this.composedParent(parent)
+    }
+    return group
+  }
+
+  private isUniqueVisibleChoiceGroup(element: HTMLElement): boolean {
+    const group = this.choiceSurfaceGroupFor(element)
+    if (!group) return false
+    const groups = new Set(this.collectComposedElements(element.ownerDocument)
+      .filter(candidate => ['listbox', 'menu', 'tree', 'grid'].includes(candidate.getAttribute('role') ?? '') && this.isVisible(candidate))
+      .flatMap(candidate => {
+        const candidateGroup = this.choiceSurfaceGroupFor(candidate)
+        return candidateGroup ? [candidateGroup] : []
+      }))
+    return groups.size === 1 && groups.has(group)
+  }
+
   private activePopupTrigger(
     expectedLabel?: string,
     preferredScope?: HTMLElement,
-  ): { control: PageElement['control'], scope?: HTMLElement } | undefined {
+  ): { control: NonNullable<PageElement['control']>, scope?: HTMLElement } | undefined {
     const active = this.document.activeElement as HTMLElement | null
     if (!active || !this.isVisible(active) || this.isReadOnly(active)
       || !(this.acceptsText(active) || this.isContentEditable(active))) return undefined
@@ -201,10 +275,10 @@ export class DomObservation {
     const connected = element.isConnected && element.ownerDocument.documentElement?.contains(element)
     return `${this.stableId(element)}:${connected ? 'connected' : 'disconnected'}:${JSON.stringify({
       tagName: snapshot.tagName,
-      role: snapshot.role,
+      role: element.getAttribute('role') ?? snapshot.tagName,
       accessibleName: snapshot.accessibleName,
       type: snapshot.type,
-      state: snapshot.state,
+      state: this.stateFor(element),
       value: this.markerValue(element),
     })}`
   }
@@ -224,21 +298,67 @@ export class DomObservation {
     const labelledBy = this.idRefs(element, 'aria-labelledby')
     if (labelledBy.length) {
       const root = this.relationRoot(element)
-      const text = labelledBy.map((id) => root.getElementById?.(id)?.textContent ?? '').join(' ')
+      const text = labelledBy.map((id) => this.nameText(root.getElementById?.(id), true, undefined, element)).join(' ')
       if (this.compact(text)) return this.compact(text)
     }
     if ('labels' in element && (element as HTMLInputElement).labels?.length) {
-      const label = [...(element as HTMLInputElement).labels!].map((item) => item.textContent).join(' ')
+      const label = [...(element as HTMLInputElement).labels!].map((item) => this.nameText(item, true, undefined, element)).join(' ')
       if (this.compact(label)) return this.compact(label)
     }
     const id = element.id
     if (id) {
       const root = this.relationRoot(element)
-      const label = root.querySelector?.(`label[for="${CSS.escape(id)}"]`)?.textContent
+      const label = this.nameText(root.querySelector?.(`label[for="${CSS.escape(id)}"]`), true, undefined, element)
       if (label && this.compact(label)) return this.compact(label)
     }
-    return this.compact(element.getAttribute('name') ?? element.getAttribute('title')
-      ?? element.getAttribute('placeholder') ?? element.textContent ?? '') || undefined
+    const name = this.compact(element.getAttribute('name') ?? element.getAttribute('title')
+      ?? element.getAttribute('placeholder') ?? this.nameText(element))
+    return name || this.splitButtonMenuName(element)
+  }
+
+  /**
+   * Recover the semantics of a visual split button without relying on a UI
+   * library class name. Icon-only disclosure buttons are otherwise present in
+   * the action space but impossible for a model to distinguish from the named
+   * primary action beside them.
+   */
+  private splitButtonMenuName(element: HTMLElement): string | undefined {
+    if (element.tagName !== 'BUTTON') return undefined
+    const parent = element.parentElement
+    if (!parent) return undefined
+    const buttons = [...parent.children].filter((child): child is HTMLButtonElement =>
+      child.tagName === 'BUTTON' && this.isVisible(child as HTMLElement))
+    if (buttons.length !== 2 || !buttons.includes(element as HTMLButtonElement)) return undefined
+    const sibling = buttons.find(button => button !== element)
+    const siblingName = sibling && this.compact(sibling.getAttribute('aria-label') ?? sibling.textContent ?? '')
+    if (!sibling || !siblingName) return undefined
+    const rect = element.getBoundingClientRect()
+    const siblingRect = sibling.getBoundingClientRect()
+    const declaredPopup = element.hasAttribute('aria-haspopup') || element.hasAttribute('aria-expanded')
+    const iconOnly = Boolean(element.querySelector('svg,[role="img"]'))
+    const compactAndAdjacent = rect.width > 0 && siblingRect.width > 0
+      && rect.width <= siblingRect.width * .6
+      && (Math.abs(rect.left - siblingRect.right) <= 4 || Math.abs(rect.right - siblingRect.left) <= 4)
+      && Math.abs(rect.height - siblingRect.height) <= 4
+    return declaredPopup || iconOnly && compactAndAdjacent ? `${siblingName}菜单` : undefined
+  }
+
+  private nameText(element: Element | null | undefined, explicitLabel = false, rowRoot?: Element, labelledControl?: HTMLElement): string {
+    if (!element || ['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT'].includes(element.tagName)) return ''
+    if (!explicitLabel && (element.matches('[hidden], [inert], [aria-hidden="true"]')
+      || element !== rowRoot && (structuralRoles.has(element.getAttribute('role') ?? '') || ['FORM', 'FIELDSET', 'TR', 'BODY', 'HTML'].includes(element.tagName)))) return ''
+    return [...element.childNodes].map((node) => {
+      if (node.nodeType === 3) return node.textContent ?? ''
+      if (node.nodeType !== 1) return ''
+      const child = node as HTMLElement
+      if (child === labelledControl) return ''
+      if (labelledControl && child.contains(labelledControl)) return this.nameText(child, explicitLabel, rowRoot, labelledControl)
+      // A container's name must not absorb independent controls and their current text.
+      const staticRowCell = rowRoot && child.getAttribute('role') === 'gridcell'
+        && typeof child.onclick !== 'function' && !child.hasAttribute('onclick')
+      if (!explicitLabel && (this.isNativeInteractive(child) || widgetRoles.has(child.getAttribute('role') ?? '') && !staticRowCell)) return ''
+      return this.nameText(child, explicitLabel, rowRoot, labelledControl)
+    }).join('')
   }
 
   composedContains(ancestor: HTMLElement, descendant: HTMLElement): boolean {
@@ -434,14 +554,16 @@ export class DomObservation {
     const tagName = element.tagName.toLowerCase()
     const input = tagName === 'input' ? element as HTMLInputElement : undefined
     const select = tagName === 'select' ? element as HTMLSelectElement : undefined
-    const state = this.stateFor(element)
+    const baseState = this.stateFor(element)
     const scroll = this.scrollStateFor(element)
     const relation = this.relationFor(element, indexByElement)
     const baseAffordances = this.affordancesFor(element, context)
     const baseName = this.accessibleName(element)
     const baseRole = element.getAttribute('role') ?? tagName
+    const rowContext = this.localObjectContext(element, baseRole)
     const control = this.controlFor(element)
-    const optionFor = this.optionOwnerFor(element)
+    const choice = this.choiceEvidenceFor(element)
+    const state = choice?.selected === undefined ? baseState : { ...baseState, selected: choice.selected }
     const supplement = this.adapter?.supplement?.(element, {
       role: baseRole,
       affordances: baseAffordances,
@@ -453,10 +575,11 @@ export class DomObservation {
       index,
       documentKey,
       tagName,
-      role: supplement?.role ?? baseRole,
+      role: supplement?.role ?? choice?.inferredRole ?? baseRole,
       ...(accessibleName ? { accessibleName } : {}),
+      ...(rowContext ? { rowContext } : {}),
       ...(select ? { value: select.value, choices: [...select.options].map((option) => ({ text: option.text, value: option.value, disabled: option.disabled })) } : {}),
-      ...(!select && this.hasValue(element) ? { value: input?.type === 'password' ? '[redacted]' : this.valueFor(element) } : {}),
+      ...(!select && this.hasValue(element) ? { value: input?.type === 'password' && input.value ? '[redacted]' : this.valueFor(element) } : {}),
       ...(state ? { state } : {}),
       ...(input ? { type: input.type } : tagName === 'button' && this.buttonIsSubmit(element as HTMLButtonElement) ? { type: 'submit' } : {}),
       affordances,
@@ -466,7 +589,7 @@ export class DomObservation {
       ...(this.unsupportedBoundaries.get(element) ? { unsupportedBoundary: this.unsupportedBoundaries.get(element) } : {}),
       ...(supplement?.requiresUserAuthorization ? { requiresUserAuthorization: true } : {}),
       ...(control ? { control } : {}),
-      ...(optionFor ? { optionFor } : {}),
+      ...(choice?.optionFor ? { optionFor: choice.optionFor } : {}),
     }
   }
 
@@ -489,34 +612,92 @@ export class DomObservation {
     const controlParent = this.composedParent(element)
     const peers = controlParent ? [...controlParent.children].filter((child) => this.hasValue(child as HTMLElement) || ['combobox', 'textbox'].includes(child.getAttribute('role') ?? '')) : []
     const groupId = peers.length >= 2 ? `group-${this.slotPath(controlParent!)}` : undefined
-    return { id, label: initialLabel, ...(value ? { value } : {}), ...(groupId ? { groupId } : {}) }
+    return { id, label: initialLabel, ...(value !== undefined ? { value } : {}), ...(groupId ? { groupId } : {}) }
   }
 
-  private optionOwnerFor(element: HTMLElement): string | undefined {
+  private choiceEvidenceFor(element: HTMLElement): ChoiceEvidence | undefined {
     const role = element.getAttribute('role')
-    if (role !== 'option' && role !== 'gridcell') return undefined
+    const declaredChoice = role === 'option' || role === 'gridcell' || role === 'treeitem' || role?.startsWith('menuitem')
+    if (!declaredChoice) return this.virtualOptionEvidenceFor(element)
+    const root = this.relationRoot(element)
+    const declaredOwners = [...root.querySelectorAll<HTMLElement>('[role="combobox"],[role="textbox"]')]
     let ancestor = this.composedParent(element)
     while (ancestor) {
       const currentAncestor = ancestor
-      const owner = [...currentAncestor.querySelectorAll<HTMLElement>('[role="combobox"],[role="textbox"]')].find((candidate) => {
-        const controls = this.idRefs(candidate, 'aria-controls')
-        return controls.includes(currentAncestor.id) && this.controlFor(candidate)
-      })
-      if (owner) return this.controlFor(owner)?.id
+      if (this.relationRoot(currentAncestor) !== root) break
+      const owners = currentAncestor.id && root.getElementById(currentAncestor.id) === currentAncestor
+        ? declaredOwners.filter(candidate => this.isVisible(candidate) && this.idRefs(candidate, 'aria-controls').includes(currentAncestor.id))
+        : []
+      // Conflicting explicit ownership must never fall through to an active-control guess.
+      if (owners.length) {
+        const optionFor = owners.length === 1 ? this.controlFor(owners[0]!)?.id : undefined
+        return optionFor ? { optionFor } : undefined
+      }
       ancestor = this.composedParent(ancestor)
     }
     const parent = this.composedParent(element)
     const siblings = parent ? [...parent.children].filter((child) => (child as HTMLElement).getAttribute('role') === role && this.isVisible(child as HTMLElement)) : []
     const surface = element.closest?.('[role="listbox"],[role="menu"],[role="tree"],[role="grid"]') as HTMLElement | null
     const activeSurface = this.activeChoiceSurfaceFor(this.document.activeElement as HTMLElement | null)
-    const activeSurfaceMatches = role !== 'gridcell'
-      || Boolean(activeSurface && (activeSurface === surface || surface && this.composedContains(activeSurface, surface)))
+    const activeSurfaceMatches = role === 'gridcell'
+      ? Boolean(activeSurface && (activeSurface === surface || surface && this.composedContains(activeSurface, surface)))
+      : role === 'treeitem' || role?.startsWith('menuitem')
+        ? this.isUniqueVisibleChoiceGroup(element)
+        : true
     const scopeIsConnected = !this.activeControlScope || this.activeControlScope.isConnected
     if (this.activeControlId && this.activeControlEvidence && scopeIsConnected && activeSurfaceMatches
       && !this.existingChoices.has(element) && this.isVisible(element)
       && siblings.length >= 2 && surface && this.isOverlayPortal(surface)
-      && !element.closest?.('[role="dialog"],[role="alertdialog"],[role="tooltip"]')) return this.activeControlId
+      && !element.closest?.('[role="dialog"],[role="alertdialog"],[role="tooltip"]')) return { optionFor: this.activeControlId }
     return undefined
+  }
+
+  private virtualOptionEvidenceFor(element: HTMLElement): ChoiceEvidence | undefined {
+    if (!this.activeControlId || !this.activeControlEvidence || !this.isVisible(element)
+      || this.existingChoices.has(element) || element.closest?.('[role="dialog"],[role="alertdialog"],[role="tooltip"]')) return undefined
+    const surface = this.activeChoiceSurfaceFor(element)
+    const scopeIsConnected = !this.activeControlScope || this.activeControlScope.isConnected
+    if (!surface || !scopeIsConnected || !this.isOverlayPortal(surface)) return undefined
+    const surfaceRoot = this.relationRoot(surface)
+    const declaredOwners = [...surfaceRoot.querySelectorAll<HTMLElement>('[role="combobox"],[role="textbox"]')]
+    let ownedSurface: HTMLElement | undefined = surface
+    while (ownedSurface && this.relationRoot(ownedSurface) === surfaceRoot) {
+      const owners = ownedSurface.id
+        ? declaredOwners.filter(candidate => this.idRefs(candidate, 'aria-controls').includes(ownedSurface!.id))
+        : []
+      if (owners.length) {
+        const ownerIds = owners.flatMap(owner => {
+          const controlId = this.controlFor(owner)?.id
+          return controlId ? [controlId] : []
+        })
+        if (ownerIds.length !== 1 || ownerIds[0] !== this.activeControlId) return undefined
+        break
+      }
+      ownedSurface = this.composedParent(ownedSurface)
+    }
+    const name = this.accessibleName(element)
+    if (!name || !(this.hasDirectClickContract(element) || this.inferredClickEvidence(element))) return undefined
+    const visibleMatches = this.collectComposedElements(element.ownerDocument).filter((candidate) =>
+      this.activeChoiceSurfaceFor(candidate) === surface && this.isVisible(candidate)
+      && this.accessibleName(candidate) === name
+      && (this.hasDirectClickContract(candidate) || Boolean(this.inferredClickEvidence(candidate))))
+    if (visibleMatches.length !== 1 || visibleMatches[0] !== element) return undefined
+    const owners = this.collectComposedElements(element.ownerDocument).filter((candidate) =>
+      this.isVisible(candidate) && this.controlFor(candidate)?.id === this.activeControlId)
+    if (owners.length !== 1) return undefined
+    const owner = owners[0]!
+    const root = this.relationRoot(owner)
+    const semanticMatches = this.idRefs(owner, 'aria-controls').flatMap((id) => {
+      const controlled = root.getElementById?.(id)
+      return controlled ? [...controlled.querySelectorAll<HTMLElement>('[role="option"]')] : []
+    }).filter((candidate) => this.accessibleName(candidate) === name)
+    if (semanticMatches.length !== 1) return undefined
+    const selected = semanticMatches[0]!.getAttribute('aria-selected')
+    return {
+      optionFor: this.activeControlId,
+      inferredRole: 'option',
+      ...(selected === null ? {} : { selected: selected === 'true' }),
+    }
   }
 
   private documentKeyFor(element: HTMLElement): string { return element.ownerDocument === this.document ? 'root' : 'frame' }
@@ -555,9 +736,6 @@ export class DomObservation {
     const ariaEvidence = [{ kind: 'aria-widget-role' as const }, ...this.hasAriaInteractionState(element) ? [{ kind: 'aria-interaction-state' as const }] : []]
     if (role && clickRoles.has(role)) affordances.push({ action: 'click', source: 'declared', evidence: ariaEvidence })
     if (role && keyRoles.has(role)) affordances.push({ action: 'pressKey', source: 'declared', evidence: ariaEvidence })
-    if (role && ['textbox', 'searchbox', 'combobox'].includes(role) && !this.isReadOnly(element)) {
-      affordances.push({ action: 'input', source: 'declared', evidence: ariaEvidence })
-    }
     if (role && widgetRoles.has(role) && element.tabIndex >= 0) {
       affordances.push({ action: 'focus', source: 'declared', evidence: [{ kind: 'aria-widget-role' }, { kind: 'tab-focusable' }] })
     } else if (element.tabIndex >= 0 && !this.isNativeInteractive(element)) {
@@ -601,6 +779,7 @@ export class DomObservation {
   }
 
   private inferredClickEvidence(element: HTMLElement): Affordance['evidence'] | undefined {
+    if (element.tagName === 'LABEL' && element.querySelector('button,input,select,textarea')) return undefined
     const name = this.accessibleName(element)
     const parent = this.composedParent(element)
     const repeated = Boolean(parent && this.hasRepeatedSibling(element))
@@ -700,6 +879,47 @@ export class DomObservation {
     })
   }
 
+  /**
+   * Attach local object text to a control even when the host page has not added
+   * table/ARIA row markup. Repeated sibling containers are a structural signal:
+   * their static text distinguishes objects while input values remain separate.
+   */
+  private localObjectContext(element: HTMLElement, role = element.getAttribute('role') ?? element.tagName.toLowerCase()): string | undefined {
+    let current: HTMLElement | undefined = element
+    while (current) {
+      const currentRole = current.getAttribute('role') ?? current.tagName.toLowerCase()
+      const explicitObject = ['row', 'listitem', 'group'].includes(currentRole)
+        || ['TR', 'LI', 'FIELDSET'].includes(current.tagName)
+      if (current === element && (role === 'row' || element.tagName === 'TR') || current !== element && (explicitObject || this.hasParallelObjectSibling(current))) {
+        const context = this.compact(this.nameText(current, false, current))
+        if (context && context.length <= 240) return context
+      }
+      if (['FORM', 'BODY', 'HTML'].includes(current.tagName)) break
+      current = this.composedParent(current)
+    }
+    return undefined
+  }
+
+  private hasParallelObjectSibling(element: HTMLElement): boolean {
+    const parent = this.composedParent(element)
+    if (!parent) return false
+    const role = element.getAttribute('role')
+    const structure = this.directChildStructure(element)
+    const context = this.compact(this.nameText(element, false, element))
+    if (!context) return false
+    return [...parent.children].some((candidate) => {
+      const sibling = candidate as HTMLElement
+      const siblingContext = this.compact(this.nameText(sibling, false, sibling))
+      return sibling !== element
+        && sibling.tagName === element.tagName
+        && sibling.getAttribute('role') === role
+        && this.isVisible(sibling)
+        && siblingContext.length > 0
+        && siblingContext !== context
+        && this.directChildStructure(sibling) === structure
+    })
+  }
+
   private directChildStructure(element: HTMLElement): string {
     return [...element.children].map((child) => `${child.tagName}:${child.getAttribute('role') ?? ''}`).join('|')
   }
@@ -788,23 +1008,28 @@ export class DomObservation {
   }
 
   private hasValue(element: HTMLElement): boolean { return this.acceptsText(element) || this.isContentEditable(element) }
-  private valueFor(element: HTMLElement): string {
+  private valueFor(element: HTMLElement): string | undefined {
     if (this.isContentEditable(element)) return element.textContent ?? ''
-    const value = (element as HTMLInputElement | HTMLTextAreaElement).value
+    // A button's native value is its form-submission payload, not a composite control readback.
+    const value = this.hasValue(element) ? (element as HTMLInputElement | HTMLTextAreaElement).value : undefined
     if (value || element.getAttribute('role') !== 'combobox') return value
-    const ariaValue = element.getAttribute('aria-valuetext')
-    if (ariaValue) return ariaValue
-    let ancestor: HTMLElement | null = element
-    for (let depth = 0; ancestor && depth < 3; depth += 1, ancestor = ancestor.parentElement) {
-      const title = this.compact(ancestor.getAttribute('title') ?? '')
-      if (title) return title
-      const rendered = [...ancestor.children]
-        .filter((child): child is HTMLElement => child instanceof HTMLElement && !child.contains(element) && this.isVisible(child))
-        .map((child) => this.compact(child.textContent ?? ''))
-        .find(Boolean)
-      if (rendered) return rendered
-    }
-    return value
+    const declared = element.getAttribute('aria-valuetext')
+    if (declared) return declared
+    const host = this.composedParent(element)
+    if (!host) return value
+    const controls = [...host.children].filter((child) => {
+      const candidate = child as HTMLElement
+      return this.hasValue(candidate) || ['combobox', 'textbox'].includes(candidate.getAttribute('role') ?? '')
+    })
+    const title = this.compact(host.getAttribute('title') ?? '')
+    if (controls.length !== 1 || controls[0] !== element || !title || title === this.accessibleName(element)) return value
+    const staticText = this.compact([...host.childNodes].map((node) => {
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? ''
+      if (!(node instanceof HTMLElement) || controls.includes(node) || !this.isVisible(node)
+        || node.querySelector('input,textarea,select,[role="combobox"],[role="textbox"]')) return ''
+      return node.textContent ?? ''
+    }).join(' '))
+    return staticText === title ? title : value
   }
   private markerValue(element: HTMLElement): string | undefined {
     if (element.tagName === 'SELECT') return (element as HTMLSelectElement).value

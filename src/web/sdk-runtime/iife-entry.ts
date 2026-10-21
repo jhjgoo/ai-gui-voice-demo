@@ -95,7 +95,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
       })
       overlay.setRunControls({
         pause: () => { client?.pause() },
-        resume: () => { client?.resume() },
+        resume: amendment => { client?.resume(amendment) },
         cancel: () => { client?.cancel() },
       })
       client.start()
@@ -130,7 +130,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
       return
     }
     if (message.type === 'activity.append') {
-      overlay.appendActivity(message.activity.text)
+      overlay.appendActivity(message.activity.text, message.activity.execution)
       return
     }
     if (message.type === 'candidate.request') {
@@ -162,7 +162,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
       if (message.status === 'executing' || message.status === 'confirmed') overlay.setTaskState('running')
       if (message.status === 'pausing') overlay.setTaskState('pausing')
       if (message.status === 'paused') overlay.setTaskState('paused')
-      if (message.status === 'waiting_user') overlay.setTaskState('waiting_user', () => { client?.resume() })
+      if (message.status === 'waiting_user') overlay.setTaskState('waiting_user', amendment => { client?.resume(amendment) })
       if (message.status === 'resuming') overlay.setTaskState('resuming')
       if (message.status === 'cancelling') overlay.setTaskState('cancelling')
       if (message.status === 'ready_for_submit') overlay.setTaskState('ready')

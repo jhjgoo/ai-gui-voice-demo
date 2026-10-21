@@ -34,17 +34,23 @@ const decision = (overrides: Record<string, unknown> & { kind: string }) => ({
   ...overrides,
 })
 
-const hostPage = (targetStyle: string) => `<!doctype html>
+const hostPage = (targetStyle: string, focusTrap = false) => `<!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
 <body>
-  <main style="width:760px;padding:40px">
+  <main id="host-modal" ${focusTrap ? 'role="dialog" aria-modal="true"' : ''} style="width:760px;padding:40px">
     <label>
       项目
       <input aria-label="项目" value="上海客户交流" style="display:block;${targetStyle}">
     </label>
   </main>
-  <button type="submit" form="none" aria-label="提交报销单">提交报销单</button>
+  <button type="submit" form="none" aria-label="提交报销单" data-requires-user-authorization="true">提交报销单</button>
+  ${focusTrap ? `<script>
+    document.addEventListener('focusin', (event) => {
+      const modal = document.getElementById('host-modal')
+      if (modal && !modal.contains(event.target)) modal.querySelector('input').focus()
+    }, true)
+  </script>` : ''}
 </body>
 </html>`
 
@@ -52,6 +58,7 @@ const startFixture = async (
   page: Page,
   targetStyle: string,
   decide: DecisionFactory,
+  focusTrap = false,
 ): Promise<Fixture> => {
   process.env.DEMO_RUNTIME_AUTH = 'disabled'
   process.env.DEMO_ALLOW_ANY_ORIGIN = '1'
@@ -75,7 +82,7 @@ const startFixture = async (
   const core = createAgentServer({ model: model as never, structuredDecisions: true })
   const host = createServer((_request, response) => {
     response.setHeader('Content-Type', 'text/html; charset=utf-8')
-    response.end(hostPage(targetStyle))
+    response.end(hostPage(targetStyle, focusTrap))
   })
   await Promise.all([
     new Promise<void>((done) => core.listen(0, '127.0.0.1', done)),
@@ -93,6 +100,11 @@ const startFixture = async (
     window.MaycurAiPageRuntime!.init({
       gatewayUrl,
       bootstrapToken: 'demo-bootstrap-token-for-e2e-tests',
+      platformAdapter: { load: async () => ({
+        supplement: (element: Element) => element.hasAttribute('data-requires-user-authorization')
+          ? { requiresUserAuthorization: true }
+          : undefined,
+      }) },
       defaults: { taskInput: '协助确认这笔差旅费归属，完成后停止。' },
     })
   }, `ws://127.0.0.1:${coreAddress.port}/runtime`)
@@ -153,6 +165,17 @@ const clickSubmitThenFinish: DecisionFactory = (context, callIndex) => {
     : decision({ kind: 'ready_for_submit', message: '已按你的选择保留当前内容' })
 }
 
+const askOpenQuestionThenFinish: DecisionFactory = (context, callIndex) => {
+  const target = context.browserState.elements.find((element) => element.name === '项目')
+  if (!target) throw new Error('Project field alias is unavailable')
+  return callIndex === 1
+    ? decision({
+      kind: 'ask_user', target: target.id, questionId: 'expense-values',
+      question: '请补充费用日期和金额', options: [], allowFreeText: true,
+    })
+    : decision({ kind: 'ready_for_submit', message: '已收到补充信息' })
+}
+
 test('anchors a structured question beside its host field and keeps the workbench independent', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -181,6 +204,19 @@ test('anchors a structured question beside its host field and keeps the workbenc
     await expect(workbench).toContainText(/协作进行中|正在继续|填写已完成/)
     await fixture.runtime.getByRole('button', { name: '展开 AI 协作', exact: true }).click()
     expect(errors).toEqual([])
+  } finally {
+    await fixture.close()
+  }
+})
+
+test('keeps free-text input focused and editable inside a host modal focus trap', async ({ page }) => {
+  const fixture = await startFixture(page, 'width:160px;height:32px', askOpenQuestionThenFinish, true)
+  try {
+    const textarea = page.locator('[data-maycur-ai-question-input="true"]')
+    await expect(textarea).toBeFocused()
+    await textarea.fill('高铁票 2026-09-10 553元；工作餐 2026-09-10 480元')
+    await expect(textarea).toHaveValue('高铁票 2026-09-10 553元；工作餐 2026-09-10 480元')
+    await expect(page.locator('input[aria-label="项目"]')).not.toBeFocused()
   } finally {
     await fixture.close()
   }
@@ -266,20 +302,20 @@ test('anchors real submit authorization beside the action target', async ({ page
     await expect(authorizationLayer).toHaveAttribute('data-purpose', 'action_authorization')
     await expect(authorizationLayer).toHaveAttribute('data-placement', /^(right|left|below|viewport-bottom)$/)
     await expect(authorizationLayer.getByText('是否点击「提交报销单」？')).toBeVisible()
-    await expect(authorizationLayer.getByRole('button', { name: /暂不提交/ })).toBeVisible()
-    await expect(authorizationLayer.getByRole('button', { name: /确认提交/ })).toBeVisible()
+    await expect(authorizationLayer.getByRole('button', { name: /暂不执行/ })).toBeVisible()
+    await expect(authorizationLayer.getByRole('button', { name: /确认执行/ })).toBeVisible()
     await expect(authorizationLayer).not.toContainText('低风险')
 
-    await authorizationLayer.getByRole('button', { name: /暂不提交/ }).click()
+    await authorizationLayer.getByRole('button', { name: /暂不执行/ }).click()
     await expect.poll(() => answers.length).toBe(1)
     expect(answers[0]).toMatchObject({
       source: 'option',
       optionId: 'cancel',
-      value: '暂不提交',
+      value: '暂不执行',
     })
     await expect(authorizationLayer).toHaveCount(0)
-    await expect(page.locator('[data-maycur-ai-compact="true"]')).not.toContainText('暂不提交')
-    await expect(page.locator('[data-maycur-ai-compact="true"]')).not.toContainText('确认提交')
+    await expect(page.locator('[data-maycur-ai-compact="true"]')).not.toContainText('暂不执行')
+    await expect(page.locator('[data-maycur-ai-compact="true"]')).not.toContainText('确认执行')
     expect(errors).toEqual([])
   } finally {
     await fixture.close()

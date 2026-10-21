@@ -29,4 +29,22 @@ describe('semantic action progress', () => {
     expect(semanticIntentFor(action, before)).toMatchObject({ kind: 'owned-option', controlId: 'city', value: '11' })
     expect(evaluateSemanticProgress(semanticIntentFor(action, before), before, after)).toBe('changed')
   })
+
+  it('recognizes visible page feedback after a generic click without trusting revision churn', () => {
+    const before = obs('')
+    before.elements[0]!.role = 'button'
+    before.elements[0]!.tagName = 'button'
+    before.elements[0]!.accessibleName = '确认金额'
+    before.elements[0]!.control = undefined
+    before.content = '确认金额\n未确认'
+    const action = { type: 'click', target: before.elements[0]!.handle } as any
+    const unchanged = structuredClone(before)
+    unchanged.page.pageRevision += 1
+    unchanged.page.observationId = 'next'
+    const confirmed = structuredClone(unchanged)
+    confirmed.content = '确认金额\n已确认'
+
+    expect(evaluateSemanticProgress(semanticIntentFor(action, before), before, unchanged)).toBe('unchanged')
+    expect(evaluateSemanticProgress(semanticIntentFor(action, before), before, confirmed)).toBe('changed')
+  })
 })

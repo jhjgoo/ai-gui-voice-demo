@@ -46,3 +46,29 @@ it('does not preserve arbitrary page content in Journal-backed projections', () 
 
   expect(JSON.stringify(projection)).not.toMatch(/UNIQUE_(PAGE_CONTENT|ACCESSIBLE_NAME|VALUE)_SECRET/)
 })
+
+it('passes selected Agent scope IDs into the compact browser projection', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+  const handle = (elementId: string) => ({ documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId })
+  const scopes = ['a', 'b'].map((id) => ({ handle: handle(`${id}-scope`), tagName: 'fieldset', accessibleName: id, instanceId: id, availableActions: [] }))
+  const elements = scopes.flatMap((scope, scopeIndex) => Array.from({ length: 60 }, (_, index) => ({
+    handle: handle(`${scopeIndex}-${index}`), parentHandle: scope.handle, relation: 'contains' as const,
+    tagName: 'input', accessibleName: `${scopeIndex}-${index}`, availableActions: ['input' as const],
+  })))
+
+  const projection = projectContext({
+    taskInput: 'complete the current page task', journal,
+    latestObservation: {
+      page: { runtimeId: 'runtime-1', ...handle('page'), url: 'https://example.test', title: '' },
+      state: 'ready', content: '', validationErrors: [], elements: [...scopes, ...elements],
+    },
+    agentScopeIds: ['s2'],
+    budget: { contextWindowTokens: 128_000, reserveTokens: 8_000, recentTransactionLimit: 1 },
+  })
+
+  expect(projection.browserState).toMatchObject({
+    actionSpace: { mode: 'scoped', selectedScopeIds: ['s2'], shownCount: 60, omittedCount: 60 },
+  })
+  expect((projection.browserState as { elements?: Array<{ id: string }> }).elements?.[0]).toMatchObject({ id: 'e61' })
+})

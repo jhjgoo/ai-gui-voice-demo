@@ -100,3 +100,19 @@ it('cleans a timed-out request', async () => {
     vi.useRealTimers()
   }
 })
+
+it('expects an execute result for authorization preparation', async () => {
+  const gateway = new ClientToolGateway(100)
+  const pending = gateway.request('s-1', {
+    type: 'page.authorization.prepare.request',
+    payload: { action: { type: 'scroll', direction: 'down', amount: 1 } },
+  })
+  const [request] = gateway.drain('s-1')
+  const result = {
+    protocolVersion: 1, sessionId: 's-1', requestId: request!.requestId,
+    type: 'page.execute.result' as const,
+    payload: { result: { status: 'uncertain' as const, message: 'prepared', observation: null } },
+  }
+  expect(gateway.resolve(result)).toBe(true)
+  await expect(pending).resolves.toEqual(result.payload.result)
+})

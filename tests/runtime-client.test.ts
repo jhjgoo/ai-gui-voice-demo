@@ -123,7 +123,7 @@ const installLayoutFixture = (document: Document, element: HTMLElement): void =>
     width: 120, height: 40, toJSON: () => ({}),
   } as DOMRect
   const root = {
-    tagName: 'HTML', textContent: '', children: [element], parentElement: null,
+    tagName: 'HTML', nodeType: 1, textContent: '', children: [element], childNodes: [element], parentElement: null,
     assignedSlot: null, shadowRoot: null, isConnected: true, ownerDocument: document,
     hasAttribute: () => false, getAttribute: () => null, closest: () => null,
     matches: () => false, querySelectorAll: () => [], getRootNode: () => document,
@@ -133,7 +133,7 @@ const installLayoutFixture = (document: Document, element: HTMLElement): void =>
   const existingDispatch = element.dispatchEvent?.bind(element) ?? (() => true)
   const existingScrollIntoView = element.scrollIntoView?.bind(element) ?? (() => undefined)
   Object.assign(element, {
-    parentElement: root, children: [], assignedSlot: null, shadowRoot: null,
+    nodeType: 1, parentElement: root, children: [], assignedSlot: null, shadowRoot: null,
     isConnected: true, ownerDocument: document, tabIndex: -1,
     getRootNode: () => document,
     hasAttribute: (name: string) => element.getAttribute(name) !== null,
@@ -145,6 +145,7 @@ const installLayoutFixture = (document: Document, element: HTMLElement): void =>
     dispatchEvent: existingDispatch,
     focus: () => { (document as unknown as { activeElement: Element | null }).activeElement = element },
   })
+  Object.defineProperty(element, 'childNodes', { configurable: true, get: () => element.textContent ? [{ nodeType: 3, textContent: element.textContent }] : [] })
   const view = document.defaultView as unknown as Record<string, unknown>
   Object.assign(view, {
     innerWidth: 1280,
@@ -225,6 +226,7 @@ it('registers without execution and starts an Agent run only after page.register
 
   client.start()
   socket.open()
+  expect(JSON.parse(socket.sent[0]!)).toMatchObject({ type: 'sdk.hello', sdkVersion: 'm2a-jev-metrics-v1' })
   expect(socket.sent.map((message) => JSON.parse(message).type)).toEqual(['sdk.hello', 'page.register'])
   expect(JSON.parse(socket.sent[1]!)).toEqual(expect.objectContaining({
     protocolVersion: 3, type: 'page.register', pageId: 'page-v3',
@@ -234,6 +236,26 @@ it('registers without execution and starts an Agent run only after page.register
   socket.receive({ protocolVersion: 3, messageId: 'registered-1', type: 'page.registered', pageId: 'page-v3' })
   expect(JSON.parse(socket.sent[2]!)).toEqual(expect.objectContaining({
     protocolVersion: 3, type: 'run.start', mode: 'agent', taskInput: '填写费用报销单', model: 'deepseek-v4-flash', thinking: true,
+  }))
+})
+
+it.each(['bocha-jev-v1', 'decision-model-preview'] as const)('starts a JEV run with selected decision provider %s', decisionModel => {
+  const socket = new FakeSocket()
+  const client = new RuntimeClient({
+    gatewayUrl: 'ws://gateway.test/runtime',
+    pageId: 'page-v3',
+    execution: { mode: 'jev', model: 'deepseek-v4-pro', thinking: false, jevModel: decisionModel, taskInput: '填写费用报销单' },
+    runtime: { observe: vi.fn(), execute: vi.fn() },
+    socketFactory: () => socket,
+    page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
+  })
+
+  client.start()
+  socket.open()
+  socket.receive({ protocolVersion: 3, messageId: 'registered-1', type: 'page.registered', pageId: 'page-v3' })
+
+  expect(JSON.parse(socket.sent[2]!)).toEqual(expect.objectContaining({
+    protocolVersion: 3, type: 'run.start', mode: 'jev', taskInput: '填写费用报销单', model: 'deepseek-v4-pro', thinking: false, jevModel: decisionModel,
   }))
 })
 
@@ -589,6 +611,33 @@ it('executes an authorized page action through the one-shot runtime capability',
   })
 })
 
+it('prepares authorization through the runtime without executing the action', async () => {
+  const socket = new FakeSocket()
+  const prepareAuthorization = vi.fn(async () => ({
+    status: 'authorization_required' as const,
+    message: 'authorization prepared', dispatch: 'not-sent' as const, effect: 'not-applicable' as const,
+    failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' as const },
+    authorization: { authorizationId: 'auth-prepare', target: { elementId: 'handle-1' }, actionType: 'click' as const, pageRevision: 1 },
+    evidence: [{ kind: 'user-takeover' as const }], observation,
+  }))
+  const execute = vi.fn()
+  const client = new RuntimeClient({
+    gatewayUrl: 'ws://gateway.test/runtime', pageId: 'page-1', execution: defaultExecution,
+    runtime: { observe: vi.fn(), execute, prepareAuthorization }, socketFactory: () => socket,
+    page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
+  })
+  client.start(); socket.open()
+  socket.receive({
+    ...toolRequest(),
+    payload: { command: { type: 'page.authorization.prepare.request', payload: { action: { type: 'click', target: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'handle-1' } } } } },
+  })
+  await vi.waitFor(() => expect(prepareAuthorization).toHaveBeenCalledOnce())
+  expect(execute).not.toHaveBeenCalled()
+  expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
+    payload: { result: { type: 'page.execute.result', payload: { result: { status: 'authorization_required' } } } },
+  })
+})
+
 it('serializes page tool requests so a refreshed observation cannot stale a sibling action', async () => {
   const socket = new FakeSocket()
   const deferred: Array<(result: { status: 'succeeded', message: string, observation: PageObservation }) => void> = []
@@ -773,10 +822,11 @@ it('resumes an AgentCore waiting-user task without requiring a user takeover', (
   socket.open()
   socket.receive({ protocolVersion: 3, messageId: 'waiting-1', type: 'task.status', sessionId: 'session-1', status: 'waiting_user' })
 
-  expect(client.resume()).toBe(true)
+  expect(client.resume('Change Amount to 25')).toBe(true)
   expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
     protocolVersion: 3,
     type: 'task.resume',
+    amendment: 'Change Amount to 25',
     sessionId: 'session-1',
   })
 })
@@ -1150,7 +1200,7 @@ it('uses the injected document for IIFE observation and actions', async () => {
   }
 })
 
-it('recognizes a form button without type as an unsafe submit control', async () => {
+it('does not infer authorization from a form button default submit type', async () => {
   const form = {}
   const button = {
     tagName: 'BUTTON',
@@ -1175,14 +1225,14 @@ it('recognizes a form button without type as an unsafe submit control', async ()
     const runtime = await createPageRuntime(document)
     const observation = await runtime.observe()
     await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle }))
-      .resolves.toMatchObject({ status: 'authorization_required' })
-    expect(button.click).not.toHaveBeenCalled()
+      .resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+    expect(button.click).toHaveBeenCalledOnce()
   } finally {
     vi.unstubAllGlobals()
   }
 })
 
-it('recognizes a typeless button associated with an external form as unsafe submit', async () => {
+it('does not infer authorization from a typeless button associated with an external form', async () => {
   const form = {}
   const button = {
     tagName: 'BUTTON',
@@ -1208,14 +1258,14 @@ it('recognizes a typeless button associated with an external form as unsafe subm
     const runtime = await createPageRuntime(document)
     const observation = await runtime.observe()
     await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle }))
-      .resolves.toMatchObject({ status: 'authorization_required' })
-    expect(button.click).not.toHaveBeenCalled()
+      .resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+    expect(button.click).toHaveBeenCalledOnce()
   } finally {
     vi.unstubAllGlobals()
   }
 })
 
-it('uses resolved form-button types when empty or invalid attributes default to submit', async () => {
+it('keeps resolved form-button types as observation facts without turning them into authorization policy', async () => {
   for (const rawType of ['', 'not-a-button-type']) {
     const form = {}
     const button = {
@@ -1242,8 +1292,8 @@ it('uses resolved form-button types when empty or invalid attributes default to 
       const runtime = await createPageRuntime(document)
       const observation = await runtime.observe()
       await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle }))
-        .resolves.toMatchObject({ status: 'authorization_required' })
-      expect(button.click).not.toHaveBeenCalled()
+        .resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+      expect(button.click).toHaveBeenCalledOnce()
     } finally {
       vi.unstubAllGlobals()
     }

@@ -11,6 +11,19 @@ import {
 } from '../src/shared/protocol.js'
 import { formSessionSchema, runRequestSchema } from '../src/demo/maycur-form-session.js'
 
+it('keeps JEV separate from agent and scripted execution options', () => {
+  for (const mode of ['scripted', 'agent', 'jev']) {
+    expect(runOptionsSchema.parse({ mode, model: 'deepseek-v4-flash', thinking: false }).mode).toBe(mode)
+  }
+})
+
+it('keeps the Agent model whitelist explicit', () => {
+  for (const model of ['deepseek-v4-pro', 'deepseek-v4-flash', 'glm-5.3-flashx', 'mimo-v2.6-pro-ultraspeed', 'qwen3.8-flash'] as const) {
+    expect(runOptionsSchema.parse({ mode: 'agent', model, thinking: true })).toMatchObject({ model })
+  }
+  expect(runOptionsSchema.safeParse({ mode: 'agent', model: 'glm-5.3', thinking: true }).success).toBe(false)
+})
+
 const observation = {
   page: {
     runtimeId: 'runtime-1',

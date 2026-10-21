@@ -15,13 +15,14 @@ const reflection = {
   memory: '尚未执行页面动作',
   nextGoal: '根据当前页面执行下一步',
 }
-const emptyDecisionFields = { ...reflection, message: '', actions: [], questionId: '', question: '', options: [], allowFreeText: false }
+const emptyDecisionFields = { ...reflection, message: '', actions: [], scopeIds: [], questionId: '', question: '', options: [], allowFreeText: false }
 
 it.each([
   { ...emptyDecisionFields, kind: 'waiting_user', message: '请补充金额' },
   { ...emptyDecisionFields, kind: 'ready_for_submit', message: '页面已准备好，请检查后提交' },
   { ...emptyDecisionFields, kind: 'ask_user', questionId: 'amounts', question: '请补充金额', options: [{ id: 'done', label: '已填写' }], allowFreeText: true },
   { ...emptyDecisionFields, kind: 'actions', actions: [{ action: { type: 'click', target }, reason: '打开费用明细' }] },
+  { ...emptyDecisionFields, kind: 'inspect_scope', scopeIds: ['s2'] },
 ] as const)('accepts a valid $kind decision', decision => {
   expect(agentDecisionSchema.parse(decision)).toEqual(decision)
 })
@@ -32,6 +33,15 @@ it('rejects an action reason nested inside the page action', () => {
     kind: 'actions',
     actions: [{ action: { type: 'click', target, reason: '错误嵌套' } }],
   })).toThrow()
+})
+
+it('accepts a detailed grounded action reason without turning display length into a protocol failure', () => {
+  const longReason = '根据当前页面中金额字段的可编辑状态、用户明确给出的数值，以及该控件与费用明细容器之间的结构关系，填写这一数值后再通过下一次观察确认读回结果。'.repeat(3)
+  expect(agentDecisionSchema.parse({
+    ...emptyDecisionFields,
+    kind: 'actions',
+    actions: [{ action: { type: 'click', target }, reason: longReason }],
+  }).actions[0]?.reason).toBe(longReason)
 })
 
 it('rejects unknown decision fields and empty action batches', () => {
@@ -57,6 +67,7 @@ const wireDecision = {
   kind: 'actions',
   message: '',
   actions: [{ type: 'click', target: 'e1', value: '', direction: '', amount: 0, key: '', reason: '打开费用明细' }],
+  scopeIds: [],
   target: '',
   questionId: '',
   question: '',
@@ -72,7 +83,9 @@ const wireSchemaObjects = (schema: unknown): Array<Record<string, unknown>> => {
 
 it('emits a DeepSeek strict-compatible wire JSON Schema', () => {
   const schema = z.toJSONSchema(agentDecisionWireSchema) as Record<string, unknown>
-  const actions = (schema.properties as Record<string, Record<string, unknown>>).actions
+  const properties = schema.properties as Record<string, Record<string, unknown>>
+  const actions = properties.actions!
+  const actionProperties = ((actions.items as Record<string, unknown>).properties ?? {}) as Record<string, Record<string, unknown>>
 
   expect(schema).toMatchObject({ type: 'object', additionalProperties: false, required: expect.arrayContaining(Object.keys(wireDecision)) })
   expect(actions).toMatchObject({
@@ -84,6 +97,12 @@ it('emits a DeepSeek strict-compatible wire JSON Schema', () => {
     },
   })
   expect(JSON.stringify(schema)).not.toMatch(/"(?:oneOf|nullable|minLength|maxLength|minItems|maxItems)"/)
+  expect(String(actions.description)).toContain('empty array')
+  expect(String(properties.target!.description)).toContain('empty string')
+  expect(String(actionProperties.value!.description)).toContain('empty string')
+  expect(String(actionProperties.direction!.description)).toContain('empty string')
+  expect(String(actionProperties.amount!.description)).toContain('0')
+  expect(String(actionProperties.key!.description)).toContain('empty string')
   for (const objectSchema of wireSchemaObjects(schema)) {
     if (objectSchema.type !== 'object') continue
     expect(objectSchema.additionalProperties).toBe(false)
@@ -137,6 +156,16 @@ it('decodes anchored question metadata without reintroducing optional wire field
     .find((object) => Object.keys(object.properties ?? {}).join(',') === 'id,label,description,recommended')
   expect(optionSchema?.required).toEqual(['id', 'label', 'description', 'recommended'])
   expect(schema).toMatchObject({ properties: { target: { type: 'string' } } })
+})
+
+it('decodes a bounded local scope inspection decision', () => {
+  expect(decodeAgentDecision({
+    ...wireDecision,
+    kind: 'inspect_scope',
+    actions: [],
+    scopeIds: ['s1', 's2'],
+  })).toMatchObject({ kind: 'inspect_scope', scopeIds: ['s1', 's2'], actions: [] })
+  expect(() => decodeAgentDecision({ ...wireDecision, kind: 'inspect_scope', actions: [], scopeIds: [] })).toThrow()
 })
 
 it.each([

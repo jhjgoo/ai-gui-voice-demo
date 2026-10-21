@@ -1,3 +1,4 @@
+import { agentModelSchema, jevModelSchema } from './protocol.js'
 import { z } from 'zod'
 import {
   elementHandleSchema,
@@ -60,6 +61,10 @@ const toolRequestCommandSchema = z.discriminatedUnion('type', [
     payload: z.object({ action: pageActionSchema }).strict(),
   }).strict(),
   z.object({
+    type: z.literal('page.authorization.prepare.request'),
+    payload: z.object({ action: pageActionSchema }).strict(),
+  }).strict(),
+  z.object({
     type: z.literal('page.execute.authorized.request'),
     payload: z.object({ action: pageActionSchema, authorizationId: z.string().min(1) }).strict(),
   }).strict(),
@@ -84,6 +89,24 @@ const toolResultValueSchema = z.discriminatedUnion('type', [
   }).strict(),
 ])
 
+export const executionSnapshotSchema = z.object({
+  sequence: z.number().int().nonnegative(),
+  engine: z.enum(['jev', 'llm_plan', 'llm_recover', 'llm_verify']),
+  jevCalls: z.number().int().nonnegative(),
+  jevAccepted: z.number().int().nonnegative(),
+  jevActions: z.number().int().nonnegative(),
+  jevDispatched: z.number().int().nonnegative().optional(),
+  jevReadbacks: z.number().int().nonnegative().optional(),
+  jevFallbacks: z.number().int().nonnegative().optional(),
+  llmPlanCalls: z.number().int().nonnegative(),
+  llmRecoverCalls: z.number().int().nonnegative(),
+  llmVerifyCalls: z.number().int().nonnegative(),
+  reasonCode: z.string().min(1).optional(),
+  reason: z.string().min(1).optional(),
+}).strict()
+
+export type ExecutionSnapshot = z.infer<typeof executionSnapshotSchema>
+
 const sdkToCoreMessageVariants = [
   baseMessageSchema.extend({
     type: z.literal('sdk.hello'),
@@ -104,16 +127,20 @@ const sdkToCoreMessageVariants = [
   baseMessageSchema.extend({
     type: z.literal('run.start'),
     workspaceId: z.string().min(1),
-    mode: z.literal('agent'),
+    mode: z.enum(['agent', 'jev']),
     taskInput: z.string().trim().min(1).max(2000),
-    model: z.enum(['deepseek-v4-pro', 'deepseek-v4-flash']),
+    model: agentModelSchema,
     thinking: z.boolean(),
+    gateEnabled: z.boolean().optional(),
+    jevModel: jevModelSchema.optional(),
   }),
   baseMessageSchema.extend({
     type: z.literal('run.start'),
     workspaceId: z.string().min(1),
     mode: z.literal('scripted'),
     runRef: z.string().min(1),
+    gateEnabled: z.boolean().optional(),
+    jevModel: jevModelSchema.optional(),
   }),
   baseMessageSchema.extend({
     type: z.literal('task.accepted'),
@@ -163,6 +190,7 @@ const sdkToCoreMessageVariants = [
     type: z.literal('task.resume'),
     sessionId: z.string().min(1),
     handoff: humanHandoffSchema.optional(),
+    amendment: z.string().trim().min(1).max(2000).optional(),
   }),
   baseMessageSchema.extend({
     type: z.literal('task.pause'),
@@ -210,6 +238,7 @@ const coreToSdkMessageVariants = [
       kind: z.string().min(1),
       text: z.string().min(1),
       at: z.string().min(1),
+      execution: executionSnapshotSchema.optional(),
     }).strict(),
   }),
   baseMessageSchema.extend({
