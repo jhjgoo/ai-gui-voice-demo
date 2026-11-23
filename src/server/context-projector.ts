@@ -19,7 +19,7 @@ export type ContextProjection = {
   agentState: {
     userRequest: string
     step: { current: number; max: number; remaining: number }
-    activeUserModifications?: JournalUserChange[]
+    userModificationHistory?: JournalUserChange[]
   }
   checkpoint?: ContextCheckpoint
   agentHistory: JournalTransaction[]
@@ -51,8 +51,8 @@ type HistoryDigestTransaction = {
 export type HistoryDigest = {
   omittedTransactionCount: number
   transactions: HistoryDigestTransaction[]
-  completedTransactions: HistoryDigestTransaction[]
-  unknownDispatches: HistoryDigestTransaction[]
+  completedTransactions: number[][]
+  unknownDispatches: number[][]
 }
 
 export type ContextProjectionVariant = 'baseline' | 'candidate'
@@ -78,13 +78,13 @@ const digestTransaction = (transaction: JournalTransaction): HistoryDigestTransa
   const results = entries.filter(entry => entry.type === 'action.result')
   const observations = entries.filter(entry => entry.type === 'observation')
   const hasUnknownDispatch = results.some(result => result.dispatch === 'unknown')
-  const expectedIntegrity: JournalTransactionIntegrity = hasUnknownDispatch
-    ? 'atomic-unknown-dispatch'
-    : 'complete-action-result-observation'
+  const missingObservation = transaction.integrity === 'action-result-without-observation'
+  const expectedIntegrity: JournalTransactionIntegrity = missingObservation ? 'action-result-without-observation'
+    : hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation'
   const structurallyComplete = actions.length > 0
     && results.length > 0
-    && observations.length > 0
-    && entries.at(-1)?.type === 'observation'
+    && (missingObservation ? observations.length === 0 && entries.at(-1)?.type === 'action.result'
+      : observations.length > 0 && entries.at(-1)?.type === 'observation')
     && sequences.every((sequence, index) => Number.isSafeInteger(sequence) && sequence > 0 && (index === 0 || sequence > sequences[index - 1]!))
     && transaction.integrity === expectedIntegrity
   if (!structurallyComplete) return undefined
@@ -122,7 +122,8 @@ const buildHistoryDigest = (
   transactions: JournalTransaction[],
   omittedTransactionCount: number,
 ): HistoryDigest | undefined => {
-  if (omittedTransactionCount === 0 && !transactions.some(transaction => transaction.integrity === 'atomic-unknown-dispatch')) return undefined
+  if (omittedTransactionCount === 0 && !transactions.some(transaction =>
+    transaction.integrity === 'atomic-unknown-dispatch' || transaction.integrity === 'action-result-without-observation')) return undefined
   try {
     const summarized = transactions.map(digestTransaction)
     if (summarized.some(transaction => transaction === undefined)) return undefined
@@ -130,8 +131,8 @@ const buildHistoryDigest = (
     return {
       omittedTransactionCount,
       transactions: complete.slice(0, omittedTransactionCount),
-      completedTransactions: complete.slice(0, omittedTransactionCount).filter(isCompletedDigest),
-      unknownDispatches: complete.filter(transaction => transaction.integrity === 'atomic-unknown-dispatch'),
+      completedTransactions: complete.slice(0, omittedTransactionCount).filter(isCompletedDigest).map(transaction => transaction.sourceTransactionSequences),
+      unknownDispatches: complete.filter(transaction => transaction.resultDispatches.includes('unknown')).map(transaction => transaction.sourceTransactionSequences),
     }
   } catch {
     return undefined
@@ -163,7 +164,7 @@ export const projectContext = ({
   const maxSteps = budget.recentTransactionLimit
   const candidate = projectionVariant === 'candidate'
   const allTransactions = candidate ? journal.recentTransactions(Number.MAX_SAFE_INTEGER) : []
-  const activeUserModifications = candidate ? journal.userModifications() : []
+  const userModificationHistory = candidate ? journal.userModifications() : []
 
   const project = (includeDigest: boolean, includeCandidateFacts: boolean): ContextProjection | undefined => {
     for (let count = limit; count >= 0; count -= 1) {
@@ -176,7 +177,8 @@ export const projectContext = ({
       const omittedTransactionCount = Math.max(0, allTransactions.length - agentHistory.length)
       const historyDigest = includeDigest ? buildHistoryDigest(allTransactions, omittedTransactionCount) : undefined
       const digestRequired = omittedTransactionCount > 0
-        || allTransactions.some(transaction => transaction.integrity === 'atomic-unknown-dispatch')
+        || allTransactions.some(transaction =>
+          transaction.integrity === 'atomic-unknown-dispatch' || transaction.integrity === 'action-result-without-observation')
       if (includeDigest && digestRequired && !historyDigest) return undefined
       const projection = {
         agentState: {
@@ -186,7 +188,7 @@ export const projectContext = ({
             max: maxSteps,
             remaining: Math.max(0, maxSteps - agentHistory.length),
           },
-          ...(includeCandidateFacts && activeUserModifications.length ? { activeUserModifications } : {}),
+          ...(includeCandidateFacts && userModificationHistory.length ? { userModificationHistory } : {}),
         },
         checkpoint,
         agentHistory,

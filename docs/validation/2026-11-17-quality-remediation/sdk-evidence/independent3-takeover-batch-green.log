@@ -1,0 +1,57 @@
+$ npx vitest run tests/runtime-client.test.ts -t "returns exactly one matching blocked batch result after user takeover" --reporter=verbose
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ↓ tests/runtime-client.test.ts > bounds startup waiting at offer without timing out an executing model
+ ↓ tests/runtime-client.test.ts > bounds startup waiting at status without timing out an executing model
+ ↓ tests/runtime-client.test.ts > bounds startup waiting at running without timing out an executing model
+ ↓ tests/runtime-client.test.ts > bounds startup waiting at destroy without timing out an executing model
+ ↓ tests/runtime-client.test.ts > validates every serialized SDK message against the Core protocol before transport
+ ↓ tests/runtime-client.test.ts > connects without a token query when no bootstrap token was supplied
+ ↓ tests/runtime-client.test.ts > preserves and encodes a supplied bootstrap token with existing gateway query parameters
+ ↓ tests/runtime-client.test.ts > registers without execution and starts an Agent run only after page.registered
+ ↓ tests/runtime-client.test.ts > starts a JEV run with selected decision provider bocha-jev-v1
+ ↓ tests/runtime-client.test.ts > starts a JEV run with selected decision provider decision-model-preview
+ ↓ tests/runtime-client.test.ts > keeps one workspace across sequential terminal runs without sending a stale user takeover
+ ↓ tests/runtime-client.test.ts > posts scripted JSON unchanged and sends only the returned runRef
+ ↓ tests/runtime-client.test.ts > registers only the page and returns observations with the request identity
+ ↓ tests/runtime-client.test.ts > logs Runtime transport without exposing the bootstrap token
+ ↓ tests/runtime-client.test.ts > records safe WebSocket close diagnostics without free-text reason
+ ↓ tests/runtime-client.test.ts > does not invoke the page runtime for a request addressed to another page
+ ↓ tests/runtime-client.test.ts > forwards only AgentCore-authored runtime messages to the UI callback
+ ↓ tests/runtime-client.test.ts > notifies the UI when its active connection closes
+ ↓ tests/runtime-client.test.ts > reports an acceptance send failure to its caller
+ ↓ tests/runtime-client.test.ts > sends pause and cancel only for the active run session
+ ↓ tests/runtime-client.test.ts > executes a page action and returns its existing result semantics
+ ↓ tests/runtime-client.test.ts > executes an authorized page action through the one-shot runtime capability
+ ↓ tests/runtime-client.test.ts > prepares authorization through the runtime without executing the action
+ ↓ tests/runtime-client.test.ts > serializes page tool requests so a refreshed observation cannot stale a sibling action
+ ↓ tests/runtime-client.test.ts > executes an ordered action batch through the runtime and sends one batch result
+ ↓ tests/runtime-client.test.ts > sends exactly one uncertain batch result with null observation when execution and recovery observation fail
+ ↓ tests/runtime-client.test.ts > preserves a successful batch prefix when a later runtime action throws
+ ✓ tests/runtime-client.test.ts > returns exactly one matching blocked batch result after user takeover (observe succeeds=%p) true 58ms
+ ✓ tests/runtime-client.test.ts > returns exactly one matching blocked batch result after user takeover (observe succeeds=%p) false 53ms
+ ↓ tests/runtime-client.test.ts > reports only page facts on user takeover and never writes a session patch
+ ↓ tests/runtime-client.test.ts > keeps a paused collaboration connected when the user interacts with the host page
+ ↓ tests/runtime-client.test.ts > invalidates an authorization when the user takes over while the authorization card is open
+ ↓ tests/runtime-client.test.ts > pauses once but carries the merged human handoff when collaboration resumes
+ ↓ tests/runtime-client.test.ts > resumes an AgentCore waiting-user task without requiring a user takeover
+ ↓ tests/runtime-client.test.ts > re-enables page execution after the Core resumes a user-taken-over task
+ ↓ tests/runtime-client.test.ts > does not execute old actions before or after the required recovery observation
+ ↓ tests/runtime-client.test.ts > returns a blocked USER_TAKEOVER fact for execution requested after takeover
+ ↓ tests/runtime-client.test.ts > closes the socket when destroyed
+ ↓ tests/runtime-client.test.ts > requires a deliberate start to register again after close, error, or send failure
+ ↓ tests/runtime-client.test.ts > removes its own start entry when the IIFE runtime is destroyed
+ ↓ tests/runtime-client.test.ts > mounts the collaboration entry inside the existing SDK ShadowRoot
+ ↓ tests/runtime-client.test.ts > reuses the active runtime for repeated bookmark initialization and releases it on destroy
+ ↓ tests/runtime-client.test.ts > accepts but does not load a platform adapter in M2a
+ ↓ tests/runtime-client.test.ts > uses the injected document for IIFE observation and actions
+ ↓ tests/runtime-client.test.ts > does not infer authorization from a form button default submit type
+ ↓ tests/runtime-client.test.ts > does not infer authorization from a typeless button associated with an external form
+ ↓ tests/runtime-client.test.ts > keeps resolved form-button types as observation facts without turning them into authorization policy
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 45 skipped (47)
+   Start at  12:39:10
+   Duration  484ms (transform 115ms, setup 0ms, collect 168ms, tests 111ms, environment 0ms, prepare 33ms)
+

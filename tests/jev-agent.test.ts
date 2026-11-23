@@ -19,6 +19,14 @@ it('freezes the selected execution mode for a run', () => {
   expect(run.runOptions.mode).toBe('jev')
 })
 
+it.each(['agent', 'jev', 'scripted'] as const)('initializes only the relevant formal state for %s', mode => {
+  const context = new AgentCore().createRun(`isolated-${mode}`, () => {}, { mode, model: 'deepseek-v4-flash', thinking: false })
+  expect(context).not.toHaveProperty('jevState')
+  expect(Boolean(context.localJevState)).toBe(mode === 'jev')
+  expect(Boolean(context.executionSnapshot)).toBe(mode === 'jev')
+  expect(context.gate).toBeUndefined()
+})
+
 it.each([false, true])('routes JEV actions through the common Gate seam only when enabled (%s)', async gateEnabled => {
   const current = pageObservationSchema.parse({
     page: { runtimeId: 'gate-r', documentId: 'gate-d', observationId: 'gate-o', pageRevision: 1,

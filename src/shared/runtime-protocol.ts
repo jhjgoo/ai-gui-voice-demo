@@ -26,8 +26,6 @@ const sessionStatusSchema = z.enum([
   'cancelled',
 ])
 
-const requiredValueSchema = z.unknown().refine((value) => value !== undefined)
-
 export const humanHandoffEntrySchema = z.object({
   eventType: z.enum(['pointerdown', 'input', 'change']),
   target: z.object({
@@ -161,12 +159,6 @@ const sdkToCoreMessageVariants = [
     payload: z.object({ result: toolResultValueSchema }).strict(),
   }),
   baseMessageSchema.extend({
-    type: z.literal('user.confirmation'),
-    sessionId: z.string().min(1),
-    confirmationId: z.string().min(1),
-    value: requiredValueSchema,
-  }),
-  baseMessageSchema.extend({
     type: z.literal('user.answer'),
     sessionId: z.string().min(1),
     questionId: z.string().min(1),
@@ -240,17 +232,6 @@ const coreToSdkMessageVariants = [
       at: z.string().min(1),
       execution: executionSnapshotSchema.optional(),
     }).strict(),
-  }),
-  baseMessageSchema.extend({
-    type: z.literal('candidate.request'),
-    sessionId: z.string().min(1),
-    confirmationId: z.string().min(1),
-    label: z.string().min(1),
-    options: z.array(z.object({
-      id: z.string().min(1),
-      label: z.string().min(1),
-    }).strict()).min(1),
-    target: elementHandleSchema.strict().optional(),
   }),
   baseMessageSchema.extend({
     type: z.literal('user.question'),

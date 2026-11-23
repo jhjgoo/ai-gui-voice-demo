@@ -1,0 +1,39 @@
+
+> docs:check
+> node scripts/check-docs.mjs && python3 -B -m unittest discover -s openspec/migration -p 'test_check.py' && python3 openspec/migration/check.py
+
+{
+  "checked": 9,
+  "activeChanges": [
+    "agent-long-task-efficiency",
+    "audit-quality-remediation"
+  ],
+  "errors": []
+}
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.293s
+
+OK
+{"reviewed_plans_specs": 77, "reviewed_backgrounds": 4, "preserved_reference_only": 135, "valid_local_links": 893, "active_changes": 2, "completed_tasks": 29, "maintained_sources": ["README.md", "CONTEXT.md", "testing/TCO.md"], "original_migration_identity_unverified": ["testing/TCO.md"], "product_tests_run": false}
+
+> spec:check
+> openspec validate --all --strict --no-interactive
+
+✓ spec/acceptance-evidence
+✓ spec/action-gate
+✓ spec/adversarial-demo-validation
+✓ spec/agent-execution
+✓ change/agent-long-task-efficiency
+✓ change/audit-quality-remediation
+✓ spec/collaboration-interface
+✓ spec/execution-observability
+✓ spec/jev-dispatch
+✓ spec/jev-task-material
+✓ spec/page-observation-execution
+✓ spec/project-foundation
+✓ spec/runtime-mode-isolation
+  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/sdk-bootstrap
+✓ spec/task-lifecycle
+Totals: 15 passed, 0 failed (15 items)

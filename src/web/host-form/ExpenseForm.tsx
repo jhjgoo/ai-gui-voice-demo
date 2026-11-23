@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import './expense-form.css'
 import {
   expenseFormReducer,
@@ -16,6 +16,13 @@ declare global { interface Window { __DEMO_ACCEPTANCE_STATE__?: typeof initialEx
 export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture?: FixtureKind; adapter?: 'off' | 'demo' }) {
   const [state, dispatch] = useReducer(expenseFormReducer, initialExpenseFormState)
   const [detail, setDetail] = useState<ExpenseDetail>({ type: '交通费', date: '', amount: '', description: '' })
+  const detailDialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = detailDialog.current
+    if (!dialog || !state.detailOpen) return
+    dialog.showModal()
+    return () => dialog.close()
+  }, [state.detailOpen])
   useEffect(() => {
     if (fixture === 'baseline') window.__DEMO_ACCEPTANCE_STATE__ = structuredClone(state)
   }, [fixture, state])
@@ -51,7 +58,7 @@ export function ExpenseForm({ fixture = 'baseline', adapter = 'off' }: { fixture
         {state.submitted && <p>已提交报销单</p>}
       </form>
       {state.detailOpen && (
-        <dialog className="expense-form__dialog" open aria-modal="true" aria-labelledby="expense-detail-title" role="dialog">
+        <dialog ref={detailDialog} className="expense-form__dialog" aria-labelledby="expense-detail-title" onClose={() => dispatch({ type: 'close-detail' })}>
           <form onSubmit={(event) => { event.preventDefault(); saveDetail() }}>
             <h2 id="expense-detail-title">费用明细</h2>
             <label>类型<select aria-label="类型" value={detail.type} onChange={(event) => setDetail({ ...detail, type: event.target.value })}><option>交通费</option><option>餐饮费</option></select></label>

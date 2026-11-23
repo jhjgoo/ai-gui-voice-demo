@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { RuntimeClient } from '../src/web/sdk-runtime/RuntimeClient.js'
 import { init, type RuntimeInit } from '../src/web/sdk-runtime/iife-entry.js'
-import { createPageRuntime } from '../src/web/sdk-runtime/PageRuntime.js'
+import { createPageRuntime, PageRuntime } from '../src/web/sdk-runtime/PageRuntime.js'
 import type { RuntimeLogger } from '../src/web/sdk-runtime/RuntimeLogger.js'
 import type { PageObservation } from '../src/shared/protocol.js'
 import type { RuntimeExecutionOptions } from '../src/web/sdk-runtime/RuntimeClient.js'
@@ -112,8 +112,7 @@ it('validates every serialized SDK message against the Core protocol before tran
   socket.open()
 
   expect(socket.sent).toEqual([])
-  expect(error).toHaveBeenCalledWith('runtime.transport.invalid-outbound-message', expect.objectContaining({ issues: expect.any(Array) }))
-  expect(JSON.stringify(error.mock.calls[0]?.[1])).toContain('width')
+  expect(error).toHaveBeenCalledWith('runtime.transport.invalid-outbound-message', { type: 'sdk.hello' })
   for (const raw of socket.sent) expect(() => sdkToCoreMessageSchema.parse(JSON.parse(raw))).not.toThrow()
 })
 
@@ -372,7 +371,7 @@ it('logs Runtime transport without exposing the bootstrap token', async () => {
   expect(JSON.stringify([...debug.mock.calls, ...error.mock.calls])).not.toContain('never-log-this')
 })
 
-it('records the WebSocket close code and reason in debug diagnostics', () => {
+it('records safe WebSocket close diagnostics without free-text reason', () => {
   const socket = new FakeSocket()
   const debug = vi.fn()
   const client = new RuntimeClient({
@@ -388,12 +387,12 @@ it('records the WebSocket close code and reason in debug diagnostics', () => {
   client.start()
   socket.emitClose(1008, 'tool result did not match the active request')
 
-  expect(debug).toHaveBeenCalledWith('runtime.transport.closed', expect.objectContaining({
+  expect(debug).toHaveBeenCalledWith('runtime.transport.closed', {
     pageId: 'page-1',
+    generation: 1,
     code: 1008,
-    reason: 'tool result did not match the active request',
-    wasClean: false,
-  }))
+  })
+  expect(JSON.stringify(debug.mock.calls)).not.toContain('tool result did not match')
 })
 
 it('does not invoke the page runtime for a request addressed to another page', async () => {
@@ -439,35 +438,6 @@ it('forwards only AgentCore-authored runtime messages to the UI callback', () =>
 
   expect(onMessage).toHaveBeenCalledTimes(1)
   expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'activity.append' }))
-})
-
-it('forwards a Core candidate request but never a client-direction confirmation to the UI', () => {
-  const socket = new FakeSocket()
-  const onMessage = vi.fn()
-  const client = new RuntimeClient({
-    gatewayUrl: 'ws://gateway.test/runtime',
-    bootstrapToken: 'token-1',
-    pageId: 'page-1',
-    execution: defaultExecution,
-    runtime: { observe: vi.fn(), execute: vi.fn() },
-    socketFactory: () => socket,
-    page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
-    onMessage,
-  })
-
-  client.start()
-  socket.receive({
-    protocolVersion: 3, messageId: 'candidate-1', type: 'candidate.request',
-    sessionId: 'session-1', confirmationId: 'project', label: '请选择项目',
-    options: [{ id: 'project-a', label: '客户 A' }],
-  })
-  socket.receive({
-    protocolVersion: 3, messageId: 'confirmation-1', type: 'user.confirmation',
-    sessionId: 'session-1', confirmationId: 'project', value: 'project-a',
-  })
-
-  expect(onMessage).toHaveBeenCalledTimes(1)
-  expect(onMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'candidate.request' }))
 })
 
 it('notifies the UI when its active connection closes', () => {
@@ -520,31 +490,6 @@ it('sends pause and cancel only for the active run session', () => {
     expect.objectContaining({ type: 'task.pause', sessionId: 'session-1' }),
     expect.objectContaining({ type: 'task.cancel', sessionId: 'session-1' }),
   ])
-})
-
-it('sends only an explicit candidate choice back to AgentCore as user.confirmation', () => {
-  const socket = new FakeSocket()
-  const client = new RuntimeClient({
-    gatewayUrl: 'ws://gateway.test/runtime',
-    bootstrapToken: 'token-1',
-    pageId: 'page-1',
-    execution: defaultExecution,
-    runtime: { observe: vi.fn(), execute: vi.fn() },
-    socketFactory: () => socket,
-    page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
-  })
-
-  client.start()
-  expect(client.confirm('session-1', 'project', 'project-b')).toBe(true)
-
-  expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
-    protocolVersion: 3,
-    type: 'user.confirmation',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    value: 'project-b',
-  })
-  expect(JSON.stringify(socket.sent)).not.toContain('session.patch')
 })
 
 it('executes a page action and returns its existing result semantics', async () => {
@@ -692,6 +637,139 @@ it('executes an ordered action batch through the runtime and sends one batch res
     type: 'tool.result', payload: { result: { type: 'page.execute.batch.result', payload: { result: { status: 'succeeded', results: [{ status: 'succeeded' }, { status: 'succeeded' }] } } } },
   })
 })
+
+it('sends exactly one uncertain batch result with null observation when execution and recovery observation fail', async () => {
+  const socket = new FakeSocket()
+  const executeBatch = vi.fn(async () => { throw new Error('batch interrupted after secret-value') })
+  const observe = vi.fn(async () => { throw new Error('observation failed') })
+  const debug = vi.fn()
+  const error = vi.fn()
+  const client = new RuntimeClient({
+    gatewayUrl: 'ws://gateway.test/runtime', pageId: 'page-1', execution: defaultExecution,
+    runtime: { observe, execute: vi.fn(), executeBatch },
+    socketFactory: () => socket,
+    page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
+    logger: { debug, error },
+  })
+  const action = { type: 'scroll', direction: 'down', amount: 1 } as const
+  client.start(); socket.open()
+  socket.receive({
+    ...toolRequest(),
+    payload: { command: { type: 'page.execute.batch.request', payload: { actions: [action, action] } } },
+  })
+  await vi.waitFor(() => expect(socket.sent.filter((message) => JSON.parse(message).type === 'tool.result')).toHaveLength(1))
+
+  expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
+    type: 'tool.result',
+    requestId: 'request-1',
+    payload: { result: { type: 'page.execute.batch.result', payload: { result: {
+      status: 'failed',
+      results: [{ status: 'uncertain', observation: null }],
+      observation: null,
+    } } } },
+  })
+  expect(observe).toHaveBeenCalledOnce()
+  expect(JSON.stringify([...debug.mock.calls, ...error.mock.calls])).not.toContain('secret-value')
+})
+
+it.each([true, false])('preserves the real PageRuntime batch prefix when the second preflight throws (readback available=%p)', async (readbackAvailable) => {
+  const socket = new FakeSocket()
+  let dispatched = 0
+  let faulted = false
+  const runtime = new PageRuntime({
+    getBrowserState: async () => {
+      if (faulted && !readbackAvailable) throw new Error('readback unavailable')
+      return { url: observation.page.url, title: observation.page.title, header: '', content: 'Form', footer: '' }
+    },
+    getInteractiveElements: async () => [1, 2, 3].map(index => ({
+      index, tagName: 'input', accessibleName: `Field ${index}`, value: '',
+    })),
+    getPageMarker: async () => {
+      if (dispatched === 1 && !faulted) {
+        faulted = true
+        throw new Error('second preflight unavailable')
+      }
+      return 'stable'
+    },
+    inputText: async () => { dispatched += 1; return { success: true, message: 'updated' } },
+    clickElement: async () => ({ success: true, message: 'clicked' }),
+    selectOption: async () => ({ success: true, message: 'selected' }),
+    scroll: async () => ({ success: true, message: 'scrolled' }),
+  })
+  const initial = await runtime.observe()
+  const actions = initial.elements.map(element => ({ type: 'input' as const, target: element.handle, value: 'new value' }))
+  const client = new RuntimeClient({
+    gatewayUrl: 'ws://gateway.test/runtime', pageId: 'page-1', execution: defaultExecution,
+    runtime,
+    socketFactory: () => socket,
+    page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
+  })
+  try {
+    client.start(); socket.open()
+    socket.receive({
+      ...toolRequest(),
+      payload: { command: { type: 'page.execute.batch.request', payload: { actions } } },
+    })
+    await vi.waitFor(() => expect(socket.sent.filter((message) => JSON.parse(message).type === 'tool.result')).toHaveLength(1))
+    expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
+      payload: { result: { type: 'page.execute.batch.result', payload: { result: {
+        status: 'partial',
+        results: [{ status: 'succeeded', dispatch: 'sent' }, { status: 'uncertain', observation: null }],
+        observation: readbackAvailable ? { page: { observationId: 'observation-2' } } : null,
+        stoppedAt: 1,
+      } } } },
+    })
+    expect(dispatched).toBe(1)
+    expect(faulted).toBe(true)
+  } finally {
+    client.destroy()
+  }
+})
+
+it.each([true, false])(
+  'returns exactly one matching blocked batch result after user takeover (observe succeeds=%p)',
+  async (observeSucceeds) => {
+    const socket = new FakeSocket()
+    const observe = vi.fn(() => observeSucceeds
+      ? Promise.resolve(observation)
+      : Promise.reject(new Error('takeover observation failed')))
+    const client = new RuntimeClient({
+      gatewayUrl: 'ws://gateway.test/runtime', pageId: 'page-1', execution: defaultExecution,
+      runtime: {
+        observe,
+        execute: vi.fn(),
+        invalidateForUserTakeover: () => ({ pageRevision: 2, target: { elementId: 'input-1' } }),
+      },
+      socketFactory: () => socket,
+      page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
+    })
+    client.start(); socket.open()
+    socket.receive({ protocolVersion: 3, messageId: 'status-1', type: 'task.status', sessionId: 'session-1', status: 'executing' })
+    expect(client.reportUserTakeover({ eventType: 'input', target: {} as EventTarget, isTrusted: true })).toBe(true)
+    socket.receive({
+      ...toolRequest(),
+      requestId: 'batch-after-takeover',
+      payload: { command: { type: 'page.execute.batch.request', payload: { actions: [
+        { type: 'scroll', direction: 'down', amount: 1 },
+        { type: 'scroll', direction: 'down', amount: 1 },
+      ] } } },
+    })
+    await vi.waitFor(() => expect(socket.sent.filter((message) => JSON.parse(message).type === 'tool.result')).toHaveLength(1))
+
+    expect(JSON.parse(socket.sent.at(-1)!)).toMatchObject({
+      type: 'tool.result',
+      requestId: 'batch-after-takeover',
+      payload: { result: { type: 'page.execute.batch.result', payload: { result: {
+        status: 'failed',
+        results: observeSucceeds
+          ? [{ status: 'blocked', dispatch: 'not-sent', failure: { code: 'USER_TAKEOVER' }, observation }]
+          : [{ status: 'uncertain', observation: null }],
+        observation: observeSucceeds ? observation : null,
+        stoppedAt: 0,
+      } } } },
+    })
+  },
+)
 
 it('reports only page facts on user takeover and never writes a session patch', () => {
   const socket = new FakeSocket()
@@ -1135,6 +1213,7 @@ it('uses the injected document for IIFE observation and actions', async () => {
   const startHandlers: Array<() => void> = []
   const sdkShadowRoot = { append: vi.fn() }
   const sdkRoot = { remove: vi.fn(), dataset: {}, attachShadow: vi.fn(() => sdkShadowRoot) }
+  const queryableElements: Array<Record<string, unknown>> = []
   const targetDocument = {
     title: '目标页面',
     location: { href: 'https://target.test/' },
@@ -1144,6 +1223,7 @@ it('uses the injected document for IIFE observation and actions', async () => {
     removeEventListener: vi.fn(),
     createElement: vi.fn((tagName: string) => tagName === 'div' ? sdkRoot : ({
       dataset: {}, style: {}, setAttribute: vi.fn(), append: vi.fn(), replaceChildren: vi.fn(), remove: vi.fn(), textContent: '', type: '', value: tagName === 'textarea' ? defaultExecution.formSession : '', checked: false,
+      querySelector: vi.fn(() => null),
       addEventListener: vi.fn((type: string, handler: () => void) => {
         if (tagName === 'button' && type === 'click') startHandlers.push(handler)
       }),

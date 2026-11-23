@@ -1,0 +1,187 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/collaboration-overlay.test.ts (41 tests | 1 failed | 40 skipped) 13ms
+   ↓ compact workbench starts on acceptance and respects manual expansion
+   ↓ initially renders only an accessible floating launcher
+   ↓ compact controls do not repeat across activity updates and preserve terminal state
+   ↓ compact candidate remains accessible while waiting for user and confirms once
+   ↓ compact ready keeps its terminal message after late activity and resets for a new run
+   ↓ compact failed keeps its terminal message after late activity and resets for a new run
+   ↓ compact cancelled keeps its terminal message after late activity and resets for a new run
+   ↓ compact view switches preserve 200 activities without task commands and destroy is final
+   ↓ opens and closes the floating panel without removing its launcher
+   ↓ shows only raw script JSON for scripted execution and locks it after start
+   ↓ shows taskInput and model settings only for Agent execution
+   ↓ keeps high-speed models non-thinking unless GLM is selected
+   ↓ preserves selected decision provider bocha-jev-v1 for the next run
+   ↓ preserves selected decision provider decision-model-preview for the next run
+   ↓ distinguishes selected JEV mode from the latest execution engine and absolute counters
+   × keeps pause and amendment nodes stable during statistics and duplicate state updates 12ms
+     → expected FakeElement{ tagName: 'button', …(18) } to be FakeElement{ tagName: 'button', …(18) } // Object.is equality
+   ↓ keeps a running task after the panel is closed and reopened
+   ↓ renders a direct end collaboration button beside the primary pause control
+   ↓ renders an offered summary without a second execute gate
+   ↓ shows only server activity text and retains the complete task activity history
+   ↓ positions a long activity timeline at its newest entry by default
+   ↓ renders an activity title and its verifiable detail as separate timeline content
+   ↓ renders model usage as compact title metadata
+   ↓ renders model usage after action evidence as compact title metadata
+   ↓ renders model usage after completion summary as compact title metadata
+   ↓ renders transfer bytes in title metadata when token usage is unavailable
+   ↓ keeps a failed model call reason beneath compact title metadata
+   ↓ maps running, paused, ready, and failed task states to user-visible status
+   ↓ keeps a failed task visible with its reason until the user starts a new task
+   ↓ leaves only an explicit continue action for a paused task
+   ↓ keeps the configured resume control when a task is normally paused
+   ↓ restores a clean clickable start entry after an offered task fails
+   ↓ renders two and four candidate options as exact quick-choice buttons and confirms once
+   ↓ does not resend a confirmed candidate while activity rerenders the panel
+   ↓ constrains the activity timeline and keeps the floating panel scrollable
+   ↓ guides five candidates to the native form without recreating a picker
+   ↓ keeps a large candidate paused with a current-form guide when it has no target
+   ↓ draws a temporary Shadow-DOM guide only after a current target produces opaque geometry
+   ↓ does not draw a Shadow-DOM guide when PageRuntime reports a stale candidate handle
+   ↓ drops a late highlight result after a newer candidate replaces it
+   ↓ drops a late highlight result after the overlay is destroyed
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/collaboration-overlay.test.ts > keeps pause and amendment nodes stable during statistics and duplicate state updates
+AssertionError: expected FakeElement{ tagName: 'button', …(18) } to be FakeElement{ tagName: 'button', …(18) } // Object.is equality
+
+- Expected
++ Received
+
+@@ -81,113 +81,11 @@
+        "attributes": Map {
+          "aria-label" => "AI 协作浮条",
+        },
+        "checked": false,
+        "children": [
+-         FakeElement {
+-           "attributes": Map {},
+-           "checked": false,
+-           "children": [
+-             FakeElement {
+-               "attributes": Map {},
+-               "checked": false,
+-               "children": [],
+-               "dataset": {},
+-               "disabled": false,
+-               "hidden": false,
+-               "id": "",
+-               "listeners": Map {},
+-               "onclick": null,
+-               "parentNode": [Circular],
+-               "placeholder": "",
+-               "scrollHeight": 0,
+-               "scrollTop": 0,
+-               "style": {
+-                 "cssText": "flex:1;font-size:16px;line-height:1.35;",
+-               },
+-               "tagName": "strong",
+-               "textContent": "AI · 协作进行中",
+-               "type": "",
+-               "value": "",
+-             },
+-             FakeElement {
+-               "attributes": Map {
+-                 "aria-label" => "暂停协作",
+-               },
+-               "checked": false,
+-               "children": [],
+-               "dataset": {},
+-               "disabled": false,
+-               "hidden": false,
+-               "id": "",
+-               "listeners": Map {
+-                 "click" => [
+-                   [Function anonymous],
+-                 ],
+-               },
+-               "onclick": null,
+-               "parentNode": [Circular],
+-               "placeholder": "",
+-               "scrollHeight": 0,
+-               "scrollTop": 0,
+-               "style": {
+-                 "cssText": "border:1px solid #d7ddec;border-radius:8px;background:#fff;color:#4b5871;padding:6px 10px;font-size:13px;line-height:1.2;",
+-               },
+-               "tagName": "button",
+-               "textContent": "Ⅱ",
+-               "title": "暂停协作",
+-               "type": "button",
+-               "value": "",
+-             },
+-             FakeElement {
+-               "attributes": Map {
+-                 "aria-label" => "展开 AI 协作",
+-               },
+-               "checked": false,
+-               "children": [],
+-               "dataset": {},
+-               "disabled": false,
+-               "hidden": false,
+-               "id": "",
+-               "listeners": Map {
+-                 "click" => [
+-                   [Function anonymous],
+-                 ],
+-               },
+-               "onclick": null,
+-               "parentNode": [Circular],
+-               "placeholder": "",
+-               "scrollHeight": 0,
+-               "scrollTop": 0,
+-               "style": {
+-                 "cssText": "border:1px solid #dedaf8;border-radius:8px;background:#f4f2ff;color:#635be8;padding:6px 10px;font-size:13px;line-height:1.2;",
+-               },
+-               "tagName": "button",
+-               "textContent": "⤢",
+-               "title": "展开完整记录",
+-               "type": "button",
+-               "value": "",
+-             },
+-           ],
+-           "dataset": {},
+-           "disabled": false,
+-           "hidden": false,
+-           "id": "",
+-           "listeners": Map {},
+-           "onclick": null,
+-           "parentNode": [Circular],
+-           "placeholder": "",
+-           "scrollHeight": 3,
+-           "scrollTop": 0,
+-           "style": {
+-             "cssText": "display:flex;align-items:center;gap:8px;margin-bottom:12px;",
+-           },
+-           "tagName": "div",
+-           "textContent": "",
+-           "type": "",
+-           "value": "",
+-         },
++         [Circular],
+          FakeElement {
+            "attributes": Map {
+              "aria-live" => "polite",
+            },
+            "checked": false,
+
+ ❯ tests/collaboration-overlay.test.ts:454:79
+    452|   }
+    453|   overlay.appendActivity('新统计', snapshot)
+    454|   expect(find(compact, item => item.attributes.get('aria-label') === '…
+       |                                                                               ^
+    455|   find(compact, item => item.attributes.get('aria-label') === '展开 AI 协…
+    456|   overlay.setTaskState('paused')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 40 skipped (41)
+   Start at  12:12:48
+   Duration  319ms (transform 52ms, setup 0ms, collect 57ms, tests 13ms, environment 0ms, prepare 37ms)
+

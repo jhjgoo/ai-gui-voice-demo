@@ -1,0 +1,334 @@
+
+Running 10 tests using 1 worker
+
+(node:10072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/10] tests/e2e/modern-web-quality.spec.ts:100:3 › native modal supports SDK initialized before opening, nesting, closing and destruction
+tests/e2e/modern-web-quality.spec.ts:100:3 › native modal supports SDK initialized before opening, nesting, closing and destruction
+12:12:06 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  1) tests/e2e/modern-web-quality.spec.ts:100:3 › native modal supports SDK initialized before opening, nesting, closing and destruction 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('[data-maycur-ai-question-input]')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for locator('[data-maycur-ai-question-input]')
+        14 × locator resolved to <textarea rows="2" placeholder="补充其他答案" class="maycur-ai-question-input" data-maycur-ai-question-input="true"></textarea>
+           - unexpected value "inactive"
+
+
+      104 |     await ask(page)
+      105 |     const input = page.locator('[data-maycur-ai-question-input]')
+    > 106 |     await expect(input).toBeFocused()
+          |                         ^
+      107 |     await input.fill('模态框中的答案')
+      108 |     await page.locator('#background').evaluate(element => element.focus())
+      109 |     await expect(input).toBeFocused()
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:106:25
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-native--b0e7e-ing-closing-and-destruction/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-native--b0e7e-ing-closing-and-destruction/error-context.md
+
+
+(node:10140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[2/10] tests/e2e/modern-web-quality.spec.ts:100:3 › native modal supports SDK initialized after opening, nesting, closing and destruction
+  2) tests/e2e/modern-web-quality.spec.ts:100:3 › native modal supports SDK initialized after opening, nesting, closing and destruction 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('[data-maycur-ai-question-input]')
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for locator('[data-maycur-ai-question-input]')
+        14 × locator resolved to <textarea rows="2" placeholder="补充其他答案" class="maycur-ai-question-input" data-maycur-ai-question-input="true"></textarea>
+           - unexpected value "inactive"
+
+
+      104 |     await ask(page)
+      105 |     const input = page.locator('[data-maycur-ai-question-input]')
+    > 106 |     await expect(input).toBeFocused()
+          |                         ^
+      107 |     await input.fill('模态框中的答案')
+      108 |     await page.locator('#background').evaluate(element => element.focus())
+      109 |     await expect(input).toBeFocused()
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:106:25
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-native--50846-ing-closing-and-destruction/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-native--50846-ing-closing-and-destruction/error-context.md
+
+
+(node:10250) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[3/10] tests/e2e/modern-web-quality.spec.ts:140:1 › free text is hidden and unreachable until expanded and has a persistent visible label
+  3) tests/e2e/modern-web-quality.spec.ts:140:1 › free text is hidden and unreachable until expanded and has a persistent visible label 
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('[data-maycur-ai-question-input]')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" with timeout 5000ms
+      - waiting for locator('[data-maycur-ai-question-input]')
+        14 × locator resolved to <textarea rows="2" placeholder="补充其他答案" class="maycur-ai-question-input" data-maycur-ai-question-input="true"></textarea>
+           - unexpected value "visible"
+
+
+      142 |   await ask(page, true)
+      143 |   const input = page.locator('[data-maycur-ai-question-input]')
+    > 144 |   await expect(input).toBeHidden()
+          |                       ^
+      145 |   await input.evaluate(element => element.focus())
+      146 |   await expect(input).not.toBeFocused()
+      147 |   await page.getByRole('button', { name: '补充其他答案', exact: true }).click()
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:144:23
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-free-te-8bd65--a-persistent-visible-label/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-free-te-8bd65--a-persistent-visible-label/error-context.md
+
+
+(node:10302) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[4/10] tests/e2e/modern-web-quality.spec.ts:162:1 › first open and close put keyboard focus on visible controls
+  4) tests/e2e/modern-web-quality.spec.ts:162:1 › first open and close put keyboard focus on visible controls 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('button', { name: '关闭 AI 协作', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for getByRole('button', { name: '关闭 AI 协作', exact: true })
+        14 × locator resolved to <button type="button" title="关闭 AI 协作" aria-label="关闭 AI 协作">×</button>
+           - unexpected value "inactive"
+
+
+      166 |   await page.keyboard.press('Enter')
+      167 |   const close = page.getByRole('button', { name: '关闭 AI 协作', exact: true })
+    > 168 |   await expect(close).toBeFocused()
+          |                       ^
+      169 |   await page.keyboard.press('Enter')
+      170 |   await expect(launcher).toBeFocused()
+      171 | })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:168:23
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-first-o-c3128-d-focus-on-visible-controls/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-first-o-c3128-d-focus-on-visible-controls/error-context.md
+
+
+(node:10328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[5/10] tests/e2e/modern-web-quality.spec.ts:173:1 › new and repeated execution statistics preserve controls, draft and selection
+  5) tests/e2e/modern-web-quality.spec.ts:173:1 › new and repeated execution statistics preserve controls, draft and selection 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('button', { name: '暂停协作', exact: true })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" with timeout 5000ms
+      - waiting for getByRole('button', { name: '暂停协作', exact: true })
+        14 × locator resolved to <button title="暂停协作" type="button" aria-label="暂停协作">Ⅱ</button>
+           - unexpected value "inactive"
+
+
+      186 |   }, sequence)
+      187 |   await append(1)
+    > 188 |   await expect(pause).toBeFocused()
+          |                       ^
+      189 |   await page.getByRole('button', { name: '展开 AI 协作', exact: true }).click()
+      190 |   await pause.focus()
+      191 |   await append(2)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:188:23
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-new-and-8b8f7-ontrols-draft-and-selection/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-new-and-8b8f7-ontrols-draft-and-selection/error-context.md
+
+
+(node:10468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[6/10] tests/e2e/modern-web-quality.spec.ts:210:3 › settings text inputs retain keyboard outlines with forced colors none
+  6) tests/e2e/modern-web-quality.spec.ts:210:3 › settings text inputs retain keyboard outlines with forced colors none 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "style": "solid",
+    +   "style": "none",
+        "visible": true,
+      }
+
+      219 |         visible: element.matches(':focus-visible'),
+      220 |         style: getComputedStyle(element).outlineStyle,
+    > 221 |       }))).toEqual({ visible: true, style: 'solid' })
+          |            ^
+      222 |     }
+      223 |   })
+      224 | }
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:221:12
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-setting-3420c-nes-with-forced-colors-none/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-setting-3420c-nes-with-forced-colors-none/error-context.md
+
+
+(node:10482) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[7/10] tests/e2e/modern-web-quality.spec.ts:210:3 › settings text inputs retain keyboard outlines with forced colors active
+  7) tests/e2e/modern-web-quality.spec.ts:210:3 › settings text inputs retain keyboard outlines with forced colors active 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "style": "solid",
+    +   "style": "none",
+        "visible": true,
+      }
+
+      219 |         visible: element.matches(':focus-visible'),
+      220 |         style: getComputedStyle(element).outlineStyle,
+    > 221 |       }))).toEqual({ visible: true, style: 'solid' })
+          |            ^
+      222 |     }
+      223 |   })
+      224 | }
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:221:12
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-setting-a22fc-s-with-forced-colors-active/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-setting-a22fc-s-with-forced-colors-active/error-context.md
+
+
+(node:10497) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[8/10] tests/e2e/modern-web-quality.spec.ts:226:1 › repositioning coalesces events, follows changed anchors, fits narrow screens and cancels on destroy
+  8) tests/e2e/modern-web-quality.spec.ts:226:1 › repositioning coalesces events, follows changed anchors, fits narrow screens and cancels on destroy 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "requests": 1,
+    -   "resolutions": 1,
+    +   "requests": 41,
+    +   "resolutions": 41,
+      }
+
+      246 |     return { requests, resolutions: fixture.resolutions - before }
+      247 |   })
+    > 248 |   expect(burst).toEqual({ requests: 1, resolutions: 1 })
+          |                 ^
+      249 |   await page.evaluate(() => {
+      250 |     window.frontendQuality.target = undefined
+      251 |     document.getElementById('background')?.remove()
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:248:17
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-reposit-facab-eens-and-cancels-on-destroy/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-reposit-facab-eens-and-cancels-on-destroy/error-context.md
+
+
+(node:10516) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[9/10] tests/e2e/modern-web-quality.spec.ts:270:1 › baseline expense form uses a real viewport modal, dismisses and reopens
+  9) tests/e2e/modern-web-quality.spec.ts:270:1 › baseline expense form uses a real viewport modal, dismisses and reopens 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      274 |   await open.click()
+      275 |   const dialog = page.locator('dialog')
+    > 276 |   expect(await dialog.evaluate(element => element.matches(':modal'))).toBe(true)
+          |                                                                       ^
+      277 |   await page.locator('input[name="title"]').evaluate(element => element.focus())
+      278 |   await expect(page.locator('input[name="title"]')).not.toBeFocused()
+      279 |   const box = await dialog.boundingBox()
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:276:71
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-baselin-4b1c1-modal-dismisses-and-reopens/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-baselin-4b1c1-modal-dismisses-and-reopens/error-context.md
+
+
+(node:10530) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[10/10] tests/e2e/modern-web-quality.spec.ts:294:1 › AntD modal and no-modal neighbor allow question answers without host focus theft
+  10) tests/e2e/modern-web-quality.spec.ts:294:1 › AntD modal and no-modal neighbor allow question answers without host focus theft 
+
+    Error: page.evaluate: TypeError: createRoot is not a function
+        at eval (eval at evaluate (:311:30), <anonymous>:16:5)
+        at async <anonymous>:337:30
+        at eval (eval at evaluate (:311:30), <anonymous>:16:5)
+        at async <anonymous>:337:30
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:295:14
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-AntD-mo-d3fde-rs-without-host-focus-theft/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-AntD-mo-d3fde-rs-without-host-focus-theft/error-context.md
+
+
+  10 failed
+    tests/e2e/modern-web-quality.spec.ts:100:3 › native modal supports SDK initialized before opening, nesting, closing and destruction 
+    tests/e2e/modern-web-quality.spec.ts:100:3 › native modal supports SDK initialized after opening, nesting, closing and destruction 
+    tests/e2e/modern-web-quality.spec.ts:140:1 › free text is hidden and unreachable until expanded and has a persistent visible label 
+    tests/e2e/modern-web-quality.spec.ts:162:1 › first open and close put keyboard focus on visible controls 
+    tests/e2e/modern-web-quality.spec.ts:173:1 › new and repeated execution statistics preserve controls, draft and selection 
+    tests/e2e/modern-web-quality.spec.ts:210:3 › settings text inputs retain keyboard outlines with forced colors none 
+    tests/e2e/modern-web-quality.spec.ts:210:3 › settings text inputs retain keyboard outlines with forced colors active 
+    tests/e2e/modern-web-quality.spec.ts:226:1 › repositioning coalesces events, follows changed anchors, fits narrow screens and cancels on destroy 
+    tests/e2e/modern-web-quality.spec.ts:270:1 › baseline expense form uses a real viewport modal, dismisses and reopens 
+    tests/e2e/modern-web-quality.spec.ts:294:1 › AntD modal and no-modal neighbor allow question answers without host focus theft 

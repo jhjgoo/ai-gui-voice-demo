@@ -1,0 +1,138 @@
+$ npx vitest run tests/runtime-logger.test.ts tests/page-runtime.test.ts tests/runtime-client.test.ts tests/protocol.test.ts --reporter=verbose
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ✓ tests/runtime-logger.test.ts > is silent by default 1ms
+ ✓ tests/runtime-logger.test.ts > prints evidence only at debug level 1ms
+ ✓ tests/runtime-logger.test.ts > prints failures at error and debug levels 0ms
+ ✓ tests/runtime-logger.test.ts > keeps raw DOM, action, and receipt payloads out of every emitted level 1ms
+ ✓ tests/runtime-logger.test.ts > keeps unsafe root values and array strings away from injected custom loggers 0ms
+ ✓ tests/protocol.test.ts > keeps JEV separate from agent and scripted execution options 1ms
+ ✓ tests/protocol.test.ts > keeps the Agent model whitelist explicit 1ms
+ ✓ tests/protocol.test.ts > preserves browser-local temporal facts on a page observation 1ms
+ ✓ tests/protocol.test.ts > requires an observation only for a successful batch 1ms
+ ✓ tests/protocol.test.ts > accepts an execute request with a versioned temporary handle 0ms
+ ✓ tests/protocol.test.ts > derives compatible available actions from closed affordance evidence 1ms
+ ✓ tests/protocol.test.ts > parses explicit unsupported DOM boundaries without fabricating affordances 0ms
+ ✓ tests/protocol.test.ts > accepts only the supported pressKey keys 0ms
+ ✓ tests/protocol.test.ts > rejects a payload for the wrong message type 0ms
+ ✓ tests/protocol.test.ts > rejects unknown keys in click actions and their targets 0ms
+ ✓ tests/protocol.test.ts > accepts valid lifecycle and tool events 0ms
+ ✓ tests/protocol.test.ts > rejects events with an unknown type or invalid tool message payload 0ms
+ ✓ tests/protocol.test.ts > rejects tool events with the message direction reversed 0ms
+ ✓ tests/protocol.test.ts > accepts only the two observation result states 0ms
+ ✓ tests/protocol.test.ts > requires explicit mechanical outcome facts for known action outcomes 1ms
+ ✓ tests/protocol.test.ts > accepts rejected action results with every allowlisted failure code 0ms
+ ✓ tests/protocol.test.ts > rejects action results with an unknown failure code 0ms
+ ✓ tests/protocol.test.ts > rejects the removed surface expected effect and effect-only failure code 0ms
+ ✓ tests/protocol.test.ts > parses generic selectable elements and their accessibility state 0ms
+ ✓ tests/protocol.test.ts > parses DOM-derived node relations, actions, and scroll facts 0ms
+ ✓ tests/protocol.test.ts > parses a child-document handle related to its iframe host 0ms
+ ✓ tests/protocol.test.ts > parses focus and target-aware scroll with generic expected effects 0ms
+ ✓ tests/protocol.test.ts > requires every observed element to carry its DOM tag and available actions 0ms
+ ✓ tests/protocol.test.ts > rejects legacy field bindings and validation field codes 0ms
+ ✓ tests/protocol.test.ts > rejects legacy element names and states 0ms
+ ✓ tests/protocol.test.ts > validates the confirmed expense fixture with two detail rows 1ms
+ ✓ tests/protocol.test.ts > accepts allowlisted per-run execution and model options 0ms
+ ✓ tests/protocol.test.ts > rejects unallowlisted per-run model options 0ms
+ ✓ tests/protocol.test.ts > rejects unallowlisted per-run execution modes 0ms
+ ✓ tests/protocol.test.ts > rejects unknown fields in per-run options and requests 0ms
+ ✓ tests/page-runtime.test.ts > keeps replaced DOM rules out of SameDocumentController 3ms
+ ✓ tests/page-runtime.test.ts > builds generic opaque elements exclusively from controller snapshots 13ms
+ ✓ tests/page-runtime.test.ts > preserves native input types for action-value compatibility 0ms
+ ✓ tests/page-runtime.test.ts > re-observes after initial content arrives instead of returning an empty page immediately 21ms
+ ✓ tests/page-runtime.test.ts > marks an still-empty initial page as loading after the bounded wait 0ms
+ ✓ tests/page-runtime.test.ts > reports the browser-local date and time zone with each observation 0ms
+ ✓ tests/page-runtime.test.ts > preserves standard state from the controller snapshot 0ms
+ ✓ tests/page-runtime.test.ts > labels legacy controller actions as low-confidence compatibility evidence 0ms
+ ✓ tests/page-runtime.test.ts > does not infer authorization from a submit type 1ms
+ ✓ tests/page-runtime.test.ts > offers one-shot authorization for an explicitly marked control and consumes it once 1ms
+ ✓ tests/page-runtime.test.ts > prepares a one-shot authorization for any valid action without dispatching it 1ms
+ ✓ tests/page-runtime.test.ts > requires authorization when Enter targets an explicitly marked control 0ms
+ ✓ tests/page-runtime.test.ts > honors an adapter-provided authorization marker without matching business labels 0ms
+ ✓ tests/page-runtime.test.ts > blocks a neutral-label file input without invoking the PageController 0ms
+ ✓ tests/page-runtime.test.ts > returns stale with a fresh observation for an old handle 0ms
+ ✓ tests/page-runtime.test.ts > invalidates every observed handle immediately when the user takes over 0ms
+ ✓ tests/page-runtime.test.ts > retains the observed accessible name for a user-edited current host field 0ms
+ ✓ tests/page-runtime.test.ts > highlights only a current opaque handle 1ms
+ ✓ tests/page-runtime.test.ts > returns target geometry and scrolls only when requested 0ms
+ ✓ tests/page-runtime.test.ts > reports stale geometry for an old question target without invoking the controller 0ms
+ ✓ tests/page-runtime.test.ts > returns a rejected fresh observation when a select option is unavailable 0ms
+ ✓ tests/page-runtime.test.ts > logs generic observation and rejected-action evidence when debugging 1ms
+ ✓ tests/page-runtime.test.ts > adds phase timing to a completed action only when Runtime debug is enabled 0ms
+ ✓ tests/page-runtime.test.ts > returns a rejected result for an action type mismatch 0ms
+ ✓ tests/page-runtime.test.ts > rejects an action not declared by the current DOM evidence 0ms
+ ✓ tests/page-runtime.test.ts > keeps a completed action successful when its generic expected effect is not observed 0ms
+ ✓ tests/page-runtime.test.ts > routes declared pressKey affordances and returns explicit dispatch facts 0ms
+ ✓ tests/page-runtime.test.ts > marks preflight rejection as not sent with a fresh observation 0ms
+ ✓ tests/page-runtime.test.ts > marks an observed generic expected effect as satisfied 0ms
+ ✓ tests/page-runtime.test.ts > does not dispatch an input when the current page value already satisfies it 0ms
+ ✓ tests/page-runtime.test.ts > matches expected effects by stable logical identity after controller indices reorder 0ms
+ ✓ tests/page-runtime.test.ts > reports an unobserved scroll effect without rejecting the completed scroll 0ms
+ ✓ tests/page-runtime.test.ts > preserves sent dispatch when input readback does not match 0ms
+ ✓ tests/page-runtime.test.ts > returns unsupported with a fresh observation when a legacy controller throws before reporting dispatch 0ms
+ ✓ tests/page-runtime.test.ts > completes post-action settlement cleanup when dispatch throws 0ms
+ ✓ tests/page-runtime.test.ts > does not let settlement failure hide a completed dispatch 0ms
+ ✓ tests/page-runtime.test.ts > replans every adapter primitive from the fresh Core observation 0ms
+ ✓ tests/page-runtime.test.ts > never invokes generic fallback after an adapter primitive was dispatched 0ms
+ ✓ tests/page-runtime.test.ts > never replays generic fallback after an adapter result has uncertain dispatch 0ms
+ ✓ tests/page-runtime.test.ts > executes a production adapter plan with fresh observations between Core primitives 1ms
+ ✓ tests/page-runtime.test.ts > does not replay the generic action after a production adapter primitive dispatches 0ms
+ ✓ tests/page-runtime.test.ts > uses the shared adapter plan for batch actions and stops at the failed zero-based index 1ms
+ ✓ tests/page-runtime.test.ts > keeps a final observation failure from claiming a completed batch succeeded 0ms
+ ✓ tests/page-runtime.test.ts > stops a batch at the next unattempted action after a succeeded not-sent result 0ms
+ ✓ tests/page-runtime.test.ts > falls back generically only when adapter planning fails before dispatch 0ms
+ ✓ tests/page-runtime.test.ts > isolates adapter loading failure to the current document 0ms
+ ✓ tests/runtime-client.test.ts > bounds startup waiting at offer without timing out an executing model 5ms
+ ✓ tests/runtime-client.test.ts > bounds startup waiting at status without timing out an executing model 1ms
+ ✓ tests/runtime-client.test.ts > bounds startup waiting at running without timing out an executing model 1ms
+ ✓ tests/runtime-client.test.ts > bounds startup waiting at destroy without timing out an executing model 0ms
+ ✓ tests/runtime-client.test.ts > validates every serialized SDK message against the Core protocol before transport 2ms
+ ✓ tests/runtime-client.test.ts > connects without a token query when no bootstrap token was supplied 0ms
+ ✓ tests/runtime-client.test.ts > preserves and encodes a supplied bootstrap token with existing gateway query parameters 0ms
+ ✓ tests/runtime-client.test.ts > registers without execution and starts an Agent run only after page.registered 1ms
+ ✓ tests/runtime-client.test.ts > starts a JEV run with selected decision provider bocha-jev-v1 0ms
+ ✓ tests/runtime-client.test.ts > starts a JEV run with selected decision provider decision-model-preview 0ms
+ ✓ tests/runtime-client.test.ts > keeps one workspace across sequential terminal runs without sending a stale user takeover 0ms
+ ✓ tests/runtime-client.test.ts > posts scripted JSON unchanged and sends only the returned runRef 52ms
+ ✓ tests/runtime-client.test.ts > registers only the page and returns observations with the request identity 53ms
+ ✓ tests/runtime-client.test.ts > logs Runtime transport without exposing the bootstrap token 51ms
+ ✓ tests/runtime-client.test.ts > records safe WebSocket close diagnostics without free-text reason 0ms
+ ✓ tests/runtime-client.test.ts > does not invoke the page runtime for a request addressed to another page 0ms
+ ✓ tests/runtime-client.test.ts > forwards only AgentCore-authored runtime messages to the UI callback 1ms
+ ✓ tests/runtime-client.test.ts > notifies the UI when its active connection closes 0ms
+ ✓ tests/runtime-client.test.ts > reports an acceptance send failure to its caller 0ms
+ ✓ tests/runtime-client.test.ts > sends pause and cancel only for the active run session 0ms
+ ✓ tests/runtime-client.test.ts > executes a page action and returns its existing result semantics 51ms
+ ✓ tests/runtime-client.test.ts > executes an authorized page action through the one-shot runtime capability 54ms
+ ✓ tests/runtime-client.test.ts > prepares authorization through the runtime without executing the action 54ms
+ ✓ tests/runtime-client.test.ts > serializes page tool requests so a refreshed observation cannot stale a sibling action 160ms
+ ✓ tests/runtime-client.test.ts > executes an ordered action batch through the runtime and sends one batch result 55ms
+ ✓ tests/runtime-client.test.ts > sends exactly one uncertain batch result with null observation when execution and recovery observation fail 58ms
+ ✓ tests/runtime-client.test.ts > preserves a successful batch prefix when a later runtime action throws 55ms
+ ✓ tests/runtime-client.test.ts > returns exactly one matching blocked batch result after user takeover (observe succeeds=%p) true 55ms
+ ✓ tests/runtime-client.test.ts > returns exactly one matching blocked batch result after user takeover (observe succeeds=%p) false 55ms
+ ✓ tests/runtime-client.test.ts > reports only page facts on user takeover and never writes a session patch 3ms
+ ✓ tests/runtime-client.test.ts > keeps a paused collaboration connected when the user interacts with the host page 1ms
+ ✓ tests/runtime-client.test.ts > invalidates an authorization when the user takes over while the authorization card is open 3ms
+ ✓ tests/runtime-client.test.ts > pauses once but carries the merged human handoff when collaboration resumes 6ms
+ ✓ tests/runtime-client.test.ts > resumes an AgentCore waiting-user task without requiring a user takeover 2ms
+ ✓ tests/runtime-client.test.ts > re-enables page execution after the Core resumes a user-taken-over task 54ms
+ ✓ tests/runtime-client.test.ts > does not execute old actions before or after the required recovery observation 108ms
+ ✓ tests/runtime-client.test.ts > returns a blocked USER_TAKEOVER fact for execution requested after takeover 56ms
+ ✓ tests/runtime-client.test.ts > closes the socket when destroyed 1ms
+ ✓ tests/runtime-client.test.ts > requires a deliberate start to register again after close, error, or send failure 3ms
+ ✓ tests/runtime-client.test.ts > removes its own start entry when the IIFE runtime is destroyed 10ms
+ ✓ tests/runtime-client.test.ts > mounts the collaboration entry inside the existing SDK ShadowRoot 9ms
+ ✓ tests/runtime-client.test.ts > reuses the active runtime for repeated bookmark initialization and releases it on destroy 8ms
+ ✓ tests/runtime-client.test.ts > accepts but does not load a platform adapter in M2a 2ms
+ ✓ tests/runtime-client.test.ts > uses the injected document for IIFE observation and actions 175ms
+ ✓ tests/runtime-client.test.ts > does not infer authorization from a form button default submit type 2ms
+ ✓ tests/runtime-client.test.ts > does not infer authorization from a typeless button associated with an external form 1ms
+ ✓ tests/runtime-client.test.ts > keeps resolved form-button types as observation facts without turning them into authorization policy 2ms
+
+ Test Files  4 passed (4)
+      Tests  128 passed (128)
+   Start at  12:39:06
+   Duration  1.58s (transform 192ms, setup 0ms, collect 364ms, tests 1.28s, environment 0ms, prepare 128ms)
+

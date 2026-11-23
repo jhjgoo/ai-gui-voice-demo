@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import {
   agentEventSchema,
+  pageActionBatchResultSchema,
   pageActionSchema,
   pageActionResultSchema,
   pageObservationSchema,
@@ -49,6 +50,28 @@ it('preserves browser-local temporal facts on a page observation', () => {
   })
 
   expect(parsed.page.temporalContext).toEqual({ localDate: '2026-09-01', timeZone: 'Asia/Shanghai' })
+})
+
+it('requires an observation only for a successful batch', () => {
+  const actionResult = pageActionResultSchema.parse({
+    status: 'succeeded',
+    message: 'Action completed',
+    dispatch: 'sent',
+    effect: 'satisfied',
+    evidence: [{ kind: 'event-dispatched' }],
+    observation,
+  })
+
+  expect(pageActionBatchResultSchema.safeParse({
+    status: 'succeeded',
+    results: [actionResult],
+    observation: null,
+  }).success).toBe(false)
+  expect(pageActionBatchResultSchema.safeParse({
+    status: 'failed',
+    results: [{ status: 'uncertain', message: 'Batch interrupted', observation: null }],
+    observation: null,
+  }).success).toBe(true)
 })
 
 it('accepts an execute request with a versioned temporary handle', () => {

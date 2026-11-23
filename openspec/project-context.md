@@ -1,6 +1,6 @@
 # 项目背景、决策边界与实现事实
 
-迁移日期：2026-09-28。本次仅文档/工具接入；没有调用真实模型、操作业务表单、修改产品代码或重启服务。来源原文均保留。
+历史迁移日期为 2026-09-28，该轮仅做文档与工具接入。本页持续维护架构与来源裁决；活动变更只在[项目入口](README.md)列举，未交付能力见[路线图](roadmap.md)。冻结来源与持续维护文档的身份分别记录在[迁移总表](migration/README.md)，历史迁移结论不表示后续产品验收。
 
 ## 用户与成功定义
 
@@ -21,18 +21,20 @@
 | AgentCore/普通Agent | 原ReAct观察、工具决策、状态编排和用户协作 | 不被强制改为JEV PLAN+Dispatch，不改其prompt作为JEV实验的一部分 |
 | JEV PLAN | 理解用户、对象目标、备值、gap、依赖与局部patch | 不生成瞬态句柄/点击脚本，不替页面宣告完成；估值遵守用户授权 |
 | JEV Dispatch（实验） | 历史实验路径：当前子目标、相关页面事实、封闭动作选择；SDK读回后自治推进 | 已降级为实验路径；不再作为通用填单主路径优化入口，开放证据保留历史change |
-| 独立Gate | 开启时三模式动作的风险/重复判断与授权；当前推荐验证组合为 Agent+Gate | 非Dispatch阶段；不规划、不生成内容、不选择控件；低置信/断服交用户决定当前动作 |
+| 独立Gate | 开启时三模式动作的风险/重复判断与授权；研发方向已暂挂，保留实验和已有运行配置 | 非Dispatch阶段；不规划、不生成内容、不选择控件；低置信/断服交用户决定当前动作 |
 | SDK | 同document通用观察、机械校验、动作、读回、协作UI | 不按业务词推断风险/重复；保留句柄/幂等/显式宿主约束 |
 | scripted | 服务端编译业务材料并确定性执行 | 不引入JEV PLAN；启用Gate时可做独立判断 |
 
 正式Runtime由IIFE+Shadow DOM+WebSocket组成，宿主保有真实表单；M1 iframe/SSE/HTTP仅Harness回归。服务端TaskMaterial/PageActionIndex/journal/observer复用，不新建智能SDK或工作流引擎。类型/协议验收与应用真实值/对象保存是不同层。
+
+普通 Agent 的长任务输入优化当前以服务端实验开关隔离：`AGENT_CONTEXT_PROJECTION_VARIANT=candidate` 才启用宿主生成的历史摘要和页面按需投影；默认、`baseline` 和未知值均沿用原模型输入。摘要只从 journal 事实生成，不调用第二个模型；旧事务 target 标记为不可执行，当前动作仍由最新 observation/alias map 校验。该机制通过不等于候选已采纳，真实 provider/完整任务门槛见 `testing/TCO.md`，未达门槛时回滚为 baseline。
 
 ## 规范、历史与证据如何裁决
 
 1. 本会话明确决定优先于相冲突的旧设计；本次采纳职责在 specs 中写明。
 2. 同一能力看逐文review中的保留/取代理由，**不按文件日期或checkbox自动选真相**。
 3. specs 表示目前采纳的可验收合同；实现尚不符合处明确保留缺口，不能把已知bug写成正常行为，也不宣称迁移完成就实现了合同。
-4. 已有但待验证的设计/优化进入 active changes 或 roadmap/open_items；本轮新的对象进度、输入消融不提前并入已交付事实。
+4. 已有但待验证的设计/优化进入 active changes 或 roadmap/open_items；已暂挂的对象进度、输入消融保留在归档中。恢复前建立新的 current change 并关联原任务及证据，不将归档或设计自动升级为交付事实。
 5. 源码能证明接口/分支存在，不能证明当前业务可用。验证报告必须包含版本、环境、实际调用、独立判定及结果。
 6. 研究属于设计依据，不能把别的项目成功或官方能力说明当本产品实测。原始trace/日志不复制入规范，密钥不进入任何迁移产物。
 
@@ -114,6 +116,29 @@ openspec validate --all --strict --no-interactive
 
 设计、实现、审查和交付必须遵守 [AGENTS 项目硬规则](../AGENTS.md#lessons-and-recurring-mistakes)。[LESSONS.md](../LESSONS.md) 按“规则 → 原因 → 证据”保留来源；纠错更新及规则升级按其维护流程执行。审查必须指出违反的适用规则和缺失证据，未满足完成条件的任务保持开放；开发进度与验收状态仍由当前 change 和 TCO 管理。
 
+<a id="quality-gates"></a>
+### 四组交付门禁
+
+实施前将适用组映射到原 change 的 task、合同及验证入口；交付时登记命令、实际结果和未验证范围。下表是 R01～R16 的执行索引，不取代原约束。自动检查只能证明其覆盖的层，不能替代人工语义审查、真实模型或业务验收。
+
+| 触发 | 必须核对的规则 | 可判定的出口 |
+| --- | --- | --- |
+| 范围、合同、共享接口或纠错 | R01、R02、R12 | 对应 change 先更新合同；列出全部受影响调用方及模式；LESSONS 有可执行纠错规则；`openspec validate --all --strict --no-interactive` 通过只证明结构 |
+| PLAN、JEV、Gate 或模型输入 | R03、R04、R07、R15 | 来源、题目所需事实和缺失行为可追溯；正常邻例与相反场景通过；真实完整任务、独立 oracle 与采纳阈值分别取证 |
+| 运行、恢复、授权和派发 | R05、R08、R13、R14 | 定向行为回归覆盖无进展、部分成功、取消/过期、未知结果和授权单次消费；关联 requestId、派发状态与新观察；适用浏览器与模式回归通过 |
+| 修复、观测、指标和交付声明 | R06、R09、R10、R11、R16 | 旧错新对证据、全部尝试、源码/配置身份和实际命令齐全；模型分析双轨对账；指标先证明分母；档案按解压内容哈希核对；迁移执行 `python3 openspec/migration/check.py` |
+
+确定性默认入口为 `npm run verify:contract`，单独检查可用 `npm run typecheck`、`npm run docs:check`、`npm run spec:check`；具体顺序以根 `package.json` 和 `scripts/verify-contract.mjs` 为准。测试与 CI 边界见[测试配置](../.test-privateer/project.md)。质量入口尚未覆盖的规则在原 task 留作明确人工或专项证据项，不能用默认检查全绿自动关闭。
+
+已有脏改动不自动使验证失效。开始时记录 HEAD、允许路径和相关文件哈希；并行任务只写各自路径，共享资产指定一个合成者。只有实际写入冲突或共享运行资源无法隔离时才另建 worktree 或串行，不强制搬离无冲突的已授权工作区。验收绑定相关产物身份，修改使证据失效时重跑受影响检查。
+
+<a id="test-asset-maintenance"></a>
+### 开发与测试资产联动
+
+开发、验证或已授权归档交付后，检查是否影响测试资产。需要维护时读取 `~/.agents/skills/test-privateer/references/artifact-routing.md` 的“开发与测试资产联动”。测试入口或治理变化更新 `.test-privateer/project.md`；覆盖、长期风险或已知缺口变化更新 `testing/TCO.md`。局部进度仍留在原 change/Run；无影响不改。保留历史证据、原 M/I/JEV/TCON 编号和验收边界。
+
+当前任务合成者是共享资产维护者，写前核对并发变化；不能写入时交回差异及恢复动作。TCO 结构重整前保留按字节冻结的历史来源并登记哈希；维护入口与冻结来源分别校验，今日快照不得冒充原迁移版本。
+
 ### 证据与运行版本
 
 - 当前需求/TCON/测试资产留在 `testing/`，执行报告放 `docs/validation/`；change 的 tasks/design 链接这些产物，不复制出第二套真相。保留历史编号与文件；新结论以有版本的增量记录关联旧证据。
@@ -124,7 +149,7 @@ openspec validate --all --strict --no-interactive
 
 ## 证据入口
 
-- [原项目README](../README.md)、[CONTEXT](../CONTEXT.md)、[当前基线](../docs/superpowers/CURRENT-BASELINE-2026-09.md)：背景来源，已知过期段以本页裁决表解释。
+- [项目 README](../README.md)、[CONTEXT](../CONTEXT.md)、[九月历史基线](../docs/superpowers/CURRENT-BASELINE-2026-09.md)：使用与背景来源，已知过期段以本页裁决表解释。
 - [唯一TCO](../testing/TCO.md)：测试地图与原TCON；后续状态结合具体验证报告。
 - [9/28恢复验收](../docs/validation/2026-09-28-jev-recovery-acceptance/REPORT.md)：机制、模型和完整任务的不同结论。
 - [参数价值方案](../docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)：新实验的业务价值链。

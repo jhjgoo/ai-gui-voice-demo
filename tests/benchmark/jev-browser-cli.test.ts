@@ -1,6 +1,24 @@
 import { expect, it, vi } from 'vitest'
-import { parseCli, flushBenchmarkTelemetry } from '../../scripts/benchmark-jev-browser.js'
+import { parseCli, flushBenchmarkTelemetry, readBehaviorSourceEntries } from '../../scripts/benchmark-jev-browser.js'
 import { ModelObserver } from '../../src/server/model-observer.js'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+it('fingerprints current sources when a tracked file was deleted without suppressing other read errors', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'benchmark-manifest-'))
+  try {
+    writeFileSync(join(directory, 'kept.ts'), 'current')
+    writeFileSync(join(directory, 'removed.ts'), 'retired')
+    rmSync(join(directory, 'removed.ts'))
+    expect(readBehaviorSourceEntries(['kept.ts', 'removed.ts'], directory)).toEqual([
+      { path: 'kept.ts', content: Buffer.from('current') },
+    ])
+    expect(() => readBehaviorSourceEntries(['.'], directory)).toThrow()
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+})
 
 it('caps telemetry grace independently of a hanging ingestion request', async () => {
   vi.useFakeTimers()

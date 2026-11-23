@@ -300,10 +300,10 @@ it('logs generic observation and rejected-action evidence when debugging', async
   const observation = await runtime.observe()
   const result = await runtime.execute({ type: 'select', target: observation.elements[0]!.handle, value: 'Unknown' })
 
-  expect(logger.debug).toHaveBeenCalledWith('page.observe', expect.objectContaining({ observation }))
+  expect(logger.debug).toHaveBeenCalledWith('page.observe', {})
   expect(logger.error).toHaveBeenCalledWith('page.execute.rejected', expect.objectContaining({
-    action: expect.objectContaining({ type: 'select' }),
-    evidence: { tagName: 'select', outerHTML: '<select><option>North</option></select>' },
+    action: { type: 'select', target: observation.elements[0]!.handle },
+    evidence: { tagName: 'select' },
     result: expect.objectContaining({ status: 'rejected', failure: { code: 'OPTION_NOT_AVAILABLE' } }),
   }))
 })
@@ -587,6 +587,25 @@ it('never invokes generic fallback after an adapter primitive was dispatched', a
   expect(fallback).not.toHaveBeenCalled()
 })
 
+it('never replays generic fallback after an adapter result has uncertain dispatch', async () => {
+  const observation = await new PageRuntime(controller([{
+    index: 1, tagName: 'button', accessibleName: 'Action', availableActions: ['click'],
+  }])).observe()
+  const execute = vi.fn(async () => ({
+    status: 'uncertain' as const,
+    message: 'Dispatch state is unknown',
+    observation: null,
+  }))
+  const fallback = vi.fn(async () => adapterResult(observation))
+
+  const result = await executePageAdapterPlan({ observe: async () => observation, execute }, [
+    (current) => ({ type: 'click', target: current.elements[0]!.handle }),
+  ], fallback)
+
+  expect(result).toMatchObject({ handled: true, result: { status: 'uncertain' } })
+  expect(fallback).not.toHaveBeenCalled()
+})
+
 it('executes a production adapter plan with fresh observations between Core primitives', async () => {
   const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
   const plan = vi.fn<NonNullable<PageAdapter['plan']>>(() => [
@@ -627,6 +646,100 @@ it('does not replay the generic action after a production adapter primitive disp
 
   expect(focusElement).toHaveBeenCalledOnce()
   expect(clickElement).not.toHaveBeenCalled()
+})
+
+it('uses the shared adapter plan for batch actions and stops at the failed zero-based index', async () => {
+  const adapterClicks = vi.fn(async (index: number) => index === 2
+    ? { success: false, message: 'second failed', failure: { code: 'ELEMENT_NOT_INTERACTABLE' as const } }
+    : { success: true, message: 'clicked' })
+  const runtime = new PageRuntime(controller([
+    { index: 1, tagName: 'button', accessibleName: 'First', availableActions: ['click'] },
+    { index: 2, tagName: 'button', accessibleName: 'Second', availableActions: ['click'] },
+  ], { clickElement: adapterClicks }), undefined, undefined, {
+    plan: (action) => [() => action],
+  })
+  const second = await runtime.observe()
+
+  const result = await runtime.executeBatch([
+    { type: 'click', target: second.elements[0]!.handle },
+    { type: 'click', target: second.elements[1]!.handle },
+  ])
+
+  expect(result).toMatchObject({ status: 'partial', stoppedAt: 1 })
+  expect(result.results[0]).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.results[1]).toMatchObject({ status: 'stale', dispatch: 'not-sent' })
+})
+
+it('keeps a final observation failure from claiming a completed batch succeeded', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([
+    { index: 1, tagName: 'button', accessibleName: 'First', availableActions: ['click'] },
+    { index: 2, tagName: 'button', accessibleName: 'Second', availableActions: ['click'] },
+  ], { clickElement }))
+  const observation = await runtime.observe()
+  const originalObserve = runtime.observe.bind(runtime)
+  vi.spyOn(runtime, 'observe').mockImplementation(async () => {
+    if (!clickElement.mock.calls.length) return originalObserve()
+    throw new Error('final readback failed')
+  })
+
+  const result = await runtime.executeBatch([
+    { type: 'click', target: observation.elements[0]!.handle },
+    { type: 'click', target: observation.elements[1]!.handle },
+  ])
+
+  expect(result).toMatchObject({ status: 'partial', observation: null, stoppedAt: 1 })
+  expect(result.results).toHaveLength(2)
+  expect(result.results[0]).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.results[1]).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+})
+
+it('stops a batch at the next unattempted action after a succeeded not-sent result', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  const runtime = new PageRuntime(controller([
+    { index: 1, tagName: 'button', accessibleName: 'First', availableActions: ['click'] },
+    { index: 2, tagName: 'button', accessibleName: 'Second', availableActions: ['click'] },
+    { index: 3, tagName: 'button', accessibleName: 'Third', availableActions: ['click'] },
+  ]))
+  const observation = await runtime.observe()
+  const originalExecute = runtime.execute.bind(runtime)
+  runtime.execute = vi.fn(async (action) => action.target === observation.elements[1]!.handle
+    ? {
+      status: 'succeeded' as const, message: 'already satisfied', dispatch: 'not-sent' as const,
+      effect: 'satisfied' as const, evidence: [], observation,
+    }
+    : originalExecute(action as never))
+
+  const result = await runtime.executeBatch([
+    { type: 'click', target: observation.elements[0]!.handle },
+    { type: 'click', target: observation.elements[1]!.handle },
+    { type: 'click', target: observation.elements[2]!.handle },
+  ])
+
+  expect(result).toMatchObject({ status: 'partial', stoppedAt: 2 })
+  expect(result.results).toHaveLength(2)
+  expect(result.results[0]).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(result.results[1]).toMatchObject({ status: 'succeeded', dispatch: 'not-sent' })
+  expect(runtime.execute).toHaveBeenCalledTimes(2)
+})
+
+it('falls back generically only when adapter planning fails before dispatch', async () => {
+  const clickElement = vi.fn(async () => ({ success: true, message: 'generic clicked' }))
+  let calls = 0
+  const runtime = new PageRuntime(controller([
+    { index: 1, tagName: 'button', accessibleName: 'Logical', availableActions: ['click'] },
+  ], { clickElement }), undefined, undefined, {
+    plan: () => {
+      calls += 1
+      throw new Error('plan failed')
+    },
+  })
+  const observation = await runtime.observe()
+
+  await expect(runtime.execute({ type: 'click', target: observation.elements[0]!.handle }))
+    .resolves.toMatchObject({ status: 'succeeded', dispatch: 'sent' })
+  expect(calls).toBe(1)
+  expect(clickElement).toHaveBeenCalledOnce()
 })
 
 it('isolates adapter loading failure to the current document', async () => {

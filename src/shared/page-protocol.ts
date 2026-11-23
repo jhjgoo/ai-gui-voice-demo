@@ -307,9 +307,12 @@ export type PageActionResult = z.infer<typeof pageActionResultSchema>
 export const pageActionBatchResultSchema = z.object({
   status: z.enum(['succeeded', 'partial', 'failed']),
   results: z.array(pageActionResultSchema).min(1),
-  observation: pageObservationSchema,
+  observation: pageObservationSchema.nullable(),
   stoppedAt: z.number().int().nonnegative().optional(),
-}).strict()
+}).strict().refine(({ status, observation }) => status !== 'succeeded' || observation !== null, {
+  message: 'A successful batch requires an observation',
+  path: ['observation'],
+})
 
 export type PageActionBatchResult = z.infer<typeof pageActionBatchResultSchema>
 

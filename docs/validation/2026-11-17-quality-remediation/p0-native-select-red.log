@@ -1,0 +1,46 @@
+
+> test:e2e
+> playwright test tests/e2e/p0-completion.spec.ts
+
+[WebServer] (node:49558) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49586) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:49614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:49630) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/p0-completion.spec.ts:4:1 › P0 completion reads exact saved table rows and requires ready (242ms)
+(node:49650) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [chrome] › tests/e2e/p0-completion.spec.ts:29:1 › P0 does not mistake a differently styled option for the current field value (192ms)
+
+
+  1) [chrome] › tests/e2e/p0-completion.spec.ts:4:1 › P0 completion reads exact saved table rows and requires ready 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      19 |   expect((await visibleCompletionContract(page, false)).completed).toBe(false)
+      20 |   await page.getByLabel('法人实体').selectOption('每刻中国')
+    > 21 |   expect((await visibleCompletionContract(page, true)).checks.legalEntity).toBe(false)
+         |                                                                            ^
+      22 |   await page.getByLabel('法人实体').selectOption('每刻科技')
+      23 |   await page.getByRole('cell', { name: '186', exact: true }).evaluate(cell => { cell.textContent = '268' })
+      24 |   expect((await visibleCompletionContract(page, true)).checks.detailsVisible).toBe(false)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/p0-completion.spec.ts:21:76
+
+    Error Context: test-results/p0-completion-P0-completio-6db31-ble-rows-and-requires-ready-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/p0-completion.spec.ts:4:1 › P0 completion reads exact saved table rows and requires ready 
+  1 passed (2.8s)

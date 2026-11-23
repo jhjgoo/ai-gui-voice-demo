@@ -4,6 +4,20 @@
 
 范围：77份 Superpowers 主计划/规格逐篇全文审阅，以及 README、CONTEXT、CURRENT-BASELINE、TCO 四份背景入口。按能力合并为13份主规格，未闭合实验/验收进入3个active change及roadmap/open-items；没有删除或改写旧文件，没有创建虚假历史archive。
 
+上段记录 2026-09-28 迁移时范围，不是活动变更清单。现行工作只从[项目入口](../README.md)进入。
+
+## 冻结来源与维护入口
+
+`background-review.json` 的 `source_kind=maintained` 表示 README、CONTEXT、TCO 可以持续维护。`source` 必须存在，`sha256` 校验其 `preserved_source` 冻结副本；其他来源默认仍按原文件哈希严格校验。旧 `previous_version(s)` 与 `maintenance_snapshot` 也逐份检查，哈希不符或文件缺失即失败，不用重算期望值消除错误。
+
+2026-11-17 重整前的 [TCO 完整原文](frozen/TCO-before-2026-11-17.txt)是当日维护快照，保留所有历史条目和原编号，不能称为原迁移 TCO。登记的旧哈希 `dc26f04187994b1f7e53f9a4bf82b892f4f66608fc5ac48e702d536748d3837f` 可由该快照仅去掉新增的 11 月 17 日章节精确恢复，见[恢复副本](frozen/TCO-recorded-pre-2026-11-17.txt)。
+
+**原始 2026-09-28 TCO 身份未确认。** 已检索可达 Git 版本、历史 TCO-before 文件与文档归档，未找到足以证明最初迁移身份的登记。上述恢复只证明已登记修订的字节身份。checker 输出 `original_migration_identity_unverified` 保留此缺口；校验通过不认证原迁移身份或产品结果。冻结文本保留原相对路径，其链接按原 `source` 所在目录解析。
+
+历史版本校验另发现 2026-10-14 的 `TCO-before.txt` 不匹配已登记哈希。`git fsck --full --no-reflogs --unreachable` 找到 blob `93110297e35cf52c9e846e83ac005cea5764c0b0`，其字节精确匹配原哈希 `9041cf09f0505ffae87b7ad89689af30883173fa5b66e8319f67e0d2b8063753`。已保存为[恢复副本](frozen/TCO-recorded-pre-2026-10-14.txt)，登记原路径和 blob 来源；旧文件与期望哈希均未改写。
+
+可复跑 `python3 openspec/migration/check.py` 与 `python3 -m unittest discover -s openspec/migration -p 'test_check.py'`。维护入口可以合法更新；更改冻结内容、丢失来源、遗漏主文档或破坏目的地仍须失败。
+
 证据分层：研究文档、测试资产及原始验证报告保持原路径，通过引用目录接入；仅对与冲突/迁移相关的部分复核，**未宣称逐份重新审完全部辅助日志或重新执行历史测试**。若以后某项证据用于发布验收，须重新核对其版本和原始结果。
 
 - [完整机器可读映射](registry.json)：每篇source、hash、保留、替代、未完、证据与去向。

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
-import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { describe, expect, test } from 'vitest'
@@ -7,29 +9,103 @@ import { describe, expect, test } from 'vitest'
 import { waitForFileUpdate, waitForProcessExit } from '../scripts/dev.mjs'
 
 const root = process.cwd()
-const packageJson = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { scripts: Record<string, string> }
-const launcher = readFileSync(resolve(root, 'scripts/dev.mjs'), 'utf8')
-const gitignore = readFileSync(resolve(root, '.gitignore'), 'utf8')
+const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('VITEST')))
+
+const allocatePort = () => new Promise<number>((resolvePort, reject) => {
+  const server = createServer()
+  server.once('error', reject)
+  server.listen(0, '127.0.0.1', () => {
+    const address = server.address()
+    if (!address || typeof address === 'string') return reject(new Error('Could not allocate a TCP port'))
+    server.close(error => error ? reject(error) : resolvePort(address.port))
+  })
+})
+
+const waitForFile = async (file: string, message: string) => {
+  await new Promise<void>((resolveReady, reject) => {
+    let settled = false
+    const finish = (result: () => void) => {
+      if (settled) return
+      settled = true
+      clearTimeout(timeout)
+      clearInterval(interval)
+      result()
+    }
+    const interval = setInterval(() => {
+      void access(file).then(() => finish(resolveReady), () => {})
+    }, 25)
+    const timeout = setTimeout(() => finish(() => reject(new Error(message))), 5_000)
+  })
+}
+
+const processIsAlive = (pid: number) => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return !(error instanceof Error && 'code' in error && error.code === 'ESRCH')
+  }
+}
+
+const launcherLifecycle = async () => {
+  const directory = await mkdtemp(resolve(root, '.maycur-dev-launcher-runtime-'))
+  const scriptsDirectory = resolve(directory, 'scripts')
+  let child: ReturnType<typeof spawn> | undefined
+  let exited: Promise<number | null> | undefined
+  try {
+    await mkdir(scriptsDirectory, { recursive: true })
+    await writeFile(resolve(scriptsDirectory, 'dev.mjs'), readFileSync(resolve(root, 'scripts/dev.mjs'), 'utf8'))
+    await writeFile(resolve(directory, 'package.json'), JSON.stringify({
+    scripts: {
+      'dev:server:demo': 'node server.mjs',
+      'dev:iife': 'node iife.mjs',
+      'dev:web': 'node web.mjs',
+    },
+    }))
+    await writeFile(resolve(directory, 'server.mjs'), "import { writeFileSync } from 'node:fs'\nwriteFileSync('server.pid', String(process.pid))\nprocess.on('SIGTERM', () => { writeFileSync('server.stopped', ''); process.exit(0) })\nsetInterval(() => {}, 1_000)\n")
+    await writeFile(resolve(directory, 'iife.mjs'), "import { mkdirSync, writeFileSync } from 'node:fs'\nmkdirSync('dist', { recursive: true })\nwriteFileSync('dist/ai-page-runtime.iife.js', 'new')\nwriteFileSync('iife.pid', String(process.pid))\nprocess.on('SIGTERM', () => { writeFileSync('iife.stopped', ''); process.exit(0) })\nsetInterval(() => {}, 1_000)\n")
+    await writeFile(resolve(directory, 'web.mjs'), "import { readFileSync, writeFileSync } from 'node:fs'\nconst bundle = readFileSync('dist/ai-page-runtime.iife.js', 'utf8')\nif (bundle !== 'new') throw new Error(`Web observed stale IIFE bundle: ${bundle}`)\nwriteFileSync('web.observed', bundle)\nwriteFileSync('web.pid', String(process.pid))\nprocess.on('SIGTERM', () => { writeFileSync('web.stopped', ''); process.exit(0) })\nsetInterval(() => {}, 1_000)\n")
+    await mkdir(resolve(directory, 'dist'), { recursive: true })
+    await writeFile(resolve(directory, 'dist/ai-page-runtime.iife.js'), 'old')
+    await new Promise(resolveWait => setTimeout(resolveWait, 25))
+
+    const ports = await Promise.all([allocatePort(), allocatePort()])
+    child = spawn(process.execPath, [resolve(scriptsDirectory, 'dev.mjs')], {
+      cwd: directory,
+      env: { ...environment, MAYCUR_DEV_PORTS: ports.join(',') },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    let output = ''
+    const { stdout, stderr } = child
+    if (!stdout || !stderr) throw new Error('Launcher test requires piped output streams')
+    stdout.setEncoding('utf8')
+    stderr.setEncoding('utf8')
+    stdout.on('data', chunk => { output += chunk })
+    stderr.on('data', chunk => { output += chunk })
+    exited = new Promise<number | null>(resolveExit => child!.once('exit', resolveExit))
+
+    await waitForFile(resolve(directory, 'web.observed'), `Launcher did not expose a fresh IIFE bundle: ${output}`)
+    expect(await readFile(resolve(directory, 'web.observed'), 'utf8')).toBe('new')
+    const childPids: unknown = JSON.parse(await readFile(resolve(directory, '.maycur-dev-pids.json'), 'utf8'))
+    if (!Array.isArray(childPids)) throw new Error('Launcher PID state must be an array')
+    expect(childPids).toHaveLength(3)
+
+    child.kill('SIGTERM')
+    expect(await exited).toBe(0)
+    await Promise.all(['server.stopped', 'iife.stopped', 'web.stopped'].map(file => waitForFile(resolve(directory, file), `Child did not stop: ${file}`)))
+    expect(processIsAlive(Number(await readFile(resolve(directory, 'server.pid'), 'utf8')))).toBe(false)
+    expect(processIsAlive(Number(await readFile(resolve(directory, 'iife.pid'), 'utf8')))).toBe(false)
+    expect(processIsAlive(Number(await readFile(resolve(directory, 'web.pid'), 'utf8')))).toBe(false)
+    await expect(access(resolve(directory, '.maycur-dev-pids.json'))).rejects.toThrow()
+  } finally {
+    if (child && child.exitCode === null) child.kill('SIGTERM')
+    if (exited) await exited
+    await rm(directory, { recursive: true, force: true })
+  }
+}
 
 describe('development launcher', () => {
-  test('watches the Runtime IIFE alongside the web and demo server', () => {
-    expect(packageJson.scripts['dev:iife']).toContain('vite build --mode iife --watch')
-    expect(launcher).toContain("start('dev:iife')")
-  })
-
-  test('owns child process groups so a later restart does not retain old services', () => {
-    expect(launcher).toContain('detached: true')
-    expect(launcher).toContain('recoverProjectPorts')
-    expect(launcher).toContain('recoverPreviousChildren')
-    expect(launcher).toContain('writeRunState')
-    expect(gitignore).toContain('.maycur-dev-pids.json')
-  })
-
-  test('stops already-started services when the initial IIFE build fails', () => {
-    expect(launcher).toContain('void main().catch((error) => {')
-    expect(launcher).toContain('stop(1)')
-    expect(launcher).toContain('process.exitCode = code')
-  })
+  test('starts web only after the fresh IIFE is visible and stops every child on SIGTERM', launcherLifecycle, 10_000)
 
   test('waits for a fresh IIFE output before the web service is exposed', async () => {
     const directory = await mkdtemp(resolve(tmpdir(), 'maycur-dev-launcher-'))

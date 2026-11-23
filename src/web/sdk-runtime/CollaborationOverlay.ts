@@ -1,18 +1,8 @@
-import type { ExecutionSnapshot, RuntimeMessage } from '../../shared/runtime-protocol.js'
-import type { ElementHandle } from '../../shared/page-protocol.js'
-import type { HighlightResult } from './PageRuntime.js'
-import { CandidatePrompt } from './CandidatePrompt.js'
+import type { ExecutionSnapshot } from '../../shared/runtime-protocol.js'
 import { ExecutionSettings, type ExecutionSettingsDefaults } from './ExecutionSettings.js'
 import type { RuntimeExecutionOptions } from './RuntimeClient.js'
 
-export type CandidateRequest = Extract<RuntimeMessage, { type: 'candidate.request' }>
 export type TaskState = 'idle' | 'running' | 'pausing' | 'paused' | 'waiting_user' | 'resuming' | 'cancelling' | 'ready' | 'failed' | 'cancelled'
-
-type CandidateState = {
-  request: CandidateRequest
-  onConfirm: (value: string) => void
-  onGuide?: (target: ElementHandle) => HighlightResult | Promise<HighlightResult | undefined> | undefined
-}
 
 /** A page-agent style launcher; all task UI lives in the disposable floating panel. */
 export class CollaborationOverlay {
@@ -21,11 +11,8 @@ export class CollaborationOverlay {
   private readonly launcher: HTMLButtonElement
   private readonly settings: ExecutionSettings
   private panel: HTMLElement | undefined
-  private candidatePrompt: CandidatePrompt | undefined
   private offer: { summary: string } | undefined
   private readonly activities: string[] = []
-  private readonly confirmedCandidateIds = new Set<string>()
-  private candidate: CandidateState | undefined
   private taskState: TaskState = 'idle'
   private failureMessage: string | undefined
   private onResume: ((amendment?: string) => void) | undefined
@@ -40,6 +27,9 @@ export class CollaborationOverlay {
   private controlPending = false
   private historyScrollTop: number | undefined
   private executionSnapshot: ExecutionSnapshot | undefined
+  private modalObserver: MutationObserver | undefined
+  private modalStack: HTMLDialogElement[] = []
+  private readonly home: Element | null
 
   private onReset: (() => void) | undefined
 
@@ -51,14 +41,20 @@ export class CollaborationOverlay {
     this.document = shadowRoot.ownerDocument
     this.shadowRoot = shadowRoot
     const host = shadowRoot.host as HTMLElement | undefined
+    this.home = host?.parentElement ?? null
     if (host && typeof host.showPopover === 'function') {
       host.setAttribute('popover', 'manual')
       host.style.cssText = 'position:fixed;inset:0;width:0;height:0;margin:0;padding:0;border:0;overflow:visible;pointer-events:none;background:transparent;'
       try { host.showPopover() } catch { /* Detached or already-open hosts keep the z-index fallback. */ }
     }
+    if (host && this.document.defaultView?.MutationObserver) {
+      this.modalObserver = new this.document.defaultView.MutationObserver(this.syncHostModal)
+      this.modalObserver.observe(this.document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'], attributeOldValue: true })
+      this.syncHostModal()
+    }
     this.settings = new ExecutionSettings(this.document, defaults)
     const style = this.document.createElement('style')
-    style.textContent = '*{box-sizing:border-box}.maycur-ai-panel,.maycur-ai-compact{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-size:13px!important;line-height:1.5!important;text-align:left!important;color:#25324a!important}.maycur-ai-panel p,.maycur-ai-compact p{margin:0}.maycur-ai-panel button,.maycur-ai-compact button{font-family:inherit;text-align:center}.button,button,textarea,select{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}button{cursor:pointer;font-size:13px}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px;}button[data-maycur-ai-launcher][data-task-state=running]::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#22c55e;}.maycur-ai-primary{border:0;border-radius:9px;background:linear-gradient(135deg,#5362e5,#6658ed);color:#fff;font-weight:700;padding:11px 14px;width:100%;box-shadow:0 6px 14px rgba(83,98,229,.24)}.maycur-ai-secondary{border:1px solid #d7ddec;border-radius:9px;background:#fff;color:#3d4b64;font-weight:600;padding:10px 12px;width:100%}.maycur-ai-timeline{list-style:none;border-left:2px solid #e3e8f5;margin:14px 0 2px 5px;padding-left:14px;max-height:240px;overflow-y:auto;overscroll-behavior:contain}.maycur-ai-timeline li{position:relative;margin:10px 0;color:#46546b;font-size:13px;line-height:1.5}.maycur-ai-timeline li::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#2dbf89;left:-19px;top:6px}.maycur-ai-timeline li:last-child::before{background:#7c8aee}.maycur-ai-compact strong,.maycur-ai-panel header strong{font-size:16px;line-height:1.35}.maycur-ai-compact small,.maycur-ai-panel .maycur-ai-meta{font-size:12px;color:#8792a6}'
+    style.textContent = '*{box-sizing:border-box}.maycur-ai-panel,.maycur-ai-compact{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-size:13px!important;line-height:1.5!important;text-align:left!important;color:#25324a!important}.maycur-ai-panel p,.maycur-ai-compact p{margin:0}.maycur-ai-panel button,.maycur-ai-compact button{font-family:inherit;text-align:center}.button,button,textarea,select{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}button{cursor:pointer;font-size:13px}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #5362e5;outline-offset:2px;}button[data-maycur-ai-launcher][data-task-state=running]::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#22c55e;}.maycur-ai-primary{border:0;border-radius:9px;background:linear-gradient(135deg,#5362e5,#6658ed);color:#fff;font-weight:700;padding:11px 14px;width:100%;box-shadow:0 6px 14px rgba(83,98,229,.24)}.maycur-ai-secondary{border:1px solid #d7ddec;border-radius:9px;background:#fff;color:#3d4b64;font-weight:600;padding:10px 12px;width:100%}.maycur-ai-timeline{list-style:none;border-left:2px solid #e3e8f5;margin:14px 0 2px 5px;padding-left:14px;max-height:240px;overflow-y:auto;overscroll-behavior:contain}.maycur-ai-timeline li{position:relative;margin:10px 0;color:#46546b;font-size:13px;line-height:1.5}.maycur-ai-timeline li::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#2dbf89;left:-19px;top:6px}.maycur-ai-timeline li:last-child::before{background:#7c8aee}.maycur-ai-compact strong,.maycur-ai-panel header strong{font-size:16px;line-height:1.35}.maycur-ai-compact small,.maycur-ai-panel .maycur-ai-meta{font-size:12px;color:#8792a6}'
     this.launcher = this.document.createElement('button')
     this.launcher.type = 'button'
     this.launcher.dataset.maycurAiLauncher = 'true'
@@ -89,37 +85,25 @@ export class CollaborationOverlay {
   appendActivity(text: string, execution?: ExecutionSnapshot): void {
     if (this.destroyed) return
     this.activities.push(text)
-    let snapshotChanged = false
     if (execution && (!this.executionSnapshot || execution.sequence > this.executionSnapshot.sequence)) {
       this.executionSnapshot = execution
-      snapshotChanged = true
     }
-    this.renderPanel(!snapshotChanged)
-  }
-
-  renderCandidate(
-    request: CandidateRequest,
-    onConfirm: (value: string) => void,
-    onGuide?: (target: ElementHandle) => HighlightResult | Promise<HighlightResult | undefined> | undefined,
-  ): void {
-    if (this.destroyed) return
-    if (this.confirmedCandidateIds.has(request.confirmationId)) return
-    this.candidate = { request, onConfirm, onGuide }
-    this.renderPanel()
+    this.renderPanel(true)
   }
 
   setTaskState(state: TaskState, onResume?: (amendment?: string) => void): void {
     if (this.destroyed) return
+    if (state === this.taskState && state !== 'idle') {
+      if (onResume) this.onResume = onResume
+      return
+    }
     if (state !== this.taskState) this.controlPending = false
     this.taskState = state
-    if (['ready', 'failed', 'cancelled', 'idle'].includes(state)) this.candidate = undefined
     if (onResume) this.onResume = onResume
     if (state === 'running' || state === 'idle') this.amendmentDraft = ''
     if (state === 'idle') {
       this.offer = undefined
       this.activities.splice(0)
-      this.confirmedCandidateIds.clear()
-      this.candidate = undefined
       this.failureMessage = undefined
       this.started = false
       this.collapsedForRun = false
@@ -151,7 +135,6 @@ export class CollaborationOverlay {
     this.taskState = 'failed'
     this.failureMessage = message
     this.controlPending = false
-    this.candidate = undefined
     delete this.launcher.dataset.taskState
     this.launcher.setAttribute('aria-label', '打开 AI 协作，协作未完成')
     this.renderPanel()
@@ -160,10 +143,39 @@ export class CollaborationOverlay {
   destroy(): void {
     if (this.destroyed) return
     this.destroyed = true
-    this.candidatePrompt?.destroy()
+    this.modalObserver?.disconnect()
+    this.modalStack = []
     this.panel?.remove()
     this.compact?.remove()
     this.launcher.remove()
+  }
+
+  private readonly syncHostModal = (records: MutationRecord[] = []): void => {
+    if (this.destroyed) return
+    const host = this.shadowRoot.host as HTMLElement
+    const modals = Array.from(this.document.querySelectorAll<HTMLDialogElement>('dialog:modal'))
+    this.modalStack = this.modalStack.filter(dialog => modals.includes(dialog))
+    for (const dialog of modals) if (!this.modalStack.includes(dialog)) this.modalStack.push(dialog)
+    for (const record of records) {
+      const dialog = modals.find(dialog => dialog === record.target)
+      if (dialog && record.attributeName === 'open' && record.oldValue === null) {
+        this.modalStack = this.modalStack.filter(current => current !== dialog)
+        this.modalStack.push(dialog)
+      }
+    }
+    const focusedModal = this.document.activeElement === host
+      ? undefined
+      : this.document.activeElement?.closest('dialog:modal')
+    const parent = focusedModal ?? this.modalStack.at(-1) ?? this.home
+    if (!parent || host.parentElement === parent) return
+    const focused = this.shadowRoot.activeElement
+    if ('moveBefore' in parent && typeof parent.moveBefore === 'function' && host.isConnected) parent.moveBefore(host, null)
+    else parent.append(host)
+    if (typeof host.showPopover === 'function') {
+      if (host.matches(':popover-open')) host.hidePopover()
+      host.showPopover()
+    }
+    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true })
   }
 
   getReservedRects(): Array<{ top: number, left: number, width: number, height: number }> {
@@ -192,21 +204,19 @@ export class CollaborationOverlay {
     this.panel.style.cssText = 'position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(364px,calc(100vw - 32px));max-height:calc(100vh - 92px);overflow-y:auto;z-index:2147483647;pointer-events:auto;background:#fff;border:1px solid #e1e3f0;box-shadow:0 12px 40px rgba(39,51,99,.15);border-radius:14px;padding:16px;color:#25324a;font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'
     this.shadowRoot.append(this.panel)
     this.renderPanel()
+    this.panel.querySelector<HTMLButtonElement>('[aria-label="关闭 AI 协作"]')?.focus?.()
   }
 
   private close(): void {
     if (this.started && this.collapsedForRun) { this.collapse(); return }
-    this.candidatePrompt?.destroy()
-    this.candidatePrompt = undefined
     this.panel?.remove()
     this.panel = undefined
     this.launcher.hidden = false
+    this.launcher.focus?.()
   }
 
   private collapse(): void {
     if (this.destroyed) return
-    this.candidatePrompt?.destroy()
-    this.candidatePrompt = undefined
     if (this.panel) this.panel.hidden = true
     if (!this.compact) {
       this.compact = this.document.createElement('aside')
@@ -235,9 +245,9 @@ export class CollaborationOverlay {
     heading.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:12px;'
     const status = this.document.createElement('strong')
     status.style.cssText = 'flex:1;font-size:16px;line-height:1.35;'
-    status.textContent = this.candidate ? 'AI · 需要你确认' : ({ idle: 'AI 协作', running: 'AI · 协作进行中', pausing: 'AI · 正在暂停', paused: 'AI · 协作已暂停', waiting_user: 'AI · 等待你处理', resuming: 'AI · 正在继续', cancelling: 'AI · 正在取消', ready: 'AI · 填写已完成', failed: 'AI · 协作未完成', cancelled: 'AI · 任务已取消' })[this.taskState]
+    status.textContent = ({ idle: 'AI 协作', running: 'AI · 协作进行中', pausing: 'AI · 正在暂停', paused: 'AI · 协作已暂停', waiting_user: 'AI · 等待你处理', resuming: 'AI · 正在继续', cancelling: 'AI · 正在取消', ready: 'AI · 填写已完成', failed: 'AI · 协作未完成', cancelled: 'AI · 任务已取消' })[this.taskState]
     heading.append(status)
-    if (!this.candidate && ['running', 'paused', 'waiting_user', 'pausing', 'resuming', 'cancelling'].includes(this.taskState)) {
+    if (['running', 'paused', 'waiting_user', 'pausing', 'resuming', 'cancelling'].includes(this.taskState)) {
       const control = this.document.createElement('button')
       control.type = 'button'
       control.style.cssText = 'border:1px solid #d7ddec;border-radius:8px;background:#fff;color:#4b5871;padding:6px 10px;font-size:13px;line-height:1.2;'
@@ -252,8 +262,8 @@ export class CollaborationOverlay {
     const expand = this.document.createElement('button')
     expand.type = 'button'
     expand.style.cssText = 'border:1px solid #dedaf8;border-radius:8px;background:#f4f2ff;color:#635be8;padding:6px 10px;font-size:13px;line-height:1.2;'
-    expand.textContent = this.candidate ? '!' : this.taskState === 'ready' ? '↺' : '⤢'
-    expand.title = this.candidate ? '处理待确认事项' : this.taskState === 'ready' ? '查看完整记录' : '展开完整记录'
+    expand.textContent = this.taskState === 'ready' ? '↺' : '⤢'
+    expand.title = this.taskState === 'ready' ? '查看完整记录' : '展开完整记录'
     expand.setAttribute('aria-label', '展开 AI 协作')
     expand.addEventListener('click', () => this.open())
     heading.append(expand)
@@ -261,7 +271,7 @@ export class CollaborationOverlay {
     latest.setAttribute('aria-live', 'polite')
     latest.dataset.compactLatest = 'true'
     latest.style.cssText = 'height:42px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:13px;line-height:1.5;'
-    latest.textContent = this.candidate ? '存在待确认事项，点击右上角 ! 查看详情' : this.taskState === 'failed' ? this.failureMessage ?? '执行失败，请展开查看详情' : this.taskState === 'ready' ? '填写完成，请在原页面检查后自行提交' : this.taskState === 'cancelled' ? '任务已取消，已填写内容保留' : this.taskState === 'paused' || this.taskState === 'waiting_user' ? '在原页面处理后，点击 ▶ 继续协作' : this.activities.at(-1)?.split('\n')[0] || '等待执行信息'
+    latest.textContent = this.taskState === 'failed' ? this.failureMessage ?? '执行失败，请展开查看详情' : this.taskState === 'ready' ? '填写完成，请在原页面检查后自行提交' : this.taskState === 'cancelled' ? '任务已取消，已填写内容保留' : this.taskState === 'paused' || this.taskState === 'waiting_user' ? '在原页面处理后，点击 ▶ 继续协作' : this.activities.at(-1)?.split('\n')[0] || '等待执行信息'
     if (activityOnly) {
       const current = this.compact.querySelector('[data-compact-latest="true"]')
       if (current) { current.textContent = latest.textContent; return }
@@ -282,10 +292,6 @@ export class CollaborationOverlay {
     const previousFeed = panel.querySelector?.<HTMLElement>('[data-activity-feed="true"]')
     if (previousFeed) this.historyScrollTop = previousFeed.scrollTop
     this.launcher.hidden = true
-    if (!activityOnly) {
-      this.candidatePrompt?.destroy()
-      this.candidatePrompt = undefined
-    }
     const close = this.document.createElement('button')
     close.type = 'button'
     close.setAttribute('aria-label', this.collapsedForRun ? '收缩 AI 协作' : '关闭 AI 协作')
@@ -351,6 +357,7 @@ export class CollaborationOverlay {
       children.push(summary)
       if (execution.mode !== 'scripted') {
         const executionSummary = this.document.createElement('p')
+        executionSummary.dataset.executionSummary = 'true'
         executionSummary.className = 'maycur-ai-meta'
         executionSummary.style.cssText = 'margin:4px 0 0;white-space:pre-line;'
         const snapshot = this.executionSnapshot
@@ -361,6 +368,10 @@ export class CollaborationOverlay {
         executionSummary.textContent = snapshot
           ? `${this.engineLabel(snapshot.engine)}\nJev：调用 ${snapshot.jevCalls}，判断采用 ${snapshot.jevAccepted}，动作发送 ${dispatched}，回读完成 ${readbacks}，转交恢复 ${fallbacks}；LLM：备值 ${snapshot.llmPlanCalls}，恢复 ${snapshot.llmRecoverCalls}，核对 ${snapshot.llmVerifyCalls}${reason ? `\n原因：${reason}` : ''}`
           : '当前执行：统计不可用'
+        if (activityOnly) {
+          const previous = panel.querySelector<HTMLElement>('[data-execution-summary="true"]')
+          if (previous) previous.textContent = executionSummary.textContent
+        }
         children.push(executionSummary)
       }
     }
@@ -444,7 +455,7 @@ export class CollaborationOverlay {
       primary.disabled = this.controlPending
       primary.addEventListener('click', () => { if (!primary.disabled) this.requestControl('pause') })
       children.push(primary)
-    } else if ((this.taskState === 'paused' || this.taskState === 'waiting_user') && !this.candidate) {
+    } else if (this.taskState === 'paused' || this.taskState === 'waiting_user') {
       if (this.started && this.settings.getValue().mode !== 'scripted') {
         const amendment = this.document.createElement('textarea')
         amendment.setAttribute('aria-label', '补充或修改当前任务')
@@ -491,21 +502,8 @@ export class CollaborationOverlay {
       })
       children.push(end)
     }
-    const candidate = this.document.createElement('div')
-    children.push(candidate)
     panel.replaceChildren(...children)
     activity.scrollTop = this.historyScrollTop ?? activity.scrollHeight
-    if (this.candidate && !this.compact) {
-      this.candidatePrompt = new CandidatePrompt(candidate, this.document)
-      const current = this.candidate
-      this.candidatePrompt.render(current.request, (value) => {
-        if (this.confirmedCandidateIds.has(current.request.confirmationId)) return
-        this.confirmedCandidateIds.add(current.request.confirmationId)
-        this.candidate = undefined
-        this.renderPanel()
-        current.onConfirm(value)
-      }, current.onGuide)
-    }
   }
 
   private engineLabel(engine: ExecutionSnapshot['engine']): string {

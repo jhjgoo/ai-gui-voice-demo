@@ -1,0 +1,57 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/runtime-protocol.test.ts (24 tests | 1 failed) 19ms
+   × rejects the retired candidate protocol in both directions 6ms
+     → expected true to be false // Object.is equality
+   ✓ accepts JEV as its own natural-language run mode and rejects missing task input 2ms
+   ✓ accepts V3 page.register with only a page ID 0ms
+   ✓ rejects execution settings on V3 page.register 0ms
+   ✓ accepts both V3 run.start variants 0ms
+   ✓ carries an independent Gate switch in all execution modes 0ms
+   ✓ keeps Runtime model selection on the shared Agent whitelist 0ms
+   ✓ requires a workspace for every run and accepts explicit run controls 1ms
+   ✓ accepts a bounded human handoff only on task.resume 2ms
+   ✓ accepts explicit Agent question and answer messages 0ms
+   ✓ accepts an anchored question with business option metadata 0ms
+   ✓ rejects an invalid anchored question target 0ms
+   ✓ keeps a dispatched unconfirmed fallback as a succeeded action 1ms
+   ✓ accepts absolute execution snapshots on activity while keeping legacy activity valid 1ms
+   ✓ accepts an authorization-required result and an authorized execute command 1ms
+   ✓ uses generic V3 page tool contracts 0ms
+   ✓ passes generic M2D actions through the V3 Runtime contract 0ms
+   ✓ passes pressKey through the V3 Runtime contract 0ms
+   ✓ accepts Core task.status messages with a V3 session status 0ms
+   ✓ rejects V2 and removed FormSession business messages in the SDK schema 2ms
+   ✓ keeps bounded task amendments separate from question answers 0ms
+   ✓ accepts Aliyun for jev without accepting secrets from the browser 0ms
+   ✓ accepts Aliyun for agent without accepting secrets from the browser 0ms
+   ✓ accepts Aliyun for scripted without accepting secrets from the browser 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/runtime-protocol.test.ts > rejects the retired candidate protocol in both directions
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/runtime-protocol.test.ts:18:15
+     16|     ...envelope, type: 'user.confirmation', sessionId: 'session-1',
+     17|     confirmationId: 'old-choice', value: 'first',
+     18|   }).success).toBe(false)
+       |               ^
+     19|   expect(coreToSdkMessageSchema.safeParse({
+     20|     ...envelope, type: 'candidate.request', sessionId: 'session-1',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 23 passed (24)
+   Start at  12:09:06
+   Duration  347ms (transform 47ms, setup 0ms, collect 94ms, tests 19ms, environment 0ms, prepare 49ms)
+

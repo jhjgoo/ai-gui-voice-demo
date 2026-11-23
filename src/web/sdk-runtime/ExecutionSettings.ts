@@ -67,11 +67,11 @@ export class ExecutionSettings {
     this.formSession = document.createElement('textarea')
     this.formSession.setAttribute('aria-label', '脚本 JSON')
     this.formSession.value = this.initialScript
-    this.formSession.style.cssText = 'width:100%;min-height:128px;resize:vertical;border:1px solid #cfd6e5;border-radius:9px;padding:10px;color:#41506a;background:#fff;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;outline:none;'
+    this.formSession.style.cssText = 'width:100%;min-height:128px;resize:vertical;border:1px solid #cfd6e5;border-radius:9px;padding:10px;color:#41506a;background:#fff;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;'
     this.taskInput = document.createElement('textarea')
     this.taskInput.setAttribute('aria-label', '任务描述')
     this.taskInput.value = this.initialTaskInput
-    this.taskInput.style.cssText = 'width:100%;min-height:96px;resize:vertical;border:1px solid #cfd6e5;border-radius:9px;padding:10px;color:#41506a;background:#fff;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;outline:none;'
+    this.taskInput.style.cssText = 'width:100%;min-height:96px;resize:vertical;border:1px solid #cfd6e5;border-radius:9px;padding:10px;color:#41506a;background:#fff;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'
     this.render()
   }
 

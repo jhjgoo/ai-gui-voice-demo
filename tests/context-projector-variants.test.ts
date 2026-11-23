@@ -9,6 +9,32 @@ const observation = (index: number, documentId = 'document-1') => ({
   elementCount: index,
 })
 
+it('serializes each historical transaction once and preserves ordered amendments without active claims', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'digest-once' })
+  journal.startRun({ taskId: 'task', sessionId: 'session' })
+  journal.recordObservation(observation(0))
+  const changes = ['Change amount to 25', 'Change city to Paris', 'Change amount to 10']
+  for (let index = 0; index < changes.length; index += 1) {
+    journal.recordUserChange({ userTurnId: `turn-${index}`, text: changes[index]!, retiredGoalIds: [] })
+    journal.recordAction({ type: 'input', targetId: `target-${index}`, value: `unique-payload-${index}` })
+    journal.recordActionResult({ status: index === 1 ? 'uncertain' : 'succeeded', dispatch: index === 1 ? 'unknown' : 'sent', effect: index === 1 ? 'unknown' : 'satisfied' })
+    journal.recordObservation(observation(index + 1))
+  }
+  const taskInput = ['Original request', ...changes].join('\n')
+  for (const recentTransactionLimit of [0, 1, 3]) {
+    const projection = projectContext({ taskInput, journal, projectionVariant: 'candidate',
+      budget: { contextWindowTokens: 10_000, reserveTokens: 100, recentTransactionLimit } })
+    const serialized = JSON.stringify(projection)
+    for (let index = 0; index < changes.length; index += 1) {
+      expect(serialized.split(`unique-payload-${index}`).length - 1).toBe(1)
+    }
+    expect(projection.agentState).not.toHaveProperty('activeUserModifications')
+    expect(projection.agentState.userModificationHistory?.map(change => change.text)).toEqual(changes)
+    expect(projection.agentState.userRequest).toBe(taskInput)
+    expect(journal.userModifications().map(change => change.text)).toEqual(changes)
+  }
+})
+
 it('falls back to the exact baseline projection when a candidate digest is invalid', () => {
   const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
   journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
@@ -38,6 +64,7 @@ it('falls back to the exact baseline projection when a candidate digest is inval
 
   expect(candidate).toEqual(baseline)
   expect(candidate.agentState).not.toHaveProperty('activeUserModifications')
+  expect(candidate.agentState).not.toHaveProperty('userModificationHistory')
   expect(candidate).not.toHaveProperty('historyDigest')
   expect(candidate.agentHistory[0]).not.toHaveProperty('integrity')
   expect(candidate.agentHistory[0]).not.toHaveProperty('userModification')
@@ -145,12 +172,8 @@ it('preserves digest provenance and keeps non-completed dispatches out of comple
       documentIds: ['document-d'],
     }),
   ])
-  expect(digest?.completedTransactions.map(transaction => transaction.actionTargetIds)).toEqual([
-    ['field-complete'],
-  ])
-  expect(digest?.unknownDispatches.map(transaction => transaction.actionTargetIds)).toEqual([
-    ['field-unknown'],
-  ])
+  expect(digest?.completedTransactions).toEqual([[2, 3, 4]])
+  expect(digest?.unknownDispatches).toEqual([[8, 9, 10]])
 })
 
 it('keeps user modifications within one task and clears them with history for a new task', () => {
@@ -175,7 +198,7 @@ it('keeps user modifications within one task and clears them with history for a 
     budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 0 },
   })
 
-  expect(sameTask.agentState.activeUserModifications).toEqual([
+  expect(sameTask.agentState.userModificationHistory).toEqual([
     { userTurnId: 'turn-2', text: 'replace the old value', retiredGoalIds: ['field-a'] },
   ])
   expect(sameTask.historyDigest?.transactions).toHaveLength(1)
@@ -191,6 +214,7 @@ it('keeps user modifications within one task and clears them with history for a 
 
   expect(newTask.agentHistory).toEqual([])
   expect(newTask.agentState).not.toHaveProperty('activeUserModifications')
+  expect(newTask.agentState).not.toHaveProperty('userModificationHistory')
   expect(newTask).not.toHaveProperty('historyDigest')
   expect(newTask.taskBaseline).toEqual(observation(0, 'document-task-b'))
 })

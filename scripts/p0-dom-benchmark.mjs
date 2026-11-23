@@ -32,66 +32,71 @@ const toolCall = (name, args) => ({
 })
 
 const parseToolResult = (last) => {
-  if (last?.role !== 'tool' || typeof last.content !== 'string') return undefined
+  if (typeof last?.content !== 'string') return undefined
   try { return JSON.parse(last.content) } catch { return undefined }
 }
 
 const nextPlannedCall = (messages) => {
-  const last = messages.at(-1)
-  const toolResult = parseToolResult(last)
-  if (!messages.some((message) => message?.role === 'tool')) {
-    activePlan = { index: 0, pending: undefined }
-    return toolCall('observe_page', {})
+  const projection = parseToolResult(messages.at(-1))
+  const observation = projection?.browserState
+  const decision = (kind, actions = [], message = '') => toolCall('agent_decision', {
+    evaluationPreviousGoal: '根据当前页面与动作结果核对',
+    memory: `P0 固定夹具步骤 ${activePlan?.index ?? 0}`,
+    nextGoal: kind === 'actions' ? '继续填写当前任务' : '',
+    kind, actions, message, scopeIds: [], target: '',
+    questionId: '', question: '', options: [], allowFreeText: false,
+  })
+  if (!observation?.elements) return decision('waiting_user', [], '没有当前页面观察')
+  if (activePlan?.documentId !== observation.page.documentId) {
+    activePlan = { documentId: observation.page.documentId, index: 0 }
   }
-  if (!activePlan) activePlan = { index: 0, pending: undefined }
-  if (toolResult?.status === 'rejected' && toolResult?.duplicate === true) return undefined
-  if (activePlan.pending && toolResult?.status === 'succeeded') {
-    activePlan.reobserveCount = 0
+  const lastTransaction = projection.agentHistory?.at(-1)
+  const results = lastTransaction?.entries?.filter(entry => entry.type === 'action.result') ?? []
+  if (activePlan.pending) {
+    if (!results.length || results.some(result => result.status !== 'succeeded')) {
+      return decision('waiting_user', [], '上一步动作未成功')
+    }
     if (activePlan.pending.completes) activePlan.index += 1
+    activePlan.pending = undefined
   }
-  activePlan.pending = undefined
-  const observation = toolResult?.observation
-  const reobserve = () => {
-    activePlan.reobserveCount = (activePlan.reobserveCount ?? 0) + 1
-    return activePlan.reobserveCount <= 10 ? toolCall('observe_page', {}) : undefined
+  const act = (type, target, value = '', completes = true) => {
+    activePlan.pending = { completes }
+    return decision('actions', [{
+      type, target: target.id, value, direction: '', amount: 0, key: '',
+      reason: `P0 固定任务操作 ${target.name}`,
+    }])
   }
-  if (!observation?.elements) return reobserve()
+  const exact = name => observation.elements.find(element => element.name === name && element.actions.includes('click'))
   while (activePlan.index < taskIntents().length) {
     const intent = taskIntents()[activePlan.index]
-    const exact = (name) => observation.elements.find((element) => element.accessibleName === name)
-    const field = exact(intent.label) ?? observation.elements.find((element) => element.accessibleName?.startsWith(intent.label))
+    const fields = observation.elements.filter(element => element.name === intent.label)
+    const field = fields.find(element => element.actions.includes('select') || element.actions.includes('input'))
+      ?? fields.find(element => element.role === 'combobox')
+      ?? exact(intent.label)
     if (intent.kind === 'click') {
-      if (!field?.availableActions?.includes('click')) return reobserve()
-      activePlan.pending = { completes: true }
-      return toolCall('execute_page_action', { action: { type: 'click', target: field.handle }, reason: `点击${intent.label}` })
+      if (field?.actions.includes('click')) return act('click', field)
+      const detailsTab = observation.elements.find(element => element.role === 'tab' && element.name === '费用明细')
+      if (intent.label === '添加费用明细' && detailsTab) return act('click', detailsTab, '', false)
+      return decision('waiting_user', [], `未找到 ${intent.label}`)
     }
     if (field?.value != null && String(field.value) === intent.value) {
       activePlan.index += 1
       continue
     }
-    const directlyEditable = field?.role !== 'combobox' && (['input', 'textarea'].includes(field?.tagName)
-      || field?.role === 'textbox' || field?.tagName === 'div' && field?.availableActions?.includes('input')
-    )
-    if (field?.availableActions?.includes('input') && directlyEditable) {
-      activePlan.pending = { completes: true }
-      return toolCall('execute_page_action', { action: { type: 'input', target: field.handle, value: intent.value }, reason: `填写${intent.label}` })
-    }
-    if (field?.availableActions?.includes('select')) {
-      activePlan.pending = { completes: true }
-      return toolCall('execute_page_action', { action: { type: 'select', target: field.handle, value: intent.value }, reason: `选择${intent.label}` })
+    if (field?.actions.includes('select')) return act('select', field, intent.value)
+    if (field?.actions.includes('input') && field.role !== 'combobox') {
+      return act('input', field, intent.value)
     }
     const choice = exact(intent.value)
-    if (choice?.availableActions?.includes('click')) {
-      activePlan.pending = { completes: true }
-      return toolCall('execute_page_action', { action: { type: 'click', target: choice.handle }, reason: `选择${intent.value}` })
+    if (choice?.actions.includes('click')) return act('click', choice)
+    const category = intent.label === '项目' ? exact('客户') : undefined
+    if (category?.actions.includes('click')) return act('click', category, '', false)
+    if (field?.actions.includes('click')) {
+      return act('click', field, '', false)
     }
-    if (field?.availableActions?.includes('click')) {
-      activePlan.pending = { completes: false }
-      return toolCall('execute_page_action', { action: { type: 'click', target: field.handle }, reason: `展开${intent.label}` })
-    }
-    return reobserve()
+    return decision('waiting_user', [], `未找到 ${intent.label} 的操作入口`)
   }
-  return undefined
+  return decision('ready_for_submit', [], '固定任务动作结束，请核对页面')
 }
 const modelStub = createServer((request, response) => {
   let raw = ''
@@ -153,12 +158,10 @@ const child = spawn(npmCommand, [
       P0_MODEL_STUB: '1',
     },
 })
-let childStdout = ''
-let childStderr = ''
 child.stdout.setEncoding('utf8')
 child.stderr.setEncoding('utf8')
-child.stdout.on('data', (chunk) => { childStdout += chunk })
-child.stderr.on('data', (chunk) => { childStderr += chunk })
+child.stdout.on('data', (chunk) => process.stderr.write(chunk))
+child.stderr.on('data', (chunk) => process.stderr.write(chunk))
 const childStatus = await new Promise((resolve, reject) => {
   child.once('error', reject)
   child.once('close', resolve)
@@ -166,10 +169,8 @@ const childStatus = await new Promise((resolve, reject) => {
 modelStub.close()
 
 if (!existsSync(reportPath)) {
-  process.stderr.write(childStdout)
-  process.stderr.write(childStderr)
   process.stderr.write('P0 benchmark did not produce test-results/p0-dom-benchmark.json\n')
-  process.exit(typeof childStatus === 'number' ? childStatus : 1)
+  process.exit(1)
 }
 
 const report = JSON.parse(readFileSync(reportPath, 'utf8'))

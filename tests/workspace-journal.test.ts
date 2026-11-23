@@ -5,6 +5,35 @@ const observation = (index: number) => ({
   documentId: 'document-1', observationId: `observation-${index}`, pageRevision: index, elementCount: index,
 })
 
+it('keeps missing readback facts and their policy separate across resume and the next action', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-missing-readback' })
+  journal.startRun({ taskId: 'task', sessionId: 'before' })
+  journal.recordAction({ type: 'scroll' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', message: 'prior' })
+  journal.recordObservation(observation(1))
+  const prior = structuredClone(journal.recentTransactions(1)[0])
+  journal.recordActions([{ type: 'input', value: 'first' }, { type: 'input', value: 'second' }])
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', message: 'prefix' })
+  journal.recordActionResult({ status: 'uncertain', dispatch: 'unknown', message: 'unknown' })
+  journal.recordObservation(null)
+  journal.annotateLatestBatchPolicy({ actionCount: 2, executedCount: 1, attemptedCount: 2, deferredCount: 0, boundary: 'batch' })
+  const incomplete = structuredClone(journal.recentTransactions(1)[0])
+  expect(incomplete).toMatchObject({ integrity: 'action-result-without-observation', batchPolicy: { actionCount: 2 } })
+  expect(incomplete!.entries.some(entry => entry.type === 'observation')).toBe(false)
+  expect(journal.latestObservation()).toBeUndefined()
+  expect(journal.canDispatchAction()).toBe(false)
+
+  journal.startRun({ taskId: 'task', sessionId: 'resumed' })
+  journal.recordObservation(observation(2))
+  journal.recordAction({ type: 'scroll' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', message: 'next' })
+  journal.recordObservation(observation(3))
+  expect(journal.recentTransactions(10)).toHaveLength(3)
+  expect(journal.recentTransactions(10).slice(0, 2)).toEqual([prior, incomplete])
+  journal.startRun({ taskId: 'another-task', sessionId: 'new' })
+  expect(journal.recentTransactions(10)).toEqual([])
+})
+
 it('keeps an action, its result, and its following observation in one complete transaction', () => {
   const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
   journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })

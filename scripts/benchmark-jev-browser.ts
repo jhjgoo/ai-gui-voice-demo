@@ -551,7 +551,7 @@ export function resumeBenchmarkInput(core: AgentCore, task: RuntimeTask, channel
   return { evidence, running }
 }
 
-async function liveRun(page: Page, scenario: JevScenarioRun, mode: 'agent' | 'jev', pair: number, cli: Cli, benchmarkId: string, presetMaterial?: TaskMaterial, send: ScenarioDispatch = dispatch, dispatchShape?: DispatchShape) {
+async function liveRun(page: Page, scenario: JevScenarioRun, mode: 'agent' | 'jev', pair: number, cli: Cli, benchmarkId: string, send: ScenarioDispatch = dispatch, dispatchShape?: DispatchShape) {
   const sessionId = `${benchmarkId}-${scenario.runId}-${pair}-${mode}${dispatchShape ? `-${dispatchShape}` : ''}`
   const events: AgentEvent[] = []
   const runtime: RuntimeRecord[] = []
@@ -630,13 +630,6 @@ async function liveRun(page: Page, scenario: JevScenarioRun, mode: 'agent' | 'je
   }, { mode, model: cli.model, thinking: cli.thinking, gateEnabled: cli.gateEnabled }, scenario.task, (text, execution) => {
     snapshots.push({ elapsedMs: performance.now() - started, text, execution: execution ? structuredClone(execution) : undefined })
   }, undefined, undefined, undefined, channelAskUser)
-  if (presetMaterial && context.jevState) {
-    context.jevState.material = structuredClone(presetMaterial)
-    context.jevState.taskInput = context.taskInput ?? ''
-    context.jevState.plan = undefined
-    context.jevState.planVersion = presetMaterial.version
-    context.jevState.planFactsVersion = context.jevState.factsVersion
-  }
   context.askUser = question => channelAskUser(question)
   task = { taskId: context.taskId!, context }
   const resumeChannel = {
@@ -815,6 +808,17 @@ function measuredReport(rows: Array<Record<string, unknown>>) {
   return { measured, byArm, comparisons, dispatch, schemeC, comparison: dispatch ?? comparisons.cd ?? comparisons.bd }
 }
 
+export function readBehaviorSourceEntries(paths: string[], directory = root) {
+  return paths.flatMap(path => {
+    try {
+      return [{ path, content: readFileSync(resolve(directory, path)) }]
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return []
+      throw error
+    }
+  })
+}
+
 async function main() {
   const cli = parseCli(process.argv.slice(2))
   const pricing = benchmarkPricing()
@@ -847,7 +851,7 @@ async function main() {
     || path.startsWith('tests/benchmark/')
     || path === 'tests/fixtures/jev-autonomy-scenarios.ts'
     || buildConfigFiles.has(path))
-  const behaviorSourceEntries = behaviorSourcePaths.map(path => ({ path, content: readFileSync(resolve(root, path)) }))
+  const behaviorSourceEntries = readBehaviorSourceEntries(behaviorSourcePaths)
   const sourceManifestHash = buildContentManifestHash(behaviorSourceEntries)
   const serverBuild = buildContentManifestHash(behaviorSourceEntries.filter(entry => entry.path.startsWith('src/server/')))
   const harnessHash = buildContentManifestHash(behaviorSourceEntries.filter(entry => entry.path === 'scripts/benchmark-jev-browser.ts'
@@ -1017,7 +1021,7 @@ async function main() {
             await page.addScriptTag({ content: sdkBundle })
             const run = mode === 'sdk-smoke' ? { ...(await smoke(page, scenario, send)), armValidated: cli.arm ?? 'legacy-sdk' }
               : mode === 'plan-deterministic' ? await deterministicRun(page, scenario, pair, runSeed, sharedPlanning?.material, send)
-                : await liveRun(page, scenario, mode === 'shared-agent' ? 'agent' : 'jev', pair, cli, benchmarkId, sharedPlanning?.material, send, dispatchShape)
+                : await liveRun(page, scenario, mode === 'shared-agent' ? 'agent' : 'jev', pair, cli, benchmarkId, send, dispatchShape)
             const entry: Record<string, unknown> = run
             entry.id ??= `${scenario.runId}:${mode}:${pair}`
             entry.caseId ??= scenario.runId

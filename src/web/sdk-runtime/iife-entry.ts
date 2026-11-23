@@ -133,14 +133,6 @@ export function init(config: RuntimeInit, document: Document = window.document):
       overlay.appendActivity(message.activity.text, message.activity.execution)
       return
     }
-    if (message.type === 'candidate.request') {
-      overlay.renderCandidate(
-        message,
-        (value) => { client?.confirm(message.sessionId, message.confirmationId, value) },
-        (target) => pageRuntime?.highlight(target),
-      )
-      return
-    }
     if (message.type === 'user.question') {
       userQuestionPrompt?.destroy()
       userQuestionPrompt = new AnchoredUserQuestionPrompt({
@@ -168,7 +160,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
       if (message.status === 'ready_for_submit') overlay.setTaskState('ready')
       if (message.status === 'failed') overlay.setTaskFailed('协作未完成')
       if (message.status === 'cancelled') overlay.setTaskState('cancelled')
-      if (message.status === 'executing' || message.status === 'confirmed' || message.status === 'resuming') {
+      if (['executing', 'confirmed', 'resuming', 'ready_for_submit', 'failed', 'cancelled'].includes(message.status)) {
         userQuestionPrompt?.destroy()
         userQuestionPrompt = undefined
       }

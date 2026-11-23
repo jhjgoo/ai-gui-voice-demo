@@ -1,0 +1,192 @@
+
+> test:e2e
+> playwright test --list
+
+Listing tests:
+  [chrome] › agent-decision-stability.spec.ts:57:1 › runs the AgentCore browser path and splits a dynamic click batch
+  [chrome] › agent-decision-stability.spec.ts:65:1 › performs one informed repair and keeps failed or waiting decisions incomplete
+  [chrome] › agent-decision-stability.spec.ts:73:1 › renders waiting_user as incomplete without ready
+  [chrome] › anchored-user-question.spec.ts:179:1 › anchors a structured question beside its host field and keeps the workbench independent
+  [chrome] › anchored-user-question.spec.ts:212:1 › keeps free-text input focused and editable inside a host modal focus trap
+  [chrome] › anchored-user-question.spec.ts:226:3 › uses adaptive desktop placement: right
+  [chrome] › anchored-user-question.spec.ts:226:3 › uses adaptive desktop placement: left
+  [chrome] › anchored-user-question.spec.ts:226:3 › uses adaptive desktop placement: below
+  [chrome] › anchored-user-question.spec.ts:250:1 › places the mobile question sheet above the compact workbench
+  [chrome] › anchored-user-question.spec.ts:267:1 › falls back to an independent viewport prompt when the anchored target becomes stale
+  [chrome] › anchored-user-question.spec.ts:287:1 › anchors real submit authorization beside the action target
+  [chrome] › collaboration.spec.ts:49:1 › starts filling after the user clicks start once
+  [chrome] › collaboration.spec.ts:63:1 › does not turn a runtime-scenario URL parameter into a business interaction
+  [chrome] › collaboration.spec.ts:76:1 › uses the floating collaboration panel on mobile without blocking the host modal
+  [chrome] › expense-flow.spec.ts:8:1 › makes the AgentCore health endpoint available to the iframe origin
+  [chrome] › expense-flow.spec.ts:17:1 › relays a same-origin iframe observation request to the host runtime
+  [chrome] › expense-flow.spec.ts:48:1 › stops before submission after filling the confirmed session through the real tool bridge
+  [chrome] › expense-flow.spec.ts:81:1 › sends Agent-mode options without contacting a model provider
+  [chrome] › expense-flow.spec.ts:110:1 › disables Agent mode when AgentCore declares no model provider
+  [chrome] › expense-flow.spec.ts:121:1 › retains Agent controls when a scripted run fails to start
+  [chrome] › expense-flow.spec.ts:144:1 › fills mobile detail modals through the AgentCore tool bridge
+  [chrome] › jev-local-dispatch.spec.ts:13:3 › local Dispatch reaches real SDK: input (controlled)
+  [chrome] › jev-local-dispatch.spec.ts:13:3 › local Dispatch reaches real SDK: select (controlled)
+  [chrome] › jev-local-dispatch.spec.ts:13:3 › local Dispatch reaches real SDK: entry (controlled)
+  [chrome] › jev-local-dispatch.spec.ts:13:3 › local Dispatch reaches real SDK: entry-form (controlled)
+  [chrome] › jev-local-dispatch.spec.ts:141:1 › combobox button submission value is not a selected value readback
+  [chrome] › jev-mode.spec.ts:11:1 › current SDK selects bocha-jev-v1 and transports its natural-language task
+  [chrome] › jev-mode.spec.ts:11:1 › current SDK selects decision-model-preview and transports its natural-language task
+  [chrome] › jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (agent, authorization=false)
+  [chrome] › jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (agent, authorization=true)
+  [chrome] › jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=false)
+  [chrome] › jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=true)
+  [chrome] › jev-observation.spec.ts:139:3 › JEV offers an unowned menu command after opening the menu: base
+  [chrome] › jev-observation.spec.ts:139:3 › JEV offers an unowned menu command after opening the menu: non-button-menu-item
+  [chrome] › jev-observation.spec.ts:203:1 › JEV checks transitioned object summaries: saved
+  [chrome] › jev-observation.spec.ts:203:1 › JEV checks transitioned object summaries: choice
+  [chrome] › jev-observation.spec.ts:203:1 › JEV checks transitioned object summaries: split
+  [chrome] › jev-observation.spec.ts:203:1 › JEV checks transitioned object summaries: ambiguous
+  [chrome] › jev-observation.spec.ts:203:1 › JEV checks transitioned object summaries: editor-visible
+  [chrome] › jev-observation.spec.ts:286:1 › object oracle accepts actual reverse creation order and rejects incorrect saved values
+  [chrome] › jev-observation.spec.ts:302:1 › business names exclude script/style/template text through every label source
+  [chrome] › jev-observation.spec.ts:319:1 › large CSS does not inflate actual JEV observation and empty values remain observed
+  [chrome] › jev-observation.spec.ts:338:1 › an empty input exposes an observed empty control value
+  [chrome] › jev-observation.spec.ts:349:1 › empty readonly comboboxes never adopt form headings or sibling labels as their value
+  [chrome] › jev-observation.spec.ts:361:1 › declared sibling popup ownership is unique and stays inside its document or shadow root
+  [chrome] › jev-observation.spec.ts:377:1 › active controls do not claim choices across competing visible ARIA surface groups
+  [chrome] › jev-observation.spec.ts:400:1 › an active control does not claim a virtual option from another explicitly owned surface
+  [chrome] › jev-observation.spec.ts:423:1 › sibling updates preserve bindings but same-named rows, reorder and remount require distinct identities
+  [chrome] › jev-observation.spec.ts:455:1 › same-named controls inherit distinct local context from repeated unmarked object containers
+  [chrome] › jev-observation.spec.ts:471:52 › reused row business text in span changes identity without turning row content into its accessible name
+  [chrome] › jev-observation.spec.ts:471:52 › reused row business text in gridcell changes identity without turning row content into its accessible name
+  [chrome] › jev-observation.spec.ts:499:1 › CSS-hidden structural regions are not observed as open sections
+  [chrome] › jev-observation.spec.ts:510:1 › JEV keeps object progress after real DOM remount and edits only the corrected object
+  [chrome] › jev-observation.spec.ts:568:66 › same-name fields remain selectable and row context cannot hide a command name: single-form
+  [chrome] › jev-observation.spec.ts:568:66 › same-name fields remain selectable and row context cannot hide a command name: separate-forms
+  [chrome] › jev-observation.spec.ts:620:3 › menu save fixture exposes its persisted result to SDK readback: base
+  [chrome] › jev-observation.spec.ts:620:3 › menu save fixture exposes its persisted result to SDK readback: non-button-menu-item
+  [chrome] › jev-observation.spec.ts:648:3 › SDK preserves static list object boundaries without inventing actions: aria
+  [chrome] › jev-observation.spec.ts:648:3 › SDK preserves static list object boundaries without inventing actions: ul
+  [chrome] › jev-observation.spec.ts:648:3 › SDK preserves static list object boundaries without inventing actions: ol
+  [chrome] › jev-observation.spec.ts:669:1 › SDK retains text and declared click affordance of an interactive list item
+  [chrome] › jev-observation.spec.ts:687:3 › editable search selects an entity after query readback (base)
+  [chrome] › jev-observation.spec.ts:687:3 › editable search selects an entity after query readback (delayed-results)
+  [chrome] › jev-observation.spec.ts:687:3 › editable search selects an entity after query readback (selection-rejected)
+  [chrome] › jev-observation.spec.ts:687:3 › editable search selects an entity after query readback (collapsed-results)
+  [chrome] › jev-observation.spec.ts:687:3 › editable search selects an entity after query readback (page-gap)
+  [chrome] › jev-observation.spec.ts:687:3 › editable search selects an entity after query readback (global-page-gap)
+  [chrome] › jev-observation.spec.ts:767:3 › paused overlay sends an explicit amendment without a question id (agent)
+  [chrome] › jev-observation.spec.ts:767:3 › paused overlay sends an explicit amendment without a question id (jev)
+  [chrome] › page-runtime.spec.ts:4:1 › observes the real expense form with opaque PageController handles
+  [chrome] › page-runtime.spec.ts:30:1 › waits for a delayed initial form field before returning observation
+  [chrome] › page-runtime.spec.ts:53:1 › observes and clicks a generic ARIA link with an opaque handle
+  [chrome] › page-runtime.spec.ts:84:1 › continues from a native dropdown trigger to a portalled ARIA menu item
+  [chrome] › page-runtime.spec.ts:133:1 › names and operates an icon-only split-button menu trigger independently from its primary action
+  [chrome] › page-runtime.spec.ts:183:1 › dispatches click after a composite option prevents its mousedown default
+  [chrome] › page-runtime.spec.ts:207:1 › reads native controls from DOM snapshots without leaking password values
+  [chrome] › page-runtime.spec.ts:244:1 › offers pointer activation instead of synthetic keyboard input for ARIA comboboxes
+  [chrome] › page-runtime.spec.ts:267:1 › does not advertise input solely from an ARIA widget role
+  [chrome] › page-runtime.spec.ts:296:1 › preserves executable input for native and contenteditable ARIA widgets
+  [chrome] › page-runtime.spec.ts:324:1 › projects a visible virtual option onto its active combobox and reads the direct host value
+  [chrome] › page-runtime.spec.ts:390:1 › does not infer a combobox value from ancestor titles or sibling text
+  [chrome] › page-runtime.spec.ts:407:1 › leaves duplicate visible virtual options unowned
+  [chrome] › page-runtime.spec.ts:436:1 › selects a native option by its observed choice value using the fresh handle
+  [chrome] › page-runtime.spec.ts:462:1 › stops a batch when the first input replaces the next observed node
+  [chrome] › page-runtime.spec.ts:497:1 › observes composite controls and containers from DOM evidence instead of fixed roles
+  [chrome] › page-runtime.spec.ts:537:1 › observes composed documents with per-action technical evidence and guarded inference
+  [chrome] › page-runtime.spec.ts:589:1 › computes composed elements and active surfaces once per document for a full runtime observation
+  [chrome] › page-runtime.spec.ts:655:1 › computes an element inferred-click evidence once per runtime observation
+  [chrome] › page-runtime.spec.ts:690:1 › lets a local adapter supplement facts on the real element without dispatch access
+  [chrome] › page-runtime.spec.ts:719:1 › discovers and clicks plain repeated rows inside a scrollable result container
+  [chrome] › page-runtime.spec.ts:747:1 › uses pointer cursor and repeated siblings without requiring a scroll container
+  [chrome] › page-runtime.spec.ts:773:1 › suppresses an inferred click wrapper around its unique same-named editable control
+  [chrome] › page-runtime.spec.ts:793:1 › suppresses an open-shadow inferred wrapper around its unique same-named editable control
+  [chrome] › page-runtime.spec.ts:813:1 › preserves click wrappers outside the exact editable-descendant suppression boundary
+  [chrome] › page-runtime.spec.ts:850:1 › preserves a partially overlapped inferred wrapper with a delegated click surface
+  [chrome] › page-runtime.spec.ts:877:1 › settles asynchronous post-action mutations before returning a fresh observation
+  [chrome] › page-runtime.spec.ts:932:1 › waits for a delayed mutation while a dispatch-triggered animation is active
+  [chrome] › page-runtime.spec.ts:960:1 › settles a post-action mutation scheduled across two animation frames
+  [chrome] › page-runtime.spec.ts:983:1 › settles asynchronous mutations inside an observed open shadow root
+  [chrome] › page-runtime.spec.ts:1006:1 › settles asynchronous mutations inside an observed same-origin frame
+  [chrome] › page-runtime.spec.ts:1029:1 › caps post-action settling when DOM mutations do not become quiet
+  [chrome] › page-runtime.spec.ts:1059:1 › returns uncertain when user takeover invalidates the page during post-action settling
+  [chrome] › page-runtime.spec.ts:1084:1 › does not wait for future mutations when dispatch produces no DOM mutation
+  [chrome] › page-runtime.spec.ts:1104:1 › acts on host controls beneath its own open-shadow runtime overlay
+  [chrome] › page-runtime.spec.ts:1146:1 › does not pierce a marked light-DOM external overlay
+  [chrome] › page-runtime.spec.ts:1170:1 › does not infer clicks for repeated siblings with identical static text
+  [chrome] › page-runtime.spec.ts:1189:1 › infers repeated siblings in a same-origin frame without top-realm coupling
+  [chrome] › page-runtime.spec.ts:1208:1 › inherits same-origin access for about:blank and srcdoc frames and preserves frame relations
+  [chrome] › page-runtime.spec.ts:1236:1 › reports trusted input from observed same-origin frames and detaches removed frame documents
+  [chrome] › page-runtime.spec.ts:1287:1 › keeps ARIA IDREF relations inside their originating open ShadowRoot
+  [chrome] › page-runtime.spec.ts:1308:1 › uses browser-compatible input events and focuses the requested click target
+  [chrome] › page-runtime.spec.ts:1342:1 › reports trusted user input while an AI action waits for DOM stability
+  [chrome] › page-runtime.spec.ts:1404:1 › executes stable DOM primitives once through hit testing and keyboard dispatch
+  [chrome] › page-runtime.spec.ts:1472:1 › allows clicking a readonly input that opens a picker but never advertises text input
+  [chrome] › page-runtime.spec.ts:1496:1 › opens a non-modal role dialog without guessing a surface effect
+  [chrome] › page-runtime.spec.ts:1524:1 › keeps a portal picker available beside a non-modal role dialog
+  [chrome] › page-runtime.spec.ts:1553:1 › focuses elements and verifies target-container scrolling from DOM facts
+  [chrome] › page-runtime.spec.ts:1583:1 › rejects unavailable and mismatched DOM actions with a refreshed observation
+  [chrome] › page-runtime.spec.ts:1622:1 › leaves the background available for a modeless dialog but hides it for a modal surface
+  [chrome] › page-runtime.spec.ts:1657:1 › orders a blocking custom dialog and its higher portal above the background
+  [chrome] › page-runtime.spec.ts:1690:1 › treats a full-viewport overlay sibling as evidence that an aria-modal dialog blocks the background
+  [chrome] › page-runtime.spec.ts:1716:1 › rejects targetless keyboard input when the active element is behind the current modal surface
+  [chrome] › page-runtime.spec.ts:1746:1 › does not patch host prototypes or fabricate visibility for a pre-existing closed shadow root
+  [chrome] › page-runtime.spec.ts:1780:1 › blocks image-submit inputs before they can submit a form
+  [chrome] › page-runtime.spec.ts:1798:1 › allows explicit non-submit buttons inside a form
+  [chrome] › page-runtime.spec.ts:1817:1 › stales an observed handle when its action semantics change before dispatch
+  [chrome] › page-runtime.spec.ts:1840:1 › rejects a cancelled pointer sequence before calling click and preserves normal event order
+  [chrome] › page-runtime.spec.ts:1871:1 › dispatches a composed click through an SVG descendant without requiring SVGElement.click
+  [chrome] › page-runtime.spec.ts:1891:1 › rejects a click when an external overlay covers the observed target
+  [chrome] › page-runtime.spec.ts:1912:1 › revalidates event reachability for input select focus and keyboard actions
+  [chrome] › page-runtime.spec.ts:1958:1 › recursively descends open shadow roots during action hit testing
+  [chrome] › page-runtime.spec.ts:1981:1 › observes without modifying the host root or iframe boundary
+  [chrome] › page-runtime.spec.ts:2004:1 › uses one pointer fallback after a click preflight has not dispatched
+  [chrome] › page-runtime.spec.ts:2044:1 › does not replay a dispatched click only because its effect is not observed
+  [chrome] › page-runtime.spec.ts:2075:1 › uses the nearest scrollable ancestor as one scroll fallback
+  [chrome] › page-runtime.spec.ts:2110:1 › preserves composite field identity across replacement
+  [chrome] › page-runtime.spec.ts:2135:1 › assigns active control owner to visible repeated-sibling options without aria-controls
+  [chrome] › page-runtime.spec.ts:2165:1 › does not assign unrelated dialog or tooltip options to active control
+  [chrome] › page-runtime.spec.ts:2186:1 › assigns owner to an asynchronously remounted calendar gridcell through a unique active trigger
+  [chrome] › page-runtime.spec.ts:2268:1 › drops a previous gridcell owner when an asynchronous remount has no uniquely matched trigger
+  [chrome] › page-runtime.spec.ts:2314:1 › consumes an inferred popup owner only in the observation after its triggering action
+  [chrome] › page-runtime.spec.ts:2343:1 › restores the clicked editable owner when settled popup inference is no longer valid
+  [chrome] › page-runtime.spec.ts:2383:1 › does not assign a gridcell owner when the active trigger label is ambiguous
+  [chrome] › page-runtime.spec.ts:2407:1 › does not bind a popup input to a same-named trigger behind another active surface
+  [chrome] › page-runtime.spec.ts:2437:1 › does not treat a non-editable combobox as an active popup trigger
+  [chrome] › page-runtime.spec.ts:2461:1 › does not bind an unscoped popup to a same-named trigger inside a dialog
+  [chrome] › page-runtime.spec.ts:2484:1 › does not assign a gridcell owner without an active temporary editable input
+  [chrome] › page-runtime.spec.ts:2506:1 › does not treat a non-editable textbox role as an active popup trigger
+  [chrome] › page-runtime.spec.ts:2529:1 › assigns owner only to the overlay containing the active popup input
+  [chrome] › runtime-demo.spec.ts:25:1 › runtime fixture URL keeps the baseline contract and exposes the travel contract separately
+  [chrome] › runtime-demo.spec.ts:41:1 › host fixture URL selects the same complex fixture as the runtime entry
+  [chrome] › runtime-demo.spec.ts:48:1 › runtime defaults to baseline and exposes a lightweight fixture switch
+  [chrome] › runtime-demo.spec.ts:57:1 › runtime debug URL enables SDK console logging
+  [chrome] › runtime-demo.spec.ts:69:1 › fixture switching preserves the selected adapter
+  [chrome] › runtime-demo.spec.ts:78:1 › Ant Design travel title updates the travel acceptance state
+  [chrome] › runtime-demo.spec.ts:85:1 › Runtime observes the rendered value of a selected Ant Design combobox
+  [chrome] › runtime-demo.spec.ts:122:1 › Runtime stages Ant Design TreeSelect and Cascader choices under their active owners
+  [chrome] › runtime-demo.spec.ts:168:1 › Ant Design travel fixture exposes a real itinerary workflow
+  [chrome] › runtime-demo.spec.ts:184:1 › Runtime observes visible Select options portalled outside an Ant Design Modal
+  [chrome] › runtime-demo.spec.ts:210:1 › Runtime returns the settled Ant Design page after saving an expense detail
+  [chrome] › runtime-demo.spec.ts:231:6 › legacy hand-written detail value normalization was replaced by the Ant Design expense modal
+  [chrome] › runtime-demo.spec.ts:260:6 › legacy hand-written detail re-render was replaced by the Ant Design expense modal
+  [chrome] › runtime-demo.spec.ts:277:6 › legacy hand-written pending save was replaced by the Ant Design expense modal
+  [chrome] › runtime-demo.spec.ts:291:6 › legacy hand-written modal generation was replaced by the Ant Design expense modal
+  [chrome] › runtime-demo.spec.ts:308:1 › demo adapter is loaded only for the trusted adversarial adapter route
+  [chrome] › runtime-demo.spec.ts:328:1 › runtime demo keeps the bookmarklet collapsed, pre-fills both modes, and sends selected agent execution options
+  [chrome] › runtime-demo.spec.ts:367:1 › adversarial runtime pre-fills a demo-only travel session
+  [chrome] › runtime-demo.spec.ts:376:1 › adversarial runtime reaches ready for submit with its default travel session
+  [chrome] › runtime-demo.spec.ts:388:1 › runtime demo completes the scripted fixture for baseline&adapter=off
+  [chrome] › runtime-demo.spec.ts:388:1 › runtime demo completes the scripted fixture for adversarial&adapter=off
+  [chrome] › runtime-demo.spec.ts:388:1 › runtime demo completes the scripted fixture for adversarial&adapter=demo
+  [chrome] › runtime-demo.spec.ts:440:1 › default host page does not inject the runtime
+  [chrome] › runtime-demo.spec.ts:445:1 › compact workbench preserves keyboard focus, scroll position and host interaction
+  [chrome] › runtime-injection.spec.ts:55:1 › repeated bookmark initialization keeps one runtime root and can inject again after destroy
+  [chrome] › runtime-injection.spec.ts:85:1 › IIFE reports an unconfirmed effect as executed and can use its refreshed option handle
+  [chrome] › runtime-injection.spec.ts:190:1 › user questions stay outside the compact workbench and resume through the runtime client
+  [chrome] › runtime-injection.spec.ts:276:3 › static IIFE injection fills the form without a host bridge
+  [chrome] › runtime-injection.spec.ts:276:3 › dynamic IIFE injection fills the form without a host bridge
+  [chrome] › runtime-injection.spec.ts:276:3 › without-randomUUID IIFE injection fills the form without a host bridge
+  [chrome] › runtime-injection.spec.ts:323:1 › IIFE owns one Shadow DOM root and restores its retry entry after task failure
+  [chrome] › runtime-injection.spec.ts:428:1 › Agent batch results are rendered in the collaboration overlay
+  [chrome] › runtime-injection.spec.ts:442:1 › Agent failed and waiting_user terminal states render without ready
+  [chrome] › runtime-multi-page.spec.ts:8:38 › keeps completed runtime and bookmark pages isolated (reverse=false)
+  [chrome] › runtime-multi-page.spec.ts:8:38 › keeps completed runtime and bookmark pages isolated (reverse=true)
+  [chrome] › runtime-singleton.spec.ts:9:1 › re-evaluating the IIFE bundle reuses the document runtime and clears it on destroy
+  [chrome] › runtime-startup-timeout.spec.ts:10:1 › reports a startup timeout and can retry with a responsive gateway
+Total: 186 tests in 13 files

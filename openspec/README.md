@@ -13,15 +13,18 @@
 
 | change | 交付价值 | 依赖/状态 |
 |---|---|---|
-| [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) | 结合真实长任务 trace，降低普通 Agent 重复上下文与无进展往返的成本，同时保持完整任务正确性 | 新建；实现前先固定 trace 基线及输入表示对照 |
-| [recover-agent-hidden-target](changes/recover-agent-hidden-target/proposal.md) | 结构化 Agent 遇到局部视图旧目标时可恢复一次，避免业务进度直接丢失 | 5/6；只差重启日常服务并由用户真实大表单复验 |
-| [add-mimo-v2-6-pro-ultraspeed-agent-model](changes/add-mimo-v2-6-pro-ultraspeed-agent-model/proposal.md) | 接入小米 MiMo 模型并验证工具调用、Runtime 与观测边界 | 8/12；机制与 trace 关联修复有红绿证据，真实 Runtime 仍失败，业务采纳开放 |
-| [add-qwen3-8-flash-agent-model](changes/add-qwen3-8-flash-agent-model/proposal.md) | 接入百炼 Qwen3.8-Flash 模型并验证协议、观测与受控 Runtime 任务 | 8/8；单字段真实 Runtime 通过，不外推完整报销单收益 |
-| [add-glm-5-3-flashx-agent-model](changes/add-glm-5-3-flashx-agent-model/proposal.md) | 接入智谱 GLM-5.3-FlashX 并修复 thinking 与工具绑定兼容 | 13/13；机制层完成，完整业务对照不是本 change 完成声明 |
+| [audit-quality-remediation](changes/audit-quality-remediation/proposal.md) | 合并项目/前端审计，优先质量规则和流程，再修复已证实的 SDK、服务端与 UI 问题 | 本轮确定性工程验收通过；未自动 sync/archive，真实模型及业务缺口仍开放；证据见该 change tasks |
+| [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) | 结合真实长任务 trace，降低普通 Agent 重复上下文与无进展往返的成本，同时保持完整任务正确性 | 实施中；baseline 默认不变，candidate 的宿主摘要、页面投影和确定性回归已接入，真实 provider/完整任务对照仍开放 |
 
 **2026-10-14 产品方向更新：** JEV 自治填单降级为实验路径；普通 Agent ReAct 是通用填单主路径。Gate 位于 AgentCore 服务端执行边界，浏览器 SDK 不调用模型、不持有密钥、不做业务风险判断。后续 JEV 投入仅基于真实 trace 评估封闭候选排序和局部结果核验，未验证不进入产品。
 
 **2026-10-20 研发优先级更新：** 四个暂挂的 JEV/Gate change 已移入[归档索引](changes/archive/README.md)，原任务状态和失败证据保持不变，delta spec 未同步到现行主规格。当前先提升普通 Agent ReAct 的填单速率和稳定性，再根据完整任务证据决定是否恢复 JEV/Gate 工作。归档不改变产品运行时的模式或 Gate 开关；`recover-agent-hidden-target` 等非 JEV change 不受影响。
+
+**2026-10-21 模型接入归档：** GLM-5.3-FlashX、MiMo v2.6 Pro Ultraspeed 与 Qwen3.8-Flash 三个接入 change 已移入[归档索引](changes/archive/README.md)，其已采纳 delta 已同步到 `runtime-mode-isolation` 主规格。MiMo 归档时仍有 4 项真实 Runtime、业务结果与远端 trace 验证未完成，原复选框和失败结论保持不变；归档不表示 MiMo 业务采纳通过。
+
+**2026-10-21 隐藏目标恢复归档：** `recover-agent-hidden-target` 已按用户决定移入[归档索引](changes/archive/README.md)，其已采纳 delta 已同步到 `agent-execution` 主规格。归档时进度为 5/6；日常服务重启核对和用户真实大表单复验仍未执行，不因归档视为通过。
+
+**2026-10-21 普通 Agent 投影实验：** `AGENT_CONTEXT_PROJECTION_VARIANT=candidate` 可显式启用 AgentCore 宿主生成的事务摘要和按页面变化选择的 action-space 投影；未设置、`baseline` 或未知值都保持变更前输入语义。该开关不改变普通 Agent ReAct、JEV/Gate/Scripted 分支或 SDK 协议。当前只有机制与自动回归证据，尚未达到 provider token、正确任务耗时、完整任务成功率和副作用联合门槛，因此默认仍为 baseline。
 
 **2026-10-10 更新仅为规划。** PLAN局部任务→JEV工具循环→SDK读回是已确认待实施方向；主规格仍为基线，变更delta明确替代旧三表/patch及固定题型路径。原八类/十二类/R6门槛不降低，Bocha为真实验收provider。各tasks当前清单为执行入口，折叠历史保留原编号/当时状态和失败记录；完成数不是新架构开发百分比。未修改产品代码或重启服务。
 

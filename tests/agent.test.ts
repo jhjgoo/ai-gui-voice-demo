@@ -15,7 +15,7 @@ import { projectContext } from '../src/server/context-projector.js'
 import { WorkspaceJournal } from '../src/server/workspace-journal.js'
 import { ExecutionChannel } from '../src/server/execution-channel.js'
 import { ClientToolGateway } from '../src/server/tool-gateway.js'
-import type { AgentEvent, PageAction, PageObservation, ToolMessage } from '../src/shared/protocol.js'
+import type { AgentEvent, PageAction, PageActionResult, PageObservation, ToolMessage } from '../src/shared/protocol.js'
 import type { FormSession } from '../src/demo/maycur-form-session.js'
 import { procurementObservation, repeatedAddDecision } from './fixtures/agent-repeated-add-trace.js'
 import { cityPickerLoopTraceFixture } from './fixtures/agent-city-picker-loop-trace.js'
@@ -3895,9 +3895,9 @@ it('keeps a resumed task amendment in the next candidate Agent model input', asy
 
   const messages = inputs[0] as Array<{ content?: unknown }>
   const projection = JSON.parse(String(messages[1]?.content)) as {
-    agentState: { activeUserModifications?: unknown[] }
+    agentState: { userModificationHistory?: unknown[] }
   }
-  expect(projection.agentState.activeUserModifications).toEqual([
+  expect(projection.agentState.userModificationHistory).toEqual([
     expect.objectContaining({ text: '金额改成 480', retiredGoalIds: [] }),
   ])
 })
@@ -5253,6 +5253,80 @@ it('executes a valid serialized page action returned by the model', async () => 
   } })
 })
 
+it.each(['failed', 'partial'] as const)('parks a %s batch with null observation without replay or fabricated readback', async status => {
+  const current = observation('before-null-batch')
+  const returnedResults: PageActionResult[] = [
+    { status: 'uncertain', message: 'execution and readback unavailable', observation: null },
+  ]
+  if (status === 'partial') returnedResults.unshift({
+    status: 'succeeded', dispatch: 'sent', effect: 'satisfied', evidence: [], message: 'prefix completed', observation: current,
+  })
+  const responses = [
+    { tool_calls: [{ name: 'execute_page_actions', args: { actions: [
+      { action: { type: 'click', target: current.elements[5]!.handle }, reason: 'first' },
+      { action: { type: 'click', target: current.elements[6]!.handle }, reason: 'second' },
+    ] }, id: 'null-batch' }] },
+    { tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: 'done' }, id: 'false-completion' }] },
+  ]
+  const invoke = vi.fn(async () => responses.shift()!)
+  const core = new AgentCore({ model: { bindTools: () => ({ invoke }) } as never, toolTimeoutMs: 1_000 })
+  const requests: ToolMessage[] = []
+  const activities: string[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(`null-batch-${status}`, event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    context.lastBatchPolicy = { proposedActionCount: 2, deferredActionCount: 0, batchBoundary: 'fixture-batch' }
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.batch.result', payload: { result: { status,
+        results: returnedResults, stoppedAt: returnedResults.length - 1, observation: null } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, 'Click both', text => activities.push(text))
+  primeAgentContext(context, current)
+  context.journal.recordAction({ type: 'click', targetId: 'earlier-action' })
+  context.journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  context.journal.recordObservation({
+    documentId: current.page.documentId, observationId: current.page.observationId,
+    pageRevision: current.page.pageRevision, elementCount: current.elements.length,
+  })
+  context.journal.annotateLatestBatchPolicy({ actionCount: 1, executedCount: 1, attemptedCount: 1, deferredCount: 0, boundary: 'earlier' })
+  const earlier = structuredClone(context.journal.recentTransactions(1)[0])
+  await core.run(context)
+  expect(context.waitingForUser).toBe(true)
+  expect(context.outcome).not.toBe('ready_for_submit')
+  expect(context.latestObservation).toBeUndefined()
+  expect(context.modelAliases.size).toBe(0)
+  expect(invoke).toHaveBeenCalledOnce()
+  expect(requests.map(request => request.type)).toEqual(['page.execute.batch.request'])
+  expect(activities.some(text => text.includes('重新观察'))).toBe(true)
+  const history = context.journal.recentTransactions(10)
+  expect(history[0]).toEqual(earlier)
+  expect(history).toHaveLength(2)
+  expect(history[1]).toMatchObject({
+    integrity: 'action-result-without-observation',
+    batchPolicy: { attemptedCount: returnedResults.length, executedCount: status === 'partial' ? 1 : 0 },
+  })
+  expect(history[1]!.entries.filter(entry => entry.type === 'action.result').map(entry => entry.status))
+    .toEqual(returnedResults.map(result => result.status))
+  expect(history[1]!.entries.some(entry => entry.type === 'observation')).toBe(false)
+  const resumed = core.createRun(`resume-null-batch-${status}`, () => {}, context.runOptions,
+    context.taskInput, undefined, undefined, `null-batch-${status}`, context.taskId)
+  expect(resumed.journal.recentTransactions(10)).toEqual(history)
+  expect(resumed.journal.canDispatchAction()).toBe(false)
+  const baseline = projectContext({ taskInput: 'Click both', journal: resumed.journal, projectionVariant: 'baseline',
+    budget: { contextWindowTokens: 10_000, reserveTokens: 100, recentTransactionLimit: 1 } })
+  expect(baseline.agentHistory[0]?.entries).toEqual(history[1]!.entries)
+  expect(baseline).not.toHaveProperty('historyDigest')
+  const projection = projectContext({ taskInput: 'Click both', journal: resumed.journal, projectionVariant: 'candidate',
+    budget: { contextWindowTokens: 10_000, reserveTokens: 100, recentTransactionLimit: 0 } })
+  expect(projection.historyDigest?.transactions).toContainEqual(expect.objectContaining({
+    integrity: 'action-result-without-observation', resultStatuses: returnedResults.map(result => result.status),
+    observationIds: [],
+  }))
+  expect(projection.historyDigest?.unknownDispatches).toContainEqual(history[1]!.entries.map(entry => entry.sequence))
+})
+
 it('dispatches a model-provided action batch as one Runtime request', async () => {
   const current = observation('observation-batch')
   const responses = [
@@ -5285,6 +5359,38 @@ it('dispatches a model-provided action batch as one Runtime request', async () =
   const batch = requests[1] as Extract<ToolMessage, { type: 'page.execute.batch.request' }>
   expect(batch.type).toBe('page.execute.batch.request')
   expect(batch.payload.actions).toHaveLength(2)
+})
+
+it.each([0, 1])('shows zero-based batch stop %i as the corresponding human action number', async stoppedAt => {
+  const current = observation('batch-stop')
+  const responses = [
+    { tool_calls: [{ name: 'execute_page_actions', args: { actions: [
+      { action: { type: 'click', target: current.elements[5]!.handle }, reason: 'first' },
+      { action: { type: 'click', target: current.elements[6]!.handle }, reason: 'second' },
+    ] }, id: 'stopped-batch' }] },
+    { tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: 'done' }, id: 'finish' }] },
+  ]
+  const core = new AgentCore({ model: { bindTools: () => ({ invoke: async () => responses.shift()! }) } as never })
+  const activities: string[] = []
+  const requests: ToolMessage[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(`stopped-batch-${stoppedAt}`, event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.batch.result', payload: { result: { status: stoppedAt === 0 ? 'failed' : 'partial',
+        results: [
+          ...Array.from({ length: stoppedAt }, () => ({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied', message: 'done', evidence: [], observation: current })),
+          { status: 'rejected', dispatch: 'not-sent', effect: 'not-applicable', message: 'stopped', failure: { code: 'ACTION_NOT_AVAILABLE' }, evidence: [], observation: current },
+        ], observation: current, stoppedAt } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, 'Click both', text => activities.push(text))
+  primeAgentContext(context, current)
+  await core.run(context)
+  expect(activities).toContain(`批量执行在第 ${stoppedAt + 1} 项停止`)
+  expect(context.waitingForUser).toBe(true)
+  expect(requests.map(request => request.type)).toEqual(['page.execute.batch.request'])
 })
 
 it('normalizes provider batch fields before the Runtime wire schema', async () => {

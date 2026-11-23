@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url'
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const projectPorts = [5173, 8000]
+const projectPorts = (process.env.MAYCUR_DEV_PORTS ?? '5173,8000').split(',').map(Number)
+if (projectPorts.some((port) => !Number.isInteger(port) || port <= 0 || port > 65_535)) {
+  throw new Error('MAYCUR_DEV_PORTS must contain comma-separated TCP port numbers')
+}
 const runStatePath = resolve(projectRoot, '.maycur-dev-pids.json')
 const children = new Set()
 let stopping = false

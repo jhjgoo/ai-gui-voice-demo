@@ -1,0 +1,47 @@
+
+Running 7 tests using 1 worker
+
+(node:16878) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/7] tests/e2e/modern-web-quality.spec.ts:328:3 › modal ownership follows open order and survives host removal, atomic move true
+[2/7] tests/e2e/modern-web-quality.spec.ts:328:3 › modal ownership follows open order and survives host removal, atomic move false
+[3/7] tests/e2e/modern-web-quality.spec.ts:350:1 › events during an asynchronous anchor read trigger a fresh read
+[4/7] tests/e2e/modern-web-quality.spec.ts:373:3 › late question anchor results cannot resurrect a prompt after replace
+[5/7] tests/e2e/modern-web-quality.spec.ts:373:3 › late question anchor results cannot resurrect a prompt after destroy
+[6/7] tests/e2e/modern-web-quality.spec.ts:432:1 › source entry keeps SDK excluded from observation and takeover after modal reparenting
+[7/7] tests/e2e/modern-web-quality.spec.ts:468:1 › source entry removes unanswered questions on every terminal status
+  1) tests/e2e/modern-web-quality.spec.ts:468:1 › source entry removes unanswered questions on every terminal status 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-maycur-ai-question-layer]')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" with timeout 5000ms
+      - waiting for locator('[data-maycur-ai-question-layer]')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      474 |       protocolVersion: 3, messageId: status, type: 'task.status', sessionId: 'session', status,
+      475 |     }), status)
+    > 476 |     await expect(page.locator('[data-maycur-ai-question-layer]')).toHaveCount(0)
+          |                                                                   ^
+      477 |   }
+      478 |   await page.evaluate(() => window.frontendRuntime.destroy())
+      479 | })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/modern-web-quality.spec.ts:476:67
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-source--9b9ad-ns-on-every-terminal-status/error-context.md
+
+    Error Context: ../../../../../../tmp/frontend-quality-playwright-results/modern-web-quality-source--9b9ad-ns-on-every-terminal-status/error-context.md
+
+
+  1 failed
+    tests/e2e/modern-web-quality.spec.ts:468:1 › source entry removes unanswered questions on every terminal status 
+  6 passed (8.3s)

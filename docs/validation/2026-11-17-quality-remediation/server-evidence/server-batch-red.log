@@ -1,0 +1,265 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+stderr | tests/agent.test.ts
+New LangChain packages are available that more efficiently handle tool calling.
+
+Please upgrade your packages to versions that set message tool calls. e.g., `pnpm install @langchain/anthropic`, pnpm install @langchain/openai`, etc.
+
+{"at":"2026-11-17T04:17:18.991Z","level":"info","event":"run.started","sessionId":"null-batch-failed"}
+{"at":"2026-11-17T04:17:20.002Z","level":"error","event":"run.terminal","sessionId":"null-batch-failed","status":"failed","failureCode":"TOOL_TIMEOUT"}
+{"at":"2026-11-17T04:17:20.010Z","level":"info","event":"run.started","sessionId":"null-batch-uncertain"}
+{"at":"2026-11-17T04:17:21.013Z","level":"error","event":"run.terminal","sessionId":"null-batch-uncertain","status":"failed","failureCode":"TOOL_TIMEOUT"}
+ ❯ tests/agent.test.ts (155 tests | 2 failed | 153 skipped) 2026ms
+   ↓ records bounded Agent projection metrics on every model call without changing model input
+   ↓ keeps the baseline Agent model input free of candidate history fields (undefined)
+   ↓ keeps the baseline Agent model input free of candidate history fields (baseline)
+   ↓ keeps the baseline Agent model input free of candidate history fields (unrecognized)
+   ↓ preserves the pre-candidate projection shape for explicit baseline including journal history
+   ↓ classifies a candidate digest as completed only when every result dispatch is sent ('all sent')
+   ↓ classifies a candidate digest as completed only when every result dispatch is sent ('one not-sent')
+   ↓ classifies a candidate digest as completed only when every result dispatch is sent ('one unknown')
+   ↓ classifies a candidate digest as completed only when every result dispatch is sent ('one missing')
+   ↓ reports candidate digest transactions and never completes a not-sent result
+   ↓ keeps the page collaboration prompt generic, grounded, efficient, and bounded
+   ↓ gives Agent inference only the user task, never the seeded FormSession
+   ↓ adds a generic human handoff as a subordinate prompt hint
+   ↓ creates an Agent run from only a generic runtime session id
+   ↓ reuses one workspace Journal across runs without allowing stale actions before a new observation
+   ↓ summarizes Agent page work as stages instead of one line per tool call
+   ↓ reports Agent page observation and action progress as each tool call runs
+   ↓ waits and re-observes when expected page content has not loaded
+   ↓ supports wait_page in structured Agent decisions
+   ↓ executes a valid page action when the model omits its optional explanation
+   ↓ shows the model call usage beneath the activity it selected
+   ↓ uses provider token metadata when LangChain puts it on the response message
+   ↓ reports the final model usage when the agent finishes without a page operation
+   ↓ records the input usage when a model call fails before producing output
+   ↓ compacts the Journal checkpoint and retries one context-length model failure without dispatching a page tool
+   ↓ publishes CONTEXT_EXHAUSTED after the compacted retry also overflows
+   ↓ routes a same-named structural menu to its unique clickable menu item
+   ↓ terminates a swallowed repeated-observe tool error instead of requesting more model turns
+   ↓ repairs a malformed decision once with error feedback and only the agent_decision tool
+   ↓ binds the decision tool with auto while thinking is enabled, since DeepSeek rejects a forced tool choice
+   ↓ fails after one structured repair attempt without dispatching a page action
+   ↓ awaits pending model observations at an Agent terminal boundary
+   ↓ records a structured provider failure once
+   ↓ reaches the Agent terminal state when model ingestion stalls
+   ↓ reports an unconfirmed effect as an executed action with its latest observation
+   ↓ does not describe opening a combobox as completing a choice
+   ↓ recovers a combobox key request by clicking the uniquely task-named visible option
+   ↓ chooses the uniquely task-named option instead of re-clicking an expanded combobox
+   ↓ opens a closed combobox by clicking it when the model requests an unavailable key action
+   ↓ does not send an action that is absent from the target affordances
+   ↓ allows an untargeted page scroll to reach the runtime
+   ↓ rejects an untargeted key press before it reaches the runtime
+   ↓ hands unsupported execution back to the user
+   ↓ hands an observed unsupported DOM boundary back without requesting execution
+   ↓ does not expose business confirmation behavior from AgentCore
+   ↓ labels an Agent runtime offer with the user task instead of the seeded form
+   ↓ publishes the terminal runtime failure reason before its failed status
+   ↓ creates one opaque scripted run reference from raw JSON and rejects invalid input
+   ↓ logs protocol validation issues before closing an invalid Runtime client
+   ↓ offers the seeded Runtime task before tools, then resolves its first observe result
+   ↓ relays a Runtime task failure reason to the SDK
+   ↓ cancels an active Runtime task without closing its registered page connection
+   ↓ pauses only after the in-flight page tool has returned
+   ↓ resumes a normally paused Runtime task from a fresh observation
+   ↓ does not label a deliberate Runtime pause as a model invocation failure
+   ↓ uses execution settings from run.start for the offered Runtime task
+   ↓ rejects invalid bootstrap tokens and Runtime protocol order
+   ↓ rejects cross-origin Runtime upgrades and fails closed without a token validator
+   ↓ requires a token unless the explicit Demo switch is disabled
+   ↓ allows empty Runtime tokens only for the allowed origin when Demo auth is explicitly disabled
+   ↓ allows any Runtime origin only when both Demo switches are explicit
+   ↓ returns wildcard CORS only when both Demo switches are explicit
+   ↓ keeps the M1 SSE harness compatible with a bare FormSession
+   ↓ pauses Runtime tasks on decline and socket close, aborting their gateways
+   ↓ releases the Runtime channel binding after a normal task completion
+   ↓ keeps the Runtime in its result state after normal completion until the user starts a new task
+   ↓ pauses on user takeover and resumes with one observe without replaying the old execution loop
+   ↓ drops a late execute result while paused without closing the Runtime socket
+   ↓ returns to waiting after a failed resume observation so the user can resume again
+   ↓ aborts the in-flight resume observation immediately when its Runtime socket closes
+   ↓ rejects an SDK attempt to mutate a Runtime session directly
+   ↓ rejects an unmodeled user confirmation from the generic Runtime channel
+   ↓ streams exactly one pending page request at a time and stops after blocked submission
+   ↓ advertises unavailable Agent inference without exposing provider configuration
+   ↓ rejects shaped Agent inference before opening SSE when no provider is available
+   ↓ rejects invalid run bodies and unmatched tool results
+   ↓ waits for the user after an uncertain action instead of issuing another page request
+   ↓ uses the observation returned by a stale action without another observe request
+   ↓ allows a newly observed handle to retry an action that previously went stale
+   ↓ sends the first Agent action only after the Core observation completes
+   ↓ returns a rejected select observation to the Agent so a different valid choice can continue
+   ↓ lets the Agent reconsider an action after an unconfirmed effect when Gate is off
+   ↓ lets the Agent retry an unconfirmed action when Gate is off
+   ↓ does not impose a local retry cap when Gate is off
+   ↓ lets a new Agent decision after wait proceed when Gate is off
+   ↓ treats same-named date choices for different controls as distinct actions
+   ↓ correlates Agent page execution with its decision and runtime request
+   ↓ does not apply a local semantic veto to a repeated date choice when Gate is off
+   ↓ allows the same logical atomic action after a different successful action advances the page task
+   ↓ lets the Agent retry after changing an expected-effect target when Gate is off
+   ↓ lets the Agent reconsider a rejected recovery action when Gate is off
+   ↓ does not send a stale old-handle recovery action to the page gateway twice
+   ↓ keeps same-name controls distinct when tracking recovered Agent actions
+   ↓ routes a same-name action to its unique compatible descendant
+   ↓ does not retarget a same-name action when the source exposes actions beyond click
+   ↓ does not retarget a same-name action when the compatible target is related by controls instead of contains
+   ↓ does not retarget a same-name action when the source is an unsupported DOM boundary
+   ↓ does not retarget a same-name action when more than one compatible contained descendant exists
+   ↓ does not accumulate recoverable failures across action types for one target
+   ↓ waits for the user after two different same-action recovery strategies fail with one cause
+   ↓ reports a resolved failed resume observation as incomplete
+   ↓ continues the Agent ReAct loop from a fresh observation after user takeover resume
+   ↓ keeps a resumed task amendment in the next candidate Agent model input
+   ↓ resumes an Agent after an ask_user answer and observes before continuing
+   ↓ turns a waiting_user finish decision into a resumable input question
+   ↓ preserves the duplicate dispatch budget across an ordinary resume
+   ↓ resolves a structured ask_user target alias and preserves option metadata
+   ↓ emits a terminal failure when a page tool times out
+   ↓ emits a terminal failure before issuing page tool request beyond the step limit
+   ↓ restricts CORS to the demo origin and returns 405 for unsupported methods
+   ↓ uses the request execution mode with an injected Agent model
+   ↓ sends disabled thinking to an OpenAI-compatible provider
+   ↓ uses the allowlisted per-run DeepSeek model
+   ↓ explicitly enables DeepSeek thinking for an Agent run
+   ↓ writes correlated Runtime socket open and close events without browser payloads
+   ↓ writes task offer, acceptance, and tool dispatch with the same Runtime session
+   ↓ instructs the Agent to ground relative dates in browser temporal facts
+   ↓ turns an authorization-required page result into a one-shot user question
+   ↓ describes authorization questions without technical action enums
+   ↓ does not infer an authorization action from a visible control when the model finishes
+   ↓ blocks submit authorization until visible required fields are complete
+   ↓ executes the exact authorized action after the user selects allow once
+   ↓ dispatches no page action when the user rejects a prepared authorization
+   ↓ lets SDK reject an expired targeted authorization without invalidating it by observing first
+   ↓ prepares authorization before dispatching any action from a mixed batch
+   ↓ rebuilds each AgentCore model call from the current projection instead of accumulating tool transcripts
+   ↓ projects the actual second dispatch when Gate is off
+   ↓ observes before the first model decision and does not expose observe_page as a model tool
+   ↓ keeps Gate-off retries under the Agent model generation limit
+   ↓ keeps every batch action and result in the next model projection
+   ↓ does not force an extra observation after a Gate-off repeat
+   ↓ does not accept ready_for_submit immediately after a rejected action
+   ↓ does not accept ready_for_submit while a visible required field is empty
+   ↓ does not accept ready_for_submit while a combobox still has an expanded option list
+   ↓ does not auto-complete without tool calls while a visible required field is empty
+   ↓ treats an unchecked required choice as incomplete even when it has a DOM value
+   ↓ allows completion when required values are valid or their controls are disabled
+   ↓ keeps scripted completion independent from the Agent required-field guard
+   ↓ executes a valid serialized page action returned by the model
+   × parks a failed batch with null observation without replay or fabricated readback 1020ms
+     → expected false to be true // Object.is equality
+   × parks a uncertain batch with null observation without replay or fabricated readback 1005ms
+     → expected false to be true // Object.is equality
+   ↓ dispatches a model-provided action batch as one Runtime request
+   ↓ normalizes provider batch fields before the Runtime wire schema
+   ↓ emits an Agent question and enters waiting_user without reporting completion
+   ↓ keeps only directly selectable ask_user answers and falls back to free text
+   ↓ requires bounded alternatives to be emitted as quick options and keeps element IDs distinct from scope IDs
+   ↓ uses the JEV action gate instead of locally vetoing a repeated action
+   ↓ reobserves once at the common Agent dispatch seam before asking on persistent low Gate confidence
+   ↓ keeps scripted execution on the product-default Gate-off path
+   ↓ rebinds a user-approved Gate action to the fresh observation before its one-time dispatch
+   ↓ normalizes anchored question options and keeps only the first recommendation
+   ↓ accepts a model explanation nested inside an otherwise valid strict page action
+   ↓ keeps rejecting serialized page actions that fail the existing action schema
+   ↓ does not send two candidate-opening city clicks as one Runtime batch
+   ↓ bounds dispatches and model generations when an owned city option leaves its control value unchanged
+{"at":"2026-11-17T04:17:28.982Z","level":"info","event":"tool.result","sessionId":"gate-batch-failed","status":"uncertain"}
+{"at":"2026-11-17T04:17:28.990Z","level":"info","event":"tool.result","sessionId":"gate-batch-succeeded","status":"succeeded"}
+ ❯ tests/jev-common-gate.test.ts (25 tests | 3 failed | 22 skipped) 10015ms
+   ↓ Gate IO respects capturePrompts on success and failure (capture=false)
+   ↓ Gate IO respects capturePrompts on success and failure (capture=true)
+   ↓ guards a scripted page action only when the independent Gate switch is on
+   ↓ guards a agent page action only when the independent Gate switch is on
+   ↓ guards a jev page action only when the independent Gate switch is on
+   ↓ does not dispatch a targetless action when Gate evaluation fails
+   ↓ returns a mechanical already-satisfied action as successful without dispatching it again
+   ↓ handles a targetless Gate approval after a fresh observation (changed=false)
+   ↓ handles a targetless Gate approval after a fresh observation (changed=true)
+   ↓ consumes a Gate-only approval once and checks the next proposal against dispatched evidence (satisfied)
+   ↓ consumes a Gate-only approval once and checks the next proposal against dispatched evidence (not-observed)
+   ↓ sends only the first action of a Gate-on batch and defers the rest until fresh page evidence
+   × reports the first Gate batch result as failed without inventing readback or stop position 5011ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × reports the first Gate batch result as uncertain without inventing readback or stop position 5001ms
+     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+   × reports the first Gate batch result as succeeded without inventing readback or stop position 3ms
+     → expected { status: 'succeeded', …(3) } to not have property "stoppedAt"
+   ↓ does not carry a shared dispatch record into another document
+   ↓ preserves unknown dispatch without inventing a readback
+   ↓ rebinds a Gate refresh by observed instance and owner, never by stale handle (stable)
+   ↓ rebinds a Gate refresh by observed instance and owner, never by stale handle (low-again)
+   ↓ rebinds a Gate refresh by observed instance and owner, never by stale handle (remounted)
+   ↓ rebinds a Gate refresh by observed instance and owner, never by stale handle (other-document)
+   ↓ rebinds a Gate refresh by observed instance and owner, never by stale handle (ambiguous)
+   ↓ rebinds a Gate refresh by observed instance and owner, never by stale handle (moved-owner)
+   ↓ rebinds a Gate refresh by observed instance and owner, never by stale handle (relabeled)
+   ↓ preserves host-authorized dispatch evidence for the next repeated proposal
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent.test.ts > parks a failed batch with null observation without replay or fabricated readback
+ FAIL  tests/agent.test.ts > parks a uncertain batch with null observation without replay or fabricated readback
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/agent.test.ts:5280:34
+    5278|   primeAgentContext(context, current)
+    5279|   await core.run(context)
+    5280|   expect(context.waitingForUser).toBe(true)
+       |                                  ^
+    5281|   expect(context.outcome).not.toBe('ready_for_submit')
+    5282|   expect(context.latestObservation).toBeUndefined()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/jev-common-gate.test.ts > reports the first Gate batch result as failed without inventing readback or stop position
+ FAIL  tests/jev-common-gate.test.ts > reports the first Gate batch result as uncertain without inventing readback or stop position
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/jev-common-gate.test.ts:264:54
+    262| })
+    263| 
+    264| it.each(['failed', 'uncertain', 'succeeded'] as const)('reports the fi…
+       |                                                      ^
+    265|   const core = new AgentCore({ jevEvaluate: async request => answer(re…
+    266|   const requests: ToolMessage[] = []
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/jev-common-gate.test.ts > reports the first Gate batch result as succeeded without inventing readback or stop position
+AssertionError: expected { status: 'succeeded', …(3) } to not have property "stoppedAt"
+
+- Expected: 
+undefined
+
++ Received: 
+1
+
+ ❯ tests/jev-common-gate.test.ts:287:50
+    285|     ...(status === 'succeeded' ? {} : { stoppedAt: 0 }),
+    286|   })
+    287|   if (status === 'succeeded') expect(result).not.toHaveProperty('stopp…
+       |                                                  ^
+    288|   expect(requests.map(item => item.type)).toEqual(['page.execute.reque…
+    289| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 175 skipped (180)
+   Start at  12:17:17
+   Duration  11.01s (transform 522ms, setup 0ms, collect 1.49s, tests 12.04s, environment 0ms, prepare 67ms)
+

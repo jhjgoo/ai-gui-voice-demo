@@ -15,6 +15,26 @@
 
 上述 change 共保留 65 项未完成任务。归档时没有勾选未完成任务、改写验证结论或合并 delta spec。目录移动后，仅修正了归档文档中因层级变化而失效的本地相对链接；历史任务与验证内容仍按原样保留。
 
+## 2026-10-21 模型接入工作
+
+以下三个 change 按用户决定归档，其 delta spec 已合并到现行 `runtime-mode-isolation` 主规格。归档不扩大各验证报告的证据层级：
+
+| Change | 归档时进度 | 未完成 | 归档内容 |
+|---|---:|---:|---|
+| [add-glm-5-3-flashx-agent-model](./2026-10-21-add-glm-5-3-flashx-agent-model/proposal.md) | 13/13 | 0 | 智谱 GLM-5.3-FlashX provider、thinking 与工具绑定兼容 |
+| [add-mimo-v2-6-pro-ultraspeed-agent-model](./2026-10-21-add-mimo-v2-6-pro-ultraspeed-agent-model/proposal.md) | 8/12 | 4 | 小米 MiMo provider；真实 Runtime 业务结果和远端 trace 仍未通过 |
+| [add-qwen3-8-flash-agent-model](./2026-10-21-add-qwen3-8-flash-agent-model/proposal.md) | 8/8 | 0 | 百炼 Qwen3.8-Flash provider 与受控单字段 Runtime 验证 |
+
+MiMo 的 4 项未完成任务继续保留在归档任务清单中，不因归档视为完成或取消。
+
+## 2026-10-21 隐藏目标恢复
+
+| Change | 归档时进度 | 未完成 | 归档内容 |
+|---|---:|---:|---|
+| [recover-agent-hidden-target](./2026-10-21-recover-agent-hidden-target/proposal.md) | 5/6 | 1 | 结构化 Agent 引用当前投影未展示的旧目标时允许一次决策修复 |
+
+该 change 的 delta spec 已合并到现行 `agent-execution` 主规格。日常服务重启核对和用户真实大表单复验保持未完成，归档不表示真实业务复验通过。
+
 ## 仍按原路径保留的历史材料
 
 `docs/superpowers/plans/`、`docs/superpowers/specs/`、`docs/research/`、`docs/validation/`、`testing/requirements/` 和 `openspec/migration/` 下的历史 JEV 研究、计划、评审、测试条件及失败报告均保留原路径，作为来源和证据，不代表当前待实施项。文档来源与迁移去向见[迁移总表](../../migration/README.md)、[JEV 逐文审阅](../../migration/jev-review.md)、[未闭合历史项](../../migration/open-items.md)。

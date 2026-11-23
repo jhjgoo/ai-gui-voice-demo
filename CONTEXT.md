@@ -1,6 +1,6 @@
 # Ubiquitous Language
 
-> 当前实现索引：里程碑历史文档与代码发生差异时，以 [`docs/superpowers/CURRENT-BASELINE-2026-09.md`](docs/superpowers/CURRENT-BASELINE-2026-09.md) 为准。M3 真实 Maycur Adapter、M4、I1/I2、M5 尚未完成。
+> 本页是术语表。活动变更的唯一清单见 [OpenSpec 项目入口](openspec/README.md)，现行架构与冲突裁决见 [project-context](openspec/project-context.md)，未交付能力见 [roadmap](openspec/roadmap.md)。[九月基线](docs/superpowers/CURRENT-BASELINE-2026-09.md) 仅为历史快照。
 
 - **M1 Harness**：已经完成的技术验证链路：`AgentCore → SSE/HTTP → iframe → postMessage → 宿主 PageRuntime`。它证明页面工具、Modal 与模型/脚本模式可以工作；它不是后续嵌入式产品架构，也不得作为宿主接入约束。
 - **Embedded page collaboration route**：SDK 在目标页面的同一 `document` 中运行，通过 Shadow DOM 注入自己的协作 UI，并直接感知与操作宿主 DOM。宿主只加载 SDK 并调用一次 `init()`，不提供字段映射、业务回调、会话状态或 iframe 工具桥。
@@ -20,7 +20,7 @@
 - **Action authorization question**：提交、审批、发送等高副作用动作被 Runtime 拦截后，AgentCore 生成的业务化确认问题。用户看到目标按钮和「暂不提交／确认提交」等业务选项；协议恢复仍依赖稳定 option id，不依赖展示文案。
 - **RuntimeExecutionOptions**：用户在 SDK 浮框中为本次任务提供的严格互斥输入。`scripted` 只能是 `{ mode: 'scripted', formSession }`，且 `formSession` 必须由用户显式填写 JSON；`agent` 只能是 `{ mode: 'agent', model, thinking, taskInput }`，其中 `taskInput` 是必填自然语言任务描述。SDK 将它转为 `run.start`；脚本 JSON 只提交给 Server 取得不透明 `runRef`，SDK 不解析模型、不推理也不保留模型状态。Agent 运行没有服务端 Fixture 兜底。
 - **M2a zero-intrusion runtime**：已完成自动验收。它把 M1 的 iframe/桥替换为同页 IIFE SDK、受认证 WebSocket 和 AgentCore 下发的页面工具通道；默认 `/` 宿主不导入 SDK，`/harness` 才保留 M1 回归桥。它不实现语音、Adapter 和字段业务映射。
-- **M2b collaboration interaction**：已完成基础自动验收。在 M2a 通道之上使用同一个 SDK Shadow DOM root 提供悬浮协作 UI、可验证活动流、候选快捷确认、复杂候选页面引导、暂停/继续/取消和用户接管。当前实现继续使用通用页面事实、WorkspaceJournal 与 Runtime 状态协议；普通 Runtime 不按 URL、页面名称或预置 Demo 数据构造业务候选，也不使用 `session.patch` 把页面事实臆测为业务字段。SDK 仅呈现 `RuntimeExecutionOptions`，不显示模型原始思维链，也不实现语音。当前浮条/工作台细节见 `docs/superpowers/CURRENT-BASELINE-2026-09.md`。
+- **M2b collaboration interaction**：已完成基础自动验收。在 M2a 通道之上使用同一个 SDK Shadow DOM root 提供悬浮协作 UI、可验证活动流、候选快捷确认、复杂候选页面引导、暂停/继续/取消和用户接管。当前实现继续使用通用页面事实、WorkspaceJournal 与 Runtime 状态协议；普通 Runtime 不按 URL、页面名称或预置 Demo 数据构造业务候选，也不使用 `session.patch` 把页面事实臆测为业务字段。SDK 仅呈现 `RuntimeExecutionOptions`，不显示模型原始思维链，也不实现语音。浮条/工作台的九月历史说明见 `docs/superpowers/CURRENT-BASELINE-2026-09.md`；现行职责见 [project-context](openspec/project-context.md)。
 - **Generic resume boundary**：没有 Adapter 的 Generic Runtime 在用户接管后只能重新观察，并保持 `waiting_user`；它不能恢复已中止的脚本/模型循环、自动下发新写操作或把页面元素臆测为 `fieldCode`。稳定字段语义和安全局部续填属于 M3 Adapter。
 - **M3 Maycur Adapter Spike**：用独立、JavaScript 可加载的 Maycur Adapter 验证真实动态 Web/H5 表单、全屏 Modal、稳定定位与字段语义。Adapter 只补充页面事实和必要的页面操作，不拥有 `FormSession`。
 - **M4 Maycur usable integration**：将 M3 证明的稳定路径收敛为费用报销的可用集成，完成填写与草稿保存；最终提交始终是用户在真实页面上的可见动作。

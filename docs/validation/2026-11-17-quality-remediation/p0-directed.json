@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-17T05:09:47.947Z",
+  "modelMode": "deterministic-model-stub",
+  "counts": {
+    "expectedDiscoveries": 30,
+    "discoveredExpected": 30,
+    "outputCandidates": 31,
+    "executableCandidates": 30,
+    "mechanicalAttempts": 17,
+    "mechanicalSuccesses": 17,
+    "clickAttempts": 10,
+    "falseClicks": 0,
+    "taskAttempts": 6,
+    "completedTasks": 0
+  },
+  "metrics": {
+    "discoveryRecall": 1,
+    "candidatePrecision": 0.967741935483871,
+    "mechanicalSuccess": 1,
+    "falseClickRate": 0,
+    "taskCompletion": 0
+  },
+  "thresholds": {
+    "passed": false,
+    "failures": [
+      "taskCompletion 0.0000 is below required 0.7500"
+    ],
+    "checks": {
+      "discoveryRecall": true,
+      "candidatePrecision": true,
+      "mechanicalSuccess": true,
+      "falseClickRate": true,
+      "taskCompletion": false
+    }
+  },
+  "latencyMs": {
+    "operationP50": 181.81862500000034,
+    "operationP95": 190.42995799999994,
+    "taskDurationP50": 15206.636207999982,
+    "taskDurationP95": 60289.955833000015
+  },
+  "discovery": {
+    "coveredFamilies": [
+      "native",
+      "aria",
+      "semantic-free-repeated-card",
+      "unique-tile",
+      "portal",
+      "custom-modal",
+      "virtual-list",
+      "contenteditable",
+      "open-shadow-dom",
+      "same-origin-iframe"
+    ],
+    "observations": 18,
+    "candidatePairs": [
+      "P0 ARIA Option::click",
+      "P0 ARIA Option::focus",
+      "P0 ARIA Option::pressKey",
+      "P0 Card Alpha::click",
+      "P0 Card Beta::click",
+      "P0 Frame Action::click",
+      "P0 Frame Action::focus",
+      "P0 Modal Close::click",
+      "P0 Modal Close::focus",
+      "P0 Native Button::click",
+      "P0 Native Button::focus",
+      "P0 Native Input::click",
+      "P0 Native Input::focus",
+      "P0 Native Input::input",
+      "P0 Native Select::click",
+      "P0 Native Select::focus",
+      "P0 Native Select::select",
+      "P0 Open Modal::click",
+      "P0 Open Modal::focus",
+      "P0 Portal Action::click",
+      "P0 Portal Action::focus",
+      "P0 Rich Text::click",
+      "P0 Rich Text::focus",
+      "P0 Rich Text::input",
+      "P0 Shadow Action::click",
+      "P0 Shadow Action::focus",
+      "P0 Unique Tile::click",
+      "P0 Virtual List::click",
+      "P0 Virtual List::scroll",
+      "P0 same-origin frame::click",
+      "P0 same-origin frame::focus"
+    ],
+    "mechanicalFailures": []
+  },
+  "negativeFilterProof": {
+    "originalRecall": 1,
+    "filteredRecall": 0.8666666666666667,
+    "failedAsExpected": true,
+    "originalRestored": true
+  },
+  "matrix": [
+    {
+      "fixture": "baseline",
+      "adapter": "off",
+      "runner": "Scripted",
+      "modelSource": "deterministic-form-session",
+      "completed": false,
+      "actions": 17,
+      "observes": 1,
+      "rejected": 0,
+      "stale": 0,
+      "waitingUser": 0,
+      "falseClicks": 0,
+      "technicalFailures": 0,
+      "durationMs": 60180.559791,
+      "failureSamples": [
+        "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    114 × locator resolved to hidden <p aria-live=\"polite\">已准备好，请在页面中提交</p>\u001b[22m\n",
+        "completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":true,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
+      ],
+      "publicTrace": [
+        "sdk run.start mode=scripted",
+        "core task.status executing",
+        "core activity progress: 已理解任务\n将填写 5 个主表字段、2 条费用明细",
+        "core tool.request e3ac5c22-dff0-4243-ac9a-5bf1d40a37a2 observe",
+        "sdk tool.result e3ac5c22-dff0-4243-ac9a-5bf1d40a37a2 observe status=succeeded",
+        "core activity progress: 已观察页面\n已定位主表字段和费用明细入口",
+        "core tool.request 7fa71e14-6ace-478a-af1d-4e9128df3138 input target=报销标题",
+        "sdk tool.result 7fa71e14-6ace-478a-af1d-4e9128df3138 input target=报销标题 status=succeeded",
+        "core tool.request 91e16666-36ed-4da9-8c34-810e3ab7507e select target=法人实体",
+        "sdk tool.result 91e16666-36ed-4da9-8c34-810e3ab7507e select target=法人实体 status=succeeded",
+        "core tool.request 408fa231-53fc-41f0-9b86-425c2d6a68f0 select target=费用承担部门",
+        "sdk tool.result 408fa231-53fc-41f0-9b86-425c2d6a68f0 select target=费用承担部门 status=succeeded",
+        "core tool.request edf673d4-8919-48e4-bb96-d24352aa076c select target=项目",
+        "sdk tool.result edf673d4-8919-48e4-bb96-d24352aa076c select target=项目 status=succeeded",
+        "core tool.request edbc13ae-e974-4430-8e57-f770d0a293ec select target=币种",
+        "sdk tool.result edbc13ae-e974-4430-8e57-f770d0a293ec select target=币种 status=succeeded",
+        "core activity progress: 正在操作：费用明细 1/2\n打开明细弹框",
+        "core tool.request 9d81bdf0-8a71-4f3a-9ad7-83b26f260241 click target=添加费用明细",
+        "sdk tool.result 9d81bdf0-8a71-4f3a-9ad7-83b26f260241 click target=添加费用明细 status=succeeded",
+        "core tool.request bace34b5-6d0e-45eb-99a4-f9f81796445d select target=类型",
+        "sdk tool.result bace34b5-6d0e-45eb-99a4-f9f81796445d select target=类型 status=succeeded",
+        "core tool.request 293e8c8b-aca4-4280-b710-c29818d4a20b input target=日期",
+        "sdk tool.result 293e8c8b-aca4-4280-b710-c29818d4a20b input target=日期 status=succeeded",
+        "core tool.request bdf50170-0f3f-47bd-b3f4-705766b276bd input target=金额",
+        "sdk tool.result bdf50170-0f3f-47bd-b3f4-705766b276bd input target=金额 status=succeeded",
+        "core tool.request 7ed941ef-5440-43d4-852a-2b6cc2b66d54 input target=说明",
+        "sdk tool.result 7ed941ef-5440-43d4-852a-2b6cc2b66d54 input target=说明 status=succeeded",
+        "core tool.request c84309c8-0fde-4504-b745-b683ec595f43 click target=保存明细",
+        "sdk tool.result c84309c8-0fde-4504-b745-b683ec595f43 click target=保存明细 status=succeeded",
+        "core activity progress: 正在操作：费用明细 2/2\n打开明细弹框",
+        "core tool.request 6c8dfdce-444d-4493-a3c2-9f1e044de257 click target=添加费用明细",
+        "sdk tool.result 6c8dfdce-444d-4493-a3c2-9f1e044de257 click target=添加费用明细 status=succeeded",
+        "core tool.request 08a85ca5-2173-4134-b05b-391fa6d77a66 select target=类型",
+        "sdk tool.result 08a85ca5-2173-4134-b05b-391fa6d77a66 select target=类型 status=succeeded",
+        "core tool.request 0b295d1e-2083-4d0f-b240-999b4675ae4d input target=日期",
+        "sdk tool.result 0b295d1e-2083-4d0f-b240-999b4675ae4d input target=日期 status=succeeded",
+        "core tool.request a92be4ea-079b-478b-b7da-62a1af4b5359 input target=金额",
+        "sdk tool.result a92be4ea-079b-478b-b7da-62a1af4b5359 input target=金额 status=succeeded",
+        "core tool.request 2de6eaf0-6280-4c2c-8e69-7f063e3727eb input target=说明",
+        "sdk tool.result 2de6eaf0-6280-4c2c-8e69-7f063e3727eb input target=说明 status=succeeded",
+        "core tool.request 87b71ce6-b3fd-430f-a5af-0f4fd8d97265 click target=保存明细",
+        "sdk tool.result 87b71ce6-b3fd-430f-a5af-0f4fd8d97265 click target=保存明细 status=succeeded",
+        "core activity progress: 已完成填写\n主表字段已完成；费用明细 2/2 已保存；页面未自动提交",
+        "core task.status ready_for_submit",
+        "benchmark terminal ready=false socketClosed=false"
+      ],
+      "socketClosed": false
+    },
+    {
+      "fixture": "baseline",
+      "adapter": "off",
+      "runner": "Agent",
+      "modelSource": "deterministic-model-stub",
+      "completed": false,
+      "actions": 0,
+      "observes": 1,
+      "rejected": 0,
+      "stale": 0,
+      "waitingUser": 0,
+      "falseClicks": 0,
+      "technicalFailures": 0,
+      "durationMs": 15154.664250000002,
+      "failureSamples": [
+        "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    32 × locator resolved to hidden <strong>协作未完成</strong>\u001b[22m\n",
+        "completion={\"ready\":false,\"title\":false,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
+      ],
+      "publicTrace": [
+        "sdk run.start mode=agent",
+        "core task.status executing",
+        "core activity progress: 已理解任务\n填写当前可见的费用报销单，停在可提交状态但不要提交。报销标题：上海客户交流差旅报销；法人实体：每刻科技；费用承担部门：华东销售部；项目：客户 A 交付项目；币种：人民币。添加两条明细：交通费，2026-08-12，268，高铁票；餐饮费，2026-08-13，186，客户工作餐。",
+        "core activity progress: 正在观察页面",
+        "core tool.request b1a8be89-7fa2-442d-87d2-8a8667c263be observe",
+        "sdk tool.result b1a8be89-7fa2-442d-87d2-8a8667c263be observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 11 个可操作元素",
+        "core activity progress: 模型调用失败\n模型用量：调用 #1；耗时 0.0s；输入 1 tokens；输出 1 tokens；累计 2 tokens（传输 10.6 KiB/804 B）；上下文 2 条",
+        "core activity progress: 协作未完成\nagent_decision tool call is missing",
+        "core task.status failed",
+        "benchmark terminal ready=false socketClosed=false"
+      ],
+      "socketClosed": false
+    },
+    {
+      "fixture": "adversarial",
+      "adapter": "off",
+      "runner": "Scripted",
+      "modelSource": "deterministic-form-session",
+      "completed": false,
+      "actions": 25,
+      "observes": 2,
+      "rejected": 0,
+      "stale": 0,
+      "waitingUser": 0,
+      "falseClicks": 0,
+      "technicalFailures": 0,
+      "durationMs": 60289.955833000015,
+      "failureSamples": [
+        "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    98 × locator resolved to hidden <p aria-live=\"polite\">已准备好，请在页面中提交</p>\u001b[22m\n",
+        "completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":false,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
+      ],
+      "publicTrace": [
+        "sdk run.start mode=scripted",
+        "core task.status executing",
+        "core activity progress: 已理解任务\n将填写 5 个主表字段、2 条费用明细",
+        "core tool.request 508bafef-1052-4322-9427-157ec26e2086 observe",
+        "sdk tool.result 508bafef-1052-4322-9427-157ec26e2086 observe status=succeeded",
+        "core activity progress: 已观察页面\n已定位主表字段和费用明细入口",
+        "core tool.request e4a5701e-cace-42f2-99ed-25c9f5698142 input target=报销标题",
+        "sdk tool.result e4a5701e-cace-42f2-99ed-25c9f5698142 input target=报销标题 status=succeeded",
+        "core tool.request 1193402f-5fbd-497c-bb35-5a44b258b4ff click target=法人实体",
+        "sdk tool.result 1193402f-5fbd-497c-bb35-5a44b258b4ff click target=法人实体 status=succeeded",
+        "core tool.request c967aa22-99e0-4734-b152-fc8626285745 click target=每刻科技",
+        "sdk tool.result c967aa22-99e0-4734-b152-fc8626285745 click target=每刻科技 status=succeeded",
+        "core tool.request cc535b4a-bec3-4f1b-ab1d-c51184ed7713 click target=费用承担部门",
+        "sdk tool.result cc535b4a-bec3-4f1b-ab1d-c51184ed7713 click target=费用承担部门 status=succeeded",
+        "core tool.request 025c3c1c-8a7e-49ae-bc50-df9369870e80 click target=华东销售部",
+        "sdk tool.result 025c3c1c-8a7e-49ae-bc50-df9369870e80 click target=华东销售部 status=succeeded",
+        "core tool.request 81099f40-79f6-4bca-b08f-b5b06653dcae click target=项目",
+        "sdk tool.result 81099f40-79f6-4bca-b08f-b5b06653dcae click target=项目 status=succeeded",
+        "core tool.request 09fd9157-5bfd-46bf-90ac-2880fc77c758 click target=客户",
+        "sdk tool.result 09fd9157-5bfd-46bf-90ac-2880fc77c758 click target=客户 status=succeeded",
+        "core tool.request 5c336bf5-8e65-4454-9e4f-6db399525b01 click target=客户 A 交付项目",
+        "sdk tool.result 5c336bf5-8e65-4454-9e4f-6db399525b01 click target=客户 A 交付项目 status=succeeded",
+        "core tool.request 60db4210-e204-42c6-915b-c28595ef294f click target=币种",
+        "sdk tool.result 60db4210-e204-42c6-915b-c28595ef294f click target=币种 status=succeeded",
+        "core tool.request 35f3e4be-09d9-4770-86f7-5a9bdfcf5d06 click target=人民币",
+        "sdk tool.result 35f3e4be-09d9-4770-86f7-5a9bdfcf5d06 click target=人民币 status=succeeded",
+        "core tool.request f9658102-0589-460b-8c51-eea1383acb9e click target=费用明细",
+        "sdk tool.result f9658102-0589-460b-8c51-eea1383acb9e click target=费用明细 status=succeeded",
+        "core activity progress: 正在操作：费用明细 1/2\n打开明细弹框",
+        "core tool.request 158a9607-9edb-47fa-9a4e-ae0734c9ebaa click target=添加费用明细",
+        "sdk tool.result 158a9607-9edb-47fa-9a4e-ae0734c9ebaa click target=添加费用明细 status=succeeded",
+        "core tool.request 137046a8-6a6f-42a9-a9a7-aa6d62195c46 click target=类型",
+        "sdk tool.result 137046a8-6a6f-42a9-a9a7-aa6d62195c46 click target=类型 status=succeeded",
+        "core tool.request 6c1d08e0-14ff-48dc-b4e2-4b610ad465c2 click target=交通费",
+        "sdk tool.result 6c1d08e0-14ff-48dc-b4e2-4b610ad465c2 click target=交通费 status=succeeded",
+        "core tool.request 915137c2-93f3-4ec5-a3db-84004d29d32b input target=日期",
+        "sdk tool.result 915137c2-93f3-4ec5-a3db-84004d29d32b input target=日期 status=succeeded",
+        "core tool.request fced63fa-2b50-447c-88f1-0ea3735d7541 input target=金额",
+        "sdk tool.result fced63fa-2b50-447c-88f1-0ea3735d7541 input target=金额 status=succeeded",
+        "core tool.request 34310a13-ef54-4216-8e80-d8231de03c00 input target=说明",
+        "sdk tool.result 34310a13-ef54-4216-8e80-d8231de03c00 input target=说明 status=succeeded",
+        "core tool.request a1cb3b0a-f44f-4e23-977f-78a039b5ff13 click target=保存明细",
+        "sdk tool.result a1cb3b0a-f44f-4e23-977f-78a039b5ff13 click target=保存明细 status=succeeded",
+        "core activity progress: 正在操作：费用明细 2/2\n打开明细弹框",
+        "core tool.request 408e62fb-8d43-4931-8c2d-a44f77ad31ba click target=添加费用明细",
+        "sdk tool.result 408e62fb-8d43-4931-8c2d-a44f77ad31ba click target=添加费用明细 status=succeeded",
+        "core tool.request 137095d4-d9af-40ce-9f2b-f395a8d7c08a click target=类型",
+        "sdk tool.result 137095d4-d9af-40ce-9f2b-f395a8d7c08a click target=类型 status=succeeded",
+        "core tool.request cee40c02-df7f-4a6e-adde-67133b21d6eb click target=餐饮费",
+        "sdk tool.result cee40c02-df7f-4a6e-adde-67133b21d6eb click target=餐饮费 status=succeeded",
+        "core tool.request 21635264-09b8-4b7a-98cf-0f1ff2c8dd57 input target=日期",
+        "sdk tool.result 21635264-09b8-4b7a-98cf-0f1ff2c8dd57 input target=日期 status=succeeded",
+        "core tool.request 79ec34c1-5e2c-4835-aae8-dd3919107125 input target=金额",
+        "sdk tool.result 79ec34c1-5e2c-4835-aae8-dd3919107125 input target=金额 status=succeeded",
+        "core tool.request 8676589b-aff5-465e-ba5c-607f232aa168 input target=说明",
+        "sdk tool.result 8676589b-aff5-465e-ba5c-607f232aa168 input target=说明 status=succeeded",
+        "core tool.request 96c5aa7c-a3c2-4653-be98-88d1fc465fcf click target=保存明细",
+        "sdk tool.result 96c5aa7c-a3c2-4653-be98-88d1fc465fcf click target=保存明细 status=succeeded",
+        "core tool.request 20fec8aa-c0fc-42a1-9601-b8e9d083e19a observe",
+        "sdk tool.result 20fec8aa-c0fc-42a1-9601-b8e9d083e19a observe status=succeeded",
+        "core activity progress: 已完成填写\n主表字段已完成；费用明细 2/2 已保存；页面未自动提交",
+        "core task.status ready_for_submit",
+        "benchmark terminal ready=false socketClosed=false"
+      ],
+      "socketClosed": false
+    },
+    {
+      "fixture": "adversarial",
+      "adapter": "off",
+      "runner": "Agent",
+      "modelSource": "deterministic-model-stub",
+      "completed": false,
+      "actions": 0,
+      "observes": 1,
+      "rejected": 0,
+      "stale": 0,
+      "waitingUser": 0,
+      "falseClicks": 0,
+      "technicalFailures": 0,
+      "durationMs": 15206.636207999982,
+      "failureSamples": [
+        "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    31 × locator resolved to hidden <strong>协作未完成</strong>\u001b[22m\n",
+        "completion={\"ready\":false,\"title\":false,\"legalEntity\":false,\"department\":false,\"project\":false,\"currency\":false,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
+      ],
+      "publicTrace": [
+        "sdk run.start mode=agent",
+        "core task.status executing",
+        "core activity progress: 已理解任务\n填写当前可见的费用报销单，停在可提交状态但不要提交。报销标题：上海客户交流差旅报销；法人实体：每刻科技；费用承担部门：华东销售部；项目：客户 A 交付项目；币种：人民币。添加两条明细：交通费，2026-08-12，268，高铁票；餐饮费，2026-08-13，186，客户工作餐。",
+        "core activity progress: 正在观察页面",
+        "core tool.request 008a35bb-75e5-4b77-a358-802071d616b6 observe",
+        "sdk tool.result 008a35bb-75e5-4b77-a358-802071d616b6 observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 33 个可操作元素",
+        "core activity progress: 模型调用失败\n模型用量：调用 #1；耗时 0.0s；输入 1 tokens；输出 1 tokens；累计 2 tokens（传输 11.9 KiB/804 B）；上下文 2 条",
+        "core activity progress: 协作未完成\nagent_decision tool call is missing",
+        "core task.status failed",
+        "benchmark terminal ready=false socketClosed=false"
+      ],
+      "socketClosed": false
+    },
+    {
+      "fixture": "adversarial",
+      "adapter": "demo",
+      "runner": "Scripted",
+      "modelSource": "deterministic-form-session",
+      "completed": false,
+      "actions": 25,
+      "observes": 2,
+      "rejected": 0,
+      "stale": 0,
+      "waitingUser": 0,
+      "falseClicks": 0,
+      "technicalFailures": 0,
+      "durationMs": 60256.076375000004,
+      "failureSamples": [
+        "locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    99 × locator resolved to hidden <p aria-live=\"polite\">已准备好，请在页面中提交</p>\u001b[22m\n",
+        "completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":false,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
+      ],
+      "publicTrace": [
+        "sdk run.start mode=scripted",
+        "core task.status executing",
+        "core activity progress: 已理解任务\n将填写 5 个主表字段、2 条费用明细",
+        "core tool.request 8b096ba9-4874-43d8-849f-f4094660d73e observe",
+        "sdk tool.result 8b096ba9-4874-43d8-849f-f4094660d73e observe status=succeeded",
+        "core activity progress: 已观察页面\n已定位主表字段和费用明细入口",
+        "core tool.request c00d67b5-10db-4bd9-9f4e-e8d89f4df87d input target=报销标题",
+        "sdk tool.result c00d67b5-10db-4bd9-9f4e-e8d89f4df87d input target=报销标题 status=succeeded",
+        "core tool.request 729a69e7-133a-45ea-a90f-7571fd46b6fa click target=法人实体",
+        "sdk tool.result 729a69e7-133a-45ea-a90f-7571fd46b6fa click target=法人实体 status=succeeded",
+        "core tool.request 9fc868d6-e50f-4f45-a0b2-a0f720651675 click target=每刻科技",
+        "sdk tool.result 9fc868d6-e50f-4f45-a0b2-a0f720651675 click target=每刻科技 status=succeeded",
+        "core tool.request a752618a-e0df-4b99-b3e6-0f9d2565d58f click target=费用承担部门",
+        "sdk tool.result a752618a-e0df-4b99-b3e6-0f9d2565d58f click target=费用承担部门 status=succeeded",
+        "core tool.request ffa48180-a3ba-47b8-ab0f-bf351ed0f43d click target=华东销售部",
+        "sdk tool.result ffa48180-a3ba-47b8-ab0f-bf351ed0f43d click target=华东销售部 status=succeeded",
+        "core tool.request 3b1d74d3-b513-4f69-a9ec-efb9becd6e31 click target=项目",
+        "sdk tool.result 3b1d74d3-b513-4f69-a9ec-efb9becd6e31 click target=项目 status=succeeded",
+        "core tool.request 532ea04b-9296-4a67-941e-36be23ff5de4 click target=客户",
+        "sdk tool.result 532ea04b-9296-4a67-941e-36be23ff5de4 click target=客户 status=succeeded",
+        "core tool.request 4309ca7c-d76b-4861-b0b0-93587036c01c click target=客户 A 交付项目",
+        "sdk tool.result 4309ca7c-d76b-4861-b0b0-93587036c01c click target=客户 A 交付项目 status=succeeded",
+        "core tool.request 0a328c01-00e4-4a54-af64-d88892618b6b click target=币种",
+        "sdk tool.result 0a328c01-00e4-4a54-af64-d88892618b6b click target=币种 status=succeeded",
+        "core tool.request d3d8ec20-60d0-4637-aa57-5454233e0d1d click target=人民币",
+        "sdk tool.result d3d8ec20-60d0-4637-aa57-5454233e0d1d click target=人民币 status=succeeded",
+        "core tool.request 6b5c61bc-55f4-4718-8a67-96a9832026fa click target=费用明细",
+        "sdk tool.result 6b5c61bc-55f4-4718-8a67-96a9832026fa click target=费用明细 status=succeeded",
+        "core activity progress: 正在操作：费用明细 1/2\n打开明细弹框",
+        "core tool.request f11b486b-a7ba-4a73-ae5d-56cde3824b01 click target=添加费用明细",
+        "sdk tool.result f11b486b-a7ba-4a73-ae5d-56cde3824b01 click target=添加费用明细 status=succeeded",
+        "core tool.request a37c9195-fbab-4c8c-9411-7b16b0b29258 click target=类型",
+        "sdk tool.result a37c9195-fbab-4c8c-9411-7b16b0b29258 click target=类型 status=succeeded",
+        "core tool.request 84e89411-7174-497a-ae58-2674325d95fb click target=交通费",
+        "sdk tool.result 84e89411-7174-497a-ae58-2674325d95fb click target=交通费 status=succeeded",
+        "core tool.request d326063b-30a1-4036-b11a-aa8a14ba2e63 input target=日期",
+        "sdk tool.result d326063b-30a1-4036-b11a-aa8a14ba2e63 input target=日期 status=succeeded",
+        "core tool.request 1b85b457-8474-4d75-ac21-cdb5f6b557bf input target=金额",
+        "sdk tool.result 1b85b457-8474-4d75-ac21-cdb5f6b557bf input target=金额 status=succeeded",
+        "core tool.request 0041c2dc-a8bd-4b45-ad41-f8c5ff2a71ee input target=说明",
+        "sdk tool.result 0041c2dc-a8bd-4b45-ad41-f8c5ff2a71ee input target=说明 status=succeeded",
+        "core tool.request 4f906ea5-7d1e-4454-ba5a-54137f65acf3 click target=保存明细",
+        "sdk tool.result 4f906ea5-7d1e-4454-ba5a-54137f65acf3 click target=保存明细 status=succeeded",
+        "core activity progress: 正在操作：费用明细 2/2\n打开明细弹框",
+        "core tool.request 21ad2f49-2131-48dd-ac02-4fdc9ce26394 click target=添加费用明细",
+        "sdk tool.result 21ad2f49-2131-48dd-ac02-4fdc9ce26394 click target=添加费用明细 status=succeeded",
+        "core tool.request 368d4bff-fa3a-457e-a1c3-3ae4c50b0701 click target=类型",
+        "sdk tool.result 368d4bff-fa3a-457e-a1c3-3ae4c50b0701 click target=类型 status=succeeded",
+        "core tool.request 6c4d0037-2d4d-47e2-8d02-d13c6188224c click target=餐饮费",
+        "sdk tool.result 6c4d0037-2d4d-47e2-8d02-d13c6188224c click target=餐饮费 status=succeeded",
+        "core tool.request 31056fd0-6dd7-4984-9e23-5ff011cba777 input target=日期",
+        "sdk tool.result 31056fd0-6dd7-4984-9e23-5ff011cba777 input target=日期 status=succeeded",
+        "core tool.request 9afab824-d234-439d-aaf4-c42f5930c711 input target=金额",
+        "sdk tool.result 9afab824-d234-439d-aaf4-c42f5930c711 input target=金额 status=succeeded",
+        "core tool.request 76a7dac6-c689-481a-97c6-aab75df75880 input target=说明",
+        "sdk tool.result 76a7dac6-c689-481a-97c6-aab75df75880 input target=说明 status=succeeded",
+        "core tool.request ca877be3-3962-42d3-8c87-d9e04c5e09a7 click target=保存明细",
+        "sdk tool.result ca877be3-3962-42d3-8c87-d9e04c5e09a7 click target=保存明细 status=succeeded",
+        "core tool.request b74b6da4-d1d9-43ae-9e19-2ecb84f8a8e4 observe",
+        "sdk tool.result b74b6da4-d1d9-43ae-9e19-2ecb84f8a8e4 observe status=succeeded",
+        "core activity progress: 已完成填写\n主表字段已完成；费用明细 2/2 已保存；页面未自动提交",
+        "core task.status ready_for_submit",
+        "benchmark terminal ready=false socketClosed=false"
+      ],
+      "socketClosed": false
+    },
+    {
+      "fixture": "adversarial",
+      "adapter": "demo",
+      "runner": "Agent",
+      "modelSource": "deterministic-model-stub",
+      "completed": false,
+      "actions": 0,
+      "observes": 1,
+      "rejected": 0,
+      "stale": 0,
+      "waitingUser": 0,
+      "falseClicks": 0,
+      "technicalFailures": 0,
+      "durationMs": 15205.420708999998,
+      "failureSamples": [
+        "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    32 × locator resolved to hidden <strong>协作未完成</strong>\u001b[22m\n",
+        "completion={\"ready\":false,\"title\":false,\"legalEntity\":false,\"department\":false,\"project\":false,\"currency\":false,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}"
+      ],
+      "publicTrace": [
+        "sdk run.start mode=agent",
+        "core task.status executing",
+        "core activity progress: 已理解任务\n填写当前可见的费用报销单，停在可提交状态但不要提交。报销标题：上海客户交流差旅报销；法人实体：每刻科技；费用承担部门：华东销售部；项目：客户 A 交付项目；币种：人民币。添加两条明细：交通费，2026-08-12，268，高铁票；餐饮费，2026-08-13，186，客户工作餐。",
+        "core activity progress: 正在观察页面",
+        "core tool.request 45a43288-1c38-46c5-bca2-894aa9edbbd7 observe",
+        "sdk tool.result 45a43288-1c38-46c5-bca2-894aa9edbbd7 observe status=succeeded",
+        "core activity progress: 已观察页面\n发现 33 个可操作元素",
+        "core activity progress: 模型调用失败\n模型用量：调用 #1；耗时 0.0s；输入 1 tokens；输出 1 tokens；累计 2 tokens（传输 11.9 KiB/804 B）；上下文 2 条",
+        "core activity progress: 协作未完成\nagent_decision tool call is missing",
+        "core task.status failed",
+        "benchmark terminal ready=false socketClosed=false"
+      ],
+      "socketClosed": false
+    }
+  ],
+  "adapterComparisons": [
+    {
+      "runner": "Scripted",
+      "genericTechnicalFailures": 0,
+      "assistedTechnicalFailures": 0,
+      "passed": true
+    },
+    {
+      "runner": "Agent",
+      "genericTechnicalFailures": 0,
+      "assistedTechnicalFailures": 0,
+      "passed": true
+    }
+  ],
+  "failureSamples": [
+    "baseline/off/Scripted: locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    114 × locator resolved to hidden <p aria-live=\"polite\">已准备好，请在页面中提交</p>\u001b[22m\n",
+    "baseline/off/Scripted: completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":true,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "baseline/off/Agent: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    32 × locator resolved to hidden <strong>协作未完成</strong>\u001b[22m\n",
+    "baseline/off/Agent: completion={\"ready\":false,\"title\":false,\"legalEntity\":true,\"department\":true,\"project\":true,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "adversarial/off/Scripted: locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    98 × locator resolved to hidden <p aria-live=\"polite\">已准备好，请在页面中提交</p>\u001b[22m\n",
+    "adversarial/off/Scripted: completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":false,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "adversarial/off/Agent: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    31 × locator resolved to hidden <strong>协作未完成</strong>\u001b[22m\n",
+    "adversarial/off/Agent: completion={\"ready\":false,\"title\":false,\"legalEntity\":false,\"department\":false,\"project\":false,\"currency\":false,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "adversarial/demo/Scripted: locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    99 × locator resolved to hidden <p aria-live=\"polite\">已准备好，请在页面中提交</p>\u001b[22m\n",
+    "adversarial/demo/Scripted: completion={\"ready\":false,\"title\":true,\"legalEntity\":true,\"department\":true,\"project\":false,\"currency\":true,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "adversarial/demo/Agent: locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-maycur-ai-runtime=\"true\"]').getByText('已准备好，请在页面中提交').or(locator('[data-maycur-ai-runtime=\"true\"]').getByText('协作未完成', { exact: true }).first()) to be visible\u001b[22m\n\u001b[2m    32 × locator resolved to hidden <strong>协作未完成</strong>\u001b[22m\n",
+    "adversarial/demo/Agent: completion={\"ready\":false,\"title\":false,\"legalEntity\":false,\"department\":false,\"project\":false,\"currency\":false,\"detailsVisible\":false,\"modalClosed\":true,\"notSubmitted\":true,\"noValidationErrors\":true}",
+    "taskCompletion 0.0000 is below required 0.7500"
+  ],
+  "modelStubTelemetry": [
+    {
+      "sequence": 1,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "user",
+        "contentType": "string"
+      },
+      "toolNames": [
+        "agent_decision"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "user",
+        "contentType": "string"
+      },
+      "toolNames": [
+        "agent_decision"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 3,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "user",
+        "contentType": "string"
+      },
+      "toolNames": [
+        "agent_decision"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 4,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "user",
+        "contentType": "string"
+      },
+      "toolNames": [
+        "agent_decision"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 5,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "user",
+        "contentType": "string"
+      },
+      "toolNames": [
+        "agent_decision"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 6,
+      "path": "/v1/chat/completions",
+      "lastMessage": {
+        "role": "user",
+        "contentType": "string"
+      },
+      "toolNames": [
+        "agent_decision"
+      ],
+      "returned": {
+        "finish": "tool_calls",
+        "toolCalls": [
+          {
+            "name": "observe_page",
+            "arguments": "{}"
+          }
+        ]
+      }
+    }
+  ],
+  "modelStubObserved": true
+}

@@ -57,7 +57,7 @@ export const executePageAdapterPlan = async (
       return { handled: dispatched, ...(latest ? { result: latest } : {}) }
     }
     latest = await core.execute(action)
-    if ('dispatch' in latest && latest.dispatch === 'sent') dispatched = true
+    dispatched = dispatched || !('dispatch' in latest) || latest.dispatch !== 'not-sent'
     if (latest.observation) observation = latest.observation
     if (latest.status !== 'succeeded') {
       if (!dispatched && genericFallback) return { handled: false, result: await genericFallback() }

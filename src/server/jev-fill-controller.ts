@@ -1604,63 +1604,6 @@ export class JevFillController {
             ...(decisionStage === 'rank_applicable' ? { threshold: .5, requiredMargin: 0 } : {}) }] } });
         return { kind: 'actions', operationId: goal.id, actions: [candidate.action], decisionOrigin };
     }
-    private verifyMaterialCompletion(goal: TaskGoal, material: TaskMaterial, observation: PageObservation, allElements: PageElement[]): boolean {
-        const visibleText = JSON.stringify(allElements.map(element => ({
-            label: element.control?.label ?? element.accessibleName,
-            value: valueOf(element),
-            role: element.role ?? element.tagName,
-        }))).toLocaleLowerCase();
-        const dispatch = this.state.goalDispatches.get(goal.id);
-        const goalText = `${goal.objectRef} ${goal.outcome}`.toLocaleLowerCase();
-        const expectedValues = new Set(goal.valueRefs.flatMap(valueRef => {
-            const value = material.values.find(item => item.id === valueRef)?.value;
-            return value === undefined ? [] : [value];
-        }));
-        if (goal.valueRefs.length === 0 && (!dispatch
-            || dispatch.resultStatus !== 'succeeded' || dispatch.effect !== 'satisfied')) {
-            this.diagnostic('jev.material.completion_rejected', 'COMPLETION_EVIDENCE_MISSING', {
-                goalId: goal.id, semanticEvidence: false, valueEvidence: false, freshEvidence: true,
-            });
-            return false;
-        }
-        const labeledValueMatches = allElements.filter(element => {
-            const label = element.control?.label ?? element.accessibleName ?? '';
-            const currentValue = valueOf(element);
-            return label.length >= 2 && typeof currentValue === 'string' && goal.fieldIntents?.some(intent => {
-                const expected = material.values.find(value => value.id === intent.valueRef)?.value;
-                return intent.meaning.toLocaleLowerCase().includes(label.toLocaleLowerCase()) && currentValue === expected;
-            });
-        });
-        const fieldIntentEvidence = Boolean(goal.fieldIntents?.length) && goal.fieldIntents!.every(intent => {
-            const expected = material.values.find(value => value.id === intent.valueRef)?.value;
-            return expected !== undefined && allElements.some(element => {
-                const label = element.control?.label ?? element.accessibleName ?? '';
-                return label.length >= 2 && intent.meaning.toLocaleLowerCase().includes(label.toLocaleLowerCase())
-                    && valueOf(element) === expected;
-            });
-        });
-        const semanticEvidence = goal.completion === 'field_state' ? fieldIntentEvidence
-            : [goal.objectRef, goal.outcome].some(text => text && visibleText.includes(text.toLocaleLowerCase()))
-            || Boolean(dispatch?.targetLabel && goalText.includes(dispatch.targetLabel.toLocaleLowerCase()))
-            || labeledValueMatches.length === 1
-            || goal.valueRefs.length === 0 && goal.dependsOn.every(goalId => this.completed.has(goalId));
-        const valueEvidence = goal.valueRefs.every(valueRef => {
-            const expected = material.values.find(value => value.id === valueRef)?.value;
-            return expected !== undefined && allElements.some(element => valueOf(element) === expected
-                || element.accessibleName?.includes(expected) || element.control?.label?.includes(expected));
-        });
-        // A goal may already be satisfied before this controller dispatches. A recorded
-        // dispatch requires a newer readback from the same document before completion.
-        const freshEvidence = !dispatch || dispatch.documentId === observation.page.documentId
-            && observation.page.pageRevision > dispatch.pageRevision;
-        if (!semanticEvidence || !valueEvidence || !freshEvidence) {
-            this.diagnostic('jev.material.completion_rejected', 'COMPLETION_EVIDENCE_MISSING', {
-                goalId: goal.id, semanticEvidence, valueEvidence, freshEvidence,
-            });
-            return false;
-        }
-        return true;
-    }
 
     private async nextMaterial(observation: PageObservation, context: Extract<JevContext, { ok: true }>, allElements: PageElement[]): Promise<Decision> {
         const material = this.state.material!;

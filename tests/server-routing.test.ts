@@ -62,6 +62,50 @@ const observeResultFor = (request: Record<string, any>, pageId: string, observat
   } } } },
 })
 
+it.each(['task', 'tools', 'ready'])('ignores A cancellation-timeout receipts on the same socket during B %s', async nextPhase => {
+  const run = vi.spyOn(AgentCore.prototype, 'run').mockImplementation(async context => {
+    context.emit({ type: 'task.started', sessionId: context.session.sessionId })
+    try {
+      const pending = context.gateway.request(context.session.sessionId, { type: 'page.observe.request', payload: {} })
+      const [request] = context.gateway.drain(context.session.sessionId)
+      if (request) context.emit({ type: 'tool.request', message: request })
+      await pending
+      context.emit({ type: 'task.ready_for_submit', sessionId: context.session.sessionId })
+    } catch {
+      return
+    }
+  })
+  const server = createAgentServer({ validateBootstrapToken: () => true, toolTimeoutMs: 30_000 })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  let connection: RoutingConnection | undefined
+  try {
+    connection = await connectRoutingSocket(server, 'cancel-reuse')
+    const offer = await offerRoutingTask(connection, 'A')
+    const started = await acceptRoutingTask(connection, offer, 'executing')
+    const oldRequest = await waitForRoutingMessage(connection, 'tool.request')
+    connection.send({ type: 'task.cancel', sessionId: started.sessionId })
+    await expect.poll(() => connection!.messages.some(message => message.status === 'cancelled'), { timeout: 7_000 }).toBe(true)
+    connection.send({ type: 'run.start', workspaceId: connection.pageId, mode: 'agent', model: 'deepseek-v4-flash', thinking: false, taskInput: 'B' })
+    const nextOffer = await waitForLatestRoutingMessage(connection, 'task.offered', 2)
+    if (nextPhase === 'task') connection.send(observeResultFor(oldRequest, connection.pageId, 'late-a'))
+    connection.send({ type: 'task.accepted', taskId: nextOffer.taskId, pageId: connection.pageId })
+    const nextRequest = await waitForLatestRoutingMessage(connection, 'tool.request', 2)
+    if (nextPhase === 'tools') connection.send(observeResultFor(oldRequest, connection.pageId, 'late-a'))
+    connection.send(observeResultFor(nextRequest, connection.pageId, 'current-b'))
+    await expect.poll(() => connection!.messages.some(message => message.sessionId === nextRequest.sessionId && message.status === 'ready_for_submit')).toBe(true)
+    if (nextPhase === 'ready') {
+      connection.send(observeResultFor(oldRequest, connection.pageId, 'late-a'))
+      connection.send({ type: 'run.start', workspaceId: connection.pageId, mode: 'agent', model: 'deepseek-v4-flash', thinking: false, taskInput: 'C' })
+      await waitForLatestRoutingMessage(connection, 'task.offered', 3)
+    }
+    expect(connection.closes).toEqual([])
+  } finally {
+    connection?.ws.terminate()
+    await new Promise<void>(resolve => server.close(() => resolve()))
+    run.mockRestore()
+  }
+}, 15_000)
+
 it.each([['agent', 'agent'], ['scripted', 'agent'], ['agent', 'scripted'], ['scripted', 'scripted'], ['jev', 'agent'], ['agent', 'jev'], ['jev', 'jev']])('keeps completed and simultaneous %s / %s tasks on their requesting sockets', async (modeA, modeB) => {
   const run = vi.spyOn(AgentCore.prototype, 'run').mockImplementation(async (context) => {
     context.emit({ type: 'task.ready_for_submit', sessionId: context.session.sessionId })

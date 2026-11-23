@@ -49,6 +49,7 @@ const widgetRoles = new Set([
 const structuralRoles = new Set(['listbox', 'menu', 'tree', 'grid', 'menubar', 'tablist', 'dialog', 'alertdialog', 'form', 'group', 'row'])
 
 export class DomObservation {
+  private adapterSupplementDisabled = false
   private readonly stableIds = new WeakMap<HTMLElement, number>()
   private nextStableId = 0
   private observed: ObservedDomElement[] = []
@@ -564,11 +565,18 @@ export class DomObservation {
     const control = this.controlFor(element)
     const choice = this.choiceEvidenceFor(element)
     const state = choice?.selected === undefined ? baseState : { ...baseState, selected: choice.selected }
-    const supplement = this.adapter?.supplement?.(element, {
-      role: baseRole,
-      affordances: baseAffordances,
-      ...(baseName ? { accessibleName: baseName } : {}),
-    })
+      const supplement = this.adapterSupplementDisabled ? undefined : (() => {
+        try {
+          return this.adapter?.supplement?.(element, {
+            role: baseRole,
+            affordances: baseAffordances,
+            ...(baseName ? { accessibleName: baseName } : {}),
+          })
+        } catch {
+          this.adapterSupplementDisabled = true
+          return undefined
+        }
+      })()
     const affordances = supplement?.affordances ?? baseAffordances
     const accessibleName = supplement?.accessibleName ?? baseName
     return {

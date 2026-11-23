@@ -1,0 +1,30 @@
+
+> typecheck
+> tsc --noEmit && tsc -p tsconfig.source.json
+
+src/web/sdk-runtime/CandidatePrompt.ts(25,17): error TS2339: Property 'options' does not exist on type 'never'.
+src/web/sdk-runtime/CandidatePrompt.ts(26,44): error TS2339: Property 'target' does not exist on type 'never'.
+src/web/sdk-runtime/CandidatePrompt.ts(27,30): error TS2339: Property 'label' does not exist on type 'never'.
+src/web/sdk-runtime/CandidatePrompt.ts(29,30): error TS2339: Property 'target' does not exist on type 'never'.
+src/web/sdk-runtime/CandidatePrompt.ts(29,58): error TS2339: Property 'target' does not exist on type 'never'.
+src/web/sdk-runtime/CandidatePrompt.ts(37,29): error TS2339: Property 'options' does not exist on type 'never'.
+src/web/sdk-runtime/CandidatePrompt.ts(37,42): error TS7006: Parameter 'option' implicitly has an 'any' type.
+src/web/sdk-runtime/CandidatePrompt.ts(45,26): error TS7006: Parameter 'candidate' implicitly has an 'any' type.
+src/web/sdk-runtime/CollaborationOverlay.ts(106,48): error TS2339: Property 'confirmationId' does not exist on type 'never'.
+src/web/sdk-runtime/CollaborationOverlay.ts(502,60): error TS2339: Property 'confirmationId' does not exist on type 'never'.
+src/web/sdk-runtime/CollaborationOverlay.ts(503,56): error TS2339: Property 'confirmationId' does not exist on type 'never'.
+src/web/sdk-runtime/iife-entry.ts(136,9): error TS2367: This comparison appears to be unintentional because the types '"tool.request" | "tool.result" | "task.ready_for_submit" | "task.failed" | "run.start" | "sdk.hello" | "page.register" | "task.accepted" | "task.declined" | "user.answer" | ... 9 more ... | "user.question"' and '"candidate.request"' have no overlap.
+src/web/sdk-runtime/iife-entry.ts(139,46): error TS2339: Property 'sessionId' does not exist on type 'never'.
+src/web/sdk-runtime/iife-entry.ts(139,65): error TS2339: Property 'confirmationId' does not exist on type 'never'.
+src/web/sdk-runtime/RuntimeClient.ts(149,7): error TS2322: Type '"user.confirmation"' is not assignable to type '"tool.request" | "tool.result" | "task.ready_for_submit" | "task.failed" | "run.start" | "sdk.hello" | "page.register" | "task.accepted" | "task.declined" | "user.answer" | ... 11 more ... | "user.question"'.
+tests/collaboration-overlay.test.ts(215,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(683,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(703,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(722,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(760,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(782,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(805,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(832,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(863,27): error TS2345: Argument of type '{ target?: { documentId: string; observationId: string; pageRevision: number; elementId: string; } | undefined; protocolVersion: 3; messageId: string; type: "candidate.request"; sessionId: string; confirmationId: string; label: string; options: { ...; }[]; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(864,27): error TS2345: Argument of type '{ target?: { documentId: string; observationId: string; pageRevision: number; elementId: string; } | undefined; protocolVersion: 3; messageId: string; type: "candidate.request"; sessionId: string; confirmationId: string; label: string; options: { ...; }[]; }' is not assignable to parameter of type 'never'.
+tests/collaboration-overlay.test.ts(877,27): error TS2345: Argument of type '{ protocolVersion: number; messageId: string; type: string; sessionId: string; confirmationId: string; label: string; options: { id: string; label: string; }[]; target: { documentId: string; observationId: string; pageRevision: number; elementId: string; }; }' is not assignable to parameter of type 'never'.

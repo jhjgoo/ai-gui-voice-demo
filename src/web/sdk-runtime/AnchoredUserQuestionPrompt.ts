@@ -60,6 +60,8 @@ export class AnchoredUserQuestionPrompt {
   private answered = false
   private destroyed = false
   private refreshing = false
+  private pendingFrame: number | undefined
+  private repositionPending = false
 
   /** Keep host modal focus traps from treating this shadow-DOM prompt as an outside click. */
   private readonly handlePromptFocus = (event: FocusEvent): void => {
@@ -84,12 +86,12 @@ export class AnchoredUserQuestionPrompt {
       .maycur-ai-question-toggle{width:100%;margin:2px 0 8px;border:0;background:transparent;color:#5362e5;font-weight:700;text-align:left;cursor:pointer;}
       .maycur-ai-question-more{margin:0 0 8px;}
       .maycur-ai-question-free{display:block;margin:2px 0 8px;border:0;background:transparent;color:#5362e5;font-weight:700;text-align:left;cursor:pointer;}
-      .maycur-ai-question-form{display:grid;gap:7px;margin-bottom:8px;}
+      .maycur-ai-question-form:not([hidden]){display:grid;gap:7px;margin-bottom:8px;}
       .maycur-ai-question-input{box-sizing:border-box;width:100%;border:1px solid #d9e0ee;border-radius:9px;padding:9px 10px;color:#25324a;font:13px/1.5 inherit;}
       .maycur-ai-question-send{border:0;border-radius:9px;background:linear-gradient(135deg,#5362e5,#6658ed);color:#fff;font-weight:700;padding:9px 12px;cursor:pointer;}
       .maycur-ai-question-receipt{display:none;margin:0;padding-top:2px;color:#2a7d63;font-size:12px;font-weight:600;}
       .maycur-ai-question-receipt[data-visible="true"]{display:block;}
-      button:focus-visible,textarea:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px;}
+      button:focus-visible,textarea:focus-visible{outline:3px solid #5362e5;outline-offset:2px;}
     `
     this.layer = this.document.createElement('aside')
     this.layer.dataset.maycurAiQuestionLayer = 'true'
@@ -150,6 +152,10 @@ export class AnchoredUserQuestionPrompt {
       form.className = 'maycur-ai-question-form'
       form.hidden = request.options.length > 0
       const textarea = this.document.createElement('textarea')
+      textarea.id = 'maycur-ai-question-answer'
+      const label = this.document.createElement('label')
+      label.htmlFor = textarea.id
+      label.textContent = '补充其他答案'
       textarea.className = 'maycur-ai-question-input'
       textarea.dataset.maycurAiQuestionInput = 'true'
       textarea.placeholder = '补充其他答案'
@@ -163,7 +169,7 @@ export class AnchoredUserQuestionPrompt {
         const value = textarea.value.trim()
         if (value) this.submitAnswer({ value, source: 'free_text' }, onAnswer)
       })
-      form.append(textarea, send)
+      form.append(label, textarea, send)
 
       if (request.options.length > 0) {
         const freeToggle = this.document.createElement('button')
@@ -217,6 +223,8 @@ export class AnchoredUserQuestionPrompt {
     const view = this.document.defaultView
     view?.removeEventListener('focusin', this.handlePromptFocus, true)
     view?.removeEventListener('resize', this.handleReposition)
+    if (this.pendingFrame !== undefined) view?.cancelAnimationFrame(this.pendingFrame)
+    this.pendingFrame = undefined
     this.document.removeEventListener('scroll', this.handleReposition, { capture: true })
     this.mutationObserver?.disconnect()
     this.mutationObserver = undefined
@@ -271,12 +279,15 @@ export class AnchoredUserQuestionPrompt {
   }
 
   private readonly handleReposition = (): void => {
-    if (this.destroyed || this.refreshing) return
+    if (this.destroyed) return
+    if (this.refreshing) { this.repositionPending = true; return }
+    if (this.pendingFrame !== undefined) return
     const view = this.document.defaultView
-    view?.requestAnimationFrame?.(() => {
+    this.pendingFrame = view?.requestAnimationFrame(() => {
+      this.pendingFrame = undefined
       if (this.destroyed) return
-      this.positionFromCurrentRect()
       if (this.request?.target) void this.refreshTarget(false)
+      else this.positionFromCurrentRect()
     })
   }
 
@@ -291,6 +302,10 @@ export class AnchoredUserQuestionPrompt {
       this.positionFromCurrentRect()
     } finally {
       this.refreshing = false
+      if (this.repositionPending) {
+        this.repositionPending = false
+        this.handleReposition()
+      }
     }
   }
 

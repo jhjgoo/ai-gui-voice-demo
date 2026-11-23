@@ -1,10 +1,10 @@
 import { createUuid } from './Uuid.js'
 import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageActionBatchResult, PageActionExecution, PageActionFailureCode, PageActionResult, PageElement, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
 import type { HumanHandoffEntry } from '../../shared/runtime-protocol.js'
-import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
+import { createRuntimeLogger, sanitizeRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
 import { DomActionExecutor, type AiActionWindow } from './DomActionExecutor.js'
-import { executePageAdapterPlan, type PageAdapter } from './PageAdapter.js'
+import { executePageAdapterPlan, type PageAdapter, type PageAdapterPrimitive } from './PageAdapter.js'
 
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
 type HighlightRect = { top: number, left: number, width: number, height: number }
@@ -404,13 +404,16 @@ export class PageRuntime {
   private latestObservation: PageObservation | undefined
   private readinessUrl: string | undefined
   private latestObservationWasLoading = false
+  private readonly logger: RuntimeLogger
 
   constructor(
     private readonly controller: PageControllerPort,
     _withAiAction: AiActionWindow = (fn) => fn(),
-    private readonly logger: RuntimeLogger = createRuntimeLogger(),
+    logger: RuntimeLogger = createRuntimeLogger(),
     private readonly adapter?: PageAdapter,
-  ) {}
+  ) {
+    this.logger = sanitizeRuntimeLogger(logger)
+  }
 
   async observe(): Promise<PageObservation> {
     let [state, snapshots] = await Promise.all([this.controller.getBrowserState(), this.controller.getInteractiveElements()])
@@ -499,16 +502,21 @@ export class PageRuntime {
     return observation
   }
 
-  async execute(action: RuntimePageAction): Promise<PageActionResult> {
-    const primitives = this.latestObservation && this.adapter?.plan?.(action, this.latestObservation)
-    if (!primitives?.length) return this.executeCore(action)
+  async execute(action: RuntimePageAction, options: { observeAfter?: boolean, authorizationId?: string, prepareAuthorization?: boolean } = {}): Promise<PageActionResult> {
+    let primitives: PageAdapterPrimitive[] | undefined
+    try {
+      primitives = this.latestObservation && this.adapter?.plan?.(action, this.latestObservation)
+    } catch {
+      primitives = undefined
+    }
+    if (!primitives?.length) return this.executeCore(action, options)
     const planned = await executePageAdapterPlan(
       { observe: () => this.observe(), execute: (primitive) => this.executeCore(primitive) },
       primitives,
-      () => this.executeCore(action),
+      () => this.executeCore(action, options),
       this.latestObservation,
     )
-    return planned.result ?? this.executeCore(action)
+    return planned.result ?? this.executeCore(action, options)
   }
 
   async executeAuthorized(action: RuntimePageAction, authorizationId: string): Promise<PageActionResult> {
@@ -521,20 +529,39 @@ export class PageRuntime {
 
   async executeBatch(actions: RuntimePageAction[]): Promise<PageActionBatchResult> {
     const results: PageActionResult[] = []
+    let stoppedAt = 0
     for (const action of actions) {
-      const result = await this.executeCore(action, { observeAfter: false })
+      let result: PageActionResult
+      try {
+        result = await this.execute(action, { observeAfter: false })
+      } catch (error) {
+        result = {
+          status: 'uncertain',
+          message: error instanceof Error ? error.message : 'Page action did not complete',
+          observation: null,
+        }
+      }
       results.push(result)
-      if (result.status !== 'succeeded' || result.dispatch !== 'sent') break
+      if (result.status !== 'succeeded') {
+        stoppedAt = results.length - 1
+        break
+      }
+      if (result.dispatch !== 'sent') {
+        stoppedAt = results.length
+        break
+      }
+      stoppedAt = results.length
     }
-    const observation = await this.observe()
-    const normalizedResults = results.map((result) => result.status === 'succeeded' ? { ...result, observation } : result)
+    const observation = await this.observe().catch(() => null)
+    const normalizedResults = results.map((result) => result.status === 'succeeded' && observation ? { ...result, observation } : result)
     const allSucceeded = normalizedResults.length === actions.length
       && normalizedResults.every((result) => result.status === 'succeeded')
+      && observation !== null
     return {
       status: allSucceeded ? 'succeeded' : normalizedResults.length > 0 ? 'partial' : 'failed',
       results: normalizedResults,
       observation,
-      ...(allSucceeded ? {} : { stoppedAt: normalizedResults.length }),
+      ...(allSucceeded ? {} : { stoppedAt: Math.min(stoppedAt, actions.length - 1) }),
     }
   }
 

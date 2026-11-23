@@ -86,14 +86,6 @@ class FakeElement {
 }
 
 const text = (element: FakeElement): string => [element.textContent, ...element.children.map(text)].join('')
-const candidates = (element: FakeElement): FakeElement[] => [
-  ...(element.dataset.candidateId ? [element] : []),
-  ...element.children.flatMap(candidates),
-]
-const highlights = (element: FakeElement): FakeElement[] => [
-  ...(element.dataset.candidateHighlight ? [element] : []),
-  ...element.children.flatMap(highlights),
-]
 const launcher = (root: FakeElement) => root.querySelector('[data-maycur-ai-launcher="true"]')!
 const panel = (root: FakeElement) => root.querySelector('[data-maycur-ai-panel="true"]')
 const openPanel = (root: FakeElement) => {
@@ -115,12 +107,6 @@ const find = (element: FakeElement, predicate: (item: FakeElement) => boolean): 
     if (found) return found
   }
   return undefined
-}
-
-const deferred = <T>() => {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((done) => { resolve = done })
-  return { promise, resolve }
 }
 
 const createShadowRoot = (desktop: boolean) => {
@@ -202,26 +188,6 @@ it('compact controls do not repeat across activity updates and preserve terminal
   expect(text(compact)).toContain('连接中断')
   expect(text(compact)).not.toContain('正在填写：金额')
   expect(start).toHaveBeenCalledTimes(1)
-})
-
-it('compact candidate remains accessible while waiting for user and confirms once', () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const root = shadowRoot as unknown as FakeElement
-  openPanel(root); setScriptedJson(root)
-  find(root, e => e.textContent === '开始执行')!.click()
-  overlay.setTaskState('running')
-  const confirm = vi.fn()
-  overlay.renderCandidate({ protocolVersion: 3, messageId: 'compact-candidate', type: 'candidate.request', sessionId: 'session-compact', confirmationId: 'compact-confirm', label: '选择项目', options: [{ id: 'a', label: '项目 A' }, { id: 'b', label: '项目 B' }] }, confirm)
-  overlay.setTaskState('waiting_user')
-  const compact = root.querySelector('[data-maycur-ai-compact="true"]')!
-  expect(text(compact)).toContain('待确认事项')
-  expect(find(compact, e => e.attributes.get('aria-label') === '继续协作')).toBeUndefined()
-  find(compact, e => e.attributes.get('aria-label') === '展开 AI 协作')!.click()
-  expect(confirm).not.toHaveBeenCalled()
-  expect(candidates(panel(root)!)).toHaveLength(2)
-  candidates(panel(root)!)[1]!.click()
-  expect(confirm).toHaveBeenCalledTimes(1)
 })
 
 it.each(['ready', 'failed', 'cancelled'] as const)('compact %s keeps its terminal message after late activity and resets for a new run', state => {
@@ -432,6 +398,33 @@ it('distinguishes selected JEV mode from the latest execution engine and absolut
   find(panel(root)!, (item) => item.textContent === '开始执行')!.click()
   expect(text(panel(root)!)).toContain('当前执行：统计不可用')
   overlay.destroy()
+})
+
+it('keeps pause and amendment nodes stable during statistics and duplicate state updates', () => {
+  const { shadowRoot } = createShadowRoot(true)
+  const overlay = new CollaborationOverlay(shadowRoot, vi.fn(), { taskInput: '本地验证' })
+  const root = shadowRoot as unknown as FakeElement
+  const opened = openPanel(root)
+  const mode = find(opened, item => item.attributes.get('aria-label') === '执行模式')!
+  mode.value = 'agent'
+  mode.change()
+  find(opened, item => item.textContent === '开始执行')!.click()
+  overlay.setTaskState('running')
+  const compact = root.querySelector('[data-maycur-ai-compact="true"]')!
+  const pause = find(compact, item => item.attributes.get('aria-label') === '暂停协作')
+  const snapshot = {
+    sequence: 1, engine: 'llm_plan' as const, jevCalls: 0, jevAccepted: 0, jevActions: 0,
+    llmRecoverCalls: 0, llmPlanCalls: 1, llmVerifyCalls: 0,
+  }
+  overlay.appendActivity('新统计', snapshot)
+  expect(find(compact, item => item.attributes.get('aria-label') === '暂停协作')).toBe(pause)
+  find(compact, item => item.attributes.get('aria-label') === '展开 AI 协作')!.click()
+  overlay.setTaskState('paused')
+  const amendment = find(opened, item => item.attributes.get('aria-label') === '补充或修改当前任务')
+  overlay.appendActivity('另一统计', { ...snapshot, sequence: 2, llmPlanCalls: 2 })
+  overlay.setTaskState('paused')
+  expect(find(opened, item => item.attributes.get('aria-label') === '补充或修改当前任务')).toBe(amendment)
+  expect(text(opened)).toContain('备值 2')
 })
 
 it('keeps a running task after the panel is closed and reopened', () => {
@@ -675,69 +668,6 @@ it('restores a clean clickable start entry after an offered task fails', () => {
   expect(onStart).toHaveBeenCalledOnce()
 })
 
-it('renders two and four candidate options as exact quick-choice buttons and confirms once', () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const onConfirm = vi.fn()
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-two',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: [{ id: 'project-a', label: '客户 A' }, { id: 'project-b', label: '客户 B' }],
-  }, onConfirm)
-
-  const root = openPanel(shadowRoot as unknown as FakeElement)
-  expect(candidates(root).map((button) => button.dataset.candidateId)).toEqual(['project-a', 'project-b'])
-  expect(candidates(root).map((button) => button.textContent)).toEqual(['客户 A', '客户 B'])
-  const selected = candidates(root)[1]!
-  selected.click()
-  selected.click()
-  expect(onConfirm).toHaveBeenCalledTimes(1)
-  expect(onConfirm).toHaveBeenCalledWith('project-b')
-  expect(candidates(root).every((button) => button.disabled)).toBe(true)
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-four',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project-next',
-    label: '请选择项目',
-    options: ['a', 'b', 'c', 'd'].map((id) => ({ id, label: `项目 ${id}` })),
-  }, onConfirm)
-  expect(candidates(root).map((button) => button.dataset.candidateId)).toEqual(['a', 'b', 'c', 'd'])
-})
-
-it('does not resend a confirmed candidate while activity rerenders the panel', () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const onConfirm = vi.fn()
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const root = shadowRoot as unknown as FakeElement
-  const opened = openPanel(root)
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-confirmed',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: [{ id: 'project-a', label: '客户 A' }, { id: 'project-b', label: '客户 B' }],
-  }, onConfirm)
-  const choice = candidates(opened)[1]!
-  choice.click()
-  overlay.appendActivity('正在保存选择')
-  choice.click()
-
-  expect(onConfirm).toHaveBeenCalledOnce()
-  expect(candidates(panel(root)!)).toEqual([])
-  overlay.destroy()
-})
-
 it('constrains the activity timeline and keeps the floating panel scrollable', () => {
   const { shadowRoot } = createShadowRoot(true)
   const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
@@ -750,143 +680,4 @@ it('constrains the activity timeline and keeps the floating panel scrollable', (
   expect(opened.style.cssText).toContain('max-height:calc(100vh - 92px)')
   expect(opened.style.cssText).toContain('overflow-y:auto')
   overlay.destroy()
-})
-
-it('guides five candidates to the native form without recreating a picker', () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const onGuide = vi.fn()
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-five',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: Array.from({ length: 5 }, (_, index) => ({ id: `project-${index}`, label: `项目 ${index}` })),
-    target: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'project' },
-  }, vi.fn(), onGuide)
-
-  const root = openPanel(shadowRoot as unknown as FakeElement)
-  expect(candidates(root)).toEqual([])
-  expect(text(root)).toContain('请在表单中选择：请选择项目')
-  expect(onGuide).toHaveBeenCalledWith(expect.objectContaining({ elementId: 'project' }))
-})
-
-it('keeps a large candidate paused with a current-form guide when it has no target', () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const onGuide = vi.fn()
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-no-target',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: Array.from({ length: 5 }, (_, index) => ({ id: `project-${index}`, label: `项目 ${index}` })),
-  }, vi.fn(), onGuide)
-
-  const root = openPanel(shadowRoot as unknown as FakeElement)
-  expect(candidates(root)).toEqual([])
-  expect(text(root)).toContain('请在当前表单中完成选择')
-  expect(onGuide).not.toHaveBeenCalled()
-})
-
-it('draws a temporary Shadow-DOM guide only after a current target produces opaque geometry', async () => {
-  const { shadowRoot, document } = createShadowRoot(true)
-  const hostBody = { children: [{ id: 'sdk-root' }] }
-  Object.assign(document, { body: hostBody })
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const root = openPanel(shadowRoot as unknown as FakeElement)
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-highlight',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: Array.from({ length: 5 }, (_, index) => ({ id: `project-${index}`, label: `项目 ${index}` })),
-    target: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'project' },
-  }, vi.fn(), async () => ({
-    status: 'succeeded' as const,
-    message: 'Field highlighted',
-    rect: { top: 120, left: 240, width: 160, height: 32 },
-  }))
-
-  await vi.waitFor(() => expect(highlights(root)).toHaveLength(1))
-  expect(highlights(root)[0]!.style.cssText).toContain('position:fixed')
-  expect(highlights(root)[0]!.style.cssText).toContain('left:240px')
-  expect(highlights(root)[0]!.style.cssText).toContain('top:120px')
-  expect(hostBody.children).toEqual([{ id: 'sdk-root' }])
-})
-
-it('does not draw a Shadow-DOM guide when PageRuntime reports a stale candidate handle', async () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const root = openPanel(shadowRoot as unknown as FakeElement)
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-stale',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: Array.from({ length: 5 }, (_, index) => ({ id: `project-${index}`, label: `项目 ${index}` })),
-    target: { documentId: 'document-1', observationId: 'observation-old', pageRevision: 0, elementId: 'project' },
-  }, vi.fn(), async () => ({ status: 'stale' as const, message: 'Element handle is no longer current' }))
-
-  await Promise.resolve()
-  expect(highlights(root)).toEqual([])
-})
-
-it('drops a late highlight result after a newer candidate replaces it', async () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const pending = deferred<{ status: 'succeeded', message: string, rect: { top: number, left: number, width: number, height: number } }>()
-  const request = (messageId: string, target?: { documentId: string, observationId: string, pageRevision: number, elementId: string }) => ({
-    protocolVersion: 3 as const,
-    messageId,
-    type: 'candidate.request' as const,
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: Array.from({ length: 5 }, (_, index) => ({ id: `project-${index}`, label: `项目 ${index}` })),
-    ...(target ? { target } : {}),
-  })
-  const root = openPanel(shadowRoot as unknown as FakeElement)
-
-  overlay.renderCandidate(request('candidate-a', { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'project-a' }), vi.fn(), () => pending.promise)
-  overlay.renderCandidate(request('candidate-b'), vi.fn())
-  pending.resolve({ status: 'succeeded', message: 'Field highlighted', rect: { top: 1, left: 2, width: 3, height: 4 } })
-
-  await Promise.resolve()
-  expect(highlights(root)).toEqual([])
-})
-
-it('drops a late highlight result after the overlay is destroyed', async () => {
-  const { shadowRoot } = createShadowRoot(true)
-  const overlay = new CollaborationOverlay(shadowRoot, vi.fn())
-  const pending = deferred<{ status: 'succeeded', message: string, rect: { top: number, left: number, width: number, height: number } }>()
-  const root = openPanel(shadowRoot as unknown as FakeElement)
-
-  overlay.renderCandidate({
-    protocolVersion: 3,
-    messageId: 'candidate-destroyed',
-    type: 'candidate.request',
-    sessionId: 'session-1',
-    confirmationId: 'project',
-    label: '请选择项目',
-    options: Array.from({ length: 5 }, (_, index) => ({ id: `project-${index}`, label: `项目 ${index}` })),
-    target: { documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId: 'project' },
-  }, vi.fn(), () => pending.promise)
-  overlay.destroy()
-  pending.resolve({ status: 'succeeded', message: 'Field highlighted', rect: { top: 1, left: 2, width: 3, height: 4 } })
-
-  await Promise.resolve()
-  expect(highlights(root)).toEqual([])
 })

@@ -1,0 +1,43 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo[39m
+
+ [31m❯[39m tests/quality-contract.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m8 skipped[39m[2m)[22m[33m 1180[2mms[22m[39m
+   [2m[90m↓[39m[22m detects an unlisted active change and broken links in current entries
+   [2m[90m↓[39m[22m runs real child processes and stops at the first failed gate while retaining its output
+   [2m[90m↓[39m[22m clears live opt-ins and credentials, and includes a separate P0 gate
+   [2m[90m↓[39m[22m pins routing, projection, model and log sinks from environment
+   [2m[90m↓[39m[22m pins routing, projection, model and log sinks from dotenv
+   [2m[90m↓[39m[22m detects added, changed and removed source or fixture files in a dirty checkout
+   [2m[90m↓[39m[22m treats cancellation as failure even when the cancelled child exits zero
+   [2m[90m↓[39m[22m terminates an inherited grandchild when the quality runner is cancelled
+[31m   [31m×[31m awaits escalation for an ignoring grandchild after its parent closes[39m[33m 1180[2mms[22m[39m
+[31m     → Matcher did not succeed in time.[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/quality-contract.test.ts[2m > [22mawaits escalation for an ignoring grandchild after its parent closes
+[31m[1mError[22m: Matcher did not succeed in time.[39m
+[36m [2m❯[22m tests/quality-contract.test.ts:[2m270:27[22m[39m
+    [90m268| [39m        [35mthrow[39m error
+    [90m269| [39m      }
+    [90m270| [39m    }[33m,[39m { timeout[33m:[39m [34m1000[39m })[33m.[39m[34mtoBe[39m([35mfalse[39m)
+    [90m   | [39m                          [31m^[39m
+    [90m271| [39m  } [35mfinally[39m {
+    [90m272| [39m    [34mclearTimeout[39m(deadline)
+
+[31m[1mCaused by: AssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m8 skipped[39m[90m (9)[39m
+[2m   Start at [22m 12:30:56
+[2m   Duration [22m 1.42s[2m (transform 25ms, setup 0ms, collect 27ms, tests 1.18s, environment 0ms, prepare 32ms)[22m
+

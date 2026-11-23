@@ -1,0 +1,343 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/context-projector-variants.test.ts (5 tests | 1 failed | 4 skipped) 5ms
+   × serializes each historical transaction once and preserves ordered amendments without active claims 5ms
+     → expected 2 to be 1 // Object.is equality
+   ↓ falls back to the exact baseline projection when a candidate digest is invalid
+   ↓ falls back to the exact baseline projection when candidate digest construction throws
+   ↓ preserves digest provenance and keeps non-completed dispatches out of completed history
+   ↓ keeps user modifications within one task and clears them with history for a new task
+ ❯ tests/jev-agent.test.ts (48 tests | 1 failed | 45 skipped) 6ms
+   ↓ freezes the selected execution mode for a run
+   ✓ initializes only the relevant formal state for agent 1ms
+   × initializes only the relevant formal state for jev 4ms
+     → expected { session: { …(3) }, …(24) } to not have property "jevState"
+   ✓ initializes only the relevant formal state for scripted 0ms
+   ↓ routes JEV actions through the common Gate seam only when enabled (false)
+   ↓ routes JEV actions through the common Gate seam only when enabled (true)
+   ↓ freezes the pre-JEV Agent prompt as an exact regression prerequisite
+   ↓ fills exact requested values with fresh handles and returns to PLAN for global review
+   ↓ legal Choice decisions execute despite probability 0.26; result checks remain independent
+   ↓ legal Choice decisions execute despite probability 0.51; result checks remain independent
+   ↓ keeps the original Agent mode independent of JEV
+   ↓ ordinary Agent retains final required-field guard (required=false)
+   ↓ ordinary Agent retains final required-field guard (required=true)
+   ↓ does not let an ordinary Agent finish claim bypass an unknown action receipt
+   ↓ reconciles a lost receipt with fresh evidence and never repeats the completed action
+   ↓ reconciles a unknown-applied receipt with fresh evidence and never repeats the completed action
+   ↓ absent unknown effect is handed to PLAN before a fresh action with a new request identity
+   ↓ parks timeout provider responses without a ReAct fallback or page side effect
+   ↓ parks malformed provider responses without a ReAct fallback or page side effect
+   ↓ reports missing selected-provider configuration before any page action or PLAN inference
+   ↓ handles an oversized observation without omitting requested fields or using ReAct
+   ↓ does not complete from a satisfied SDK receipt when field evidence contradicts the request ({"noEffect":true})
+   ↓ does not complete from a satisfied SDK receipt when field evidence contradicts the request ({"wrongValue":true})
+   ↓ checks actual field readback when the SDK only acknowledges dispatch
+   ↓ does not dispatch a late JEV route after the user pauses
+   ↓ retains an in-flight applied action when pause precedes the promise continuation
+   ↓ pause and resume preserve execution history and use replacement PLAN with fresh handles
+   ↓ three user answers are interpreted by PLAN without writing the estimate instruction into a field
+   ↓ a cancel answer cannot mutate facts, infer again or execute
+   ↓ a expired answer cannot mutate facts, infer again or execute
+   ↓ a invalid-option answer cannot mutate facts, infer again or execute
+   ↓ the same answer from another source cannot revive an answered question
+   ↓ repairs invalid PLAN target before executing and never enters ReAct
+   ↓ repairs invalid PLAN schema before executing and never enters ReAct
+   ↓ persistently invalid PLAN parks without side effects and explicit continue retries without inventing user facts
+   ↓ amendment facts survive a failed PLAN and replace values only after valid planning (invalid=false)
+   ↓ amendment facts survive a failed PLAN and replace values only after valid planning (invalid=true)
+   ↓ step exhaustion parks progress without dispatching more actions or claiming completion
+   ↓ passes the selected thinking configuration to every local PLAN binding (false)
+   ↓ passes the selected thinking configuration to every local PLAN binding (true)
+   ↓ retains decision identity in observer metadata without sending host revisions to the provider
+   ↓ does not use task amendment text to generate scripted actions
+   ↓ recognizes an Aliyun-only decision provider without requiring Typesafe or Bocha credentials
+   ↓ reports separate provider calls, applied decisions, dispatched actions and independent result checks
+   ↓ exports one episode and all decision stages while respecting prompt capture (false)
+   ↓ exports one episode and all decision stages while respecting prompt capture (true)
+   ↓ delayed field readback reaches fresh PLAN review without repeating a dispatched action
+   ↓ a stale argument decision cannot execute after the current observation changes
+{"at":"2026-11-17T04:11:00.889Z","level":"info","event":"runtime.socket.open","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B task
+raw-sdk-message {"protocolVersion":3,"messageId":"5a369e53-7081-4ba7-a4e9-071867ed9e3b","type":"page.registered","pageId":"cancel-reuse"}
+
+{"at":"2026-11-17T04:11:00.943Z","level":"info","event":"run.start.received","workspaceId":"cancel-reuse","pageId":"cancel-reuse","messageId":"2d5ea34d-d56d-4245-94ed-a05ec9c952ae","phase":"run","mode":"agent","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec"}
+{"at":"2026-11-17T04:11:00.944Z","level":"info","event":"run.offered","workspaceId":"cancel-reuse","taskId":"6bb5054c-6bec-4713-9c77-3d0ee93c48a5","sessionId":"d158350a-932f-4987-a375-5881a69c6432","messageId":"2d5ea34d-d56d-4245-94ed-a05ec9c952ae","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B task
+raw-sdk-message {"protocolVersion":3,"messageId":"execution-channel-1","type":"task.offered","taskId":"6bb5054c-6bec-4713-9c77-3d0ee93c48a5","summary":"协作任务：A"}
+
+{"at":"2026-11-17T04:11:00.995Z","level":"info","event":"run.accepted","taskId":"6bb5054c-6bec-4713-9c77-3d0ee93c48a5","sessionId":"d158350a-932f-4987-a375-5881a69c6432","pageId":"cancel-reuse","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec"}
+{"at":"2026-11-17T04:11:00.997Z","level":"info","event":"tool.dispatched","taskId":"6bb5054c-6bec-4713-9c77-3d0ee93c48a5","sessionId":"d158350a-932f-4987-a375-5881a69c6432","pageId":"cancel-reuse","requestId":"630b4f8d-82c1-4cae-bb3b-9ae301d22994","toolType":"page.observe.request"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B task
+raw-sdk-message {"protocolVersion":3,"messageId":"fa5e019a-a04f-4b20-8c47-9bad7cc065cb","type":"task.status","sessionId":"d158350a-932f-4987-a375-5881a69c6432","status":"executing"}
+raw-sdk-message {"protocolVersion":3,"messageId":"95f1bec3-8d83-4e31-b70a-d3700e5788a0","type":"tool.request","sessionId":"d158350a-932f-4987-a375-5881a69c6432","pageId":"cancel-reuse","requestId":"630b4f8d-82c1-4cae-bb3b-9ae301d22994","pageRevision":0,"payload":{"command":{"type":"page.observe.request","payload":{}}}}
+
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B task
+raw-sdk-message {"protocolVersion":3,"messageId":"4f5e9307-7fca-4863-9924-cb7ece838f50","type":"task.status","sessionId":"d158350a-932f-4987-a375-5881a69c6432","status":"cancelling"}
+
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B task
+raw-sdk-message {"protocolVersion":3,"messageId":"0b9115e8-328a-426f-93cc-29b6999ff556","type":"task.paused"}
+raw-sdk-message {"protocolVersion":3,"messageId":"6d916d5a-a0e2-4a92-9264-ad3698acf844","type":"task.status","sessionId":"d158350a-932f-4987-a375-5881a69c6432","status":"cancelled"}
+
+{"at":"2026-11-17T04:11:06.077Z","level":"info","event":"run.start.received","workspaceId":"cancel-reuse","pageId":"cancel-reuse","messageId":"c7f5cd93-7acc-4809-8d76-fcf4e96307a3","phase":"run","mode":"agent","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec"}
+{"at":"2026-11-17T04:11:06.078Z","level":"info","event":"run.offered","workspaceId":"cancel-reuse","taskId":"0e693e75-3911-4ce7-94ad-6cf7f5be5f6b","sessionId":"409c0d67-8f09-4bc4-9c47-e5c963082be7","messageId":"c7f5cd93-7acc-4809-8d76-fcf4e96307a3","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B task
+raw-sdk-message {"protocolVersion":3,"messageId":"execution-channel-2","type":"task.offered","taskId":"0e693e75-3911-4ce7-94ad-6cf7f5be5f6b","summary":"协作任务：B"}
+
+{"at":"2026-11-17T04:11:06.131Z","level":"error","event":"runtime.protocol.rejected","pageId":"cancel-reuse","phase":"task","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec","closeCode":1008,"closeReason":"unexpected message tool.result during task"}
+{"at":"2026-11-17T04:11:06.132Z","level":"info","event":"run.accepted","taskId":"0e693e75-3911-4ce7-94ad-6cf7f5be5f6b","sessionId":"409c0d67-8f09-4bc4-9c47-e5c963082be7","pageId":"cancel-reuse","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec"}
+{"at":"2026-11-17T04:11:06.137Z","level":"info","event":"runtime.socket.closed","socketId":"471e9b06-40e9-4d7c-b696-758587f199ec","closeCode":1008,"closeReason":"transport-closed"}
+{"at":"2026-11-17T04:11:07.136Z","level":"info","event":"runtime.socket.open","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+raw-sdk-message {"protocolVersion":3,"messageId":"530a0796-22b0-4fb6-a8d9-3ded7b0bbda3","type":"page.registered","pageId":"cancel-reuse"}
+
+{"at":"2026-11-17T04:11:07.187Z","level":"info","event":"run.start.received","workspaceId":"cancel-reuse","pageId":"cancel-reuse","messageId":"51e56c5b-456c-4f38-864f-209f394f1e3d","phase":"run","mode":"agent","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0"}
+{"at":"2026-11-17T04:11:07.187Z","level":"info","event":"run.offered","workspaceId":"cancel-reuse","taskId":"0298e796-8215-4227-baf0-839a48b22231","sessionId":"39f13a82-09cf-4726-9153-85f7993853a5","messageId":"51e56c5b-456c-4f38-864f-209f394f1e3d","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+raw-sdk-message {"protocolVersion":3,"messageId":"execution-channel-1","type":"task.offered","taskId":"0298e796-8215-4227-baf0-839a48b22231","summary":"协作任务：A"}
+
+{"at":"2026-11-17T04:11:07.237Z","level":"info","event":"run.accepted","taskId":"0298e796-8215-4227-baf0-839a48b22231","sessionId":"39f13a82-09cf-4726-9153-85f7993853a5","pageId":"cancel-reuse","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0"}
+{"at":"2026-11-17T04:11:07.238Z","level":"info","event":"tool.dispatched","taskId":"0298e796-8215-4227-baf0-839a48b22231","sessionId":"39f13a82-09cf-4726-9153-85f7993853a5","pageId":"cancel-reuse","requestId":"c7980f39-1b15-43b4-98b6-c70139ba4993","toolType":"page.observe.request"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+raw-sdk-message {"protocolVersion":3,"messageId":"05bb44c7-7e34-4175-ae04-566b9aa9cc93","type":"task.status","sessionId":"39f13a82-09cf-4726-9153-85f7993853a5","status":"executing"}
+raw-sdk-message {"protocolVersion":3,"messageId":"733493e3-8cd2-4773-8597-1812521b4287","type":"tool.request","sessionId":"39f13a82-09cf-4726-9153-85f7993853a5","pageId":"cancel-reuse","requestId":"c7980f39-1b15-43b4-98b6-c70139ba4993","pageRevision":0,"payload":{"command":{"type":"page.observe.request","payload":{}}}}
+
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+raw-sdk-message {"protocolVersion":3,"messageId":"2f35db2f-5f04-4894-9fd3-83621cc6441b","type":"task.status","sessionId":"39f13a82-09cf-4726-9153-85f7993853a5","status":"cancelling"}
+
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+raw-sdk-message {"protocolVersion":3,"messageId":"661cfeb7-7fe5-4001-928e-69a000c19a36","type":"task.paused"}
+raw-sdk-message {"protocolVersion":3,"messageId":"5f3a548b-0a5e-4a45-9933-a773ab474515","type":"task.status","sessionId":"39f13a82-09cf-4726-9153-85f7993853a5","status":"cancelled"}
+
+{"at":"2026-11-17T04:11:12.294Z","level":"info","event":"run.start.received","workspaceId":"cancel-reuse","pageId":"cancel-reuse","messageId":"117ecd91-2ff9-4dc2-b38b-776b398585a7","phase":"run","mode":"agent","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0"}
+{"at":"2026-11-17T04:11:12.294Z","level":"info","event":"run.offered","workspaceId":"cancel-reuse","taskId":"a30fd9cf-2d42-4454-b1eb-8374c24e9ae8","sessionId":"c9f1f2f8-c2ed-4664-85eb-0286023b80d7","messageId":"117ecd91-2ff9-4dc2-b38b-776b398585a7","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+raw-sdk-message {"protocolVersion":3,"messageId":"execution-channel-2","type":"task.offered","taskId":"a30fd9cf-2d42-4454-b1eb-8374c24e9ae8","summary":"协作任务：B"}
+
+{"at":"2026-11-17T04:11:12.346Z","level":"info","event":"run.accepted","taskId":"a30fd9cf-2d42-4454-b1eb-8374c24e9ae8","sessionId":"c9f1f2f8-c2ed-4664-85eb-0286023b80d7","pageId":"cancel-reuse","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0"}
+{"at":"2026-11-17T04:11:12.348Z","level":"info","event":"tool.dispatched","taskId":"a30fd9cf-2d42-4454-b1eb-8374c24e9ae8","sessionId":"c9f1f2f8-c2ed-4664-85eb-0286023b80d7","pageId":"cancel-reuse","requestId":"1dd0c984-2df9-4256-9402-2d6eb7a51e66","toolType":"page.observe.request"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+raw-sdk-message {"protocolVersion":3,"messageId":"a504d16c-44da-43b1-ba71-b3c736a019fd","type":"task.status","sessionId":"c9f1f2f8-c2ed-4664-85eb-0286023b80d7","status":"executing"}
+raw-sdk-message {"protocolVersion":3,"messageId":"638ffb58-abcd-4a17-9d62-8e8a14cd7baf","type":"tool.request","sessionId":"c9f1f2f8-c2ed-4664-85eb-0286023b80d7","pageId":"cancel-reuse","requestId":"1dd0c984-2df9-4256-9402-2d6eb7a51e66","pageRevision":0,"payload":{"command":{"type":"page.observe.request","payload":{}}}}
+
+{"at":"2026-11-17T04:11:12.398Z","level":"error","event":"runtime.protocol.rejected","pageId":"cancel-reuse","phase":"tools","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0","closeCode":1008,"closeReason":"tool result has no active running task"}
+{"at":"2026-11-17T04:11:12.401Z","level":"info","event":"runtime.socket.closed","socketId":"ad180a8f-0619-4255-b961-04c20a7b2ae0","closeCode":1008,"closeReason":"transport-closed"}
+{"at":"2026-11-17T04:11:13.402Z","level":"info","event":"runtime.socket.open","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"45445f9c-4fed-44fe-92ab-187fdd897629","type":"page.registered","pageId":"cancel-reuse"}
+
+{"at":"2026-11-17T04:11:13.455Z","level":"info","event":"run.start.received","workspaceId":"cancel-reuse","pageId":"cancel-reuse","messageId":"d0a099bd-017a-4160-9cc3-cc35a73947fd","phase":"run","mode":"agent","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+{"at":"2026-11-17T04:11:13.455Z","level":"info","event":"run.offered","workspaceId":"cancel-reuse","taskId":"59bc7ddc-4f73-424c-9c1b-12281099ecce","sessionId":"fa2abeca-703c-480e-85aa-06e435ac6a64","messageId":"d0a099bd-017a-4160-9cc3-cc35a73947fd","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"execution-channel-1","type":"task.offered","taskId":"59bc7ddc-4f73-424c-9c1b-12281099ecce","summary":"协作任务：A"}
+
+{"at":"2026-11-17T04:11:13.507Z","level":"info","event":"run.accepted","taskId":"59bc7ddc-4f73-424c-9c1b-12281099ecce","sessionId":"fa2abeca-703c-480e-85aa-06e435ac6a64","pageId":"cancel-reuse","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+{"at":"2026-11-17T04:11:13.511Z","level":"info","event":"tool.dispatched","taskId":"59bc7ddc-4f73-424c-9c1b-12281099ecce","sessionId":"fa2abeca-703c-480e-85aa-06e435ac6a64","pageId":"cancel-reuse","requestId":"8f9674f3-84d2-421b-a5ca-566fdc23eb4b","toolType":"page.observe.request"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"8fd303b4-1808-4262-8054-7b4e421d3075","type":"task.status","sessionId":"fa2abeca-703c-480e-85aa-06e435ac6a64","status":"executing"}
+raw-sdk-message {"protocolVersion":3,"messageId":"d1855e9c-454c-4c9b-8a88-8b4d2f051766","type":"tool.request","sessionId":"fa2abeca-703c-480e-85aa-06e435ac6a64","pageId":"cancel-reuse","requestId":"8f9674f3-84d2-421b-a5ca-566fdc23eb4b","pageRevision":0,"payload":{"command":{"type":"page.observe.request","payload":{}}}}
+
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"a4ac8b0c-e885-4dfc-8288-22b6868a8101","type":"task.status","sessionId":"fa2abeca-703c-480e-85aa-06e435ac6a64","status":"cancelling"}
+
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"2abdff31-2300-483d-8ab5-20bfb73e4bdc","type":"task.paused"}
+raw-sdk-message {"protocolVersion":3,"messageId":"b418242f-461d-4a07-97eb-9b2f668b22b3","type":"task.status","sessionId":"fa2abeca-703c-480e-85aa-06e435ac6a64","status":"cancelled"}
+
+{"at":"2026-11-17T04:11:18.567Z","level":"info","event":"run.start.received","workspaceId":"cancel-reuse","pageId":"cancel-reuse","messageId":"2ae1b523-f123-4df4-a6f0-e501b23abac7","phase":"run","mode":"agent","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+{"at":"2026-11-17T04:11:18.569Z","level":"info","event":"run.offered","workspaceId":"cancel-reuse","taskId":"443c7ca1-12a4-4c88-97f0-b811246a6673","sessionId":"db7376f5-b4c7-4557-9690-d60fc91469c5","messageId":"2ae1b523-f123-4df4-a6f0-e501b23abac7","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"execution-channel-2","type":"task.offered","taskId":"443c7ca1-12a4-4c88-97f0-b811246a6673","summary":"协作任务：B"}
+
+{"at":"2026-11-17T04:11:18.619Z","level":"info","event":"run.accepted","taskId":"443c7ca1-12a4-4c88-97f0-b811246a6673","sessionId":"db7376f5-b4c7-4557-9690-d60fc91469c5","pageId":"cancel-reuse","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+{"at":"2026-11-17T04:11:18.619Z","level":"info","event":"tool.dispatched","taskId":"443c7ca1-12a4-4c88-97f0-b811246a6673","sessionId":"db7376f5-b4c7-4557-9690-d60fc91469c5","pageId":"cancel-reuse","requestId":"1ca66d9f-a187-4ae4-bab0-b12a6cb8422c","toolType":"page.observe.request"}
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"eb3ce891-84ca-426c-ab9e-717351542bf3","type":"task.status","sessionId":"db7376f5-b4c7-4557-9690-d60fc91469c5","status":"executing"}
+raw-sdk-message {"protocolVersion":3,"messageId":"d49c3b79-6d62-4ff1-9d13-2a6843207c0b","type":"tool.request","sessionId":"db7376f5-b4c7-4557-9690-d60fc91469c5","pageId":"cancel-reuse","requestId":"1ca66d9f-a187-4ae4-bab0-b12a6cb8422c","pageRevision":0,"payload":{"command":{"type":"page.observe.request","payload":{}}}}
+
+stdout | tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+raw-sdk-message {"protocolVersion":3,"messageId":"b613c4d1-d3e7-48ef-b5ee-92b63caa18dc","type":"task.status","sessionId":"db7376f5-b4c7-4557-9690-d60fc91469c5","status":"ready_for_submit"}
+
+{"at":"2026-11-17T04:11:18.721Z","level":"error","event":"runtime.protocol.rejected","pageId":"cancel-reuse","phase":"ready","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a","closeCode":1008,"closeReason":"unexpected message tool.result during ready"}
+{"at":"2026-11-17T04:11:18.721Z","level":"info","event":"run.start.received","workspaceId":"cancel-reuse","pageId":"cancel-reuse","messageId":"a0952dab-f99f-472c-ab1f-41ff0ad0cd5b","phase":"ready","mode":"agent","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+{"at":"2026-11-17T04:11:18.721Z","level":"error","event":"run.offer.failed","workspaceId":"cancel-reuse","messageId":"a0952dab-f99f-472c-ab1f-41ff0ad0cd5b","failureCode":"OFFER_FAILED","socketId":"422a7230-7b8a-48d6-9c6a-1a4d7b40df4a"}
+ ❯ tests/server-routing.test.ts (20 tests | 3 failed | 17 skipped) 18835ms
+   × ignores A cancellation-timeout receipts on the same socket during B task 6250ms
+     → Matcher did not succeed in time.
+   × ignores A cancellation-timeout receipts on the same socket during B tools 6265ms
+     → Matcher did not succeed in time.
+   × ignores A cancellation-timeout receipts on the same socket during B ready 6320ms
+     → Matcher did not succeed in time.
+   ↓ keeps completed and simultaneous agent / agent tasks on their requesting sockets
+   ↓ keeps completed and simultaneous scripted / agent tasks on their requesting sockets
+   ↓ keeps completed and simultaneous agent / scripted tasks on their requesting sockets
+   ↓ keeps completed and simultaneous scripted / scripted tasks on their requesting sockets
+   ↓ keeps completed and simultaneous jev / agent tasks on their requesting sockets
+   ↓ keeps completed and simultaneous agent / jev tasks on their requesting sockets
+   ↓ keeps completed and simultaneous jev / jev tasks on their requesting sockets
+   ↓ resumes a paused socket without crossing another socket that starts while A waits
+   ↓ reports a rejected user-answer resume as one failed task and keeps the server available
+   ↓ lets B finish after A cancels its accepted task
+   ↓ keeps B independent after A disconnects from its accepted task
+   ↓ rejects cross-socket acceptance and late results without stopping the owning task
+   ↓ only sends execution snapshots to SDKs advertising metrics support
+   ↓ routes a waiting task amendment separately from question answers
+   ↓ accepts a prompt agent answer while the previous run is still flushing telemetry
+   ↓ accepts a prompt jev answer while the previous run is still flushing telemetry
+   ↓ an earlier resume finalizer cannot remove the session of a later prompt answer
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/context-projector-variants.test.ts > serializes each historical transaction once and preserves ordered amendments without active claims
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/context-projector-variants.test.ts:29:70
+     27|     const serialized = JSON.stringify(projection)
+     28|     for (let index = 0; index < changes.length; index += 1) {
+     29|       expect(serialized.split(`unique-payload-${index}`).length - 1).t…
+       |                                                                      ^
+     30|     }
+     31|     expect(projection.agentState).not.toHaveProperty('activeUserModifi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/jev-agent.test.ts > initializes only the relevant formal state for jev
+AssertionError: expected { session: { …(3) }, …(24) } to not have property "jevState"
+
+- Expected: 
+undefined
+
++ Received: 
+{
+  "attempts": Set {},
+  "bindings": Map {},
+  "blockedEvidence": Map {},
+  "callsByFacts": Map {},
+  "completed": Set {},
+  "cooldownUntil": 0,
+  "factsVersion": 0,
+  "failures": Map {},
+  "gateDeferrals": Map {},
+  "goalDispatches": Map {},
+  "goalEvidence": Map {},
+  "intentBindings": Map {},
+  "knownRequired": Set {},
+  "materialAttempts": Set {},
+  "materialCursors": Map {},
+  "objectSummaryHistory": Map {},
+  "phase": "fast",
+  "planFactsVersion": -1,
+  "planVersion": 0,
+  "plannerCalls": 0,
+  "probeUsed": false,
+  "providerFailures": 0,
+  "recoveryCount": 0,
+  "recoveryOperations": Set {},
+  "recoveryReentries": Set {},
+  "resolvedGaps": Set {},
+  "selectedScopes": Map {},
+  "unresolvedActions": Map {},
+}
+
+ ❯ tests/jev-agent.test.ts:24:23
+     22| it.each(['agent', 'jev', 'scripted'] as const)('initializes only the r…
+     23|   const context = new AgentCore().createRun(`isolated-${mode}`, () => …
+     24|   expect(context).not.toHaveProperty('jevState')
+       |                       ^
+     25|   expect(Boolean(context.localJevState)).toBe(mode === 'jev')
+     26|   expect(Boolean(context.executionSnapshot)).toBe(mode === 'jev')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B task
+Error: Matcher did not succeed in time.
+ ❯ waitForLatestRoutingMessage tests/server-routing.test.ts:43:86
+     41| 
+     42| const waitForLatestRoutingMessage = async (connection: RoutingConnecti…
+     43|   await expect.poll(() => connection.messages.filter((m) => m.type ===…
+       |                                                                                      ^
+     44|   return connection.messages.filter((m) => m.type === type).at(-1)!
+     45| }
+ ❯ tests/server-routing.test.ts:92:31
+
+Caused by: AssertionError: expected 1 to be greater than or equal to 2
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B tools
+Error: Matcher did not succeed in time.
+ ❯ tests/server-routing.test.ts:95:153
+     93|     if (nextPhase === 'tools') connection.send(observeResultFor(oldReq…
+     94|     connection.send(observeResultFor(nextRequest, connection.pageId, '…
+     95|     await expect.poll(() => connection!.messages.some(message => messa…
+       |                                                                                                                                                         ^
+     96|     if (nextPhase === 'ready') {
+     97|       connection.send(observeResultFor(oldRequest, connection.pageId, …
+
+Caused by: AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/server-routing.test.ts > ignores A cancellation-timeout receipts on the same socket during B ready
+Error: Matcher did not succeed in time.
+ ❯ waitForLatestRoutingMessage tests/server-routing.test.ts:43:86
+     41| 
+     42| const waitForLatestRoutingMessage = async (connection: RoutingConnecti…
+     43|   await expect.poll(() => connection.messages.filter((m) => m.type ===…
+       |                                                                                      ^
+     44|   return connection.messages.filter((m) => m.type === type).at(-1)!
+     45| }
+ ❯ tests/server-routing.test.ts:99:13
+
+Caused by: AssertionError: expected 2 to be greater than or equal to 3
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: Runtime socket is closed
+ ❯ send src/server/server.ts:117:53
+    115| 
+    116|   const send = (socket: WebSocket, message: RuntimeMessage) => {
+    117|     if (socket.readyState !== WebSocket.OPEN) throw new Error('Runtime…
+       |                                                     ^
+    118|     socket.send(JSON.stringify(message))
+    119|   }
+ ❯ sendToSocket src/server/server.ts:293:55
+ ❯ WebSocket.<anonymous> src/server/server.ts:367:11
+ ❯ WebSocket.emit node:events:514:20
+ ❯ Receiver.receiverOnMessage node_modules/ws/lib/websocket.js:1239:20
+ ❯ Receiver.emit node:events:514:20
+ ❯ Receiver.dataMessage node_modules/ws/lib/receiver.js:633:14
+ ❯ Receiver.getData node_modules/ws/lib/receiver.js:532:10
+ ❯ Receiver.startLoop node_modules/ws/lib/receiver.js:190:16
+ ❯ Receiver._write node_modules/ws/lib/receiver.js:117:10
+
+This error originated in "tests/server-routing.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "ignores A cancellation-timeout receipts on the same socket during B ready". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  3 failed (3)
+      Tests  5 failed | 2 passed | 66 skipped (73)
+     Errors  1 error
+   Start at  12:10:59
+   Duration  19.88s (transform 364ms, setup 0ms, collect 1.42s, tests 18.85s, environment 0ms, prepare 404ms)
+

@@ -49,7 +49,7 @@ it('does not split an action, result, and observation across projection history 
       omittedTransactionCount?: number
       transactions?: unknown[]
       unknownDispatches?: unknown[]
-      completedTransactions?: Array<{ actionTargetIds: string[] }>
+      completedTransactions?: number[][]
     }
   }
 
@@ -98,27 +98,19 @@ it('keeps user modification and unknown dispatch facts separate from completed d
     budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
   })
   const projected = projection as unknown as {
-    agentState: { activeUserModifications?: unknown }
+    agentState: { userModificationHistory?: unknown }
     historyDigest?: {
       unknownDispatches?: unknown[]
-      completedTransactions?: Array<{ actionTargetIds: string[] }>
+      completedTransactions?: number[][]
     }
   }
 
-  expect(projected.agentState.activeUserModifications).toEqual([
+  expect(projected.agentState.userModificationHistory).toEqual([
     { userTurnId: 'turn-2', text: '第二项删除，其他不变', retiredGoalIds: ['field-2'] },
   ])
-  expect(projected.historyDigest?.unknownDispatches).toEqual([
-    expect.objectContaining({
-      sourceTransactionSequences: [8, 9, 10],
-      actionTargetIds: ['save'],
-      message: 'Timeout after dispatch',
-      observationIds: ['readback-unknown-save'],
-      integrity: 'atomic-unknown-dispatch',
-    }),
-  ])
+  expect(projected.historyDigest?.unknownDispatches).toEqual([[8, 9, 10]])
   expect(projected.historyDigest?.completedTransactions?.every(
-    (transaction) => !transaction.actionTargetIds.includes('save'),
+    (sequences) => !sequences.includes(8),
   )).toBe(true)
 })
 

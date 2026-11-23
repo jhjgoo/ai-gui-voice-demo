@@ -1,0 +1,60 @@
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/runtime-logger.test.ts (6 tests | 1 failed) 7ms
+   ✓ is silent by default 1ms
+   ✓ prints evidence only at debug level 1ms
+   ✓ prints failures at error and debug levels 0ms
+   ✓ keeps raw DOM, action, and receipt payloads out of every emitted level 0ms
+   ✓ keeps unsafe root values and array strings away from injected custom loggers 0ms
+   × redacts token-shaped root input and primitive entries under retained array keys 4ms
+     → expected "spy" to be called with arguments: [ 'page.observe', '[redacted]' ]
+
+Received: 
+
+  1st spy call:
+
+  [
+    "page.observe",
+-   "[redacted]",
++   "password123",
+  ]
+
+
+Number of calls: 1
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/runtime-logger.test.ts > redacts token-shaped root input and primitive entries under retained array keys
+AssertionError: expected "spy" to be called with arguments: [ 'page.observe', '[redacted]' ]
+
+Received: 
+
+  1st spy call:
+
+  [
+    "page.observe",
+-   "[redacted]",
++   "password123",
+  ]
+
+
+Number of calls: 1
+
+ ❯ tests/runtime-logger.test.ts:86:24
+     84|   logger.debug('page.observe', 'password123')
+     85|   logger.error('runtime.failed', { result: ['password123', 13800138000…
+     86|   expect(custom.debug).toHaveBeenCalledWith('page.observe', '[redacted…
+       |                        ^
+     87|   expect(custom.error).toHaveBeenCalledWith('runtime.failed', {
+     88|     result: ['[redacted]', '[redacted]', { status: 'failed' }],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  13:15:20
+   Duration  234ms (transform 20ms, setup 0ms, collect 18ms, tests 7ms, environment 0ms, prepare 34ms)
+

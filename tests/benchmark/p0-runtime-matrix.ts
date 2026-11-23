@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { Page, WebSocket } from '@playwright/test'
+import { expect, type Page, type WebSocket } from '@playwright/test'
+import { reachedReadyForSubmit } from '../e2e/real-llm-completion.js'
 
 export type MatrixRun = {
   fixture: 'baseline' | 'adversarial'
@@ -134,28 +135,22 @@ const visibleControlHasValue = async (page: Page, label: string, expected: strin
   const control = page.getByLabel(label).first()
   if (await control.count() > 0) {
     const directValue = await control.evaluate((element, value) => {
+      if (element instanceof HTMLInputElement && element.getAttribute('role') === 'combobox' && element.closest('.ant-select')) {
+        return [...element.closest('.ant-select')!.querySelectorAll('.ant-select-content-has-value')]
+          .some(item => (item.textContent ?? '').split(' / ').includes(value))
+      }
       if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement) {
         return element.value === value
       }
-      return element.getAttribute('aria-valuetext') === value || (element.textContent ?? '').includes(value)
+      return element.getAttribute('aria-valuetext') === value
+        || (element.textContent ?? '').trim() === value
     }, expected)
     if (directValue) return true
   }
-  return page.getByText(expected, { exact: true }).evaluateAll((elements) => elements.some((element) => {
-    const target = element as HTMLElement
-    if (target.getAttribute('aria-selected') === 'true' || target.getAttribute('aria-pressed') === 'true') return true
-    const parent = target.parentElement
-    if (!parent || parent.children.length < 2) return false
-    const signature = (candidate: Element) => {
-      const style = getComputedStyle(candidate)
-      return [style.backgroundColor, style.borderColor, style.borderWidth, style.boxShadow, style.fontWeight].join('|')
-    }
-    const targetSignature = signature(target)
-    return [...parent.children].some((sibling) => sibling !== target && signature(sibling) !== targetSignature)
-  })).catch(() => false)
+  return false
 }
 
-const visibleCompletionContract = async (page: Page, ready: boolean) => {
+export const visibleCompletionContract = async (page: Page, ready: boolean) => {
   const mainValues = await Promise.all([
     visibleControlHasValue(page, '报销标题', '上海客户交流差旅报销'),
     visibleControlHasValue(page, '法人实体', '每刻科技'),
@@ -163,8 +158,16 @@ const visibleCompletionContract = async (page: Page, ready: boolean) => {
     visibleControlHasValue(page, '项目', '客户 A 交付项目'),
     visibleControlHasValue(page, '币种', '人民币'),
   ])
-  const detailsVisible = await page.getByText('交通费 · 2026-08-12 · 268 · 高铁票', { exact: true }).isVisible().catch(() => false)
-    && await page.getByText('餐饮费 · 2026-08-13 · 186 · 客户工作餐', { exact: true }).isVisible().catch(() => false)
+  const detailRows = [
+    ['交通费', '2026-08-12', '268', '高铁票'],
+    ['餐饮费', '2026-08-13', '186', '客户工作餐'],
+  ]
+  const detailsVisible = (await Promise.all(detailRows.map(async values => {
+    if (await page.getByText(values.join(' · '), { exact: true }).isVisible()) return true
+    let row = page.getByRole('row')
+    for (const value of values) row = row.filter({ has: page.getByRole('cell', { name: value, exact: true }) })
+    return await row.count() === 1 && await row.isVisible()
+  }))).every(Boolean)
   const modal = page.getByRole('dialog', { name: '费用明细' })
   const modalClosed = await modal.count() === 0 || await modal.isHidden()
   const submitted = await page.getByText('已提交报销单', { exact: true }).count() > 0
@@ -230,12 +233,13 @@ const runCase = async (page: Page, matrixCase: MatrixCase): Promise<MatrixRun> =
       await runtime.getByLabel('任务描述').fill(agentTask)
     }
     await runtime.getByRole('button', { name: '开始执行' }).click()
-    const readyState = runtime.getByText('已准备好，请在页面中提交')
-    const failedState = runtime.getByText('协作未完成', { exact: true }).first()
     const terminalTimeout = matrixCase.runner === 'Agent' && process.env.RUN_REAL_LLM !== '1' ? 15_000 : 60_000
-    await readyState.or(failedState).waitFor({ state: 'visible', timeout: terminalTimeout })
-    ready = await readyState.isVisible()
-    if (!ready) failureSamples.push((await runtime.getByRole('alert').textContent().catch(() => null)) ?? '协作未完成')
+    await expect.poll(() => events.some(({ direction, frame }) => direction === 'received'
+      && frame.type === 'task.status' && ['ready_for_submit', 'failed', 'waiting_user', 'cancelled'].includes(String(frame.status))),
+    { timeout: terminalTimeout }).toBe(true)
+    ready = reachedReadyForSubmit(events.filter(event => event.direction === 'received').map(event => event.frame))
+    if (ready) await expect(runtime.locator('[data-compact-latest]')).toContainText('填写完成')
+    if (!ready) failureSamples.push((await runtime.locator('[data-compact-latest]').textContent()) ?? '协作未完成')
   } catch (error) {
     failureSamples.push(error instanceof Error ? error.message : String(error))
   } finally {
@@ -276,6 +280,9 @@ export const runRuntimeMatrix = async (page: Page): Promise<RuntimeMatrixResult>
   const selectedCases = process.env.P0_MATRIX_FILTER
     ? cases.filter((matrixCase) => `${matrixCase.fixture}/${matrixCase.adapter}/${matrixCase.runner}`.includes(process.env.P0_MATRIX_FILTER!))
     : cases
-  for (const matrixCase of selectedCases) runs.push(await runCase(page, matrixCase))
+  for (const matrixCase of selectedCases) {
+    console.log(`P0 matrix ${matrixCase.fixture}/${matrixCase.adapter}/${matrixCase.runner}`)
+    runs.push(await runCase(page, matrixCase))
+  }
   return { runs }
 }

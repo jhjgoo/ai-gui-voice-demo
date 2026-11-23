@@ -1,0 +1,53 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo[39m
+
+ [31m❯[39m tests/quality-contract.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m8 skipped[39m[2m)[22m[32m 5[2mms[22m[39m
+   [2m[90m↓[39m[22m detects an unlisted active change and broken links in current entries
+   [2m[90m↓[39m[22m runs real child processes and stops at the first failed gate while retaining its output
+[31m   [31m×[31m clears live opt-ins and credentials, and includes a separate P0 gate[39m[32m 5[2mms[22m[39m
+[31m     → expected { RUN_REAL_LLM: '0', …(10) } to deeply equal { RUN_REAL_LLM: '0', …(12) }[39m
+   [2m[90m↓[39m[22m pins routing, projection, model and log sinks from environment
+   [2m[90m↓[39m[22m pins routing, projection, model and log sinks from dotenv
+   [2m[90m↓[39m[22m detects added, changed and removed source or fixture files in a dirty checkout
+   [2m[90m↓[39m[22m treats cancellation as failure even when the cancelled child exits zero
+   [2m[90m↓[39m[22m terminates an inherited grandchild when the quality runner is cancelled
+   [2m[90m↓[39m[22m awaits escalation for an ignoring grandchild after its parent closes
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/quality-contract.test.ts[2m > [22mclears live opt-ins and credentials, and includes a separate P0 gate
+[31m[1mAssertionError[22m: expected { RUN_REAL_LLM: '0', …(10) } to deeply equal { RUN_REAL_LLM: '0', …(12) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -4,12 +4,10 @@[39m
+[2m    "JEV_LOCAL_LIVE": "0",[22m
+[2m    "JEV_LOCAL_MODEL": "bocha-jev-v1",[22m
+[2m    "MODEL_LOG_FILE": "",[22m
+[2m    "OPENSPEC_TELEMETRY": "0",[22m
+[2m    "P0_MODEL_STUB": "0",[22m
+[32m-   "PLAYWRIGHT_CHANNEL": "chrome",[39m
+[2m    "REAL_LLM_EXTERNAL": "0",[22m
+[2m    "ROUTING_REAL_MODEL": "0",[22m
+[2m    "RUN_REAL_LLM": "0",[22m
+[2m    "SERVER_LOG_FILE": "",[22m
+[32m-   "VERIFY_BUILD_OUTPUT": "0",[39m
+[2m  }[22m
+
+[36m [2m❯[22m tests/quality-contract.test.ts:[2m92:34[22m[39m
+    [90m 90| [39m  [34mexpect[39m(environment[33m.[39m[33mDO_NOT_TRACK[39m)[33m.[39m[34mtoBe[39m([32m'1'[39m)
+    [90m 91| [39m  expect([environment.ZHIPU_API_KEY, environment.BOCHA_JEV_API_KEY, en…
+    [90m 92| [39m  [34mexpect[39m(deterministicOverrides)[33m.[39m[34mtoEqual[39m({
+    [90m   | [39m                                 [31m^[39m
+    [90m 93| [39m    RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0', JEV…
+    [90m 94| [39m    ROUTING_REAL_MODEL: '0', AGENT_CONTEXT_PROJECTION_VARIANT: 'baseli…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m8 skipped[39m[90m (9)[39m
+[2m   Start at [22m 12:35:22
+[2m   Duration [22m 236ms[2m (transform 29ms, setup 0ms, collect 34ms, tests 5ms, environment 0ms, prepare 35ms)[22m
+

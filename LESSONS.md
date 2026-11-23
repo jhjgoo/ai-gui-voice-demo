@@ -33,6 +33,7 @@
 | [L11](#l11) | 纠错产出可判定的硬规则 | [R12](AGENTS.md#r12) |
 | [L12](#l12) | Provider 瞬时故障有界重试，配置故障可观测且不绕过 Gate | [R09](AGENTS.md#r09)、[R10](AGENTS.md#r10) |
 | [L15](#l15) | 决策题先证明可判定，风险与授权分离 | [R15](AGENTS.md#r15) |
+| [L16](#l16) | 异常、性能和验收必须 Langfuse/本地日志双轨对账 | [R16](AGENTS.md#r16) |
 
 <a id="l01"></a>
 ## L01：修复必须证明原错误被抓住，原任务在实际入口完成
@@ -43,6 +44,10 @@
 
 证据：[10/12 runtime 验证](docs/validation/2026-10-12-jev-plan-runtime/REPORT.md)、[10/13 完整流程及剩余失败](docs/validation/2026-10-13-jev-large-page-plan/REPORT.md)。受控页面证据不能关闭用户真实每刻后台验收。
 
+浏览器交互验收须读取实际 `:modal`、可见性、焦点及计算后样式；宿主模态修复同时验证背景仍不可交互、SDK 观察排除及接管身份。退休用例必须列出现行替代覆盖或已删除行为的范围，测试名称与源码字符串不能替代行为断言。证据：[前端整改](docs/validation/2026-11-17-quality-remediation/frontend.md)、[测试质量整改](docs/validation/2026-11-17-quality-remediation/test-quality.md)。
+
+回归必须执行发生缺陷的真实入口，替身仅放在故障边界；不得删除该入口或新增旁路后，用旁路通过证明原入口修复。批前缀补测曾将 `runtime.executeBatch` 设为 undefined，128 项通过仍遗漏真实 PageRuntime 故障；替换为实际 PageRuntime→RuntimeClient 的 marker 异常后得到[真实 RED](docs/validation/2026-11-17-quality-remediation/sdk-evidence/real-batch-prefix-red.log)与[GREEN](docs/validation/2026-11-17-quality-remediation/sdk-evidence/real-batch-prefix-green.log)，多余兼容循环已删除。
+
 <a id="l02"></a>
 ## L02：合同和依赖变化必须先更新 change
 
@@ -50,7 +55,7 @@
 
 原因：用户多次纠正只优化 Dispatch 的范围，并指出更新文档前已开始开发。作用层选错时，下游局部补丁无法约束上游错误目标。
 
-依据：[SDD 开发顺序](openspec/project-context.md#sdd-development-workflow)、[参数优化业务价值设计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[现有恢复验收设计](openspec/changes/jev-recovery-acceptance/design.md)。这不要求每次修复重写 PLAN，而是要求按证据安排依赖。
+依据：[SDD 开发顺序](openspec/project-context.md#sdd-development-workflow)、[参数优化业务价值设计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[历史恢复验收设计](openspec/changes/archive/2026-10-20-jev-recovery-acceptance/design.md)。这不要求每次修复重写 PLAN，而是要求按证据安排依赖。
 
 <a id="l03"></a>
 ## L03：历史模型推断必须重新核对来源
@@ -68,7 +73,7 @@
 
 原因：整份需求、多对象备值、候选与状态混合使局部题承担额外理解；历史审计发现执行状态投影不足。不能直接推断某一参数造成全部低置信度，也不能照搬历史三层备值协议。
 
-依据：[参数业务价值审计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[当前决策输入实验设计](openspec/changes/jev-decision-input-experiments/design.md)、[参数题失败对照](docs/validation/2026-10-13-jev-large-page-plan/parameters-question-scope-report.md)。
+依据：[参数业务价值审计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[已暂挂决策输入实验设计](openspec/changes/archive/2026-10-20-jev-decision-input-experiments/design.md)、[参数题失败对照](docs/validation/2026-10-13-jev-large-page-plan/parameters-question-scope-report.md)。
 
 2026-10-15 补证：真实首屏 Gate 将 120 项整页证据连同单项 20,409 字符标签发送，Typesafe 422 报 36,615/32,768 tokens；旧用户文案误称服务不可用。冻结请求脱敏复放、新旧行为回归与完整对照见 [Gate 容量报告](docs/validation/2026-10-15-agent-gate-provider-retry/CAPACITY-REPORT.md)。这条规则不证明 Gate 语义风险判断已可靠。
 
@@ -80,6 +85,12 @@
 原因：用户反复明确禁止 SDK 业务词判断、Gate/Dispatch 混用及普通 Agent 方案被 JEV 改造污染。共享 SDK 的机械能力错误影响决策候选，即使推理提示词没改也必须回归。
 
 证据：[SDK 能力审查](docs/validation/2026-10-13-jev-large-page-plan/sdk-capacity-independent-review.md)、[容量跨 provider 审计](docs/validation/2026-10-13-jev-large-page-plan/large-input-independent-audit.md)、[thinking/tool_choice 漏修第三调用方](docs/validation/2026-10-14-glm-flashx-agent-model/REPORT.md)——同一 `thinking ? 'auto' : 强制绑定` 规则先修在 JEV PLAN 与评测脚本，主 Agent 路径仍强制绑定，用户勾选思考即 HTTP 400。案例只提供回归数据，不提供生产硬编码。
+
+**协议变更后的替身核对：** 修改 JEV 题型或 Gate 问题顺序时，必须同时核对单测和浏览器 E2E 的注入 evaluator；分流须区分题目用途与类型，禁止把所有 Noul 当结果题，或把“没有 repeat_judgment”当 Dispatch。调查调用计数异常时，必须捕获 evaluator 实际请求及首个异常，不能把分支计数为零当作调用未发生；修复后必须跑原失败、邻例和完整浏览器回归。证据：[2026-11-17 六项 E2E 根因及修复](docs/validation/2026-11-17-jev-gate-e2e-investigation/REPORT.md)。
+
+普通 Agent 的确定性替身同样必须消费当前决策 schema、投影字段和目标能力，不能继续返回退休工具协议或按同名首项选择标签。P0 完成检查必须读取当前公开终态及正确字段、完整保存行；禁止把样式差异当作选中值，失败分支不得无限等待不存在的提示。原协议/展示漂移和中间超时保留在 [P0 首轮](docs/validation/2026-11-17-quality-remediation/p0-directed.json)与[第二轮](docs/validation/2026-11-17-quality-remediation/p0-directed-02.log)。
+
+原生 input/select/textarea 的值判断必须直接返回实际 value 的比较结果；不匹配时不得退到包含未选中 option 的 textContent。组件库 combobox 搜索输入与已选显示值分别处理。完整门禁曾通过但独立复核仍发现该假阳性，必须保留[真实浏览器错值反例](docs/validation/2026-11-17-quality-remediation/p0-native-select-red.log)，不得把门禁全绿当成 oracle 自证。
 
 <a id="l06"></a>
 ## L06：恢复记录只随真实进展和完整阶段恢复更新
@@ -108,6 +119,10 @@
 
 证据：[SDK 能力审查](docs/validation/2026-10-13-jev-large-page-plan/sdk-capacity-independent-review.md)、[手工记录误归属](docs/validation/2026-10-12-jev-plan-runtime/REPORT.md)、[额外结果复核](docs/validation/2026-10-12-jev-recovery-extra-results/REPORT.md)。
 
+批请求的正常、接管及异常分支必须返回同一请求类型的回执；中途抛错保留已成功前缀和实际停止位置。Adapter 只能在明确未派发时回退，`uncertain` 不等于未派发；新观察失败不得借旧观察宣称成功。审计复核已复现接管后双重执行、前缀丢失和批回执类型错误，闭环证据由 [SDK 整改记录](docs/validation/2026-11-17-quality-remediation/sdk.md)与 [change tasks](openspec/changes/audit-quality-remediation/tasks.md)维护。
+
+读回缺失时仍须将已知动作及结果落为独立 journal 事务，不得留在会被恢复或下一动作覆盖的 pending 状态；批次统计只附于本批事务。验证必须经过实际恢复后再执行下一动作，核对成功前缀、未知派发和历史归属。证据：[原失败](docs/validation/2026-11-17-quality-remediation/journal-null-red.log)、[8 模块回归](docs/validation/2026-11-17-quality-remediation/journal-null-green.log)。
+
 <a id="l09"></a>
 ## L09：遥测交付必须证明 Langfuse 实际收到完整节点
 
@@ -125,6 +140,16 @@
 原因：成功率改善不代表总调用量下降；并行调度和环境复验不能改写原成绩。测试模块与日常 runtime 可能加载不同实现。
 
 证据：[v4 审计](docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-audit.md)、[包含环境异常及全部失败的报告](docs/validation/2026-10-13-jev-large-page-plan/REPORT.md)、[日常实际版本清单](docs/validation/2026-10-13-jev-large-page-plan/smoke-daily-final-manifest.json)。
+
+**2026-11-17 审计纠错。** 改动指标前，先列统计单位、有效样本、分子、分母、跳过/失败处理和对应合同，再用最小反例证明旧公式错误。多个字段不自动等于多个场景；只凭变量名或计数差异不能改变 P0 分母。认定资料丢失前，先读取归档清单，核对原路径到成员的映射和解压后哈希；已验证的压缩转换与真实数据丢失分别报告。历史报告的机制、受控浏览器、真实模型与业务结论保持原层级，文档或归档通过不升级验收。
+
+工作树存在跨范围改动时记录相关文件身份与所有权，只在实际冲突时隔离；dirty 数量本身不能证明证据失信。规则数量也不能证明执行者存在某个记忆容量上限，门禁按可判定的失败与证据缺口设计。证据见[项目审计与勘误](docs/validation/2026-11-17-project-quality-audit/REPORT.md)；本轮治理检查见[治理记录](docs/validation/2026-11-17-quality-remediation/governance.md)。
+
+**门禁取消必须独立于子进程退出码判失败。** 收到取消信号后不得执行后续检查；必须有界清理本次启动的进程树并落盘已执行/未执行记录。源码身份须覆盖全部 HTML 入口、夹具和配置，并检测运行中新增与删除的文件。独立复核已复现“子进程取消后 exit 0 仍执行后续检查”和“孙进程持有管道导致证据无法完成”；对应行为回归位于 [quality-contract.test.ts](tests/quality-contract.test.ts)，不能用正常退出测试代替取消测试。
+
+清理必须覆盖本轮后代自行创建进程组的情形；取消前以 PID/PPID 归属记录本次树，禁止按端口或进程名盲杀。真实 Playwright P0 取消暴露遗留 Vite，已保留[独立进程组 RED/GREEN](docs/validation/2026-11-17-quality-remediation/gate-detached.md)，不向 Windows 扩大未验证承诺。
+
+删除源码时同步验证所有清单生成入口：Git 仍可能列出已删除的受跟踪路径，当前内容清单应略过 ENOENT、保留删除的工作区记录，其他读取错误仍须失败。benchmark 因退休源码提前退出的[反例](docs/validation/2026-11-17-quality-remediation/benchmark-manifest-red.log)与[回归](docs/validation/2026-11-17-quality-remediation/benchmark-manifest-green.log)保留；不得恢复废弃文件掩盖清单缺陷。
 
 <a id="l11"></a>
 ## L11：错题本必须产出可执行硬规则
@@ -170,3 +195,12 @@
 原因：Gate 复发了 JEV Dispatch 的已知问题：`ordinary/authorization_needed` 混合动作效果与授权动作，输入包含完整目标但缺少“保存/创建”按钮的真实副作用，模型只能凭文案猜。刷新后核心证据不变却重复提问，低置信转为等待。用户明确指出这是历史错误未举一反三。
 
 证据：[Gate-on r2 模型输入输出](docs/validation/2026-10-19-agent-gate-acceptance/gate-on-20261020-shared-protocol-r2.models.jsonl) 中 56 次调用有 12 次低置信，集中在“保存”“创建一次”“执行受控动作”；`authorization_needed` 与 `ordinary` 在刷新后摇摆，且 0 次选择 uncertain。历史同类教训见 [参数题职责边界候选](docs/validation/2026-10-13-jev-large-page-plan/parameters-question-scope-report.md)：复合题意和缺少决定性证据导致拒选/低置信，不能靠措辞或阈值修复。
+
+<a id="l16"></a>
+## L16：异常、性能和验收必须 Langfuse/本地日志双轨对账
+
+**执行 [R16](AGENTS.md#r16)。** 任何涉及模型调用、恢复、失败、token、耗时或业务结果的分析，先固定 session/trace/call 身份，再把 Langfuse 远端节点与本地日志按稳定标识对账；报告必须保留远端和本地的计数、用量、失败、缺失与未执行项。对不上时只能交付有界结论，不能用本地日志单独代表远端实收。
+
+原因：真实 Maycur 退化调查中，只有把 Langfuse generation 的 `projectionVariant`、输入 token、结构修复和最终错误与本地记录对照，才能确认实际运行是 baseline，并定位恢复后旧 target 复用；单看本地日志无法证明远端收到的输入或失败节点完整。
+
+证据：[2026-10-22 Maycur 双轨调查](docs/validation/2026-10-20-agent-long-task-efficiency/real-maycur-triage-2026-10-22.md)。当前旧 trace 与最新 session 的任务、页面起始状态和恢复次数不一致，结论仍限于观察性失败证据，固定条件对照保持开放。

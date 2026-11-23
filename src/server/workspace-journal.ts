@@ -35,7 +35,7 @@ export type JournalReflection = {
   nextGoal: string
 }
 
-export type JournalTransactionIntegrity = 'complete-action-result-observation' | 'atomic-unknown-dispatch'
+export type JournalTransactionIntegrity = 'complete-action-result-observation' | 'atomic-unknown-dispatch' | 'action-result-without-observation'
 
 export type JournalUserModification = JournalUserChange & {
   appliedToTransactionSequence: number
@@ -148,17 +148,19 @@ export class WorkspaceJournal {
     this.currentObservation = undefined
   }
 
-  recordObservation(observation: JournalObservation): void {
-    this.currentObservation = {
+  recordObservation(observation: JournalObservation | null): void {
+    this.currentObservation = observation ? {
       documentId: observation.documentId,
       observationId: observation.observationId,
       pageRevision: observation.pageRevision,
       elementCount: observation.elementCount,
-    }
+    } : undefined
     this.taskBaseline ??= this.currentObservation
-    const entry: JournalEntry = { type: 'observation', sequence: this.nextSequence(), ...this.currentObservation }
+    const entry: JournalEntry | undefined = this.currentObservation
+      ? { type: 'observation', sequence: this.nextSequence(), ...this.currentObservation }
+      : undefined
     if (!this.pendingAction || !this.currentRun) return
-    this.pendingAction.push(entry)
+    if (entry) this.pendingAction.push(entry)
     const hasUnknownDispatch = this.pendingAction.some(item => item.type === 'action.result' && item.dispatch === 'unknown')
     const userModification = this.pendingUserModification
       ? { ...this.pendingUserModification, retiredGoalIds: [...this.pendingUserModification.retiredGoalIds], appliedToTransactionSequence: this.pendingAction[0]!.sequence }
@@ -167,7 +169,8 @@ export class WorkspaceJournal {
       scope: this.currentRun,
       ...(this.pendingReflection ? { reflection: this.pendingReflection } : {}),
       entries: this.pendingAction,
-      integrity: hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation',
+      integrity: !entry ? 'action-result-without-observation'
+        : hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation',
       ...(userModification ? { userModification } : {}),
     })
     this.pendingAction = undefined

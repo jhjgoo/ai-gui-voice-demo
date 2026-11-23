@@ -6,7 +6,7 @@ import {
   sdkToCoreMessageSchema,
   type RuntimeMessage,
 } from '../../shared/runtime-protocol.js'
-import { createRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
+import { createRuntimeLogger, sanitizeRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import type { UserTakeoverEvent } from './UserTakeoverDetector.js'
 import { HumanHandoffJournal } from './HumanHandoffJournal.js'
 import type { HumanHandoffEntry } from '../../shared/runtime-protocol.js'
@@ -81,7 +81,7 @@ export class RuntimeClient {
   private readonly logger: RuntimeLogger
 
   constructor(private readonly options: RuntimeClientOptions) {
-    this.logger = options.logger ?? createRuntimeLogger()
+    this.logger = sanitizeRuntimeLogger(options.logger ?? createRuntimeLogger())
     this.journal = new HumanHandoffJournal((target) => options.runtime.describeUserInteraction?.(target) ?? { target: {} })
   }
 
@@ -140,17 +140,6 @@ export class RuntimeClient {
     })
     if (sent) this.waitForStartup('task.status')
     return sent
-  }
-
-  confirm(sessionId: string, confirmationId: string, value: string): boolean {
-    return this.send({
-      protocolVersion: 3,
-      messageId: this.messageId(),
-      type: 'user.confirmation',
-      sessionId,
-      confirmationId,
-      value,
-    })
   }
 
   answerUserQuestion(sessionId: string, questionId: string, value: string, source: 'option' | 'free_text' | 'skip' | 'cancel', optionId?: string): boolean {
@@ -308,11 +297,11 @@ export class RuntimeClient {
     if (this.destroyed || !this.socket || generation !== this.connectionGeneration) return
     if (request.payload.command.type === 'page.execute.request' || request.payload.command.type === 'page.authorization.prepare.request' || request.payload.command.type === 'page.execute.authorized.request' || request.payload.command.type === 'page.execute.batch.request') {
       if (this.userTookOver) {
-        const observation = await this.options.runtime.observe()
-        this.sendToolResult(request, {
-          type: 'page.execute.result',
-          payload: {
-            result: {
+        const observation = await this.options.runtime.observe().catch(() => null)
+        if (request.payload.command.type === 'page.execute.batch.request') {
+          const batchResult: unknown = {
+            status: 'failed',
+            results: [observation ? {
               status: 'blocked',
               message: 'Page execution is paused after user takeover',
               dispatch: 'not-sent',
@@ -320,9 +309,38 @@ export class RuntimeClient {
               failure: { code: 'USER_TAKEOVER' },
               evidence: [{ kind: 'user-takeover' }],
               observation,
+            } : {
+              status: 'uncertain',
+              message: 'Page takeover recovery observation did not complete',
+              observation: null,
+            }],
+            observation,
+            stoppedAt: 0,
+          }
+          this.sendToolResult(request, {
+            type: 'page.execute.batch.result',
+            payload: { result: pageActionBatchResultSchema.parse(batchResult) },
+          })
+        } else {
+          this.sendToolResult(request, {
+            type: 'page.execute.result',
+            payload: {
+              result: observation ? {
+                status: 'blocked',
+                message: 'Page execution is paused after user takeover',
+                dispatch: 'not-sent',
+                effect: 'not-applicable',
+                failure: { code: 'USER_TAKEOVER' },
+                evidence: [{ kind: 'user-takeover' }],
+                observation,
+              } : {
+                status: 'uncertain',
+                message: 'Page takeover recovery observation did not complete',
+                observation: null,
+              },
             },
-          },
-        })
+          })
+        }
         return
       }
       if (request.payload.command.type === 'page.execute.batch.request') await this.executeBatch(request)
@@ -417,11 +435,11 @@ export class RuntimeClient {
 
   private async executeBatch(request: ToolRequest): Promise<void> {
     if (request.payload.command.type !== 'page.execute.batch.request') return
+    const actions = request.payload.command.payload.actions
     try {
+      if (!this.options.runtime.executeBatch) throw new Error('Runtime does not support action batches')
       const result = pageActionBatchResultSchema.parse(
-        await (this.options.runtime.executeBatch
-          ? this.options.runtime.executeBatch(request.payload.command.payload.actions)
-          : Promise.reject(new Error('Runtime does not support action batches'))),
+        await this.options.runtime.executeBatch(actions),
       )
       this.sendToolResult(request, {
         type: 'page.execute.batch.result',
@@ -429,6 +447,7 @@ export class RuntimeClient {
       })
     } catch (error) {
       this.logger.error('runtime.execute.batch.failed', { message: error instanceof Error ? error.message : 'Page action batch did not complete' })
+      const observation = await this.options.runtime.observe().catch(() => null)
       this.sendToolResult(request, {
         type: 'page.execute.batch.result',
         payload: {
@@ -437,7 +456,7 @@ export class RuntimeClient {
             results: [{
               status: 'uncertain', message: error instanceof Error ? error.message : 'Page action batch did not complete', observation: null,
             }],
-            observation: await this.options.runtime.observe(),
+            observation,
           },
         },
       })

@@ -11,7 +11,11 @@
     "build": "tsc --noEmit && vite build && vite build --mode iife && VERIFY_BUILD_OUTPUT=1 vitest run tests/build-output.test.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "verify": "npm test && npm run build && npm run test:e2e",
+    "verify": "npm run verify:contract",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.source.json",
+    "docs:check": "node scripts/check-docs.mjs && python3 -B -m unittest discover -s openspec/migration -p 'test_check.py' && python3 openspec/migration/check.py",
+    "spec:check": "openspec validate --all --strict --no-interactive",
+    "verify:contract": "node scripts/verify-contract.mjs",
     "benchmark:p0": "node scripts/p0-dom-benchmark.mjs"
   },
   "dependencies": {
@@ -26,6 +30,7 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
+    "@fission-ai/openspec": "1.13.2",
     "@playwright/test": "^1.55.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",

@@ -1,0 +1,56 @@
+$ npx vitest run tests/page-runtime.test.ts -t "never replays generic fallback after an adapter result has uncertain dispatch" --reporter=verbose
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ↓ tests/page-runtime.test.ts > keeps replaced DOM rules out of SameDocumentController
+ ↓ tests/page-runtime.test.ts > builds generic opaque elements exclusively from controller snapshots
+ ↓ tests/page-runtime.test.ts > preserves native input types for action-value compatibility
+ ↓ tests/page-runtime.test.ts > re-observes after initial content arrives instead of returning an empty page immediately
+ ↓ tests/page-runtime.test.ts > marks an still-empty initial page as loading after the bounded wait
+ ↓ tests/page-runtime.test.ts > reports the browser-local date and time zone with each observation
+ ↓ tests/page-runtime.test.ts > preserves standard state from the controller snapshot
+ ↓ tests/page-runtime.test.ts > labels legacy controller actions as low-confidence compatibility evidence
+ ↓ tests/page-runtime.test.ts > does not infer authorization from a submit type
+ ↓ tests/page-runtime.test.ts > offers one-shot authorization for an explicitly marked control and consumes it once
+ ↓ tests/page-runtime.test.ts > prepares a one-shot authorization for any valid action without dispatching it
+ ↓ tests/page-runtime.test.ts > requires authorization when Enter targets an explicitly marked control
+ ↓ tests/page-runtime.test.ts > honors an adapter-provided authorization marker without matching business labels
+ ↓ tests/page-runtime.test.ts > blocks a neutral-label file input without invoking the PageController
+ ↓ tests/page-runtime.test.ts > returns stale with a fresh observation for an old handle
+ ↓ tests/page-runtime.test.ts > invalidates every observed handle immediately when the user takes over
+ ↓ tests/page-runtime.test.ts > retains the observed accessible name for a user-edited current host field
+ ↓ tests/page-runtime.test.ts > highlights only a current opaque handle
+ ↓ tests/page-runtime.test.ts > returns target geometry and scrolls only when requested
+ ↓ tests/page-runtime.test.ts > reports stale geometry for an old question target without invoking the controller
+ ↓ tests/page-runtime.test.ts > returns a rejected fresh observation when a select option is unavailable
+ ↓ tests/page-runtime.test.ts > logs generic observation and rejected-action evidence when debugging
+ ↓ tests/page-runtime.test.ts > adds phase timing to a completed action only when Runtime debug is enabled
+ ↓ tests/page-runtime.test.ts > returns a rejected result for an action type mismatch
+ ↓ tests/page-runtime.test.ts > rejects an action not declared by the current DOM evidence
+ ↓ tests/page-runtime.test.ts > keeps a completed action successful when its generic expected effect is not observed
+ ↓ tests/page-runtime.test.ts > routes declared pressKey affordances and returns explicit dispatch facts
+ ↓ tests/page-runtime.test.ts > marks preflight rejection as not sent with a fresh observation
+ ↓ tests/page-runtime.test.ts > marks an observed generic expected effect as satisfied
+ ↓ tests/page-runtime.test.ts > does not dispatch an input when the current page value already satisfies it
+ ↓ tests/page-runtime.test.ts > matches expected effects by stable logical identity after controller indices reorder
+ ↓ tests/page-runtime.test.ts > reports an unobserved scroll effect without rejecting the completed scroll
+ ↓ tests/page-runtime.test.ts > preserves sent dispatch when input readback does not match
+ ↓ tests/page-runtime.test.ts > returns unsupported with a fresh observation when a legacy controller throws before reporting dispatch
+ ↓ tests/page-runtime.test.ts > completes post-action settlement cleanup when dispatch throws
+ ↓ tests/page-runtime.test.ts > does not let settlement failure hide a completed dispatch
+ ↓ tests/page-runtime.test.ts > replans every adapter primitive from the fresh Core observation
+ ↓ tests/page-runtime.test.ts > never invokes generic fallback after an adapter primitive was dispatched
+ ✓ tests/page-runtime.test.ts > never replays generic fallback after an adapter result has uncertain dispatch 14ms
+ ↓ tests/page-runtime.test.ts > executes a production adapter plan with fresh observations between Core primitives
+ ↓ tests/page-runtime.test.ts > does not replay the generic action after a production adapter primitive dispatches
+ ↓ tests/page-runtime.test.ts > uses the shared adapter plan for batch actions and stops at the failed zero-based index
+ ↓ tests/page-runtime.test.ts > keeps a final observation failure from claiming a completed batch succeeded
+ ↓ tests/page-runtime.test.ts > stops a batch at the next unattempted action after a succeeded not-sent result
+ ↓ tests/page-runtime.test.ts > falls back generically only when adapter planning fails before dispatch
+ ↓ tests/page-runtime.test.ts > isolates adapter loading failure to the current document
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 45 skipped (46)
+   Start at  12:39:08
+   Duration  304ms (transform 71ms, setup 0ms, collect 82ms, tests 14ms, environment 0ms, prepare 35ms)
+

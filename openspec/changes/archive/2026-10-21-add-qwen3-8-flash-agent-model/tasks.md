@@ -13,7 +13,7 @@
 
 ## 3. 真实 provider 冒烟与观测
 
-- [x] 3.1 用真实百炼 key 执行一次最小文本请求和一次单轮 `agent_decision` 工具调用，记录 provider、model、thinking 参数、finish reason、tool call 是否存在、耗时和 token；失败保留原始错误，不改写成其他 provider 成功。证据：[验证报告](../../../docs/validation/2026-10-15-qwen38-agent-model/REPORT.md)。
+- [x] 3.1 用真实百炼 key 执行一次最小文本请求和一次单轮 `agent_decision` 工具调用，记录 provider、model、thinking 参数、finish reason、tool call 是否存在、耗时和 token；失败保留原始错误，不改写成其他 provider 成功。证据：[验证报告](../../../../docs/validation/2026-10-15-qwen38-agent-model/REPORT.md)。
 - [x] 3.2 用同一调用身份核对本地 model observer 与 Langfuse 的 Qwen generation 输入、输出、model、用途和起止信息；若只完成本地记录，任务保持未完成。证据：同报告 Langfuse v2 API 实收。
 - [x] 3.3 在真实冒烟通过后再执行一条受控 Runtime Agent 任务，不提交业务单据；独立读取页面最终值并记录完整失败分母。未通过时不得宣称 Qwen 可用于完整填单，也不得勾选完整业务验收。证据：同报告四次尝试与独立页面读回；完整报销业务未验。
 

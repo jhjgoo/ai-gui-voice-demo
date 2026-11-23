@@ -261,6 +261,36 @@ it('sends only the first action of a Gate-on batch and defers the rest until fre
   expect(evaluate).toHaveBeenCalledOnce()
 })
 
+it.each(['rejected', 'uncertain', 'succeeded'] as const)('reports the first Gate batch result as %s without inventing readback or stop position', async status => {
+  const core = new AgentCore({ jevEvaluate: async request => answer(request) })
+  const requests: ToolMessage[] = []
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(`gate-batch-${status}`, event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.result', payload: { result: {
+        status, message: 'result',
+        ...(status === 'uncertain' ? { observation: null } : {
+          dispatch: status === 'rejected' ? 'not-sent' : 'sent',
+          effect: status === 'rejected' ? 'not-applicable' : 'satisfied', evidence: [], observation,
+          ...(status === 'rejected' ? { failure: { code: 'ACTION_NOT_AVAILABLE' } } : {}),
+        }),
+      } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Set reference')
+  context.latestObservation = observation
+  const request = (core as unknown as { request: (context: RunContext, command: unknown) => Promise<unknown> }).request.bind(core)
+  const result = await request(context, { type: 'page.execute.batch.request', payload: { actions: [action] } })
+  expect(result).toMatchObject({
+    status: status === 'succeeded' ? 'succeeded' : 'failed', observation: status === 'uncertain' ? null : observation,
+    ...(status === 'succeeded' ? {} : { stoppedAt: 0 }),
+  })
+  if (status === 'succeeded') expect(result).not.toHaveProperty('stoppedAt')
+  expect(requests.map(item => item.type)).toEqual(['page.execute.request'])
+})
+
 it('does not carry a shared dispatch record into another document', async () => {
   const evaluate = vi.fn(async (request: JevRequest) => answer(request))
   const core = new AgentCore({ jevEvaluate: evaluate })

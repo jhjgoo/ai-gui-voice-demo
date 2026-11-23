@@ -11,6 +11,18 @@ const envelope = {
   messageId: 'message-1',
 }
 
+it('rejects the retired candidate protocol in both directions', () => {
+  expect(sdkToCoreMessageSchema.safeParse({
+    ...envelope, type: 'user.confirmation', sessionId: 'session-1',
+    confirmationId: 'old-choice', value: 'first',
+  }).success).toBe(false)
+  expect(coreToSdkMessageSchema.safeParse({
+    ...envelope, type: 'candidate.request', sessionId: 'session-1',
+    confirmationId: 'old-choice', label: 'Old choice',
+    options: [{ id: 'first', label: 'First' }],
+  }).success).toBe(false)
+})
+
 it('accepts JEV as its own natural-language run mode and rejects missing task input', () => {
   const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-jev',
     mode: 'jev', taskInput: '填写费用申请', model: 'deepseek-v4-flash', thinking: false }

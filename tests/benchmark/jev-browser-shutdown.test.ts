@@ -43,8 +43,8 @@ it('awaits pending telemetry before a timed-out browser benchmark exits', async 
           LANGFUSE_INGESTION_TIMEOUT_MS: '3000' },
       }, (error, _stdout, stderr) => resolve({ code: error?.code ?? 0, acknowledged, stderr }))
     })
-    const report = JSON.parse(await readFile(join(directory, 'report.json'), 'utf8'))
     expect(exit.code, exit.stderr).toBe(2)
+    const report = JSON.parse(await readFile(join(directory, 'report.json'), 'utf8'))
     expect(report.runs[0].timedOut).toBe(true)
     expect(providerRequests).toBeGreaterThan(0)
     expect(telemetryRequests).toBeGreaterThan(0)

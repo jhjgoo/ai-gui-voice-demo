@@ -24,13 +24,15 @@
 
 **2026-10-20 普通 Agent 优化 change：** 依据真实长任务 trace，当前 active 变更为 [`agent-long-task-efficiency`](changes/agent-long-task-efficiency/proposal.md)。它只研究 AgentCore 的有界模型输入投影与长历史表示，保持普通 Agent ReAct、SDK 机械观察/执行/读回、JEV/Gate 暂挂状态和 M3/M4 验收门槛不变。采用必须同时有 provider 实际 token、完整任务正确率、每正确任务耗时、对象/字段归属和保存结果证据；未达门槛保留 baseline，不以 OpenSpec 结构通过代替产品验收。基线证据见 [`trace-analysis.md`](../docs/validation/2026-10-20-agent-long-task-efficiency/trace-analysis.md)。
 
+**2026-10-21 实施状态：** 已接入默认关闭的 candidate variant、投影观测、宿主 history digest、用户修改保留及页面 revision/结构变化时的完整 action-space 回退；确定性回归只证明机制边界。真实 provider 的 baseline/candidate 交错任务集、独立对象/字段/保存 oracle、费用和真实 Maycur Web/App/H5 仍未完成；因此运行默认继续使用 baseline，JEV/Gate 仍保持暂挂，不据此调整 M3/M4。
+
 保留 N-001、JEV-S0～S6、JEV-R0～R6 及 TCON-JEV-01～12、TCON-RAK-01～08、TCON-GATE-01～09 等原编号；它们不是新的 M 编号，也不构成“JEV 全部推广成功才可进入 M3”的门槛。普通 Agent 保留 ReAct，PLAN/Dispatch 仅用于 JEV，Gate 为三模式可选的独立服务端能力。
 
-`testing/TCO.md` 已记录 S0～S5 机制/自动回归和 S6 合成浏览器配对证据，但 JEV 自治填单推广仍为 **No-Go**；`CURRENT-BASELINE-2026-09.md` 中 9 月 22 日“尚未实现”的整段提示不能抹去后续分层证据。9 月 28 日曾复现回答误触发重规划、PLAN 错误穿透 ReAct、无进展 patch 被接受及低置信直接 failed；随后恢复计划的执行状态明确记录机制修复已经落地，974 项单元/集成通过（5 跳过）、145 项浏览器回归通过（4 跳过）及构建通过。这是历史执行报告的回归证据，不能把上述缺陷无条件称为当前未修。真实模型完整任务验收仍未通过：candidate8 五字段复测 5/6，新增对象和菜单仍受阻，原定八类完整矩阵未全部建成/通过，业务 R6 未执行。TCON-JEV-04/05/08 的任务级关闭与 JEV-R1/R3/R4/R5/R6 后续出口继续在 `changes/jev-recovery-acceptance/tasks.md` 跟踪。
+`testing/TCO.md` 已记录 S0～S5 机制/自动回归和 S6 合成浏览器配对证据，但 JEV 自治填单推广仍为 **No-Go**；`CURRENT-BASELINE-2026-09.md` 中 9 月 22 日“尚未实现”的整段提示不能抹去后续分层证据。9 月 28 日曾复现回答误触发重规划、PLAN 错误穿透 ReAct、无进展 patch 被接受及低置信直接 failed；随后恢复计划的执行状态明确记录机制修复已经落地，974 项单元/集成通过（5 跳过）、145 项浏览器回归通过（4 跳过）及构建通过。这是历史执行报告的回归证据，不能把上述缺陷无条件称为当前未修。真实模型完整任务验收仍未通过：candidate8 五字段复测 5/6，新增对象和菜单仍受阻，原定八类完整矩阵未全部建成/通过，业务 R6 未执行。TCON-JEV-04/05/08 的任务级关闭与 JEV-R1/R3/R4/R5/R6 后续出口继续在 [已暂挂恢复任务](changes/archive/2026-10-20-jev-recovery-acceptance/tasks.md) 跟踪。
 
 **2026-10-14 方向裁决：** JEV 无法生成内容、维护长任务状态或在候选缺失时自救，不再继续作为完整填单自治执行器优化主线；`jev` 保留实验路径。普通 Agent ReAct 回到通用主路径。Gate 只做已提出动作的重复/风险/授权判断，不规划、不生成内容、不选择控件；SDK 保持机械观察与执行。后续 JEV 投入仅限真实 trace 证明价值后的封闭候选排序与局部结果核验。
 
-**2026-10-20 研发优先级调整：** 先以普通 Agent ReAct 为对象定位填单速率瓶颈、验证提速方向；具体工作由 [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) 跟踪。四个暂挂 JEV/Gate change 已移入[归档索引](changes/archive/README.md)，原复选框、失败样本和历史验收证据保持原样，未完成项没有被关闭，delta spec 没有同步到主规格。归档只改变研发跟踪位置，不更改运行时 Agent/JEV 模式、Gate 开关或服务状态。非 JEV 的 `recover-agent-hidden-target` 不在归档范围内。
+**2026-10-20 研发优先级调整：** 先以普通 Agent ReAct 为对象定位填单速率瓶颈、验证提速方向；具体工作由 [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) 跟踪。四个暂挂 JEV/Gate change 已移入[归档索引](changes/archive/README.md)，原复选框、失败样本和历史验收证据保持原样，未完成项没有被关闭，delta spec 没有同步到主规格。归档只改变研发跟踪位置，不更改运行时 Agent/JEV 模式、Gate 开关或服务状态。`recover-agent-hidden-target` 当时不在该批归档范围内，后于 2026-10-21 单独归档；其用户真实大表单复验仍保持开放。
 
 后续出口须分开：机制修复、本地完整任务验收、真实业务推广。保留 9 月 24 日多方案与 9 月 28 日参数业务价值方案的实验身份，不把“设计完成”改写成执行通过。真实费用、当前版本 provider/trace、真实 Maycur、Web/App/H5 和配对收益仍需各自补证；本文件不重新认证既有统计数字。
 

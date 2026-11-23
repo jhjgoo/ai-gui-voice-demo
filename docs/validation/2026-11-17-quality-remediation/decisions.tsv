@@ -1,0 +1,12 @@
+decision	reason	evidence	outcome
+governance-first	用户指定规则与开发测试流程优先	本轮用户请求；audit-quality-remediation/tasks.md	先完成第一组再开展产品修复
+retain-current-checkout	既有归档经过校验；脏树本身不是质量失败	原审计 archive-verify.log	保留用户修改；按文件所有权并行；不创建分支或提交
+withdraw-p0-denominator-claim	discovery 与 matrix 不必属于同一完成率分母	原审计最终复核；tests/e2e/p0-dom-benchmark.spec.ts	不为未经证明的问题修改指标
+deterministic-evidence-only	本次为工程修复，真实推广已有独立任务	testing/TCO.md；proposal.md	默认门禁不接付费模型/生产服务
+recover-recorded-hash	迁移记录与历史副本不一致，不能改哈希凑绿	governance.md；Git blob 93110297e35cf52c9e846e83ac005cea5764c0b0	恢复精确匹配副本；原始迁移身份缺口继续公开
+single-full-gate	旧verify遗漏P0及文档规则，避免两个完整门禁定义	package.json；scripts/verify-contract.mjs	verify作为verify:contract别名，CI调用相同入口
+cancel-is-not-success	独立探针证明取消后exit0继续执行下一步	tests/quality-contract.test.ts；LESSONS L10	取消状态单列，停止后续检查并清理本次进程树
+test-production-entry	旁路兼容循环的128通过没有覆盖真实PageRuntime故障	sdk-evidence/real-batch-prefix-red.log；real-batch-prefix-green.log	删除多余兼容循环，在真实批执行入口逐项保留结果
+retain-missing-readback-transaction	null批次结果在恢复后被pending覆盖	journal-null-red.log；journal-null-green.log	独立无观察事务保留前缀/未知派发，批次统计不污染前项
+align-p0-fixtures	P0首次定向暴露旧决策协议和隐藏提示等待	p0-directed.json；p0-directed.log	同步当前协议和独立DOM oracle，阈值/六项矩阵/分母不变
+snapshot-owned-descendants	真实取消后Playwright detached webServer遗留	gate-detached.md	取消前采集实际父子归属并有界清理，禁止按名或端口杀进程

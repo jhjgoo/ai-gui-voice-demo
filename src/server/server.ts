@@ -8,7 +8,7 @@ import {
   type RunOptions,
 } from '../shared/protocol.js'
 import { createMaycurExpenseScript } from '../demo/maycur-expense-script.js'
-import { formSessionSchema, runRequestSchema, type FormSession } from '../demo/maycur-form-session.js'
+import { formSessionSchema, runRequestSchema } from '../demo/maycur-form-session.js'
 import { travelExpenseSessionSchema, type TravelExpenseSession } from '../demo/travel-expense-session.js'
 import { runtimeMessageSchema, type RuntimeMessage } from '../shared/runtime-protocol.js'
 import { AgentCore, type AgentCoreOptions, type RunContext, type RuntimeTask, type RuntimeTaskChannel, type RuntimeUserAnswer, type ScriptedRunner } from './agent.js'
@@ -93,25 +93,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
   const executionSnapshotSockets = new Set<string>()
   const runtimeSocketBySession = new Map<string, string>()
   const inFlightToolRequestIds = new Map<string, string>()
-  const staleToolRequestIds = new Map<string, Set<string>>()
   const scriptedRunRefs = new Map<string, { sessionId: string, runner: ScriptedRunner }>()
-
-  const markStaleToolRequest = (sessionId: string, requestId: string | undefined) => {
-    if (!requestId) return
-    const stale = staleToolRequestIds.get(sessionId) ?? new Set<string>()
-    stale.add(requestId)
-    staleToolRequestIds.set(sessionId, stale)
-  }
-
-  const isStaleToolRequest = (sessionId: string, requestId: string) =>
-    staleToolRequestIds.get(sessionId)?.has(requestId) ?? false
-
-  const consumeStaleToolRequest = (sessionId: string, requestId: string): boolean => {
-    const stale = staleToolRequestIds.get(sessionId)
-    if (!stale?.delete(requestId)) return false
-    if (stale.size === 0) staleToolRequestIds.delete(sessionId)
-    return true
-  }
 
   const send = (socket: WebSocket, message: RuntimeMessage) => {
     if (socket.readyState !== WebSocket.OPEN) throw new Error('Runtime socket is closed')
@@ -264,7 +246,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       runtimeTasks.delete(taskId)
       runtimeSocketBySession.delete(entry.task.context.session.sessionId)
       inFlightToolRequestIds.delete(entry.task.context.session.sessionId)
-      staleToolRequestIds.delete(entry.task.context.session.sessionId)
       core.pauseRuntimeTask(entry.task, runtimeChannel)
     }
     for (const sessionId of releasedSessions) {
@@ -273,7 +254,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       activeRuntimeTasks.delete(sessionId)
       runtimeSocketBySession.delete(sessionId)
       inFlightToolRequestIds.delete(sessionId)
-      staleToolRequestIds.delete(sessionId)
       core.pauseRuntimeTask(active.task, runtimeChannel)
     }
     runtimeSockets.delete(socketId)
@@ -282,6 +262,19 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
 
   runtimeServer.on('connection', (socket) => {
     const socketId = randomUUID()
+    const staleToolRequestIds = new Map<string, Set<string>>()
+    const markStaleToolRequest = (sessionId: string, requestId: string | undefined) => {
+      if (!requestId) return
+      const stale = staleToolRequestIds.get(sessionId) ?? new Set<string>()
+      stale.add(requestId)
+      staleToolRequestIds.set(sessionId, stale)
+    }
+    const consumeStaleToolRequest = (sessionId: string, requestId: string): boolean => {
+      const stale = staleToolRequestIds.get(sessionId)
+      if (!stale?.delete(requestId)) return false
+      if (stale.size === 0) staleToolRequestIds.delete(sessionId)
+      return true
+    }
     let registeredPageId: string | undefined
     let phase: 'hello' | 'register' | 'run' | 'task' | 'tools' | 'pausing' | 'waiting_user' | 'ready' | 'paused' | 'resuming' | 'cancelling' = 'hello'
     runtimeSockets.set(socketId, socket)
@@ -338,9 +331,8 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         phase = 'run'
       }
 
-      if (phase === 'run' && message.type === 'tool.result'
-        && isStaleToolRequest(message.sessionId, message.requestId)) {
-        consumeStaleToolRequest(message.sessionId, message.requestId)
+      if (message.type === 'tool.result' && message.pageId === registeredPageId
+        && consumeStaleToolRequest(message.sessionId, message.requestId)) {
         return
       }
 
@@ -505,11 +497,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       if (phase === 'resuming' && message.type === 'tool.result') {
         const active = activeRuntimeTasks.get(message.sessionId)
         const received = channel.receiveResult(socketId, message)
-        if (isStaleToolRequest(message.sessionId, message.requestId)) {
-          if (!active || active.socketId !== socketId || active.state !== 'resuming' || !received
-            || !consumeStaleToolRequest(message.sessionId, message.requestId)) reject()
-          return
-        }
         const result = toolResultMessageSchema.safeParse({
           protocolVersion: 1,
           sessionId: message.sessionId,
@@ -537,17 +524,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         inFlightToolRequestIds.delete(message.sessionId)
         active.state = 'paused'
         phase = 'paused'
-        return
-      }
-      if (phase === 'paused' && message.type === 'tool.result') {
-        const active = activeRuntimeTasks.get(message.sessionId)
-        const received = channel.receiveResult(socketId, message)
-        if (!active || active.socketId !== socketId || active.state !== 'paused' || !received
-          || !consumeStaleToolRequest(message.sessionId, message.requestId)) {
-          reject()
-        }
-        // A pre-takeover page action can arrive after the pause. It belongs to
-        // neither the aborted run nor a future resume observation, so drop it.
         return
       }
       if ((phase === 'paused' || phase === 'waiting_user') && message.type === 'task.resume') {

@@ -4,11 +4,11 @@
 
 For project development, debugging, design, review, and acceptance work, the user has selected **Superpowers, Ponytail, ask-matt, and test-privateer as the default workflow**; repeated @-mentions are not required. Read and follow [the SDD workflow](openspec/project-context.md#sdd-development-workflow), then load the applicable installed skills. Superpowers drives engineering steps, ask-matt routes missing workflow knowledge, Ponytail keeps implementation minimal, and Test Privateer connects business outcomes to independent test evidence. Route by the task; do not run every skill or restart requirements discovery on every turn.
 
-Read `openspec/README.md`, `openspec/project-context.md`, `openspec/roadmap.md`, related `openspec/specs/*/spec.md`, and the active change before implementation. New proposal/spec/design/tasks live in one `openspec/changes/<name>/` package; Superpowers workflows use those artifacts rather than creating a competing plan. Preserve historical docs and their paths. Migration and OpenSpec validation do not certify product behavior.
-
-Use the installed OpenSpec skills for lifecycle operations: `openspec-explore` (investigate), `openspec-propose` (new change), `openspec-update-change` (revise artifacts), `openspec-apply-change` (implement/continue), `openspec-sync-specs` (merge accepted deltas), and `openspec-archive-change` (close out). Load `.agents/skills/<skill>/SKILL.md` when that operation is needed; see the [OpenSpec routing and command reference](openspec/project-context.md#openspec-routing). Skill calls and shell commands are distinct; follow CLI-resolved paths and artifact dependencies.
+Before implementation, read the current authority chain and apply the [SDD steps](openspec/project-context.md#sdd-development-workflow). For investigate/propose/update/apply/sync/archive, load the installed skill selected by [OpenSpec routing](openspec/project-context.md#openspec-routing); skill calls and CLI commands are distinct. Keep proposal/spec/design/tasks in one change, preserve historical paths, and distinguish structural validation from product acceptance.
 
 Use `testing/TCO.md` as the single test-context entry; keep original M/I/JEV-S/JEV-R/TCON identifiers. Link independent oracles and actual versioned evidence from change tasks; do not mark unexecuted work complete. Known contract/implementation gaps are explicit in OpenSpec migration records. Preserve the dirty workspace and never overwrite unrelated changes.
+
+After development, verification, or authorized archival delivery, apply [test-asset maintenance](openspec/project-context.md#test-asset-maintenance). The current task synthesizer owns shared assets; preserve historical evidence and acceptance boundaries.
 
 # Codebase Knowledge Graph
 
@@ -22,6 +22,8 @@ AgentCore owns reasoning and intelligent decisions. SDK owns generic observation
 # 项目硬规则
 
 以下规则约束开发、审查和交付，不增加产品运行时拦截。修改前必须读取 [LESSONS.md](LESSONS.md) 的相关规则来源；交付时逐条核对适用规则。违反适用规则的任务不得标记完成；未验证项必须留在现有 change 中，并说明缺少什么证据。规则编号仅用于文档引用，不替代已有任务和测试编号。
+
+进入实施及交付时按 [四组门禁](openspec/project-context.md#quality-gates)记录适用规则、验证入口和证据。R01～R16 的锚点和全部约束继续有效；规则数量或工作树脏状态本身不构成不合格证据。
 
 <a id="r01"></a>
 1. **先改合同，再改实现。** 用户决定或根因分析改变范围、架构、输入输出、恢复路径、阈值策略时，必须先更新同一 change 的受影响 spec/design/tasks，再实施；每项 task 必须写明修改入口、依赖和可判定的完成条件。修复既有合同可复用原 spec，禁止另建相互冲突的计划。纯文档修改不强制新建产品 change。[来源](LESSONS.md#l02)
@@ -41,6 +43,8 @@ AgentCore owns reasoning and intelligent decisions. SDK owns generic observation
 <a id="r06"></a>
 6. **修复必须有能抓住原错误的验证。** 机制缺陷必须保留旧实现会失败、新实现会通过的行为回归；模型质量修改必须保留脱敏真实失败输入，进行固定条件下的新旧对照。两者均须验证正常邻例和相反场景。禁止只测 schema、内部实现形状或手工理想 PLAN；编译错误、跳过、反复重跑直到成功不能充当修复证据。[来源](LESSONS.md#l01)
 
+   回归必须经过发生缺陷的真实入口，替身只注入故障边界；禁止删除入口或新增兼容旁路后，用旁路通过替代原路径证据。[来源](LESSONS.md#l01)
+
 <a id="r07"></a>
 7. **模型方案按完整任务结果采纳。** 决策变更必须验证自然请求经实际模式完成任务：JEV 走 PLAN—Dispatch—SDK—新观察复核，普通 Agent 保持 ReAct。必须记录 provider/model、实际输入及独立结果；HTTP 200、输入变短、概率升高、单题通过均不能代替业务正确。阈值、预算和保护条件只按已确认的 change 修改，禁止为使测试通过临时放宽。[来源](LESSONS.md#l07)
 
@@ -49,11 +53,17 @@ AgentCore owns reasoning and intelligent decisions. SDK owns generic observation
 
    Gate 返回的“已满足”只能表示当前页面值已符合拟议动作；`dispatch=not-sent` 不得转成拒绝/失败、派发成功文案或新完成动作计数，也不能据此宣告整个任务完成。[来源](LESSONS.md#l13)
 
+   批执行的接管和异常分支也须返回匹配请求类型的唯一回执，保留已成功前缀；未知派发禁止 Adapter 回退重放，新观察失败不得用旧观察替代。[来源](LESSONS.md#l08)
+
 <a id="r09"></a>
 9. **观测修复必须核对远端实收。** 必须用同一调用身份核对 provider 请求、本地记录与 Langfuse 节点的输入、输出、用途和起止；仅有本地日志不得声明远端观测恢复。必须区分规划、复核、重规划、结构修复及真实子请求，禁止将 start/completed 计成两次调用，或把输入错误统一归为服务不可用。[来源](LESSONS.md#l09)
 
 <a id="r10"></a>
 10. **失败不能从验收结论中消失。** 报告必须保留同轮所有尝试、失败、超时、跳过和未执行项，补验单列；业务成功、预期等待、工程通过分别统计。性能比较必须覆盖完整任务的 PLAN/JEV/恢复/SDK 耗时与调用量。用户原案例未通过实际入口复验，业务问题必须保持开放；受控页面通过只能标记该层验证通过。[来源](LESSONS.md#l01) / [来源](LESSONS.md#l10)
+
+   改统计公式前须用合同及样本证明单位、分子和分母，反例必须区分旧错与新对；不能因名称推断指标有误。认定证据丢失前先核对压缩包成员、解压哈希及来源映射；归档转换通过只证明保全，不证明产品成功。[来源](LESSONS.md#l10)
+
+   门禁被取消必须返回非成功，停止后续步骤、有界清理本次进程树并记录未执行项；子进程自行返回 0 不能覆盖取消状态。[来源](LESSONS.md#l10)
 
 <a id="r11"></a>
 11. **验收证据必须绑定交付版本。** 报告必须记录相关源码/构建身份、Prompt、配置、模型及实际命令；改动使证据失效时必须重跑受影响检查。声明“新版本已生效”前必须核对必要服务健康、实际加载产物与 runtime 冒烟。禁止拿旧版本或独立测试分支的成功证明当前日常入口；文档修改无需重启。[来源](LESSONS.md#l10)
@@ -69,3 +79,6 @@ AgentCore owns reasoning and intelligent decisions. SDK owns generic observation
 
 <a id="r15"></a>
 15. **决策题必须先证明可判定。** 新增或修改 JEV/Gate 问题时，必须先列出该判断所需的最小事实、来源和缺失时行为；选项只能表达同一决策方向，禁止把动作效果、用户授权、重复状态或任务完成混成一类。风险题缺动作效果证据时 MUST 判 `insufficient_evidence` 并交给控制器进入补证或人工决策，不得要求模型凭控件文案在安全/授权间猜测；用户批准只改变授权状态，不得改变风险分类。重新观察 MUST 带来与该判断相关的新证据，只有 page revision、observationId 或无关页面变化不得重复调用同一问题。[来源](LESSONS.md#l15)
+
+<a id="r16"></a>
+16. **异常、性能和验收分析必须双轨对账。** 涉及模型调用、恢复、失败、token、耗时或业务结果的分析，必须用同一调用身份将 Langfuse 远端节点与本地日志逐条或按可证明的稳定标识对照；报告同时记录远端/本地计数、输入输出用量、失败与缺失节点，并明确未能对账的范围。只有本地日志、单一远端截图或模型自报结果不得单独支撑结论。[来源](LESSONS.md#l16)

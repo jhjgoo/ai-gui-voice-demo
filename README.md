@@ -1,8 +1,8 @@
 # AI + GUI Voice Demo
 
-> 当前实现基线、里程碑出入和未证明边界见 [`docs/superpowers/CURRENT-BASELINE-2026-09.md`](docs/superpowers/CURRENT-BASELINE-2026-09.md)。README 不维护固定测试数量，以最近一次验证命令输出为准。
+> 当前工作从 [OpenSpec 项目入口](openspec/README.md) 开始。架构与来源裁决见 [project-context](openspec/project-context.md)，未交付能力和恢复条件见 [roadmap](openspec/roadmap.md)，覆盖与证据见 [TCO](testing/TCO.md)。[九月基线](docs/superpowers/CURRENT-BASELINE-2026-09.md) 是历史快照，不决定当前研发优先级。
 
-> 当前基线：M1 Harness 保留为回归入口；M2a/M2b 已完成既定自动验收，M2 后的通用 Runtime、fallback/handoff、workspace/context、observability、structured Agent loop、任务来源路由、启动超时、锚定问题、高副作用授权确认和页面加载等待稳定化增量也已进入自动回归。真实 Maycur Adapter 仍未开始。架构依据见 [零侵入 SDK Runtime 设计](docs/superpowers/specs/2026-08-24-zero-intrusion-sdk-runtime-design.md) 与 [双路线 Roadmap](docs/superpowers/specs/2026-08-24-two-track-roadmap.md)。
+> README 说明使用方式，不重复维护任务进度或固定测试数量。历史验收只证明报告绑定的版本和范围；当前工作区结果须由实际验证取得。
 
 这是一个独立的 TypeScript 技术验证项目，用来验证 AgentCore 可在用户授权后，通过同页 SDK 感知并操作费用报销表单。表单始终属于宿主页面；最终提交、审批、付款、发送和删除等不可逆操作必须经用户确认，最终动作保留在原生页面完成。
 
@@ -97,7 +97,7 @@ javascript:(()=>{const start=()=>window.MaycurAiPageRuntime.init({gatewayUrl:'ws
 - `error`：仅输出连接、协议、观察或动作失败。
 - `debug`：输出页面观察、AgentCore 指令、DOM 定位证据、动作结果和 WebSocket 消息阶段。
 
-真实页面排障时请使用下面的 Debug 书签。它会输出真实 DOM 文本、属性、候选项和 HTML 摘要，以定位动态控件、遮挡层或不可交互元素；仅限开发排障，不应作为生产遥测或用户侧日志。
+真实页面排障时可使用下面的 Debug 书签。日志保留事件、技术状态和句柄，页面内容、输入值与原始 HTML 经过日志边界脱敏；诊断日志不作为业务完成证据。
 
 ```js
 javascript:(()=>{const start=()=>window.MaycurAiPageRuntime.init({gatewayUrl:'ws://127.0.0.1:8000/runtime',logLevel:'debug'});if(window.MaycurAiPageRuntime){start();return}const s=document.createElement('script');s.src='http://127.0.0.1:5173/dist/ai-page-runtime.iife.js?t='+Date.now();s.onload=start;s.onerror=()=>alert('AI Runtime 加载失败');document.head.append(s)})()
@@ -143,7 +143,7 @@ SDK 默认只显示收起的悬浮启动器；用户点击它填写当前模式�
 
 ### JEV 模式
 
-在 `/runtime` 或注入真实页面的 IIFE 协作面板中，将「执行模式」选为「JEV 模式」，填写任务描述后开始。JEV 自治填单已按 2026-10-14 裁决降级为实验路径，用于复现历史研究和模型对照，不作为通用填单推荐路径，也不宣称更快、更稳或更低成本。普通 Agent ReAct 是当前主路径，待验证推荐组合为 `agent + independent Gate`。旧 `/harness` 是 M1 桥接调试页，不提供 JEV 模式。
+在 `/runtime` 或注入真实页面的 IIFE 协作面板中，将「执行模式」选为「JEV 模式」，填写任务描述后开始。JEV 自治填单已按 2026-10-14 裁决降级为实验路径，用于复现历史研究和模型对照，不作为通用填单推荐路径，也不宣称更快、更稳或更低成本。普通 Agent 保持 ReAct；JEV/Gate 的暂停与恢复条件见 [OpenSpec 项目入口](openspec/README.md)。旧 `/harness` 是 M1 桥接调试页，不提供 JEV 模式。
 
 JEV 实验路径保留历史 PLAN/Dispatch 和观测代码，用于复现失败案例与窄范围模型对照。它无法替代普通 Agent 的完整填单主路径；实验失败、低置信、恢复和真实任务证据保留在 OpenSpec change 与验证报告中。Agent 模式保持原 ReAct 流程。
 
@@ -155,7 +155,7 @@ Langfuse 每轮只有一个 `maycur-agent-run` 根节点；Agent、PLAN、JEV、
 
 可用 `node --env-file-if-exists=.env --import tsx scripts/benchmark-jev.ts --live --pairs 5 --out results/jev-benchmark.json` 运行显式启用的合成任务真实 API 对照。它不操作业务页面，也不能证明实际 Maycur 提速或降本。
 
-M2b 在同一 Shadow DOM root 中补充可验证活动流、至多 4 个候选的快捷卡片和用户接管。候选 UI 是协议呈现能力；普通 Runtime 不会基于 URL、页面名称或预置数据生成任何候选，也不会写入 `FormSession` 或下发 `session.patch`。用户手改页面会令旧句柄失效并暂停任务。Generic Runtime 的「继续协作」只会重新观察，随后保持 `waiting_user`，不会恢复旧循环、再写字段或覆盖用户值。
+M2b 在同一 Shadow DOM root 中提供可验证活动流、锚定问答和用户接管。候选答案随 `user.question` 呈现；普通 Runtime 不会基于 URL、页面名称或预置数据生成业务候选，也不会写入 `FormSession` 或下发 `session.patch`。用户手改页面会令旧句柄失效并暂停任务。Generic Runtime 的「继续协作」只会重新观察，随后保持 `waiting_user`，不会恢复旧循环、再写字段或覆盖用户值。
 
 当前 IIFE 会按初始化配置调用 `loadPageAdapter`，用于加载受信 Page Adapter 并提供 `supplement/plan` 接缝；未配置时不加载。Demo Adapter 不代表真实 Maycur Adapter，M3 仍未完成，该参数也不能被当作宿主任意业务回调。
 
@@ -172,24 +172,26 @@ M1 面板可选择 DeepSeek 两档，以及 GLM-5.3-FlashX、MiMo V2.6 Pro Ultra
 
 Agent Server 默认使用结构化 `AgentDecision`，不再依赖 `AGENT_STRUCTURED_OUTPUT` 环境变量选择运行协议；`structuredDecisions: false` 只保留给显式 legacy 测试。
 
+普通 Agent 长任务上下文投影通过服务端环境变量 `AGENT_CONTEXT_PROJECTION_VARIANT` 做实验隔离：未设置、`baseline` 或未知值均使用变更前的 baseline 输入；仅显式设置为 `candidate` 才启用宿主生成的历史摘要和用户修改投影。关闭候选只需移除该变量或设置为 `baseline`，不会修改 journal 原始记录、SDK 协议或普通 Agent 的 ReAct 循环。candidate 在达到完整任务对照门槛前不得作为默认配置。
+
 ## 自动验证
 
 ```bash
-npm run build
-npm test
-npm run test:e2e
+npm run verify:contract
 ```
+
+`npm run verify` 是同一入口的别名。门禁依次运行类型与生产 unused、文档/迁移、OpenSpec、单元、构建、确定性 E2E 和 P0；各项仍可单独执行。命令、退出码、未执行项与源码哈希保存在 `.logs/quality/`，取消或任何必需检查失败均不算通过。CI 使用同一入口，远端执行与分支保护需另行核验。
 
 Playwright 会自行分配 Web 与 AgentCore 的空闲端口，不复用或停止手工启动的服务。默认 E2E 的完整填写使用脚本模式，不调用模型提供商；Runtime 的 Agent 设置回归只验证协议和任务摘要。真实模型验收只在显式设置 `RUN_REAL_LLM=1`、`OPENAI_API_KEY` 和 `OPENAI_BASE_URL` 后运行；它只覆盖 M1 Harness，不是 M2a 的退出条件。
 
 M2a E2E 覆盖静态 `addScriptTag` 和动态 `document.createElement('script')` 两种注入方式：两者均通过显式 Demo Maycur 脚本填写 5 个主表字段和 2 条同 document Modal 明细，最后停在 `task.ready_for_submit`，不会提交原生表单。M2b E2E 额外覆盖悬浮协作浮框与宿主 Modal 共存；用户接管的 observe-only 恢复由 Runtime 单测覆盖。M1 E2E 继续在 `/harness` 回归。
 
-历史自动验收数量已过期，不作为当前结果。请运行 `npm test`、`npm run build` 和 `npm run test:e2e` 获取当前工作区结果；真实模型调用仍不属于默认验收。
+历史自动验收数量已过期，不作为当前结果。请运行完整门禁获取当前工作区结果；真实模型调用仍不属于默认验收。
 
 ## 当前范围
 
-- 已实现：M1 Harness、M2a 同页 IIFE、认证 WebSocket、用户接受任务后执行、同 document Modal、页面句柄失效和不可逆动作确认；M2b 活动流、候选 UI、用户接管和 observe-only 恢复；M2 后的 M2D Generic DOM、一次 fallback、handoff journal、workspace/context/observability、收缩工作台、structured Agent loop、任务来源路由、启动超时提示、锚定用户问题、高副作用授权确认和页面加载等待；服务端 Demo Maycur Adapter 与 Demo Page Adapter。
-- 下一步：先完成 Agent Gate-off/on 同任务真实对照，并补真实 Maycur UAT 证据，然后进入 M3 Maycur Adapter Spike，验证真实动态页面和稳定字段语义。
+- 已实现：M1 Harness、M2a 同页 IIFE、认证 WebSocket、用户接受任务后执行、同 document Modal、页面句柄失效和不可逆动作确认；M2b 活动流、用户接管和 observe-only 恢复；M2 后的 M2D Generic DOM、一次 fallback、handoff journal、workspace/context/observability、收缩工作台、structured Agent loop、任务来源路由、启动超时提示、锚定用户问题、高副作用授权确认和页面加载等待；服务端 Demo Maycur Adapter 与 Demo Page Adapter。候选选择复用 `user.question` / `user.answer`，旧 `candidate.request` / `user.confirmation` 半协议已退出正式 Runtime。
+- 后续工作只从 [OpenSpec 活动变更](openspec/README.md) 进入；M3 等未交付能力与验收条件见 [路线图](openspec/roadmap.md)。归档实验不能直接作为当前任务恢复。
 - 未实现：语音、真实 Maycur Page Adapter、App WebView/Native Bridge、附件自动上传、自动最终提交、生产权限/审计/持久化断线恢复、tokenizer 级上下文预算门禁。默认验证不调用真实模型；没有把 mock/fixture 通过伪装成真实页面验收。
 
 ### 阿里云决策模型（预览）

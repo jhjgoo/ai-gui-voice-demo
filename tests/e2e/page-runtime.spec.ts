@@ -489,7 +489,7 @@ test('stops a batch when the first input replaces the next observed node', async
   expect(result.execution.results).toHaveLength(2)
   expect(result.execution.results[0]).toMatchObject({ status: 'succeeded', dispatch: 'sent' })
   expect(result.execution.results[1]).toMatchObject({ status: 'stale', dispatch: 'not-sent' })
-  expect(result.execution.stoppedAt).toBe(2)
+  expect(result.execution.stoppedAt).toBe(1)
   expect(result.first).toBe('first')
   expect(result.second).toBe('')
 })
@@ -713,6 +713,36 @@ test('lets a local adapter supplement facts on the real element without dispatch
     role: 'treeitem',
     availableActions: ['pressKey'],
     affordances: [{ action: 'pressKey', source: 'declared', evidence: [{ kind: 'aria-widget-role' }] }],
+  })
+})
+
+test('preserves Generic facts after an adapter supplement throws once', async ({ page }) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const target = document.createElement('button')
+    target.setAttribute('aria-label', 'Generic target')
+    target.style.cssText = 'position:fixed;left:20px;top:20px'
+    document.body.append(target)
+    const runtimeModulePath: string = '/src/web/sdk-runtime/PageRuntime.js'
+    const { createPageRuntime } = await import(/* @vite-ignore */ runtimeModulePath) as typeof import('../../src/web/sdk-runtime/PageRuntime.js')
+    let calls = 0
+    const runtime = await createPageRuntime(document, undefined, undefined, {
+      supplement(element) {
+        if (element !== target) return undefined
+        calls += 1
+        throw new Error('supplement failed')
+      },
+    })
+    await runtime.observe()
+    const observation = await runtime.observe()
+    return { calls, element: observation.elements.find((item) => item.accessibleName === 'Generic target') }
+  })
+
+  expect(result.calls).toBe(1)
+  expect(result.element).toMatchObject({
+    accessibleName: 'Generic target',
+    tagName: 'button',
+    availableActions: expect.any(Array),
   })
 })
 

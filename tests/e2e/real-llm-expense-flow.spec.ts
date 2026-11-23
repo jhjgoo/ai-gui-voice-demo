@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { collectReceivedFrames, reachedReadyForSubmit } from './real-llm-completion.js'
 
 const agentCoreUrl = process.env.PLAYWRIGHT_AGENT_CORE_URL!
 
@@ -31,7 +32,7 @@ if (process.env.RUN_REAL_LLM === '1') {
       await runtime.getByRole('button', { name: '开始执行' }).click()
       await expect.poll(() => frames.some(frame => frame.type === 'task.offered'), { timeout: 15_000 }).toBe(true)
       await expect.poll(async () => (await page.evaluate(() => window.__DEMO_ACCEPTANCE_STATE__))?.title, { timeout: 90_000 }).toBe('测试标题')
-      await expect.poll(() => frames.some(frame => frame.type === 'task.ready_for_submit' || frame.type === 'task.failed' || frame.type === 'task.status' && ['ready_for_submit', 'failed'].includes(String(frame.status))), { timeout: 60_000 }).toBe(true)
+      await expect.poll(() => reachedReadyForSubmit(frames), { timeout: 60_000 }).toBe(true)
       const state = await page.evaluate(() => window.__DEMO_ACCEPTANCE_STATE__)
       expect(state).toMatchObject({ title: '测试标题', submitted: false })
       expect(state && 'details' in state && state.details).toEqual([])
@@ -97,6 +98,7 @@ if (process.env.RUN_REAL_LLM === '1') {
   test('records one real-model adversarial adapter run without submission', async ({ page }) => {
     test.setTimeout(210_000)
     const startedAt = Date.now()
+    const frames = collectReceivedFrames(page)
     await page.goto('/runtime?fixture=adversarial&adapter=demo')
     await expect.poll(async () => page.evaluate(async (coreUrl) => {
       const response = await fetch(`${coreUrl}/health`)
@@ -122,9 +124,11 @@ if (process.env.RUN_REAL_LLM === '1') {
         }
       }), { timeout: 180_000 }).toEqual(expect.objectContaining({
         title: '上海客户交流差旅报销',
+        submitted: false,
         descriptions: expect.arrayContaining([expect.stringContaining('高铁票'), expect.stringContaining('工作餐')]),
       }))
-      await expect(runtime.locator('[data-compact-latest]')).toContainText(/填写完成|协作未完成|等待你处理/)
+      await expect.poll(() => reachedReadyForSubmit(frames), { timeout: 30_000 }).toBe(true)
+      await expect(runtime.locator('[data-compact-latest]')).toContainText('填写完成，请在原页面检查后自行提交')
     } catch (error) {
       const failure = await runtime.locator('[role="alert"]').allTextContents()
       console.log(JSON.stringify({ elapsedMs: Date.now() - startedAt, terminal: 'failed', failure }))
@@ -137,6 +141,7 @@ if (process.env.RUN_REAL_LLM === '1') {
     console.log(JSON.stringify({ elapsedMs: Date.now() - startedAt, terminal: 'ready_for_submit', state }))
     expect(state).toEqual(expect.objectContaining({
       title: '上海客户交流差旅报销',
+      submitted: false,
       expenses: expect.arrayContaining([
         expect.objectContaining({ description: expect.stringContaining('高铁票') }),
         expect.objectContaining({ description: expect.stringContaining('工作餐') }),
@@ -146,6 +151,7 @@ if (process.env.RUN_REAL_LLM === '1') {
 
   test('records one real-model baseline expense run without submission', async ({ page }) => {
     test.setTimeout(210_000)
+    const frames = collectReceivedFrames(page)
     await page.goto('/runtime?fixture=baseline&adapter=off')
     await expect.poll(async () => page.evaluate(async (coreUrl) => (await (await fetch(`${coreUrl}/health`)).json()).agentAvailable === true, agentCoreUrl)).toBe(true)
     const runtime = page.locator('[data-maycur-ai-runtime="true"]')
@@ -158,6 +164,7 @@ if (process.env.RUN_REAL_LLM === '1') {
       const state = (window as typeof window & { __DEMO_ACCEPTANCE_STATE__?: { title: string; details?: Array<{ description?: string }>; submitted?: boolean } }).__DEMO_ACCEPTANCE_STATE__
       return state && Array.isArray(state.details) && { title: state.title, descriptions: state.details.map((detail) => detail.description), submitted: state.submitted }
     }), { timeout: 180_000 }).toEqual(expect.objectContaining({ title: '上海客户交流差旅报销', submitted: false, descriptions: expect.arrayContaining([expect.stringContaining('高铁票'), '客户工作餐']) }))
-    await expect(runtime.locator('[data-compact-latest]')).toContainText(/填写完成|协作未完成|等待你处理/)
+    await expect.poll(() => reachedReadyForSubmit(frames), { timeout: 30_000 }).toBe(true)
+    await expect(runtime.locator('[data-compact-latest]')).toContainText('填写完成，请在原页面检查后自行提交')
   })
 }
