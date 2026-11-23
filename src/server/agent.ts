@@ -25,7 +25,7 @@ import { ContextExhaustedError, createContextBoundModelPolicy, runContextBoundAg
 import { projectContext } from './context-projector.js'
 import { compactContext } from './context-compactor.js'
 import { WorkspaceJournal } from './workspace-journal.js'
-import { ModelObserver, jevObservationPurpose, jevObservationQuestionKind } from './model-observer.js'
+import { ModelObserver, jevObservationPurpose, jevObservationQuestionKind, type ModelCallObservation } from './model-observer.js'
 import { modelActionSchema, type AgentDecision, type AskUserDecision } from '../shared/agent-decision.js'
 import { AgentDecisionInvoker, type DecisionAttempt } from './agent-decision-invoker.js'
 import { diffObservation, modelAliasesFor, progressFingerprint, projectPageObservation } from './model-projection.js'
@@ -138,6 +138,10 @@ export interface RunContext {
   modelVisibleAliases?: Set<string>
   /** True after the current observation has been offered to the model. */
   observationConsumed?: boolean
+  /** Set for a user-answer resume; repeated stale targets require fresh evidence. */
+  resumedFromUserAnswer?: boolean
+  /** Force one complete page projection after stale-target recovery. */
+  forceCompleteProjectionOnce?: boolean
   handleTargets: Map<string, string>
   recoverableSignatures: Set<string>
   recoverableFailures: Map<string, number>
@@ -1204,6 +1208,11 @@ export class AgentCore {
       repeatedWithoutProgress: 0,
       semanticNoProgress: new Map(),
       journal: task.context.journal,
+      resumedFromUserAnswer: userAnswer !== undefined,
+    }
+    if (amendment) {
+      const turnId = `amendment:${recovery.session.sessionId}:${recovery.session.revision}`
+      recovery.journal.recordUserChange({ userTurnId: turnId, text: amendment, retiredGoalIds: [] })
     }
     task.recovery = recovery
     try {
@@ -2152,6 +2161,30 @@ export class AgentCore {
     let agentScopeSelection: { observationId: string; pageRevision: number; scopeIds: string[] } | undefined
     let agentAvailableScopeIds = new Set<string>()
     let agentProjectionDetails: Record<string, unknown> = { mode: 'complete', partial: false }
+    const projectionVariant = process.env.AGENT_CONTEXT_PROJECTION_VARIANT === 'candidate' ? 'candidate' : 'baseline'
+    type CandidatePageIdentity = { documentId: string; pageRevision: number; fingerprint: string }
+    let deliveredCandidatePage: CandidatePageIdentity | undefined
+    let pendingCandidatePage: CandidatePageIdentity | undefined
+    const commitCandidatePage = (): void => {
+      context.forceCompleteProjectionOnce = false
+      if (!pendingCandidatePage) return
+      deliveredCandidatePage = pendingCandidatePage
+      pendingCandidatePage = undefined
+    }
+    const projectionObservation = (): Pick<ModelCallObservation,
+      'projectionVariant' | 'projectionEstimatedBytes' | 'projectionHistoryTransactionCount' |
+      'projectionHistoryDigestCount' | 'projectionOmissionReasons'> => ({
+      projectionVariant,
+      projectionEstimatedBytes: typeof agentProjectionDetails.estimatedBytes === 'number'
+        ? agentProjectionDetails.estimatedBytes : undefined,
+      projectionHistoryTransactionCount: typeof agentProjectionDetails.historyTransactionCount === 'number'
+        ? agentProjectionDetails.historyTransactionCount : undefined,
+      projectionHistoryDigestCount: typeof agentProjectionDetails.historyDigestCount === 'number'
+        ? agentProjectionDetails.historyDigestCount : undefined,
+      projectionOmissionReasons: Array.isArray(agentProjectionDetails.omissionReasons)
+        ? agentProjectionDetails.omissionReasons.filter((reason): reason is string => typeof reason === 'string')
+        : undefined,
+    })
     let pageActionQueue = Promise.resolve()
     const queuePageAction = async <T>(operation: () => Promise<T>): Promise<T> => {
       const queued = pageActionQueue.then(operation, operation)
@@ -2813,6 +2846,7 @@ export class AgentCore {
     try {
       const agentPolicy = createContextBoundModelPolicy({
         project: () => {
+          pendingCandidatePage = undefined
           if (localRecovery && context.latestObservation) {
             const browserState = projectJevRecoveryPage(context.latestObservation, localRecovery.candidateIds)
             context.modelVisibleAliases = new Set(browserState.elements.map(({ id }) => id))
@@ -2838,10 +2872,27 @@ export class AgentCore {
                 scope: { partial: true, originalCount: context.latestObservation.elements.length, shownCount: browserState.elements.length },
               }))]
           }
+          const currentPage = context.latestObservation
+          const candidatePage = projectionVariant === 'candidate'
+            && context.runOptions.mode === 'agent'
+            && currentPage
+            ? {
+                documentId: currentPage.page.documentId,
+                pageRevision: currentPage.page.pageRevision,
+                fingerprint: progressFingerprint(projectPageObservation(currentPage)),
+              }
+            : undefined
+          const sameCandidatePage = Boolean(candidatePage && deliveredCandidatePage
+            && candidatePage.documentId === deliveredCandidatePage.documentId
+            && candidatePage.pageRevision === deliveredCandidatePage.pageRevision
+            && candidatePage.fingerprint === deliveredCandidatePage.fingerprint)
+          const agentPageProjectionMode = context.forceCompleteProjectionOnce
+            || candidatePage && !sameCandidatePage ? 'complete' : 'bounded'
+          pendingCandidatePage = candidatePage
           const currentScopeSelection = agentScopeSelection
-          const scopeIds = currentScopeSelection && context.latestObservation
-            && currentScopeSelection.observationId === context.latestObservation.page.observationId
-            && currentScopeSelection.pageRevision === context.latestObservation.page.pageRevision
+          const scopeIds = agentPageProjectionMode === 'bounded' && currentScopeSelection && currentPage
+            && currentScopeSelection.observationId === currentPage.page.observationId
+            && currentScopeSelection.pageRevision === currentPage.page.pageRevision
             ? currentScopeSelection.scopeIds
             : []
           const projection = projectContext({
@@ -2849,6 +2900,8 @@ export class AgentCore {
             journal: context.journal,
             latestObservation: context.latestObservation,
             agentScopeIds: scopeIds,
+            agentPageProjectionMode,
+            projectionVariant,
             budget: { contextWindowTokens: 128_000, reserveTokens: 8_000, recentTransactionLimit },
           })
           const browserState = projection.browserState
@@ -2871,6 +2924,14 @@ export class AgentCore {
             omittedCount: actionSpace?.omittedCount ?? 0,
             scopeCount: actionSpace?.scopes?.length ?? 0,
             selectedScopeCount: actionSpace?.selectedScopeIds?.length ?? 0,
+            estimatedBytes: Buffer.byteLength(JSON.stringify(projection), 'utf8'),
+            historyTransactionCount: projection.agentHistory.length,
+            historyDigestCount: projection.historyDigest?.transactions.length ?? 0,
+            omissionReasons: [
+              ...(projection.agentHistory.length < context.journal.recentTransactions(recentTransactionLimit).length
+                ? ['history_budget'] : []),
+              ...((actionSpace?.omittedCount ?? 0) > 0 ? ['page_scope'] : []),
+            ],
           }
           return [new SystemMessage(systemPrompt), new HumanMessage(JSON.stringify(projection))]
         },
@@ -2916,6 +2977,7 @@ export class AgentCore {
                     lastActionType: context.lastActionStatus,
                     staleRecovery: context.lastActionStatus === 'stale',
                     details: { actionSpace: agentProjectionDetails },
+                    ...projectionObservation(),
                     ...(context.lastBatchPolicy ? {
                       proposedActionCount: context.lastBatchPolicy.proposedActionCount,
                       executedActionCount: context.lastBatchPolicy.executedActionCount,
@@ -2954,12 +3016,14 @@ export class AgentCore {
                     lastActionType: context.lastActionStatus,
                     staleRecovery: context.lastActionStatus === 'stale',
                     details: { actionSpace: agentProjectionDetails },
+                    ...projectionObservation(),
                     ...(process.env.LANGFUSE_CAPTURE_PROMPTS === '1' ? { input: modelObserver.input(attemptInput) } : {}),
                   })
                 }
                 let first: DecisionAttempt
                 try {
                   first = await decisionInvoker.invoke(input)
+                  commitCandidatePage()
                 } catch (error) {
                   recordProviderFailure(error, callIndex, startedAt, input, 0)
                   throw error
@@ -3009,11 +3073,20 @@ export class AgentCore {
                 } finally {
                   recordAttempt(repaired, repairCallIndex, repairStartedAt, repairInput, 1)
                 }
+                if (repaired.failure?.stage === 'invalid_target' && context.resumedFromUserAnswer) {
+                  context.resumedFromUserAnswer = false
+                  context.observationConsumed = false
+                  context.modelVisibleAliases = undefined
+                    context.forceCompleteProjectionOnce = true
+                    deliveredCandidatePage = undefined
+                  return { tool_calls: [{ id: `decision-${repairCallIndex}`, name: 'observe_page', args: {} }] }
+                }
                   if (!repaired.decision || !repairedCompiled) throw new Error(repaired.failure?.message ?? '模型结构化输出修复失败，未返回可执行决策')
                 return repairedCompiled!
               }
 
               const rawResponse = await model!.invoke(input, { callbacks: [modelUsage.callback] })
+              commitCandidatePage()
               const supplied = rawResponse as { tool_calls?: ContextBoundToolCall[] }
               // Return control after one recovery tool; never consume a speculative multi-step tool chain.
               const response = localRecovery ? { ...supplied, tool_calls: supplied.tool_calls?.length
@@ -3032,6 +3105,7 @@ export class AgentCore {
                 ...responseUsageFor(rawResponse),
                 toolCalls: response.tool_calls ?? [],
                 details: { actionSpace: agentProjectionDetails },
+                ...projectionObservation(),
                 ...(process.env.LANGFUSE_CAPTURE_PROMPTS === '1' ? { input: modelObserver.input(input), output: modelObserver.output(response) } : {}),
               })
               return response
@@ -3050,6 +3124,7 @@ export class AgentCore {
                 toolCalls: [],
                 failure: error instanceof Error ? error.message : String(error),
                 details: { actionSpace: agentProjectionDetails },
+                ...projectionObservation(),
               })
               throw error
             }

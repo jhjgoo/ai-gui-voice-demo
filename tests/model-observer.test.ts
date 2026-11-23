@@ -73,6 +73,31 @@ it('correlates failed MiMo decisions and repairs with distinct local calls and r
   })
 })
 
+it('publishes Agent projection metrics without page or prompt content by default', async () => {
+  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
+  const observer = new ModelObserver({ traceId: 'agent-projection', sessionId: 'session-agent', model: 'deepseek-v4-flash', filePath: false, fetch })
+  observer.record({
+    callIndex: 1, model: 'deepseek-v4-flash', purpose: 'agent',
+    startedAt: new Date(0).toISOString(), endedAt: new Date(1).toISOString(), durationMs: 1,
+    inputBytes: 5_000, outputBytes: 1, toolCalls: [], episodeId: 'episode', decisionId: 'decision',
+    inputTokens: 1_250, outputTokens: 3, totalTokens: 1_253, pageRevision: 7,
+    projectionVariant: 'baseline', projectionEstimatedBytes: 5_000,
+    projectionHistoryTransactionCount: 3, projectionHistoryDigestCount: 0,
+    projectionOmissionReasons: ['history_budget', 'page_scope'],
+  })
+  await observer.flush()
+  const attributes = attributesOf(spansFrom(fetch).find(span => span.name === 'llm.agent'))
+  expect(JSON.parse(attributes['langfuse.observation.metadata']!)).toMatchObject({
+    episodeId: 'episode', decisionId: 'decision', projectionVariant: 'baseline',
+    projectionEstimatedBytes: 5_000, projectionHistoryTransactionCount: 3,
+    projectionHistoryDigestCount: 0, projectionOmissionReasons: ['history_budget', 'page_scope'],
+  })
+  expect(JSON.parse(attributes['langfuse.observation.usage_details']!)).toEqual({ input: 1_250, output: 3, total: 1_253 })
+  expect(JSON.parse(attributes['langfuse.observation.input']!)).toEqual({ messageCount: 0 })
+})
+
 it('streams children without a root, then finishes the run exactly once with its full lifetime and IO', async () => {
   vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
   vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')

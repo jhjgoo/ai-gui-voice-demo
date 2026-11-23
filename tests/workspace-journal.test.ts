@@ -113,6 +113,53 @@ it('records dispatched, attempted, and deferred counts for a partial batch', () 
   })
 })
 
+it('keeps a user modification attached to the transaction it modifies', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-modification', sessionId: 'session-1' })
+  journal.recordObservation(observation(1))
+  journal.recordUserChange({ userTurnId: 'turn-2', text: '金额改成 480', retiredGoalIds: ['amount-1'] })
+  journal.recordAction({ type: 'input', targetId: 'amount-1', value: '520' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  journal.recordObservation(observation(2))
+  journal.retireGoals(2, ['amount-1'], 'turn-2')
+
+  const transaction = journal.recentTransactions(1)[0]!
+  expect((transaction as unknown as { userModification?: unknown }).userModification).toEqual({
+    userTurnId: 'turn-2',
+    text: '金额改成 480',
+    retiredGoalIds: ['amount-1'],
+    appliedToTransactionSequence: expect.any(Number),
+  })
+  expect(journal.recentTransactions(0)).toEqual([])
+})
+
+it('keeps an unknown dispatch with its action, result, and readback observation', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-unknown' })
+  journal.startRun({ taskId: 'task-unknown', sessionId: 'session-1' })
+  journal.recordObservation(observation(1))
+  journal.recordAction({ type: 'click', targetId: 'save' })
+  journal.recordActionResult({
+    status: 'uncertain',
+    dispatch: 'unknown',
+    effect: 'unknown',
+    message: 'Request timeout after dispatch',
+  })
+  journal.recordObservation({
+    ...observation(2),
+    observationId: 'readback-after-unknown-dispatch',
+  })
+
+  const transaction = journal.recentTransactions(1)[0]!
+  expect((transaction as unknown as { integrity?: unknown }).integrity).toEqual('atomic-unknown-dispatch')
+  expect(transaction.entries.map((entry) => entry.type)).toEqual([
+    'action',
+    'action.result',
+    'observation',
+  ])
+  // A later digest or tail trim must consume this transaction as a unit.
+  expect(journal.recentTransactions(1)).toHaveLength(1)
+})
+
 it('clears task history when a different task starts in the same workspace', () => {
   const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
   journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })

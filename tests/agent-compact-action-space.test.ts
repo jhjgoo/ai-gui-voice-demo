@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { BaseMessage } from '@langchain/core/messages'
 import { AgentCore } from '../src/server/agent.js'
 import { modelAliasesFor } from '../src/server/model-projection.js'
@@ -39,6 +39,53 @@ const prime = (context: ReturnType<AgentCore['createRun']>, current: PageObserva
     pageRevision: current.page.pageRevision, elementCount: current.elements.length,
   })
 }
+
+const runtimeChannelFor = (
+  core: AgentCore,
+  task: () => { context: ReturnType<AgentCore['createRun']> },
+  current: PageObservation,
+) => {
+  const requests: ToolMessage[] = []
+  const activities: string[] = []
+  return {
+    requests,
+    channel: {
+      offer: vi.fn(() => true),
+      sendTool: vi.fn((_sessionId: string, message: ToolMessage) => {
+        requests.push(message)
+        const runtimeTask = task()
+        queueMicrotask(() => core.resolveRuntimeToolResult(runtimeTask as never, {
+          protocolVersion: 1,
+          sessionId: message.sessionId,
+          requestId: message.requestId,
+          type: message.type === 'page.observe.request' ? 'page.observe.result' : 'page.execute.result',
+          payload: {
+            result: message.type === 'page.observe.request'
+              ? { status: 'succeeded', observation: current }
+              : {
+                status: 'succeeded', message: 'value applied', dispatch: 'sent',
+                effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
+                observation: current,
+              },
+          },
+        }))
+        return true
+      }),
+      sendStatus: vi.fn(() => true),
+      sendActivity: vi.fn((_sessionId: string, text: string) => {
+        activities.push(text)
+        return true
+      }),
+      pause: vi.fn(),
+      resume: vi.fn(),
+    },
+    activities,
+  }
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 it('inspects a compact Agent scope locally before executing a target from that scope', async () => {
   const initial = observation()
@@ -167,6 +214,76 @@ it('still fails without dispatch when target repair repeats the omitted alias', 
   expect(requests).toEqual([])
   expect(context.outcome).toBe('failed')
   expect(events).toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+})
+
+it('relocates instead of repairing an old alias after a user answer changed the page', async () => {
+  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
+  const before = observation()
+  const after = structuredClone(observation())
+  after.page.observationId = 'observation-after-answer'
+  after.page.pageRevision = 2
+  for (const element of after.elements) {
+    element.handle.observationId = after.page.observationId
+    element.handle.pageRevision = after.page.pageRevision
+  }
+  // The old alias pointed at the first beta field. Removing that entire scope
+  // prevents alias regeneration from making e61 point at a different field.
+  after.elements = [after.elements[0]!, after.elements[2]!]
+  const responses = [
+    // Old behavior: the first response is an empty target, then its repair
+    // reuses the stale e61 alias from history.
+    wireDecision({
+      kind: 'actions', message: '', scopeIds: [],
+      actions: [{ type: 'input', target: '', value: 'answer value', direction: '', amount: 0, key: '', reason: 'Use the stale remembered alias.' }],
+    }),
+    wireDecision({
+      kind: 'actions', message: '', scopeIds: [],
+      actions: [{ type: 'input', target: 'e61', value: 'answer value', direction: '', amount: 0, key: '', reason: 'Repeat the stale alias.' }],
+    }),
+    // New behavior: after invalid-target recovery falls back to fresh evidence,
+    // the model selects a target from the current complete observation.
+    wireDecision({
+      kind: 'actions', message: '', scopeIds: [],
+      actions: [{ type: 'input', target: 'e1', value: 'answer value', direction: '', amount: 0, key: '', reason: 'Use the current supported field.' }],
+    }),
+    wireDecision({ nextGoal: '' }),
+  ]
+  const inputs: BaseMessage[][] = []
+  const bindTools = vi.fn(() => ({ invoke: async (messages: BaseMessage[]) => {
+    inputs.push(messages)
+    return { tool_calls: [{ name: 'agent_decision', id: `decision-${inputs.length}`, args: JSON.stringify(responses.shift()) }] }
+  } }))
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1_000 })
+  let task: ReturnType<AgentCore['offerRuntimeTask']>
+  const { requests, activities, channel } = runtimeChannelFor(core, () => task as never, after)
+  task = core.offerRuntimeTask('socket-resume-stale-answer', 'resume-stale-answer', {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  }, channel, 'Fill the current field')
+  expect(task).not.toBeNull()
+  prime(task!.context, before)
+  task!.context.waitingForUser = true
+  core.takeoverRuntimeTask(task!, 2, channel)
+
+  await core.resumeRuntimeTask(task!, channel, undefined, {
+    questionId: 'field-value', source: 'option', optionId: 'current', value: 'answer value',
+  })
+
+  expect(requests[0]).toMatchObject({ type: 'page.observe.request' })
+  expect(requests.map(({ type }) => type)).toEqual([
+    'page.observe.request', 'page.observe.request', 'page.execute.request',
+  ])
+  expect(requests).not.toContainEqual(expect.objectContaining({
+    type: 'page.execute.request',
+    payload: { action: { target: before.elements[62]!.handle } },
+  }))
+  expect(requests.at(-1)).toMatchObject({
+    type: 'page.execute.request',
+    payload: { action: { target: after.elements[1]!.handle, value: 'answer value' } },
+  })
+  expect(inputs).toHaveLength(4)
+  expect(JSON.parse(String(inputs[2]!.at(-1)!.content)).browserState.actionSpace).toBeUndefined()
+  expect(activities.join('\n')).not.toContain('协作未完成')
+  expect(task!.context.outcome).toBe('ready_for_submit')
 })
 
 it('returns an invalid scope request to the model as a recoverable tool result', async () => {

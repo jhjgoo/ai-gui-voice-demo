@@ -1,0 +1,686 @@
+{
+  "schema": "agent-long-task-efficiency/1.2-baseline",
+  "sourceIdentity": {
+    "gitCommit": "247a6e50e529cc14a64db43ba8bf6a695a615e21",
+    "gitBranch": "codex/agent-long-task-efficiency",
+    "trackedInputFilesSha256": {
+      "src/server/agent.ts": "cba104229ac22b792c11247fba5946812f9d963b901ce573a8ffc42c89908e6e",
+      "src/server/model-observer.ts": "ad8cffcacf532c56b411d3675f3eaf0b4debdd12dcb7b34ee96e83bce4f803a5",
+      "src/server/context-projector.ts": "6d04232cbd2b1898f8c509bdd182bf95992f955ef7765d45f43934ddfcb50836",
+      "src/server/workspace-journal.ts": "fbdc776b7977e02dbe8ba298ba9828b6da704af729c24028e169c34f94b29261",
+      "src/server/model-projection.ts": "15d117ef48a6786f27de7b4d13f11e98d0f4d24062face571b07e0a7f6f680d5",
+      "package-lock.json": "31e03d491677a827655bb59d2273de0923b568c724e51a759ed61794810926a7",
+      ".env": "27e80f25c01bb198c737793991409075f2877cf50ef828ff98444bed4b791b5c"
+    }
+  },
+  "configurationIdentity": {
+    "envFileSha256": "27e80f25c01bb198c737793991409075f2877cf50ef828ff98444bed4b791b5c",
+    "runtimeConfigValues": "not copied; .env values are not included",
+    "capturePrompts": "not inferred as a new fact; raw prompts are excluded"
+  },
+  "logIdentity": {
+    "modelCallsPath": ".logs/model-calls.jsonl",
+    "modelCallsSha256": "74aad8f02ae12ab6b525adce12e002c11aafdf8b3e90cabf00e4e042f6aaae45",
+    "serverLogPath": ".logs/server.log",
+    "serverLogSha256": "5230380dcc96f480edfaadcbcadf9754d8080f30cf0bb0da172f07f7d9a93ec0",
+    "rawLogsModifiedByThisRun": false
+  },
+  "session": {
+    "sessionId": "b7fcee02-2c06-4e02-810f-c89a57ad0d7d",
+    "sourceLineRange": {
+      "modelCalls": {
+        "min": 526499,
+        "max": 526643
+      },
+      "server": {
+        "min": 434126,
+        "max": 434224
+      }
+    },
+    "modelCallRecords": 63,
+    "models": [
+      "deepseek-v4-flash"
+    ],
+    "providerAdapters": [
+      "openai"
+    ],
+    "providerIdentityLimit": "Trace records expose adapter metadata only; the provider endpoint was not persisted in the trace.",
+    "serverEvents": {
+      "run.offered": 1,
+      "run.accepted": 1,
+      "run.started": 2,
+      "tool.dispatched": 48,
+      "tool.result": 47
+    },
+    "episodes": {
+      "normalNeighbor": {
+        "episodeId": "f1fe2047-374d-4097-8f66-fec6edbaf70f",
+        "sourceLineRange": {
+          "modelCalls": {
+            "min": 526500,
+            "max": 526512
+          },
+          "modelEvents": {
+            "min": 526499,
+            "max": 526511
+          }
+        },
+        "calls": 6,
+        "inputTokens": 50939,
+        "outputTokens": 2434,
+        "inputBytes": 181996,
+        "outputBytes": 17173,
+        "modelCallDurationMs": 12702,
+        "timeRange": {
+          "start": "2026-10-20T09:03:28.892Z",
+          "end": "2026-10-20T09:03:44.799Z"
+        },
+        "models": [
+          "deepseek-v4-flash"
+        ],
+        "providerAdapters": {
+          "openai": 6
+        },
+        "providerModels": {
+          "deepseek-flash": 6
+        },
+        "parseStatus": {
+          "succeeded": 6
+        },
+        "pageRevisionRange": {
+          "min": 1,
+          "max": 6
+        },
+        "executionResultCount": 4,
+        "executionStatus": {
+          "succeeded": 4
+        },
+        "sent": {
+          "1": 4
+        },
+        "confirmed": {
+          "1": 4
+        },
+        "businessReadback": {
+          "satisfied": 4
+        },
+        "anomalies": [],
+        "inputSnapshotFingerprints": [
+          {
+            "callIndex": 1,
+            "stepIndex": 1,
+            "inputBytes": 15075,
+            "inputTokens": 4595,
+            "fingerprint": "629a42b34b5551e21f5ba30c3a1fdca0a90d0952919d6794a35c5ab32f6e0dd0"
+          },
+          {
+            "callIndex": 2,
+            "stepIndex": 2,
+            "inputBytes": 21997,
+            "inputTokens": 6194,
+            "fingerprint": "ff502035cb6f68782b131469c21681ebdcba3bdad6b12a73bb48cf33525d28e5"
+          },
+          {
+            "callIndex": 3,
+            "stepIndex": 3,
+            "inputBytes": 23663,
+            "inputTokens": 6783,
+            "fingerprint": "97104dd69b15ddf53c79806f38acfd2960291dc751d25b9daabb5ba0cd0ad950"
+          },
+          {
+            "callIndex": 4,
+            "stepIndex": 3,
+            "inputBytes": 32191,
+            "inputTokens": 8853,
+            "fingerprint": "572a29f187f639b188f9819c6d700c75b2a2bf0ca1ead55604df6b199a602965"
+          },
+          {
+            "callIndex": 5,
+            "stepIndex": 4,
+            "inputBytes": 35109,
+            "inputTokens": 9630,
+            "fingerprint": "62fca231fa6243007bd7d2ac3f965275d0233d196049edd64cfe08e57304c427"
+          },
+          {
+            "callIndex": 6,
+            "stepIndex": 5,
+            "inputBytes": 53961,
+            "inputTokens": 14884,
+            "fingerprint": "bb0bef1f482f13a0e13c4ac39b752e1715e3999c4c08e1ba229d30a75de71f5a"
+          }
+        ],
+        "traceSequenceFingerprint": "8fcf38ec0ea605e9163bfb73ec56c79a44c8304250fc8cb3394a1cdad090e3e5"
+      },
+      "longTarget": {
+        "episodeId": "3ac56100-8e4a-4f60-8844-464e1739b351",
+        "sourceLineRange": {
+          "modelCalls": {
+            "min": 526514,
+            "max": 526642
+          },
+          "modelEvents": {
+            "min": 526515,
+            "max": 526640
+          }
+        },
+        "calls": 57,
+        "inputTokens": 1760197,
+        "outputTokens": 26835,
+        "inputBytes": 6497391,
+        "outputBytes": 188859,
+        "modelCallDurationMs": 146071,
+        "timeRange": {
+          "start": "2026-10-20T09:03:54.308Z",
+          "end": "2026-10-20T09:06:55.547Z"
+        },
+        "models": [
+          "deepseek-v4-flash"
+        ],
+        "providerAdapters": {
+          "openai": 57
+        },
+        "providerModels": {
+          "deepseek-flash": 57
+        },
+        "parseStatus": {
+          "failed": 1,
+          "succeeded": 56
+        },
+        "pageRevisionRange": {
+          "min": 7,
+          "max": 48
+        },
+        "executionResultCount": 36,
+        "executionStatus": {
+          "succeeded": 34,
+          "stale": 1,
+          "rejected": 1
+        },
+        "sent": {
+          "1": 34,
+          "0": 2
+        },
+        "confirmed": {
+          "1": 28,
+          "0": 8
+        },
+        "businessReadback": {
+          "satisfied": 28,
+          "pending": 6,
+          "not_sent": 2
+        },
+        "anomalies": [
+          {
+            "resultOrdinal": 4,
+            "status": "succeeded",
+            "sent": 1,
+            "confirmed": 0,
+            "businessReadback": "pending"
+          },
+          {
+            "resultOrdinal": 10,
+            "status": "succeeded",
+            "sent": 1,
+            "confirmed": 0,
+            "businessReadback": "pending"
+          },
+          {
+            "resultOrdinal": 13,
+            "status": "succeeded",
+            "sent": 1,
+            "confirmed": 0,
+            "businessReadback": "pending"
+          },
+          {
+            "resultOrdinal": 14,
+            "status": "stale",
+            "sent": 0,
+            "confirmed": 0,
+            "businessReadback": "not_sent"
+          },
+          {
+            "resultOrdinal": 16,
+            "status": "succeeded",
+            "sent": 1,
+            "confirmed": 0,
+            "businessReadback": "pending"
+          },
+          {
+            "resultOrdinal": 23,
+            "status": "succeeded",
+            "sent": 1,
+            "confirmed": 0,
+            "businessReadback": "pending"
+          },
+          {
+            "resultOrdinal": 24,
+            "status": "succeeded",
+            "sent": 1,
+            "confirmed": 0,
+            "businessReadback": "pending"
+          },
+          {
+            "resultOrdinal": 36,
+            "status": "rejected",
+            "sent": 0,
+            "confirmed": 0,
+            "businessReadback": "not_sent"
+          }
+        ],
+        "inputSnapshotFingerprints": [
+          {
+            "callIndex": 1,
+            "stepIndex": 5,
+            "inputBytes": 40003,
+            "inputTokens": 11022,
+            "fingerprint": "bcf440a4bc5b69b1f1d80de0b539493bf213a29ed822c84fe69d07a9d7d4205f"
+          },
+          {
+            "callIndex": 2,
+            "stepIndex": 5,
+            "inputBytes": 41877,
+            "inputTokens": 11457,
+            "fingerprint": "112086cd5aa2948625b453620a8f81c719aaa4552be1e9a74e260a6044b0eb9d"
+          },
+          {
+            "callIndex": 3,
+            "stepIndex": 6,
+            "inputBytes": 58712,
+            "inputTokens": 16245,
+            "fingerprint": "4285007df10d06502d8ba391ce613f0e6cea994227892f28d6125c3ec38794da"
+          },
+          {
+            "callIndex": 4,
+            "stepIndex": 7,
+            "inputBytes": 49620,
+            "inputTokens": 13811,
+            "fingerprint": "93c63850645538d9575390785d912e1056b45ac1b3022cff5ade78732e7f71ee"
+          },
+          {
+            "callIndex": 5,
+            "stepIndex": 8,
+            "inputBytes": 53934,
+            "inputTokens": 14952,
+            "fingerprint": "767e9ab079e4b4ce757914ed9a33a5de3d34b9ade7fbcc71c5f7197863b4df14"
+          },
+          {
+            "callIndex": 6,
+            "stepIndex": 9,
+            "inputBytes": 55823,
+            "inputTokens": 15456,
+            "fingerprint": "09383a2133a80bbf24e6e6b9d426bb5d3af1cc259436b207bef1753f046e84f4"
+          },
+          {
+            "callIndex": 7,
+            "stepIndex": 10,
+            "inputBytes": 73946,
+            "inputTokens": 19935,
+            "fingerprint": "58a1d0f080ff4856dd8b04fa55a3182c53df14dbd5eeac496ae49331214122cf"
+          },
+          {
+            "callIndex": 8,
+            "stepIndex": 11,
+            "inputBytes": 76805,
+            "inputTokens": 20666,
+            "fingerprint": "155236d4c6e0d1d01f616220a792ad05dfdbccfb8450207bc2d0e5347b7e7494"
+          },
+          {
+            "callIndex": 9,
+            "stepIndex": 12,
+            "inputBytes": 68547,
+            "inputTokens": 18563,
+            "fingerprint": "8360145fdb254de0077f2757f8ffbd6210683a97c014e7e42291953f9896b263"
+          },
+          {
+            "callIndex": 10,
+            "stepIndex": 13,
+            "inputBytes": 68737,
+            "inputTokens": 18849,
+            "fingerprint": "0a585e1a94963474e0fa166519fd72b3edf0183cb48dff67f8dac78be8987c50"
+          },
+          {
+            "callIndex": 11,
+            "stepIndex": 13,
+            "inputBytes": 71514,
+            "inputTokens": 19593,
+            "fingerprint": "e6fe1835f9429b480974b20d6c374a841bc60e40cfe0150d2870dfcb90eb8cf0"
+          },
+          {
+            "callIndex": 12,
+            "stepIndex": 13,
+            "inputBytes": 71523,
+            "inputTokens": 19593,
+            "fingerprint": "e6fe1835f9429b480974b20d6c374a841bc60e40cfe0150d2870dfcb90eb8cf0"
+          },
+          {
+            "callIndex": 13,
+            "stepIndex": 14,
+            "inputBytes": 73092,
+            "inputTokens": 19997,
+            "fingerprint": "d344207d0409b5f0e845da35b459aff1fe75ae2c88cb5be3c373e2bbeab87ac9"
+          },
+          {
+            "callIndex": 14,
+            "stepIndex": 14,
+            "inputBytes": 77949,
+            "inputTokens": 21176,
+            "fingerprint": "5daaf50cdbf18a54ba11e914150609d2ce08401a1a220bfa573d9d39b9cde173"
+          },
+          {
+            "callIndex": 15,
+            "stepIndex": 15,
+            "inputBytes": 75167,
+            "inputTokens": 20559,
+            "fingerprint": "1f45cdfbb6ae6f1e55082a3a7f2896d2c791b6e97dd471a4df5be9be569d50f9"
+          },
+          {
+            "callIndex": 16,
+            "stepIndex": 15,
+            "inputBytes": 80024,
+            "inputTokens": 21738,
+            "fingerprint": "83f93a1e9b0c5937bd0c93cc7959a522605cd8495d32f58627f24e1a16b1024f"
+          },
+          {
+            "callIndex": 17,
+            "stepIndex": 16,
+            "inputBytes": 79740,
+            "inputTokens": 21775,
+            "fingerprint": "155236d4c6e0d1d01f616220a792ad05dfdbccfb8450207bc2d0e5347b7e7494"
+          },
+          {
+            "callIndex": 18,
+            "stepIndex": 16,
+            "inputBytes": 84810,
+            "inputTokens": 23010,
+            "fingerprint": "98567f05d670c2c1d31ba56560211781f16be8ca5bb847bc546ed2080525d910"
+          },
+          {
+            "callIndex": 19,
+            "stepIndex": 16,
+            "inputBytes": 81601,
+            "inputTokens": 22271,
+            "fingerprint": "b35bfb6513a260ca080402a13c53d4633365f33decae7a5fde522b01ffda0cf6"
+          },
+          {
+            "callIndex": 20,
+            "stepIndex": 17,
+            "inputBytes": 84091,
+            "inputTokens": 22919,
+            "fingerprint": "679b6d9d239033fdcee513d919ec9d13b5f15944cd423608aadfbd29b139de5f"
+          },
+          {
+            "callIndex": 21,
+            "stepIndex": 17,
+            "inputBytes": 89085,
+            "inputTokens": 24141,
+            "fingerprint": "67176808349001a8158db61f0bdc5953864cb7f4bac9493c29ffc61e6729e4ad"
+          },
+          {
+            "callIndex": 22,
+            "stepIndex": 18,
+            "inputBytes": 86125,
+            "inputTokens": 23467,
+            "fingerprint": "e7dcb3a0385a9ca77aff7858c24414013efb5a57899b0a62ecd597574eed36d8"
+          },
+          {
+            "callIndex": 23,
+            "stepIndex": 18,
+            "inputBytes": 91009,
+            "inputTokens": 24662,
+            "fingerprint": "9523a65ff4c06128d1e94f1927cab10dd3f9215d0473eca6055c286c6a97886c"
+          },
+          {
+            "callIndex": 24,
+            "stepIndex": 19,
+            "inputBytes": 94147,
+            "inputTokens": 25470,
+            "fingerprint": "fa7f998d61009a851cb9535f9d5fc862818db8e4a2932bb2ab12712f1134e773"
+          },
+          {
+            "callIndex": 25,
+            "stepIndex": 20,
+            "inputBytes": 97037,
+            "inputTokens": 26227,
+            "fingerprint": "5bc39ab8c9734e6171145a2353f3ffa758e6aad0f62620bef243eb19d9f90a5c"
+          },
+          {
+            "callIndex": 26,
+            "stepIndex": 21,
+            "inputBytes": 101112,
+            "inputTokens": 27398,
+            "fingerprint": "7297c9465af6e0035de2004b2e3705b95855d7374cff5e35612fd1322d816b97"
+          },
+          {
+            "callIndex": 27,
+            "stepIndex": 22,
+            "inputBytes": 104382,
+            "inputTokens": 28362,
+            "fingerprint": "529eb5fbcbbcd3705c3799b4f3800da935aba3096d9ccd4656ed9382075db349"
+          },
+          {
+            "callIndex": 28,
+            "stepIndex": 22,
+            "inputBytes": 106092,
+            "inputTokens": 28778,
+            "fingerprint": "21ac50bebdf78f78afd2324484db5c05768a56efa2b46c2cc2d466253dea1ba1"
+          },
+          {
+            "callIndex": 29,
+            "stepIndex": 23,
+            "inputBytes": 106704,
+            "inputTokens": 29148,
+            "fingerprint": "c006fbe559e361c78cc43064e3b724a117fce25933485b598d91f7e8b4605942"
+          },
+          {
+            "callIndex": 30,
+            "stepIndex": 23,
+            "inputBytes": 114521,
+            "inputTokens": 31119,
+            "fingerprint": "aca14eeab69416bb133f9fe3528c1c8a9d784314354c1f01cd0d88f097bd4272"
+          },
+          {
+            "callIndex": 31,
+            "stepIndex": 24,
+            "inputBytes": 113724,
+            "inputTokens": 30993,
+            "fingerprint": "f4881c8a2d1201f68e98c9fe989368d2f5313186569a1e18efa577e83b858f2d"
+          },
+          {
+            "callIndex": 32,
+            "stepIndex": 24,
+            "inputBytes": 119035,
+            "inputTokens": 32285,
+            "fingerprint": "bf9064d94910d7504f91bdb033a7fa3aa565d63130cf1a180cd52e3582803534"
+          },
+          {
+            "callIndex": 33,
+            "stepIndex": 25,
+            "inputBytes": 138999,
+            "inputTokens": 37312,
+            "fingerprint": "6621c1c2a00855dcb7a0cd7d302b74f9bd86e73a86a3d101d6e0da51a90c00e9"
+          },
+          {
+            "callIndex": 34,
+            "stepIndex": 26,
+            "inputBytes": 142574,
+            "inputTokens": 38212,
+            "fingerprint": "f308170c22b8328c8e7992d7232ad35fbe500f72878f833affcca570d922fec9"
+          },
+          {
+            "callIndex": 35,
+            "stepIndex": 27,
+            "inputBytes": 125846,
+            "inputTokens": 34092,
+            "fingerprint": "61cb6baa748c92c9a025d92f922e4e5efb68023a1762cd8406c6a411eb75c25d"
+          },
+          {
+            "callIndex": 36,
+            "stepIndex": 27,
+            "inputBytes": 129461,
+            "inputTokens": 34959,
+            "fingerprint": "352e46262aeaa84d6d83523760c2128dd0503e13a42512212d38a018ae6f47b8"
+          },
+          {
+            "callIndex": 37,
+            "stepIndex": 28,
+            "inputBytes": 127998,
+            "inputTokens": 34666,
+            "fingerprint": "fb9b4e6ea177a8d6afacc719de00bf10033435582f3526edf4e6176bfd5a2ba5"
+          },
+          {
+            "callIndex": 38,
+            "stepIndex": 28,
+            "inputBytes": 131621,
+            "inputTokens": 35537,
+            "fingerprint": "20ce9122fa056b0a9f4a8d89a92f0cd2a8e9bfee428d0dff8b272dab3160f16e"
+          },
+          {
+            "callIndex": 39,
+            "stepIndex": 29,
+            "inputBytes": 133378,
+            "inputTokens": 36162,
+            "fingerprint": "3b56588fa87f15b81a661153c2c75bad81f6d679cd90a2ef45b9c972d4767e07"
+          },
+          {
+            "callIndex": 40,
+            "stepIndex": 29,
+            "inputBytes": 139027,
+            "inputTokens": 37595,
+            "fingerprint": "97709d34229ba4c696b4cf54318fcf2acf04e31dbc136e4a64f773fb91f1c3a1"
+          },
+          {
+            "callIndex": 41,
+            "stepIndex": 30,
+            "inputBytes": 138994,
+            "inputTokens": 37748,
+            "fingerprint": "87185c731f6534af849bc4550aa20714d511ecdf75fcb2ddd40d2f0014aa1c7d"
+          },
+          {
+            "callIndex": 42,
+            "stepIndex": 30,
+            "inputBytes": 141992,
+            "inputTokens": 38481,
+            "fingerprint": "18edfabbf6cbac7fbcce1f5eb70e8e783cf4cec00d86ae33748e6be70c009e9c"
+          },
+          {
+            "callIndex": 43,
+            "stepIndex": 31,
+            "inputBytes": 156540,
+            "inputTokens": 42217,
+            "fingerprint": "088ac3c76b2ba7caef547872b0e6981648710fb7f690b5217d04c5204d948fb4"
+          },
+          {
+            "callIndex": 44,
+            "stepIndex": 32,
+            "inputBytes": 159138,
+            "inputTokens": 42931,
+            "fingerprint": "7d4caf5e7d8dc32491ce88d3bfa1b38cd5fb770ea1c4b476acec3fb8895f6363"
+          },
+          {
+            "callIndex": 45,
+            "stepIndex": 33,
+            "inputBytes": 163009,
+            "inputTokens": 43929,
+            "fingerprint": "ac0864cc2406e2f6e0c00e802a19dc2df993053866efcf2dbaeed3e3899cdea9"
+          },
+          {
+            "callIndex": 46,
+            "stepIndex": 34,
+            "inputBytes": 164848,
+            "inputTokens": 44450,
+            "fingerprint": "fe02806b459cca82fd664e5377a128c015ddaf081c7ded81a3eac79191a6eb1e"
+          },
+          {
+            "callIndex": 47,
+            "stepIndex": 35,
+            "inputBytes": 168399,
+            "inputTokens": 45372,
+            "fingerprint": "216a03f1874542dd043d966182d41637c13f2069d2bf6820b89985d887a26a2d"
+          },
+          {
+            "callIndex": 48,
+            "stepIndex": 36,
+            "inputBytes": 170202,
+            "inputTokens": 45885,
+            "fingerprint": "172280550a1688c5830d6bb34b4eedaccb8d810f9c886dc85be4ff03b39e3d04"
+          },
+          {
+            "callIndex": 49,
+            "stepIndex": 37,
+            "inputBytes": 174005,
+            "inputTokens": 46858,
+            "fingerprint": "5954b42ce6f74f946a51d870f318871530b821e32064c565d9b56761107ef5b9"
+          },
+          {
+            "callIndex": 50,
+            "stepIndex": 38,
+            "inputBytes": 175941,
+            "inputTokens": 47411,
+            "fingerprint": "f1edfd96b74a806563b125ecd3d96a4f865b229581a762686bf8b6d6103cbe4a"
+          },
+          {
+            "callIndex": 51,
+            "stepIndex": 39,
+            "inputBytes": 173245,
+            "inputTokens": 46761,
+            "fingerprint": "ae3893d3a6e569684ab2064212515a8f05cb6766a376f93c8c05c85b69e36e5a"
+          },
+          {
+            "callIndex": 52,
+            "stepIndex": 40,
+            "inputBytes": 175394,
+            "inputTokens": 47348,
+            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
+          },
+          {
+            "callIndex": 53,
+            "stepIndex": 40,
+            "inputBytes": 175394,
+            "inputTokens": 47348,
+            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
+          },
+          {
+            "callIndex": 54,
+            "stepIndex": 40,
+            "inputBytes": 175394,
+            "inputTokens": 47348,
+            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
+          },
+          {
+            "callIndex": 55,
+            "stepIndex": 40,
+            "inputBytes": 175394,
+            "inputTokens": 47348,
+            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
+          },
+          {
+            "callIndex": 56,
+            "stepIndex": 41,
+            "inputBytes": 177589,
+            "inputTokens": 47930,
+            "fingerprint": "64f762d1735b4f2c265b0abc06c2f1295afab448428595ed12e476e1ad6f1a61"
+          },
+          {
+            "callIndex": 57,
+            "stepIndex": 41,
+            "inputBytes": 172521,
+            "inputTokens": 46660,
+            "fingerprint": "6a54b46a1ae38cf8fed9a8bdf888e0da65946237cdf6480a79d79f2f85b37e60"
+          }
+        ],
+        "traceSequenceFingerprint": "493ac324c7cfcdc19cd02b64d969eed2d331646349d66966a1e478a45ceb70c0"
+      }
+    }
+  },
+  "oracleLimits": [
+    "No run.terminal event is present for this session in server.log.",
+    "No independent final page-state oracle is present.",
+    "No independent save/persistence oracle is present.",
+    "Action readback is an execution record, not proof of final business save.",
+    "This artifact contains no raw user request, page text, field value, model content, tool arguments, or identifiers from those values."
+  ],
+  "interpretation": {
+    "longTarget": "Long target has 57 model calls, one parse failure, 36 execution results, 34 succeeded, one stale, one rejected; its 12 anomalous result records are retained in the bounded summary.",
+    "normalNeighbor": "Normal neighbor means the immediately preceding episode in the same session with all four execution results succeeded, sent, confirmed, and businessReadback=satisfied. This is not a claim of complete task or save success because no terminal/save oracle exists."
+  }
+}

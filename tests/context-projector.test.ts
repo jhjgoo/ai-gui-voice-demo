@@ -29,6 +29,99 @@ it('bounds a long Journal projection while preserving the latest observation', (
   expect(JSON.stringify(projection)).not.toContain('observation-1')
 })
 
+it('does not split an action, result, and observation across projection history or digest boundaries', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-integrity', sessionId: 'session-1' })
+  journal.recordObservation(observation(0))
+  for (let index = 1; index <= 3; index += 1) {
+    journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
+    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+    journal.recordObservation(observation(index))
+  }
+
+  const projection = projectContext({
+    taskInput: 'complete all three fields',
+    journal,
+    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
+  })
+  const projected = projection as unknown as {
+    historyDigest?: {
+      omittedTransactionCount?: number
+      transactions?: unknown[]
+      unknownDispatches?: unknown[]
+      completedTransactions?: Array<{ actionTargetIds: string[] }>
+    }
+  }
+
+  expect(projected.historyDigest?.omittedTransactionCount).toBe(2)
+  expect(projected.historyDigest?.transactions).toEqual(expect.arrayContaining([
+    expect.objectContaining({
+      sourceTransactionSequences: [2, 3, 4],
+      integrity: 'complete-action-result-observation',
+      actionTargetIds: ['field-1'],
+      resultDispatches: ['sent'],
+      observationIds: ['observation-1'],
+    }),
+    expect.objectContaining({
+      sourceTransactionSequences: [5, 6, 7],
+      integrity: 'complete-action-result-observation',
+      actionTargetIds: ['field-2'],
+      resultDispatches: ['sent'],
+      observationIds: ['observation-2'],
+    }),
+  ]))
+  expect(projection.agentHistory.flatMap((transaction) => transaction.entries.map((entry) => entry.type))).toEqual([
+    'action',
+    'action.result',
+    'observation',
+  ])
+})
+
+it('keeps user modification and unknown dispatch facts separate from completed digests', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-special-facts', sessionId: 'session-1' })
+  journal.recordObservation(observation(0))
+  for (let index = 1; index <= 2; index += 1) {
+    journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
+    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+    journal.recordObservation(observation(index))
+  }
+  journal.recordAction({ type: 'click', targetId: 'save' })
+  journal.recordActionResult({ status: 'uncertain', dispatch: 'unknown', effect: 'unknown', message: 'Timeout after dispatch' })
+  journal.recordObservation({ ...observation(3), observationId: 'readback-unknown-save' })
+  journal.recordUserChange({ userTurnId: 'turn-2', text: '第二项删除，其他不变', retiredGoalIds: ['field-2'] })
+  journal.retireGoals(4, ['field-2'], 'turn-2')
+
+  const projection = projectContext({
+    taskInput: 'complete the current task, then apply the latest user modification',
+    journal,
+    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
+  })
+  const projected = projection as unknown as {
+    agentState: { activeUserModifications?: unknown }
+    historyDigest?: {
+      unknownDispatches?: unknown[]
+      completedTransactions?: Array<{ actionTargetIds: string[] }>
+    }
+  }
+
+  expect(projected.agentState.activeUserModifications).toEqual([
+    { userTurnId: 'turn-2', text: '第二项删除，其他不变', retiredGoalIds: ['field-2'] },
+  ])
+  expect(projected.historyDigest?.unknownDispatches).toEqual([
+    expect.objectContaining({
+      sourceTransactionSequences: [8, 9, 10],
+      actionTargetIds: ['save'],
+      message: 'Timeout after dispatch',
+      observationIds: ['readback-unknown-save'],
+      integrity: 'atomic-unknown-dispatch',
+    }),
+  ])
+  expect(projected.historyDigest?.completedTransactions?.every(
+    (transaction) => !transaction.actionTargetIds.includes('save'),
+  )).toBe(true)
+})
+
 it('does not preserve arbitrary page content in Journal-backed projections', () => {
   const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
   journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })

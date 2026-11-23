@@ -1,0 +1,196 @@
+import { expect, it } from 'vitest'
+import { projectContext } from '../src/server/context-projector.js'
+import { WorkspaceJournal } from '../src/server/workspace-journal.js'
+
+const observation = (index: number, documentId = 'document-1') => ({
+  documentId,
+  observationId: `observation-${index}`,
+  pageRevision: index,
+  elementCount: index,
+})
+
+it('falls back to the exact baseline projection when a candidate digest is invalid', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+  journal.recordObservation(observation(0))
+  journal.recordUserChange({
+    userTurnId: 'turn-2',
+    text: 'keep the second value instead',
+    retiredGoalIds: ['field-1'],
+  })
+
+  for (let index = 1; index <= 2; index += 1) {
+    journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
+    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+    journal.recordObservation(observation(index))
+  }
+
+  // Represent an invalid legacy/corrupt transaction that cannot be safely summarized.
+  journal.recentTransactions(2)[0]!.integrity = undefined
+
+  const input = {
+    taskInput: 'complete the current task',
+    journal,
+    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 1 },
+  }
+  const baseline = projectContext({ ...input, projectionVariant: 'baseline' })
+  const candidate = projectContext({ ...input, projectionVariant: 'candidate' })
+
+  expect(candidate).toEqual(baseline)
+  expect(candidate.agentState).not.toHaveProperty('activeUserModifications')
+  expect(candidate).not.toHaveProperty('historyDigest')
+  expect(candidate.agentHistory[0]).not.toHaveProperty('integrity')
+  expect(candidate.agentHistory[0]).not.toHaveProperty('userModification')
+})
+
+it('falls back to the exact baseline projection when candidate digest construction throws', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+  journal.recordObservation(observation(0))
+  for (let index = 1; index <= 2; index += 1) {
+    journal.recordAction({ type: 'click', targetId: `button-${index}` })
+    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+    journal.recordObservation(observation(index))
+  }
+
+  // A malformed persisted transaction must not make the experimental projection fatal.
+  journal.recentTransactions(2)[0]!.entries = undefined as never
+
+  const input = {
+    taskInput: 'complete the current task',
+    journal,
+    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 1 },
+  }
+  const baseline = projectContext({ ...input, projectionVariant: 'baseline' })
+
+  expect(projectContext({ ...input, projectionVariant: 'candidate' })).toEqual(baseline)
+})
+
+it('preserves digest provenance and keeps non-completed dispatches out of completed history', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+  journal.recordObservation(observation(0, 'document-root'))
+
+  const transactions = [
+    { targetId: 'field-complete', status: 'succeeded', dispatch: 'sent', effect: 'satisfied', documentId: 'document-a' },
+    { targetId: 'field-not-sent', status: 'succeeded', dispatch: 'not-sent', effect: 'satisfied', documentId: 'document-b' },
+    { targetId: 'field-unknown', status: 'uncertain', dispatch: 'unknown', effect: 'unknown', documentId: 'document-c' },
+    { targetId: 'field-incomplete', status: 'failed', dispatch: 'sent', effect: 'unsatisfied', documentId: 'document-d' },
+  ]
+  transactions.forEach((transaction, index) => {
+    journal.recordAction({
+      type: 'input',
+      targetId: transaction.targetId,
+      targetName: `Field ${index + 1}`,
+      value: `value-${index + 1}`,
+    })
+    journal.recordActionResult({
+      status: transaction.status,
+      dispatch: transaction.dispatch,
+      effect: transaction.effect,
+    })
+    journal.recordObservation(observation(index + 1, transaction.documentId))
+  })
+
+  const projection = projectContext({
+    taskInput: 'complete the current task',
+    journal,
+    projectionVariant: 'candidate',
+    budget: { contextWindowTokens: 8_000, reserveTokens: 200, recentTransactionLimit: 0 },
+  })
+  const digest = projection.historyDigest
+
+  expect(digest?.transactions).toEqual([
+    expect.objectContaining({
+      sourceTransactionSequences: [2, 3, 4],
+      executable: false,
+      actionTypes: ['input'],
+      actionTargetIds: ['field-complete'],
+      actionTargetNames: ['Field 1'],
+      actionValues: ['value-1'],
+      resultStatuses: ['succeeded'],
+      resultDispatches: ['sent'],
+      resultEffects: ['satisfied'],
+      observationIds: ['observation-1'],
+      documentIds: ['document-a'],
+      pageRevisions: [1],
+    }),
+    expect.objectContaining({
+      sourceTransactionSequences: [5, 6, 7],
+      executable: false,
+      actionTargetIds: ['field-not-sent'],
+      resultDispatches: ['not-sent'],
+      resultEffects: ['satisfied'],
+      observationIds: ['observation-2'],
+      documentIds: ['document-b'],
+    }),
+    expect.objectContaining({
+      sourceTransactionSequences: [8, 9, 10],
+      executable: false,
+      integrity: 'atomic-unknown-dispatch',
+      actionTargetIds: ['field-unknown'],
+      resultDispatches: ['unknown'],
+      resultEffects: ['unknown'],
+      observationIds: ['observation-3'],
+      documentIds: ['document-c'],
+    }),
+    expect.objectContaining({
+      sourceTransactionSequences: [11, 12, 13],
+      executable: false,
+      actionTargetIds: ['field-incomplete'],
+      resultStatuses: ['failed'],
+      resultDispatches: ['sent'],
+      resultEffects: ['unsatisfied'],
+      observationIds: ['observation-4'],
+      documentIds: ['document-d'],
+    }),
+  ])
+  expect(digest?.completedTransactions.map(transaction => transaction.actionTargetIds)).toEqual([
+    ['field-complete'],
+  ])
+  expect(digest?.unknownDispatches.map(transaction => transaction.actionTargetIds)).toEqual([
+    ['field-unknown'],
+  ])
+})
+
+it('keeps user modifications within one task and clears them with history for a new task', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-1' })
+  journal.recordObservation(observation(0))
+  journal.recordAction({ type: 'input', targetId: 'field-a', value: 'old-value' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  journal.recordObservation(observation(1))
+  journal.recordUserChange({
+    userTurnId: 'turn-2',
+    text: 'replace the old value',
+    retiredGoalIds: ['field-a'],
+  })
+
+  journal.startRun({ taskId: 'task-a', sessionId: 'session-2' })
+  journal.recordObservation(observation(2))
+  const sameTask = projectContext({
+    taskInput: 'continue task A',
+    journal,
+    projectionVariant: 'candidate',
+    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 0 },
+  })
+
+  expect(sameTask.agentState.activeUserModifications).toEqual([
+    { userTurnId: 'turn-2', text: 'replace the old value', retiredGoalIds: ['field-a'] },
+  ])
+  expect(sameTask.historyDigest?.transactions).toHaveLength(1)
+
+  journal.startRun({ taskId: 'task-b', sessionId: 'session-3' })
+  journal.recordObservation(observation(0, 'document-task-b'))
+  const newTask = projectContext({
+    taskInput: 'start task B',
+    journal,
+    projectionVariant: 'candidate',
+    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 0 },
+  })
+
+  expect(newTask.agentHistory).toEqual([])
+  expect(newTask.agentState).not.toHaveProperty('activeUserModifications')
+  expect(newTask).not.toHaveProperty('historyDigest')
+  expect(newTask.taskBaseline).toEqual(observation(0, 'document-task-b'))
+})

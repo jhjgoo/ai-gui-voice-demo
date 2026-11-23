@@ -49,6 +49,11 @@ export type ModelCallObservation = {
   valueRevisions?: Record<string, number>
   evidenceId?: string
   projectionCoverage?: Record<string, number>
+  projectionVariant?: string
+  projectionEstimatedBytes?: number
+  projectionHistoryTransactionCount?: number
+  projectionHistoryDigestCount?: number
+  projectionOmissionReasons?: string[]
   questionKind?: JevQuestionKind
   projectionSummary?: JevProjectionSummary
   details?: Record<string, unknown>
@@ -464,6 +469,11 @@ export class ModelObserver {
       valueRevisions: entry.valueRevisions,
       evidenceId: entry.evidenceId,
       projectionCoverage: entry.projectionCoverage,
+      projectionVariant: entry.projectionVariant,
+      projectionEstimatedBytes: entry.projectionEstimatedBytes,
+      projectionHistoryTransactionCount: entry.projectionHistoryTransactionCount,
+      projectionHistoryDigestCount: entry.projectionHistoryDigestCount,
+      projectionOmissionReasons: entry.projectionOmissionReasons,
       questionKind: entry.questionKind,
       projectionSummary: entry.projectionSummary,
       details: entry.details,

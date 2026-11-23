@@ -35,6 +35,12 @@ export type JournalReflection = {
   nextGoal: string
 }
 
+export type JournalTransactionIntegrity = 'complete-action-result-observation' | 'atomic-unknown-dispatch'
+
+export type JournalUserModification = JournalUserChange & {
+  appliedToTransactionSequence: number
+}
+
 export type JournalEntry =
   | ({ type: 'observation' } & JournalObservation & { sequence: number })
   | ({ type: 'action'; actionType: string; targetId?: string; targetName?: string; value?: string } & { sequence: number })
@@ -44,6 +50,8 @@ export type JournalTransaction = {
   scope: WorkspaceScope
   reflection?: JournalReflection
   entries: JournalEntry[]
+  integrity?: JournalTransactionIntegrity
+  userModification?: JournalUserModification
   pageDelta?: {
     added: Array<{ key: string; role?: string; name?: string; value?: unknown }>
     removed: Array<{ key: string; role?: string; name?: string }>
@@ -111,6 +119,7 @@ export class WorkspaceJournal {
   private currentObservation?: JournalObservation
   private taskBaseline?: JournalObservation
   private currentCheckpoint?: ContextCheckpoint
+  private pendingUserModification?: JournalUserChange
   private readonly transactions: JournalTransaction[] = []
   private readonly userChanges = new Map<string, JournalUserChange>()
   private readonly retiredGoalEvidence: RetiredGoalEvidence[] = []
@@ -126,6 +135,7 @@ export class WorkspaceJournal {
       this.taskBaseline = undefined
       this.sequence = 0
       this.userChanges.clear()
+      this.pendingUserModification = undefined
       this.retiredGoalEvidence.length = 0
       this.objectBindings.clear()
       this.objectBindingsHistory.length = 0
@@ -134,6 +144,7 @@ export class WorkspaceJournal {
     this.currentRun = { workspaceId: this.workspace.workspaceId, ...scope }
     this.pendingAction = undefined
     this.pendingReflection = undefined
+    this.pendingUserModification = undefined
     this.currentObservation = undefined
   }
 
@@ -148,13 +159,20 @@ export class WorkspaceJournal {
     const entry: JournalEntry = { type: 'observation', sequence: this.nextSequence(), ...this.currentObservation }
     if (!this.pendingAction || !this.currentRun) return
     this.pendingAction.push(entry)
+    const hasUnknownDispatch = this.pendingAction.some(item => item.type === 'action.result' && item.dispatch === 'unknown')
+    const userModification = this.pendingUserModification
+      ? { ...this.pendingUserModification, retiredGoalIds: [...this.pendingUserModification.retiredGoalIds], appliedToTransactionSequence: this.pendingAction[0]!.sequence }
+      : undefined
     this.transactions.push({
       scope: this.currentRun,
       ...(this.pendingReflection ? { reflection: this.pendingReflection } : {}),
       entries: this.pendingAction,
+      integrity: hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation',
+      ...(userModification ? { userModification } : {}),
     })
     this.pendingAction = undefined
     this.pendingReflection = undefined
+    this.pendingUserModification = undefined
   }
 
   recordReflection(reflection: JournalReflection): void {
@@ -204,10 +222,16 @@ export class WorkspaceJournal {
   }
 
   recordUserChange(change: JournalUserChange): void {
-    this.userChanges.set(change.userTurnId, {
+    const recorded = {
       ...change,
       retiredGoalIds: [...new Set(change.retiredGoalIds)],
-    })
+    }
+    this.userChanges.set(change.userTurnId, recorded)
+    this.pendingUserModification = recorded
+  }
+
+  userModifications(): JournalUserChange[] {
+    return [...this.userChanges.values()].map(change => ({ ...change, retiredGoalIds: [...change.retiredGoalIds] }))
   }
 
   retireGoals(materialVersion: number, goalIds: string[], userTurnId: string): boolean {

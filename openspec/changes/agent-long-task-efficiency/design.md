@@ -43,6 +43,8 @@
 
 沿用 `projectAgentPageObservation` 的 scope 机制，只改变送入模型的可见投影策略：首轮/恢复/页面结构变化提供完整可执行 action space；连续同 revision 的局部动作可提供与当前目标相关的 scope 和变化摘要。任何 `execute_page_action` 仍在服务端以最新 observation、当前 document/pageRevision 和 alias map 做校验；模型未看到的目标不能被猜测或通过旧历史执行。
 
+用户回答恢复是高风险页面变更窗口：若首个动作目标无效且结构化 repair 仍重试旧 alias，Agent 不把该 repair 当作可执行决策，而是派发一次 `observe_page`。该次强制观察后的下一轮输入使用完整 action space，使模型只能从当前观察选择新目标；普通首轮运行中“一次 repair 后仍失败即终止”的保护保持不变。
+
 备选方案：只发送页面 diff。放弃原因：新模型回合可能需要未改变但仍相关的候选；diff 仅可作为补充，不能替代首次/恢复时的完整事实。
 
 ### 4. 采用门槛以完整任务为单位

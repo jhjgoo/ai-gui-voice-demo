@@ -10,6 +10,9 @@ import { FakeToolCallingModel } from 'langchain'
 import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages'
 import { createAgentServer, type AgentServerOptions } from '../src/server/server.js'
 import { AgentCore, agentTaskMessage, sanitizeRuntimeUserQuestion, summarizeAgentProgress, systemPrompt, type RuntimeTask } from '../src/server/agent.js'
+import { ModelObserver } from '../src/server/model-observer.js'
+import { projectContext } from '../src/server/context-projector.js'
+import { WorkspaceJournal } from '../src/server/workspace-journal.js'
 import { ExecutionChannel } from '../src/server/execution-channel.js'
 import { ClientToolGateway } from '../src/server/tool-gateway.js'
 import type { AgentEvent, PageAction, PageObservation, ToolMessage } from '../src/shared/protocol.js'
@@ -50,6 +53,198 @@ const session: FormSession = {
   }],
   status: 'confirmed',
 }
+
+it('records bounded Agent projection metrics on every model call without changing model input', async () => {
+  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'baseline')
+  const current = observation('observation-projection-observability')
+  const inputs: unknown[] = []
+  const responses = [
+    { tool_calls: [{ name: 'execute_page_action', id: 'projection-observability', args: { action: { type: 'click', target: current.elements[0]!.handle }, reason: '执行当前动作' } }] },
+    {},
+  ]
+  const model = { bindTools: () => ({ invoke: async (input: unknown) => {
+    inputs.push(input)
+    return responses.shift()!
+  } }) }
+  const records: unknown[] = []
+  const record = vi.spyOn(ModelObserver.prototype, 'record').mockImplementation(function(this: ModelObserver, value: unknown) {
+    records.push(value)
+  })
+  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun(session.sessionId, event => {
+    if (event.type !== 'tool.request') return
+    queueMicrotask(() => context.gateway.resolve(resultFor(event.message)))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
+  primeAgentContext(context, current)
+
+  await core.run(context)
+  record.mockRestore()
+
+  const agentRecords = records.map(record => record as {
+    purpose?: string; projectionVariant?: string; projectionEstimatedBytes?: number; projectionHistoryTransactionCount?: number; projectionHistoryDigestCount?: number; projectionOmissionReasons?: string[]
+  }).filter(record => record.purpose === 'agent')
+  expect(agentRecords).toHaveLength(2)
+  for (const record of agentRecords) {
+    expect(record.projectionVariant).toBe('baseline')
+    expect(record.projectionEstimatedBytes).toBeGreaterThan(0)
+    expect(record.projectionHistoryTransactionCount).toBeGreaterThanOrEqual(0)
+    expect(record.projectionHistoryDigestCount).toBe(0)
+    expect(record.projectionOmissionReasons).toEqual([])
+  }
+  expect(inputs).toHaveLength(2)
+  expect(inputs.every(messages => Array.isArray(messages) && messages.length === 2)).toBe(true)
+  expect(inputs.every(messages => JSON.stringify(messages).includes('estimatedTokens'))).toBe(true)
+})
+
+it.each([undefined, 'baseline', 'unrecognized'])('keeps the baseline Agent model input free of candidate history fields (%s)', async variant => {
+  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', variant)
+  const inputs: unknown[] = []
+  const core = new AgentCore({
+    maxSteps: 1,
+    model: { bindTools: () => ({ invoke: async (input: unknown) => {
+      inputs.push(input)
+      return {}
+    } }) } as never,
+  })
+  const context = core.createRun(session.sessionId, () => {}, {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  })
+  primeAgentContext(context, observation('baseline-current'))
+  for (let index = 1; index <= 2; index += 1) {
+    context.journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
+    context.journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+    context.journal.recordObservation({
+      documentId: 'document-1', observationId: `baseline-history-${index}`, pageRevision: index + 1, elementCount: 1,
+    })
+  }
+  context.journal.recordUserChange({ userTurnId: 'baseline-amendment', text: '保留最新修改', retiredGoalIds: [] })
+
+  await core.run(context)
+
+  const messages = inputs[0] as Array<{ content?: unknown }>
+  const projection = JSON.parse(String(messages[1]?.content)) as {
+    agentState: Record<string, unknown>
+    agentHistory: unknown[]
+    historyDigest?: unknown
+  }
+  expect(projection.agentHistory).toHaveLength(1)
+  expect(projection).not.toHaveProperty('historyDigest')
+  expect(projection.agentState).not.toHaveProperty('activeUserModifications')
+})
+
+it('preserves the pre-candidate projection shape for explicit baseline including journal history', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-baseline' })
+  journal.startRun({ taskId: 'task-baseline', sessionId: 'session-baseline' })
+  const initial = { documentId: 'document-1', observationId: 'initial', pageRevision: 1, elementCount: 1 }
+  const readback = { ...initial, observationId: 'readback', pageRevision: 2 }
+  journal.recordObservation(initial)
+  journal.recordUserChange({ userTurnId: 'turn-2', text: 'Use revised value', retiredGoalIds: [] })
+  journal.recordAction({ type: 'input', targetId: 'field-1', value: 'revised' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  journal.recordObservation(readback)
+  journal.annotateLatestTransaction({ semanticIntent: { targetId: 'stale-alias', purpose: 'revise' } })
+
+  const projection = projectContext({
+    taskInput: 'Fill field-1 with revised value', journal, projectionVariant: 'baseline',
+    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
+  })
+
+  expect(JSON.parse(JSON.stringify(projection))).toEqual({
+    agentState: { userRequest: 'Fill field-1 with revised value', step: { current: 2, max: 1, remaining: 0 } },
+    agentHistory: [{
+      scope: { workspaceId: 'workspace-baseline', taskId: 'task-baseline', sessionId: 'session-baseline' },
+      entries: [
+        { type: 'action', sequence: 2, actionType: 'input', targetId: 'field-1', value: 'revised' },
+        { type: 'action.result', sequence: 3, status: 'succeeded', dispatch: 'sent', effect: 'satisfied' },
+        { type: 'observation', sequence: 4, ...readback },
+      ],
+      semanticIntent: { purpose: 'revise' },
+    }],
+    taskBaseline: initial,
+    browserState: readback,
+    estimatedTokens: expect.any(Number),
+    withinBudget: true,
+  })
+  expect(journal.recentTransactions(1)[0]).toMatchObject({
+    integrity: 'complete-action-result-observation', userModification: { text: 'Use revised value' },
+  })
+})
+
+it.each([
+  { name: 'all sent', dispatches: ['sent', 'sent'], completed: 1 },
+  { name: 'one not-sent', dispatches: ['sent', 'not-sent'], completed: 0 },
+  { name: 'one unknown', dispatches: ['sent', 'unknown'], completed: 0 },
+  { name: 'one missing', dispatches: ['sent', undefined], completed: 0 },
+] as const)('classifies a candidate digest as completed only when every result dispatch is sent ($name)', ({ dispatches, completed }) => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-dispatch' })
+  journal.startRun({ taskId: 'task-dispatch', sessionId: 'session-dispatch' })
+  journal.recordObservation({ documentId: 'document-1', observationId: 'initial', pageRevision: 1, elementCount: 2 })
+  journal.recordActions([
+    { type: 'input', targetId: 'field-1', value: 'one' },
+    { type: 'input', targetId: 'field-2', value: 'two' },
+  ])
+  for (const dispatch of dispatches) {
+    journal.recordActionResult({ status: 'succeeded', ...(dispatch ? { dispatch } : {}), effect: 'satisfied' })
+  }
+  journal.recordObservation({ documentId: 'document-1', observationId: 'first-readback', pageRevision: 2, elementCount: 2 })
+  journal.recordAction({ type: 'click', targetId: 'continue' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  journal.recordObservation({ documentId: 'document-1', observationId: 'latest-readback', pageRevision: 3, elementCount: 2 })
+
+  const projection = projectContext({
+    taskInput: 'Complete both fields', journal, projectionVariant: 'candidate',
+    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
+  })
+
+  expect(projection.historyDigest?.completedTransactions).toHaveLength(completed)
+})
+
+it('reports candidate digest transactions and never completes a not-sent result', async () => {
+  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
+  const inputs: unknown[] = []
+  const records: unknown[] = []
+  const record = vi.spyOn(ModelObserver.prototype, 'record').mockImplementation(function(this: ModelObserver, value: unknown) {
+    records.push(value)
+  })
+  const core = new AgentCore({
+    maxSteps: 1,
+    model: { bindTools: () => ({ invoke: async (input: unknown) => {
+      inputs.push(input)
+      return {}
+    } }) } as never,
+  })
+  const context = core.createRun(session.sessionId, () => {}, {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  })
+  primeAgentContext(context, observation('candidate-current'))
+  context.journal.recordAction({ type: 'click', targetId: 'blocked-save' })
+  context.journal.recordActionResult({ status: 'succeeded', dispatch: 'not-sent', effect: 'satisfied' })
+  context.journal.recordObservation({
+    documentId: 'document-1', observationId: 'candidate-blocked', pageRevision: 2, elementCount: 1,
+  })
+  context.journal.recordAction({ type: 'click', targetId: 'sent-save' })
+  context.journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  context.journal.recordObservation({
+    documentId: 'document-1', observationId: 'candidate-sent', pageRevision: 3, elementCount: 1,
+  })
+
+  try {
+    await core.run(context)
+  } finally {
+    record.mockRestore()
+  }
+
+  const messages = inputs[0] as Array<{ content?: unknown }>
+  const projection = JSON.parse(String(messages[1]?.content)) as {
+    historyDigest?: { transactions: unknown[]; completedTransactions: unknown[] }
+  }
+  expect(projection.historyDigest?.transactions).toHaveLength(1)
+  expect(projection.historyDigest?.completedTransactions).toEqual([])
+  expect(records).toContainEqual(expect.objectContaining({
+    purpose: 'agent', projectionVariant: 'candidate', projectionHistoryDigestCount: 1,
+  }))
+})
 
 const observation = (observationId = 'observation-1'): PageObservation => ({
   page: {
@@ -1424,6 +1619,7 @@ it('publishes the terminal runtime failure reason before its failed status', asy
 })
 
 afterEach(async () => {
+  vi.unstubAllEnvs()
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))))
 })
 
@@ -3657,6 +3853,53 @@ it('continues the Agent ReAct loop from a fresh observation after user takeover 
     session.sessionId,
     '已记录人工处理\n出发地：已填写',
   )
+})
+
+it('keeps a resumed task amendment in the next candidate Agent model input', async () => {
+  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
+  const fresh = observation('amendment-fresh-observation')
+  const inputs: unknown[] = []
+  const core = new AgentCore({
+    model: { bindTools: () => ({ invoke: async (input: unknown) => {
+      inputs.push(input)
+      return {}
+    } }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  let task: ReturnType<AgentCore['offerRuntimeTask']>
+  const channel = {
+    offer: vi.fn(() => true),
+    sendTool: vi.fn((_sessionId: string, message: ToolMessage) => {
+      queueMicrotask(() => core.resolveRuntimeToolResult(task!, {
+        protocolVersion: 1,
+        sessionId: message.sessionId,
+        requestId: message.requestId,
+        type: 'page.observe.result',
+        payload: { result: { status: 'succeeded', observation: fresh } },
+      }))
+      return true
+    }),
+    sendStatus: vi.fn(() => true),
+    sendActivity: vi.fn(() => true),
+    pause: vi.fn(),
+    resume: vi.fn(),
+  }
+  task = core.offerRuntimeTask('socket-amendment', session.sessionId, {
+    mode: 'agent', model: 'deepseek-v4-pro', thinking: false,
+  }, channel, '填写当前表单')
+  expect(task).not.toBeNull()
+  primeAgentContext(task!.context, observation('amendment-before-takeover'))
+  core.takeoverRuntimeTask(task!, 2, channel)
+
+  await core.resumeRuntimeTask(task!, channel, undefined, undefined, '金额改成 480')
+
+  const messages = inputs[0] as Array<{ content?: unknown }>
+  const projection = JSON.parse(String(messages[1]?.content)) as {
+    agentState: { activeUserModifications?: unknown[] }
+  }
+  expect(projection.agentState.activeUserModifications).toEqual([
+    expect.objectContaining({ text: '金额改成 480', retiredGoalIds: [] }),
+  ])
 })
 
 it('resumes an Agent after an ask_user answer and observes before continuing', async () => {

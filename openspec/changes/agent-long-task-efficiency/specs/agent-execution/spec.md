@@ -33,6 +33,11 @@ Agent SHALL 将当前任务、可追溯 checkpoint、近期完整 action/result/
 - **WHEN** 页面 revision 更新，而被压缩的历史中有先前 observation 的临时句柄
 - **THEN** 投影必须将旧句柄标为历史/不可执行或不提供它；当前可执行目标只来自最新 observation，执行循环仍按原 ReAct 路径重新判断。
 
+#### Scenario: 用户回答恢复后旧目标失效
+
+- **WHEN** 用户回答触发任务恢复，首个动作目标无效且结构化 repair 仍重试历史中的旧目标
+- **THEN** 系统 MUST 不派发该目标，先取得新的页面观察，并向下一轮模型决策提供完整可执行 action space；若新观察后仍没有可执行目标，MUST 保持失败/等待用户，不得生成或派发不存在目标。
+
 #### Scenario: 投影格式节省字节但未节省模型 tokens
 
 - **WHEN** 候选格式减少 UTF-8 字节数，但同配置 provider 的实际 input tokens 未减少，或完整任务正确性/耗时不满足采用门槛

@@ -43,15 +43,17 @@ export const createContextBoundModelPolicy = ({
 }: ContextBoundModelPolicyOptions): (() => Promise<ContextBoundDecision>) => {
   let compacted = false
   return async () => {
+    const input = project()
     try {
-      return await model.invoke(project())
+      return await model.invoke(input)
     } catch (error) {
       if (!isContextLengthError(error)) throw error
       if (compacted || !compact) throw new ContextExhaustedError()
       compacted = true
       await compact()
+      const retryInput = project()
       try {
-        return await model.invoke(project())
+        return await model.invoke(retryInput)
       } catch (retryError) {
         if (isContextLengthError(retryError)) throw new ContextExhaustedError()
         throw retryError

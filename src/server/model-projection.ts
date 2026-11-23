@@ -54,6 +54,8 @@ export type AgentPageProjection = ModelPageProjection & {
   }
 }
 
+export type AgentPageProjectionMode = 'bounded' | 'complete'
+
 export type ObservationDelta = {
   added: Array<{ key: string; role?: string; name?: string; value?: unknown }>
   removed: Array<{ key: string; role?: string; name?: string }>
@@ -123,9 +125,11 @@ const AGENT_COMPACT_TARGET_THRESHOLD = 100
 export const projectAgentPageObservation = (
   observation: PageObservation,
   selectedScopeIds: string[] = [],
+  mode: AgentPageProjectionMode = 'bounded',
 ): AgentPageProjection => {
   const index = buildPageActionIndex(observation)
   const complete = projectPageObservationFromIndex(observation, index)
+  if (mode === 'complete') return complete
   if (complete.elements.length <= AGENT_COMPACT_TARGET_THRESHOLD) return complete
 
   const modelIds = new Set(complete.elements.map(({ id }) => id))
