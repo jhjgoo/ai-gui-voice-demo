@@ -53,6 +53,8 @@
 
 **执行 [R01](AGENTS.md#r01)。** 根因涉及 PLAN 时必须把 PLAN 输入、输出及下游消费纳入任务依赖；文档必须先于改变合同的开发。
 
+维护协议术语时核对实际发送体的 `type` 与消费入口，不能从方法名推测消息名；现行勘误与冻结历史来源分开处理。[瘦身复核](docs/validation/2026-11-17-repository-slimming/REPORT.md)发现 `accept()` 发送的是 `task.accepted`，文档链接检查无法识别此类误写。
+
 原因：用户多次纠正只优化 Dispatch 的范围，并指出更新文档前已开始开发。作用层选错时，下游局部补丁无法约束上游错误目标。
 
 依据：[SDD 开发顺序](openspec/project-context.md#sdd-development-workflow)、[参数优化业务价值设计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[历史恢复验收设计](openspec/changes/archive/2026-10-20-jev-recovery-acceptance/design.md)。这不要求每次修复重写 PLAN，而是要求按证据安排依赖。

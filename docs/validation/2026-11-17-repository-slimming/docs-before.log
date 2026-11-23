@@ -1,0 +1,18 @@
+
+> docs:check
+> node scripts/check-docs.mjs && python3 -B -m unittest discover -s openspec/migration -p 'test_check.py' && python3 openspec/migration/check.py
+
+{
+  "checked": 9,
+  "activeChanges": [
+    "agent-long-task-efficiency",
+    "audit-quality-remediation"
+  ],
+  "errors": []
+}
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.347s
+
+OK
+{"reviewed_plans_specs": 77, "reviewed_backgrounds": 4, "preserved_reference_only": 135, "valid_local_links": 901, "active_changes": 2, "completed_tasks": 32, "maintained_sources": ["README.md", "CONTEXT.md", "testing/TCO.md"], "original_migration_identity_unverified": ["testing/TCO.md"], "product_tests_run": false}
