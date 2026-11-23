@@ -1,0 +1,1294 @@
+diff --git a/src/server/agent.ts b/src/server/agent.ts
+--- a/src/server/agent.ts
++++ b/src/server/agent.ts
+@@ -34,9 +34,7 @@
+ import type { ExecutionSnapshot, HumanHandoff } from '../shared/runtime-protocol.js'
+ import { compileActionPlan } from './action-batch-policy.js'
+ import { evaluateSemanticConfirmation, evaluateSemanticProgress, semanticIntentFor } from './semantic-action-progress.js'
+-import { createJevEvaluator, jevProviderAvailable, JevProviderError, type JevRequest, type JevResponse, type JevEvaluator } from './jev-client.js'
+-import { JevFillController, RouteError, createJevControllerState, type JevControllerState, type JevRecoveryContext, type JevDecisionOrigin, type JevDecisionMetadata } from './jev-fill-controller.js'
+-import { projectJevRecoveryPage } from './jev-recovery-context.js'
++import { createJevEvaluator, jevProviderAvailable, JevProviderError, type JevResponse, type JevEvaluator } from './jev-client.js'
+ import { JevActionGate, type ActionGateResult, type RetryHistory } from './jev-action-gate.js'
+ import { jevIdentity } from './jev-context.js'
+ import { planLocalDecision, observeLocalPageChange, localPageFactsFingerprint, type LocalTaskBatch, type LocalPlanExecution, type LocalPlanContext } from './jev-local-plan.js'
+@@ -112,14 +110,13 @@
+   runOptions: RunOptions
+   taskInput?: string
+   taskId?: string
+-  jevState?: JevControllerState
+   localJevState?: LocalJevState
+   gate?: JevActionGate
+   gateObserver?: ModelObserver
+   /** One-action Gate approval bound to the semantic action, not a transient handle. */
+   gateApproval?: { actionSignature: string; documentId: string; pageRevision: number }
+   executionSnapshot?: ExecutionSnapshot
+-  observeToolResult?: (message: RuntimeToolRequest | undefined, command: ToolCommand, result: ToolResult, before?: PageObservation) => ToolResultDisposition | void
++  observeToolResult?: (message: RuntimeToolRequest | undefined, command: ToolCommand, result: ToolResult, before?: PageObservation) => void
+   humanHandoff?: HumanHandoff
+   gateway: ClientToolGateway
+   decisionAbort?: AbortController
+@@ -167,7 +164,6 @@
+ }
+ 
+ type RuntimeToolRequest = Extract<AgentEvent, { type: 'tool.request' }>['message']
+-type ToolResultDisposition = { keepActiveOnUncertain: true }
+ type RuntimeStatus = 'executing' | 'pausing' | 'paused' | 'resuming' | 'waiting_user' | 'ready_for_submit' | 'failed' | 'cancelling' | 'cancelled'
+ 
+ export type RuntimeUserQuestion = {
+@@ -457,120 +453,6 @@
+     ...(inputTokens === undefined ? {} : { inputTokens }),
+     ...(outputTokens === undefined ? {} : { outputTokens }),
+     ...(totalTokens === undefined ? {} : { totalTokens }),
+-  }
+-}
+-
+-const parsedJevCriterion = (criterion: string | undefined, request?: JevRequest, choice?: string): Record<string, unknown> | undefined => {
+-  const candidates = (request?.state as { candidates?: Record<string, Record<string, unknown>> } | undefined)?.candidates
+-  if (choice && candidates?.[choice]) return candidates[choice]
+-  if (!criterion?.startsWith('{')) return undefined
+-  try {
+-    const parsed = JSON.parse(criterion)
+-    return parsed && typeof parsed === 'object' ? parsed as Record<string, unknown> : undefined
+-  } catch { return undefined }
+-}
+-
+-const jevQuestionMetadata = (instructions: string): { operation?: string; target?: string; scope?: string } => ({
+-  operation: instructions.match(/(?:^|, )Operation=([^,]+)/)?.[1],
+-  target: instructions.match(/(?:^|, )target=([^,]+)/)?.[1],
+-  scope: instructions.match(/(?:^|, )scope=([^,]*)/)?.[1],
+-})
+-
+-const jevDecisionEvidence = (operation: string | undefined) => operation === 'choose_option'
+-  ? { decisionClass: 'option_target', projectionStage: 'owned_options' }
+-  : operation === 'open_section'
+-    ? { decisionClass: 'navigation_target', projectionStage: 'navigation' }
+-    : { decisionClass: 'field_target', projectionStage: 'current_state' }
+-
+-const readableJevInput = (request: JevRequest, capture: boolean, metadata?: JevDecisionMetadata): unknown => {
+-  if (capture) return request
+-  const state = request.state && typeof request.state === 'object'
+-    ? request.state as {
+-      materialVersion?: number
+-      goal?: { id?: string }
+-      values?: Array<{ id?: string, revision?: number }>
+-      coverage?: { cursor?: number, shownCount?: number, totalCount?: number, omittedCount?: number }
+-      projection?: import('./jev-context.js').JevProjectionSummary
+-      priorActionEvidence?: string
+-    }
+-    : undefined
+-  return {
+-    captureMode: 'summary',
+-    inputBytes: bytesFor(request),
+-    state: {
+-      taskRevision: metadata?.taskRevision ?? state?.materialVersion,
+-      goalId: metadata?.goalId ?? state?.goal?.id,
+-      valueRevisions: metadata?.valueRevisions ?? Object.fromEntries(state?.values?.flatMap(value =>
+-        typeof value.id === 'string' && typeof value.revision === 'number' ? [[value.id, value.revision]] : []) ?? []),
+-      projectionCoverage: state?.coverage,
+-      projection: metadata?.projection ?? state?.projection,
+-      evidenceId: state?.priorActionEvidence,
+-    },
+-    questions: Object.entries(request.questions).map(([questionId, question]) => {
+-      const metadata = jevQuestionMetadata(question.instructions)
+-      const candidates = Object.entries(question.criteria ?? {}).flatMap(([choice, criterion]) => {
+-        if (choice === 'no_match') return []
+-        const parsed = parsedJevCriterion(criterion, request, choice)
+-        return [{
+-          choice,
+-          id: parsed?.id ?? criterion,
+-          role: parsed?.role,
+-          optionFor: parsed?.optionFor,
+-          actions: parsed?.actions,
+-        }]
+-      })
+-      return { questionId, type: question.type, ...metadata, candidateCount: candidates.length, candidates }
+-    }),
+-  }
+-}
+-
+-const readableJevOutput = (request: JevRequest, response: JevResponse, capture: boolean, decisionMetadata?: JevDecisionMetadata): unknown => {
+-  const state = request.state as { elements?: Array<Record<string, unknown>>; scopes?: Array<Record<string, unknown>> }
+-  const candidates = [...(state.elements ?? []), ...(state.scopes ?? [])]
+-  return {
+-    captureMode: capture ? 'full' : 'summary',
+-    answers: response.answers,
+-    selections: Object.entries(response.answers).map(([questionId, answer]) => {
+-      const reference = answer.choice ? request.questions[questionId]?.criteria?.[answer.choice] : undefined
+-      const referenceRecord = parsedJevCriterion(reference, request, questionId.startsWith('feasible_') ? questionId.slice('feasible_'.length) : answer.choice)
+-      const referenceId = referenceRecord?.id ?? reference
+-      const candidate = candidates.find(c => c.id === referenceId)
+-      const probability = answer.choice ? answer.probabilities?.[answer.choice] : undefined
+-      const runnerUp = Math.max(0, ...Object.entries(answer.probabilities ?? {}).filter(([id]) => id !== answer.choice).map(([, p]) => p))
+-      const metadata = jevQuestionMetadata(request.questions[questionId]?.instructions ?? '')
+-      const candidateCount = Object.keys(request.questions[questionId]?.criteria ?? {}).filter(choice => choice !== 'no_match').length
+-      const margin = probability === undefined ? undefined : probability - runnerUp
+-      const feasible = response.answers.candidate_feasible
+-      const feasibleProbability = feasible?.choice ? feasible.probabilities?.[feasible.choice] : undefined
+-      const feasibleRunnerUp = Math.max(0, ...Object.entries(feasible?.probabilities ?? {}).filter(([id]) => id !== feasible?.choice).map(([, p]) => p))
+-      const rankedApplicable = questionId === 'next_action' && decisionMetadata?.decisionStage === 'rank_applicable'
+-      const threshold = rankedApplicable ? .5 : .8
+-      const requiredMargin = rankedApplicable ? 0 : .2
+-      const inapplicable = questionId.startsWith('feasible_') && answer.choice === 'no'
+-        && (probability ?? 0) >= .8 && (margin ?? 0) >= .2
+-      const dispatchAccepted = inapplicable ? false : rankedApplicable
+-        ? Boolean((probability ?? 0) >= threshold)
+-        : questionId === 'next_action' && feasible
+-        ? Boolean(answer.choice && feasible?.choice === answer.choice
+-          && (probability ?? 0) >= .5
+-          && (feasibleProbability ?? 0) >= .8
+-          && (feasibleProbability ?? 0) - feasibleRunnerUp >= .2)
+-        : Boolean((probability ?? 0) >= .8 && (margin ?? 0) >= .2)
+-      const refusedCandidate = questionId === 'next_action' && feasible?.choice === 'none'
+-        && (feasibleProbability ?? 0) >= .8 && (feasibleProbability ?? 0) - feasibleRunnerUp >= .2
+-      return { questionId, choice: answer.choice, chosen: answer.choice, candidateId: candidate?.id ?? referenceRecord?.id,
+-        candidateCount, ...jevDecisionEvidence(metadata.operation),
+-        ...(capture && candidate ? { label: candidate.label, scope: candidate.scope, parent: candidate.parent } : {}),
+-        probabilities: answer.probabilities, probability, topProbability: probability, runnerUpProbability: runnerUp,
+-        margin, providerConfidence: answer.confidence,
+-        threshold, requiredMargin,
+-        ...(decisionMetadata?.decisionStage ? { decisionStage: decisionMetadata.decisionStage } : {}),
+-        status: dispatchAccepted ? 'adopted' : 'rejected',
+-        reasonCode: dispatchAccepted ? 'ACCEPTED' : inapplicable ? 'NOT_APPLICABLE' : refusedCandidate ? 'NO_CANDIDATE' : 'LOW_CONFIDENCE',
+-        adoption: dispatchAccepted ? 'accepted_by_probability_contract'
+-          : inapplicable ? 'not_dispatched_inapplicable_candidate' : refusedCandidate ? 'not_dispatched_no_candidate' : 'rejected_by_probability_contract',
+-      }
+-    }),
+   }
+ }
+ 
+@@ -850,7 +732,7 @@
+ }) => ({
+   status: result.status,
+   effect: result.effect,
+-  dispatch: result.dispatch,
++  dispatch: result.status === 'uncertain' ? 'unknown' : result.dispatch,
+   duplicate: result.duplicate,
+   message: result.message,
+   failureCode: result.failure?.code,
+@@ -865,7 +747,7 @@
+ ): void => {
+   context.journal.recordAction(journalActionFor(context, action))
+   context.journal.recordActionResult(journalResultFor(result))
+-  if (result.observation) context.journal.recordObservation(journalObservationFor(result.observation))
++  context.journal.recordObservation(result.observation ? journalObservationFor(result.observation) : null)
+   context.journal.annotateLatestTransaction({
+     pageDelta: { added: [], removed: [], changed: [] },
+     progress: 'unchanged',
+@@ -994,7 +876,7 @@
+       runOptions: { ...runOptions },
+       taskInput,
+       taskId,
+-      ...(runOptions.mode === 'jev' ? { localJevState: { factsVersion: 1, version: 0, execution: [] }, jevState: createJevControllerState(), executionSnapshot: {
++      ...(runOptions.mode === 'jev' ? { localJevState: { factsVersion: 1, version: 0, execution: [] }, executionSnapshot: {
+         sequence: 0, engine: 'jev' as const,
+         jevCalls: 0, jevAccepted: 0, jevActions: 0, jevDispatched: 0, jevReadbacks: 0, jevFallbacks: 0,
+         llmPlanCalls: 0, llmRecoverCalls: 0, llmVerifyCalls: 0,
+@@ -1135,22 +1017,6 @@
+         localState.recentResult = undefined
+       }
+     }
+-    if (userAnswer && !localState && task.context.jevState?.material && !task.context.pendingAuthorization
+-      && (['skip', 'cancel'].includes(userAnswer.source)
+-        || !task.context.jevState.material.gaps.some(gap => gap.id === userAnswer.questionId))) {
+-      channel.sendStatus(task.context.session.sessionId, 'waiting_user')
+-      channel.sendActivity(task.context.session.sessionId, '该回答已取消或对应问题已过期，未修改计划或执行页面。')
+-      return
+-    }
+-    const pendingAnswer = task.context.jevState?.pendingAnswer
+-    if (userAnswer && pendingAnswer && !task.context.pendingAuthorization
+-      && userAnswer.questionId === pendingAnswer.questionId && userAnswer.value.trim() === pendingAnswer.value.trim()) {
+-      channel.sendStatus(task.context.session.sessionId, 'waiting_user')
+-      channel.sendActivity(task.context.session.sessionId, '该回答已记录。请修改答案，或点击继续重试当前计划。')
+-      return
+-    }
+-    if (!userAnswer && !amendment && task.context.waitingForUser && task.context.jevState && !task.context.pendingAuthorization)
+-      task.context.jevState.retryRequested = true
+     task.context.coordinator.resume()
+     task.context.session = task.context.coordinator.snapshot()
+     task.context.waitingForUser = false
+@@ -1164,25 +1030,11 @@
+       && task.context.pendingAuthorization?.questionId === userAnswer.questionId)
+       ? `${task.context.taskInput ?? ''}\n用户回答（${userAnswer.questionId} / ${userAnswer.source}）：${userAnswer.value}`
+       : task.context.taskInput
+-    const jevState = localState ? undefined : task.context.jevState
+-    if (amendment && jevState) {
+-      jevState.pendingAmendment = jevState.material ? amendment : undefined
+-      jevState.pendingAnswer = undefined
+-      jevState.patchAttempts?.clear()
+-    }
+-    if (userAnswer && jevState?.material && !task.context.pendingAuthorization) {
+-      const gap = jevState.material.gaps.find(gap => gap.id === userAnswer.questionId)
+-      if (gap && ['free_text', 'option'].includes(userAnswer.source)) {
+-        // Interpretation belongs to PLAN. Keep the answer pending until a versioned patch applies.
+-        jevState.pendingAnswer = { ...userAnswer, question: gap.question?.text ?? gap.detail }
+-      }
+-    }
+     const recovery: RunContext = {
+       session: task.context.session,
+       coordinator: task.context.coordinator,
+       runOptions: task.context.runOptions,
+       taskId: task.context.taskId,
+-      jevState: task.context.jevState,
+       localJevState: localState,
+       executionSnapshot: task.context.executionSnapshot,
+       ...(localState ? { latestObservation: task.context.latestObservation } : {}),
+@@ -1246,7 +1098,7 @@
+             let freshObservation: PageObservation | undefined
+             try {
+               const observed = await fresh
+-              if (observed.status === 'succeeded') freshObservation = observed.observation
++              if (observed.status === 'succeeded' && observed.observation) freshObservation = observed.observation
+             } catch { /* An unverified approval must not dispatch. */ }
+             if (!freshObservation || authorizationPageFingerprint(freshObservation) !== pendingAuthorization.pageFingerprint) {
+               parkRecovery('授权时页面证据已变化，原单次授权失效，请重新观察后提议动作')
+@@ -1576,7 +1428,6 @@
+       } } : {}),
+       signal: context.decisionAbort?.signal,
+     })
+-    const material = context.jevState?.material
+     let targetIdentity = logicalTarget(context, gatedAction)
+     let canonicalSignature = actionSignature
+     const repeated = context.lastDispatchRecord
+@@ -1591,8 +1442,8 @@
+       const target = observedTargetFor(observation!, gatedAction)
+       return context.gate!.decide({
+         action: gatedAction, goal: context.taskInput ?? '当前页面任务', observation: observation!, history,
+-        taskVersion: context.localJevState?.factsVersion ?? material?.version ?? 1, goalVersion: context.localJevState?.batch?.version ?? material?.version ?? 1,
+-        valueVersions: context.localJevState ? Object.fromEntries(context.localJevState.batch?.tasks.filter(task => task.value !== undefined).map(task => [task.id, context.localJevState!.factsVersion]) ?? []) : Object.fromEntries(material?.values.map(value => [value.id, value.revision]) ?? []),
++        taskVersion: context.localJevState?.factsVersion ?? 1, goalVersion: context.localJevState?.batch?.version ?? 1,
++        valueVersions: context.localJevState ? Object.fromEntries(context.localJevState.batch?.tasks.filter(task => task.value !== undefined).map(task => [task.id, context.localJevState!.factsVersion]) ?? []) : {},
+         targetIdentity,
+         authorization: { requiredByHost: target?.requiresUserAuthorization === true },
+       })
+@@ -1669,8 +1520,9 @@
+     }
+     if (command.type === 'page.execute.batch.request' && context.runOptions.gateEnabled === true) {
+       const first = await this.request(context, { type: 'page.execute.request', payload: { action: command.payload.actions[0]! } }, priority) as PageActionResult
+-      return { status: first.status !== 'succeeded' ? 'failed' : command.payload.actions.length === 1 ? 'succeeded' : 'partial', results: [first],
+-        observation: first.observation ?? context.latestObservation!, stoppedAt: 1 }
++      const complete = first.status === 'succeeded' && command.payload.actions.length === 1
++      return { status: first.status !== 'succeeded' ? 'failed' : complete ? 'succeeded' : 'partial', results: [first],
++        observation: first.observation, ...(complete ? {} : { stoppedAt: first.status === 'succeeded' ? 1 : 0 }) }
+     }
+     context.steps += 1
+     if (context.steps > this.maxSteps()) {
+@@ -1714,7 +1566,7 @@
+     if (context.localJevState && beforeObservation && (command.type === 'page.execute.request' || command.type === 'page.execute.authorized.request')) {
+       this.recordLocalExecution(context, command.payload.action, result as PageActionResult, beforeObservation, dispatchedFactsVersion)
+     }
+-    const disposition = context.observeToolResult?.(dispatchedMessage, command, result, beforeObservation)
++    context.observeToolResult?.(dispatchedMessage, command, result, beforeObservation)
+     const failureCode = 'failure' in result ? result.failure?.code : undefined
+     this.logger.info('tool.result', { sessionId: context.session.sessionId }, {
+       status: result.status,
+@@ -1745,8 +1597,10 @@
+         registerObservation(context, result.observation)
+         context.observationConsumed = true
+       }
+-      if (result.observation && command.type !== 'page.authorization.prepare.request') context.journal.recordObservation(journalObservationFor(result.observation))
+-      if (result.status === 'uncertain' && !context.localJevState && !disposition?.keepActiveOnUncertain) this.waitForUser(context, '页面操作结果不确定，已暂停等待用户检查后继续')
++      if (command.type !== 'page.authorization.prepare.request') {
++        context.journal.recordObservation(result.observation ? journalObservationFor(result.observation) : null)
++      }
++      if (result.status === 'uncertain' && !context.localJevState) this.waitForUser(context, '页面操作结果不确定，已暂停等待用户检查后继续')
+       if (result.status === 'blocked') this.waitForUser(context, '该页面操作需要用户完成，AI 已暂停')
+       if (result.status === 'authorization_required') this.requestAuthorization(context, command.payload.action, result)
+       if (result.status === 'unsupported') this.waitForUser(context, '当前页面能力不支持该操作，已交还用户处理')
+@@ -1764,9 +1618,20 @@
+     if (command.type === 'page.execute.batch.request') {
+       const batchResult = result as PageActionBatchResult
+       for (const item of batchResult.results) context.journal.recordActionResult(journalResultFor(item))
+-      registerObservation(context, batchResult.observation)
+-      context.observationConsumed = true
+-      context.journal.recordObservation(journalObservationFor(batchResult.observation))
++      if (batchResult.observation) {
++        registerObservation(context, batchResult.observation)
++        context.observationConsumed = true
++        context.journal.recordObservation(journalObservationFor(batchResult.observation))
++      } else {
++        context.journal.recordObservation(null)
++        context.latestObservation = undefined
++        context.latestObservationAt = undefined
++        context.observationConsumed = false
++        context.modelAliases.clear()
++        context.modelVisibleAliases = undefined
++        context.handleTargets.clear()
++        this.waitForUser(context, '批量操作缺少执行后观察，已保留结果；请检查页面后继续并重新观察')
++      }
+       if (context.lastBatchPolicy) {
+         const attemptedCount = batchResult.results.length
+         const executedCount = batchResult.results.filter((item) => item.status === 'succeeded' && item.dispatch === 'sent').length
+@@ -1871,7 +1736,7 @@
+ 
+   private async observe(context: RunContext) {
+     const result = await this.request(context, { type: 'page.observe.request', payload: {} })
+-    if (result.status !== 'succeeded') throw new TerminalAgentError('message' in result ? result.message : '页面观察失败')
++    if (result.status !== 'succeeded' || !result.observation) throw new TerminalAgentError('message' in result ? result.message : '页面观察失败')
+     return result.observation
+   }
+ 
+@@ -2137,9 +2002,6 @@
+ 
+   private async runLangChain(context: RunContext, modelObserver: ModelObserver): Promise<void> {
+     if (context.runOptions.mode === 'jev') return this.runLocalJev(context, modelObserver)
+-    const jevEvaluate = (context.runOptions.mode as RunOptions['mode']) === 'jev'
+-      ? this.options.jevEvaluate ?? createJevEvaluator({ model: context.runOptions.jevModel })
+-      : undefined
+     const modelUsage = modelUsageTracker()
+     try {
+     const activity = (text: string): void => {
+@@ -2150,7 +2012,7 @@
+     if (!context.latestObservation) {
+       activity('正在观察页面')
+       const result = await this.request(context, { type: 'page.observe.request', payload: {} })
+-      if (result.status === 'succeeded') {
++      if (result.status === 'succeeded' && result.observation) {
+         context.observationConsumed = true
+         activity(observationActivityText(result.observation))
+       }
+@@ -2199,7 +2061,7 @@
+       }
+       activity('正在观察页面')
+       const result = await this.request(context, { type: 'page.observe.request', payload: {} })
+-      if (result.status === 'succeeded') {
++      if (result.status === 'succeeded' && result.observation) {
+         cachedObservationRequests = 0
+         context.observationConsumed = true
+         activity(observationActivityText(result.observation))
+@@ -2213,7 +2075,7 @@
+     const observeCurrentPage = async (): Promise<string> => {
+       activity('正在观察页面')
+       const result = await this.request(context, { type: 'page.observe.request', payload: {} })
+-      if (result.status === 'succeeded') {
++      if (result.status === 'succeeded' && result.observation) {
+         cachedObservationRequests = 0
+         context.observationConsumed = true
+         activity(observationActivityText(result.observation))
+@@ -2235,11 +2097,11 @@
+       description: '页面或任务预期内容可能仍在异步加载时，短暂等待并重新观察页面。',
+       schema: z.object({}).strict(),
+     })
+-    const executePageAction = tool(({ action: modelAction, reason }) => queuePageAction(async () => {
++    const executePageAction = tool(({ action: modelAction }) => queuePageAction(async () => {
+       const action = resolveModelAction(
+         context,
+         modelAction as { target?: unknown } & Record<string, unknown>,
+-        decisionSource === 'llm',
++        true,
+       )
+       let observedTarget = context.latestObservation ? observedTargetFor(context.latestObservation, action) : undefined
+       let resolvedAction = action.target && observedTarget
+@@ -2257,11 +2119,6 @@
+       } else if (resolvedAction.type === 'pressKey' && observedTarget?.role === 'combobox'
+         && supportsAction(observedTarget, 'click')) {
+         resolvedAction = { type: 'click', target: observedTarget.handle }
+-      }
+-      // Recheck the actual action after semantic normalization can change its target.
+-      if (!recoveryAllows(resolvedAction)) {
+-        rejectRecoveryTarget()
+-        return waitPage.invoke({})
+       }
+       const progress = actionProgress(context, resolvedAction)
+       if (!context.latestObservation || (action.target && !observedTarget)) {
+@@ -2402,7 +2259,7 @@
+         action: resolveModelAction(
+           context,
+           parsed.data!.action as { target?: unknown } & Record<string, unknown>,
+-          decisionSource === 'llm',
++          true,
+         ),
+       }))
+       const valid = entries.length >= 2 && entries.length <= 12 && entries.every(({ action }) => {
+@@ -2427,6 +2284,8 @@
+         payload: { actions: entries.map(({ action }) => action) },
+       })
+       const batchResult = result as PageActionBatchResult
++      context.lastActionStatus = batchResult.status
++      if (!batchResult.observation) return resultText(batchResult)
+       const afterProjection = projectPageObservation(batchResult.observation)
+       const pageDelta = diffObservation(beforeProjection, afterProjection)
+       context.journal.annotateLatestTransaction({
+@@ -2439,7 +2298,6 @@
+         context.consecutiveAtomicDispatches = 0
+         context.repeatedWithoutProgress = 0
+       }
+-      context.lastActionStatus = batchResult.status
+       if (batchResult.status === 'partial' || batchResult.status === 'failed') activity(`批量执行在第 ${(batchResult.stoppedAt ?? batchResult.results.length) + 1} 项停止`)
+       return resultText(result)
+     }, {
+@@ -2471,9 +2329,7 @@
+         })
+         this.waitForUser(context, message)
+       }
+-      else if (context.lastActionStatus && ['rejected', 'stale', 'uncertain', 'partial', 'failed'].includes(context.lastActionStatus)
+-        && !(context.lastActionStatus === 'uncertain' && jevCompletionObservation
+-          && jevCompletionObservation === context.latestObservation)) {
++      else if (context.lastActionStatus && ['rejected', 'stale', 'uncertain', 'partial', 'failed'].includes(context.lastActionStatus)) {
+         this.waitForUser(context, '最近一次页面动作尚未成功，无法确认任务完成，请用户检查后继续')
+       } else if (hasExpandedCombobox(context.latestObservation)) {
+         this.waitForUser(context, '候选列表仍展开，尚未确认选择，已暂停等待用户检查后继续')
+@@ -2547,12 +2403,12 @@
+             context.runOptions.thinking ? 'auto' : 'agent_decision')
+       : undefined
+     const compileActions = (actions: AgentDecision['actions'], id: string): { tool_calls: ContextBoundToolCall[] } => {
+-      const resolved = (localRecovery ? actions.slice(0, 3) : actions).map((entry) => ({
++      const resolved = actions.map((entry) => ({
+         ...entry,
+         action: resolveModelAction(
+           context,
+           entry.action as { target?: unknown } & Record<string, unknown>,
+-          decisionSource === 'llm',
++          true,
+         ),
+       }))
+       const plan = compileActionPlan(resolved, context.latestObservation!)
+@@ -2563,7 +2419,7 @@
+         deferredActionCount: plan.deferredCount,
+         batchBoundary: plan.boundary,
+       }
+-      modelObserver.recordEvent({ event: 'execution.adopted', episodeId, decisionId, details: { source: decisionSource, decisionOrigin, executor: 'sdk', purpose: decisionSource === 'jev' ? 'jev' : llmPurpose, proposedActionCount: resolved.length, adoptedActionCount: plan.kind === 'batch' ? plan.actions.length : 1, deferredActionCount: plan.deferredCount, batchBoundary: plan.boundary } })
++      modelObserver.recordEvent({ event: 'execution.adopted', episodeId, decisionId, details: { source: decisionSource, decisionOrigin, executor: 'sdk', purpose: llmPurpose, proposedActionCount: resolved.length, adoptedActionCount: plan.kind === 'batch' ? plan.actions.length : 1, deferredActionCount: plan.deferredCount, batchBoundary: plan.boundary } })
+       return { tool_calls: [{
+         id,
+         name: plan.kind === 'batch' ? 'execute_page_actions' : 'execute_page_action',
+@@ -2608,53 +2464,20 @@
+           : { kind: decision.kind, message: decision.message },
+       }] }
+     }
+-    let jev: JevFillController | undefined
+-    let jevCompletionObservation: PageObservation | undefined
+-    let localRecovery: JevRecoveryContext | undefined
+-    const recoveryAllows = (action: RuntimePageAction): boolean => {
+-      if (!localRecovery) return true
+-      if (!context.latestObservation) return false
+-      const page = projectJevRecoveryPage(context.latestObservation, localRecovery.candidateIds)
+-      const allowed = new Set(page.elements.flatMap(element => {
+-        const handle = context.modelAliases.get(element.id)
+-        return handle ? [handleKey(handle)] : []
+-      }))
+-      return Boolean(action.target && allowed.has(handleKey(action.target)))
+-        && (!action.expectedEffect?.target || allowed.has(handleKey(action.expectedEffect.target)))
+-    }
+-    const rejectRecoveryTarget = (): void => {
+-      modelObserver.recordEvent({ event: 'jev.recovery.rejected', episodeId, decisionId, details: { operationId: localRecovery?.operationId, reasonCode: 'OUTSIDE_RECOVERY_SCOPE' } })
+-    }
+     const episodeId = randomUUID()
+     let turnNumber = 0
+     let decisionId = `${episodeId}:0`
+-    let decisionSource: 'jev' | 'llm' = 'llm'
+-    let decisionOrigin: JevDecisionOrigin | 'llm' = 'llm'
+-    let decisionOperationId: string | undefined
+-    let llmPurpose: 'agent' | 'llm_recover' | 'llm_verify' = jevEvaluate ? 'llm_recover' : 'agent'
+-    const metrics = context.executionSnapshot
++    const decisionSource = 'llm'
++    const decisionOrigin = 'llm'
++    const llmPurpose = 'agent'
+     const targetAliasFor = (action: RuntimePageAction): string | undefined => {
+       if (!action.target) return undefined
+       const key = handleKey(action.target)
+       return [...context.modelAliases].find(([, handle]) => handleKey(handle) === key)?.[0] ?? action.target.elementId
+     }
+-    const setEngine = (engine: ExecutionSnapshot['engine'], reasonCode?: string, reason?: string): void => {
+-      if (!metrics) return
+-      metrics.engine = engine
+-      metrics.reasonCode = reasonCode
+-      metrics.reason = reason
+-    }
+-    const noteLlmCall = (): void => {
+-      if (!metrics) return
+-      if (llmPurpose === 'llm_verify') metrics.llmVerifyCalls++
+-      else metrics.llmRecoverCalls++
+-      setEngine(llmPurpose === 'llm_verify' ? 'llm_verify' : 'llm_recover', metrics.reasonCode, metrics.reason)
+-      activity(llmPurpose === 'llm_verify' ? '主模型正在核对完成情况' : '主模型正在处理当前障碍')
+-    }
+     {
+       const pendingReadbacks = new Map<string, {
+-        intent: ReturnType<typeof semanticIntentFor>; before: PageObservation; source: 'jev' | 'llm';
+-        decisionOrigin: JevDecisionOrigin | 'llm'; decisionId: string; operationId?: string;
++        intent: ReturnType<typeof semanticIntentFor>; before: PageObservation; decisionId: string;
+         targetAlias?: string; requestId?: string;
+       }>()
+       const intentKey = (intent: ReturnType<typeof semanticIntentFor>, before: PageObservation) => `${before.page.documentId}:${intent.controlId ?? intent.targetId}`
+@@ -2669,14 +2492,10 @@
+           if (pending.before.page.documentId !== after.page.documentId) { pendingReadbacks.delete(key); continue }
+           if (evaluateSemanticConfirmation(pending.intent, pending.before, after) !== 'satisfied') continue
+           pendingReadbacks.delete(key)
+-          if (metrics && pending.source === 'jev') {
+-            metrics.jevActions++
+-            metrics.jevReadbacks = (metrics.jevReadbacks ?? 0) + 1
+-          }
+           modelObserver.recordEvent({ event: 'execution.readback', episodeId, decisionId: pending.decisionId,
+             details: {
+-              source: pending.source, decisionOrigin: pending.decisionOrigin, executor: 'sdk',
+-              operationId: pending.operationId, targetAlias: pending.targetAlias,
++              source: decisionSource, decisionOrigin, executor: 'sdk',
++              targetAlias: pending.targetAlias,
+               requestId: pending.requestId, readbackId: after.page.observationId,
+               attempted: 1, sent: 1, confirmed: 1, businessReadback: 'satisfied',
+             } })
+@@ -2694,184 +2513,28 @@
+           if (['input', 'select', 'owned-option'].includes(intent.kind)) {
+             const matched = evaluateSemanticConfirmation(intent, before, after) === 'satisfied'
+             if (!matched && !context.waitingForUser) pendingReadbacks.set(intentKey(intent, before), {
+-              intent, before, source: decisionSource, decisionOrigin, decisionId,
+-              operationId: decisionOperationId, targetAlias: targetAliasFor(action), requestId: message?.requestId,
++              intent, before, decisionId,
++              targetAlias: targetAliasFor(action), requestId: message?.requestId,
+             })
+             return matched
+           }
+           return r.effect === 'satisfied' || (after && (evaluateSemanticProgress(intent, before, after) === 'changed'
+             || (action.type === 'click' && before.page.url !== after.page.url)))
+         }).length
+-        if (metrics && decisionSource === 'jev') {
+-          metrics.jevDispatched = (metrics.jevDispatched ?? 0) + sent
+-          metrics.jevActions += confirmed
+-          metrics.jevReadbacks = (metrics.jevReadbacks ?? 0) + confirmed
+-        }
+-        const controllerEffect = sent > 0 && confirmed === sent
+-          ? 'satisfied'
+-          : results.some(r => 'effect' in r && r.effect === 'not-observed') || sent > confirmed
+-            ? 'not-observed'
+-            : undefined
+-        if (!context.terminal) jev?.noteActionResult({ status: result.status, effect: controllerEffect })
+         modelObserver.recordEvent({ event: 'execution.result', episodeId, decisionId, details: {
+           requestId: message?.requestId, source: decisionSource, decisionOrigin, executor: 'sdk',
+-          operationId: decisionOperationId, targetAlias: actions[0] ? targetAliasFor(actions[0]) : undefined,
++          targetAlias: actions[0] ? targetAliasFor(actions[0]) : undefined,
+           status: result.status, readbackId: result.observation?.page.observationId,
+           attempted: results.length, sent, confirmed,
+           businessReadback: results.some(r => r.status === 'uncertain') ? 'unknown'
+             : confirmed > 0 && confirmed === sent ? 'satisfied' : sent > confirmed ? 'pending' : 'not_sent',
+         } })
+-        if (decisionSource === 'jev' && result.status === 'uncertain') return { keepActiveOnUncertain: true }
+-      }
+-    }
+-    if (jevEvaluate) {
+-      const plannerCalls = new Map<string, { startedAt: Date; callIndex: number; inputBytes: number; input: unknown; purpose: 'jev_plan' | 'jev_plan_patch' }>()
+-      const recordPlanner = (runId: string, result?: LLMResult): void => {
+-        const call = plannerCalls.get(runId)
+-        if (!call) return
+-        plannerCalls.delete(runId)
+-        const endedAt = new Date()
+-        const generation = result?.generations[0]?.[0] as { message?: unknown } | undefined
+-        modelObserver.record({
+-          callIndex: call.callIndex, model: context.runOptions.model, purpose: call.purpose, episodeId, decisionId,
+-          startedAt: call.startedAt.toISOString(), endedAt: endedAt.toISOString(),
+-          durationMs: endedAt.getTime() - call.startedAt.getTime(),
+-          inputBytes: call.inputBytes, outputBytes: result ? bytesFor(result.generations) : 0,
+-          toolCalls: [], input: call.input,
+-          ...(generation?.message ? { output: modelObserver.output(generation.message) } : {}),
+-          ...(result ? tokenUsageFor(result) : { failure: 'JEV_PLAN_FAILED' }),
+-        })
+-      }
+-      const plannerObserver = BaseCallbackHandler.fromMethods({
+-        handleChatModelStart: (_model, messages, runId) => {
+-          const purpose = JSON.stringify(messages).includes('fill_plan_patch') ? 'jev_plan_patch' : 'jev_plan'
+-          plannerCalls.set(runId, { startedAt: new Date(), callIndex: modelObserver.nextCall(), inputBytes: bytesFor(messages), input: modelObserver.input(messages.flat()), purpose })
+-          if (metrics) metrics.llmPlanCalls++
+-          setEngine('llm_plan')
+-          if (!context.terminal) activity('主模型正在准备当前任务的字段值')
+-        },
+-        handleLLMEnd: (result, runId) => recordPlanner(runId, result),
+-        handleLLMError: (_error, runId) => recordPlanner(runId),
+-      })
+-      const evaluate = async (request: JevRequest, signal?: AbortSignal, metadata?: JevDecisionMetadata): Promise<JevResponse> => {
+-        const startedAt = new Date()
+-        const callIndex = modelObserver.nextCall()
+-        const state = request.state && typeof request.state === 'object'
+-          ? request.state as {
+-            materialVersion?: number
+-            goal?: { id?: string }
+-            values?: Array<{ id?: string, revision?: number }>
+-            coverage?: { cursor?: number, shownCount?: number, totalCount?: number, omittedCount?: number }
+-            projection?: import('./jev-context.js').JevProjectionSummary
+-            priorActionEvidence?: string
+-          }
+-          : undefined
+-        const valueRevisions = metadata?.valueRevisions ?? Object.fromEntries(state?.values?.flatMap(value =>
+-          typeof value.id === 'string' && typeof value.revision === 'number' ? [[value.id, value.revision]] : []) ?? [])
+-        const taskRevision = metadata?.taskRevision ?? state?.materialVersion
+-        const goalId = metadata?.goalId ?? state?.goal?.id
+-        const projection = metadata?.projection ?? state?.projection
+-        const projectionCoverage = state?.coverage
+-          ? Object.fromEntries(Object.entries(state.coverage).filter((entry): entry is [string, number] => typeof entry[1] === 'number'))
+-          : undefined
+-        const requestId = `jev:${episodeId}:${callIndex}`
+-        const questionKind = jevObservationQuestionKind(request.questions)
+-        if (metrics) metrics.jevCalls++
+-        setEngine('jev')
+-        if (!context.terminal) activity('Jev 正在选择当前页面动作')
+-        const base = {
+-          callIndex, purpose: jevObservationPurpose(request.questions), questionKind, startedAt: startedAt.toISOString(), episodeId, decisionId, requestId,
+-          inputBytes: bytesFor(request), toolCalls: [],
+-          ...(typeof taskRevision === 'number' ? { taskRevision } : {}),
+-          ...(goalId ? { goalId } : {}),
+-          ...(Object.keys(valueRevisions).length ? { valueRevisions } : {}),
+-          ...(state?.priorActionEvidence ? { evidenceId: state.priorActionEvidence } : {}),
+-          ...(projectionCoverage && Object.keys(projectionCoverage).length ? { projectionCoverage } : {}),
+-          ...(projection ? { projectionSummary: projection } : {}),
+-          details: {
+-            ...(metadata?.decisionStage ? { decisionStage: metadata.decisionStage } : {}),
+-            questionKind,
+-            questionCount: Object.keys(request.questions).length,
+-            ...(typeof taskRevision === 'number' ? { taskRevision } : {}),
+-            ...(goalId ? { goalId } : {}),
+-            ...(Object.keys(valueRevisions).length ? { valueRevisions } : {}),
+-            ...(projectionCoverage && Object.keys(projectionCoverage).length ? { projectionCoverage } : {}),
+-            ...(projection ? { projection } : {}),
+-          },
+-          input: readableJevInput(request, process.env.LANGFUSE_CAPTURE_PROMPTS === '1', metadata),
+-        }
+-        try {
+-          const result = await jevEvaluate(request, signal)
+-          const endedAt = new Date()
+-          modelObserver.record({
+-            ...base, model: result.model, endedAt: endedAt.toISOString(),
+-            durationMs: endedAt.getTime() - startedAt.getTime(), outputBytes: bytesFor(result),
+-            inputTokens: result.usage.input_tokens, outputTokens: result.usage.output_tokens,
+-            totalTokens: result.usage.input_tokens + result.usage.output_tokens,
+-            output: readableJevOutput(request, result, process.env.LANGFUSE_CAPTURE_PROMPTS === '1', metadata),
+-          })
+-          if (!context.terminal) activity(`JEV 快速决策\n耗时 ${durationLabel(endedAt.getTime() - startedAt.getTime())}；输入 ${result.usage.input_tokens} tokens`)
+-          return result
+-        } catch (error) {
+-          const endedAt = new Date()
+-          modelObserver.record({
+-            ...base, model: context.runOptions.jevModel ?? process.env.JEV_MODEL ?? 'jev-1.13.0', endedAt: endedAt.toISOString(),
+-            durationMs: endedAt.getTime() - startedAt.getTime(), outputBytes: 0,
+-            failure: signal?.aborted ? 'JEV_CANCELLED' : error instanceof JevProviderError ? error.reasonCode : 'JEV_REQUEST_FAILED',
+-            output: { status: 'failed', reasonCode: signal?.aborted ? 'JEV_CANCELLED' : error instanceof JevProviderError ? error.reasonCode : 'JEV_REQUEST_FAILED', responseAvailable: false },
+-          })
+-          throw error
+-        }
+-      }
+-      jev = new JevFillController({
+-        model: baseModel, thinking: context.runOptions.thinking, evaluate, state: context.jevState ??= createJevControllerState(),
+-        objectJournal: context.journal,
+-        taskInput: context.taskInput ?? '',
+-        invokeOptions: { callbacks: [modelUsage.callback, plannerObserver], signal: context.decisionAbort?.signal },
+-        signal: context.decisionAbort?.signal,
+-        onDiagnostic: diagnostic => {
+-          if (metrics && diagnostic.event === 'jev.selection') {
+-            const output = diagnostic.output && typeof diagnostic.output === 'object'
+-              ? diagnostic.output as { selections?: Array<{ status?: string; decisionOrigin?: string }> }
+-              : undefined
+-            metrics.jevAccepted += output?.selections?.filter(selection =>
+-              selection.decisionOrigin === 'jev' && ['adopted', 'bound', 'verified_readback'].includes(selection.status ?? ''),
+-            ).length ?? 0
+-          }
+-          modelObserver.recordEvent({ ...diagnostic, episodeId, decisionId })
+-        },
+-      })
+-      activity('JEV 模式已启动\nPLAN 准备与修订任务，JEV 按当前页面决策，SDK 执行并读回结果')
++      }
+     }
+     try {
+       const agentPolicy = createContextBoundModelPolicy({
+         project: () => {
+           pendingCandidatePage = undefined
+-          if (localRecovery && context.latestObservation) {
+-            const browserState = projectJevRecoveryPage(context.latestObservation, localRecovery.candidateIds)
+-            context.modelVisibleAliases = new Set(browserState.elements.map(({ id }) => id))
+-            agentAvailableScopeIds = new Set()
+-            agentProjectionDetails = {
+-              mode: 'recovery', partial: true,
+-              originalCount: context.latestObservation.elements.length,
+-              shownCount: browserState.elements.length,
+-              omittedCount: Math.max(0, context.latestObservation.elements.length - browserState.elements.length),
+-              scopeCount: 0,
+-            }
+-            const modelRecovery = {
+-              operationId: localRecovery.operationId,
+-              expectedValue: localRecovery.expectedValue,
+-              reasonCode: localRecovery.reasonCode,
+-              candidateTargetIds: browserState.elements.map(({ id }) => id),
+-            }
+-            return [new SystemMessage(`${systemPrompt}\n本轮只修复 localRecovery 指定的局部障碍，最多提供三个动作；观察变化后控制器重新接管。browserState 是局部视图，省略的字段不代表不存在。candidateTargetIds 只能作为页面动作 target，本轮没有 actionSpace.scopes，禁止 inspect_scope。不得将局部完成声明为整单完成；无法修复则 ask_user 或 waiting_user。用户原始约束仍有效。`),
+-              new HumanMessage(JSON.stringify({
+-                agentState: { userRequest: agentTaskMessage(context.taskInput, context.humanHandoff) },
+-                localRecovery: modelRecovery, browserState, validationErrors: context.latestObservation.validationErrors,
+-                agentHistory: context.journal.recentTransactions(3),
+-                scope: { partial: true, originalCount: context.latestObservation.elements.length, shownCount: browserState.elements.length },
+-              }))]
+-          }
+           const currentPage = context.latestObservation
+           const candidatePage = projectionVariant === 'candidate'
+             && context.runOptions.mode === 'agent'
+@@ -2937,7 +2600,6 @@
+         },
+         model: {
+           invoke: async (input) => {
+-            noteLlmCall()
+             const startedAt = new Date()
+             const callIndex = modelObserver.nextCall()
+             try {
+@@ -3046,7 +2708,6 @@
+                 }
+                 if (firstCompiled) return firstCompiled
+ 
+-                noteLlmCall()
+                 const repairStartedAt = new Date()
+                 const repairCallIndex = modelObserver.nextCall()
+                 const repairInput = decisionInvoker.repairInput(input, first.failure!)
+@@ -3087,11 +2748,7 @@
+ 
+               const rawResponse = await model!.invoke(input, { callbacks: [modelUsage.callback] })
+               commitCandidatePage()
+-              const supplied = rawResponse as { tool_calls?: ContextBoundToolCall[] }
+-              // Return control after one recovery tool; never consume a speculative multi-step tool chain.
+-              const response = localRecovery ? { ...supplied, tool_calls: supplied.tool_calls?.length
+-                ? supplied.tool_calls.slice(0, 1)
+-                : [{ id: `recovery-empty-${callIndex}`, name: 'wait_page', args: {} }] } : supplied
++              const response = rawResponse as { tool_calls?: ContextBoundToolCall[] }
+               const endedAt = new Date()
+               modelObserver.record({
+                 callIndex,
+@@ -3157,102 +2814,9 @@
+         decide: async () => {
+           if (context.terminal) throw new TerminalAgentError('本次执行已经结束')
+           decisionId = `${episodeId}:${++turnNumber}`
+-          decisionSource = 'llm'
+-          jevCompletionObservation = undefined
+-          decisionOrigin = 'llm'
+-          decisionOperationId = undefined
+-          localRecovery = undefined
+-          if (!jev || !context.latestObservation) return agentPolicy()
+-          let decision = await jev.next(context.latestObservation)
+-          if (decision.kind === 'need_patch' && ['MATERIAL_GAP', 'MATERIAL_VALUE_MISSING', 'MATERIAL_INTENT_MISSING', 'MATERIAL_INTENT_CONFLICT'].includes(decision.reasonCode)) {
+-            try {
+-              await jev.patchMaterial(context.latestObservation, decision.reasonCode, decision.reason, decision.stop.kind === 'need_material' ? decision.stop.goalId : undefined)
+-              decision = await jev.next(context.latestObservation)
+-            } catch (error) {
+-              if (!(error instanceof RouteError)) throw error
+-              modelObserver.recordEvent({ event: 'jev.plan.patch.failed', episodeId, decisionId, reasonCode: error.reasonCode,
+-                details: { nextEngine: 'waiting_user', issues: context.jevState?.invalidPlan?.validationIssues } })
+-              this.waitForUser(context, `PLAN 修订未解除阻塞（${error.reasonCode}），已保留原计划和用户回答，可补充信息或重试。`)
+-              throw new TerminalAgentError('等待计划修订')
+-            }
+-          }
+-          if (context.terminal) throw new TerminalAgentError('本次执行已经结束')
+-          if (decision.kind === 'fallback' || decision.kind === 'need_patch') {
+-            const stop = decision.stop
+-            if (stop?.kind === 'need_plan') {
+-              modelObserver.recordEvent({ event: 'jev.route.classified', episodeId, decisionId, details: { ...stop, nextEngine: 'waiting_user' } })
+-              this.waitForUser(context, `PLAN 仍无法形成有效计划：${stop.issues.map(issue => issue.message).join('；')}。已保留任务，可补充信息或重试。`)
+-              throw new TerminalAgentError('等待计划修复')
+-            }
+-            if (stop?.kind === 'need_observation') {
+-              modelObserver.recordEvent({ event: 'jev.route.classified', episodeId, decisionId, details: stop })
+-              activity(`JEV 正在重新观察页面\n${stop.reason}`)
+-              return { tool_calls: [{ id: decisionId, name: 'wait_page', args: {} }] }
+-            }
+-            if (stop.kind !== 'complete') {
+-              modelObserver.recordEvent({ event: 'jev.route.classified', episodeId, decisionId, details: { ...stop, nextEngine: 'waiting_user' } })
+-              this.waitForUser(context, `JEV 暂时无法继续（${decision.reasonCode}），已保留填写进度。请补充信息、检查页面或重试。`)
+-              throw new TerminalAgentError('等待用户继续')
+-            }
+-            if (metrics && decision.reasonCode !== 'FINAL_REVIEW') metrics.jevFallbacks = (metrics.jevFallbacks ?? 0) + 1
+-            if (decision.kind === 'fallback' && decision.recovery && jev.noteRecoveryStarted(decision.recovery)) localRecovery = decision.recovery
+-            llmPurpose = decision.reasonCode === 'FINAL_REVIEW' ? 'llm_verify' : 'llm_recover'
+-            setEngine(llmPurpose === 'llm_verify' ? 'llm_verify' : 'llm_recover', decision.reasonCode, decision.reason)
+-            activity(`JEV 已转交主模型\n${decision.reason}（${decision.reasonCode}）`)
+-            return agentPolicy()
+-          }
+-          decisionSource = 'jev'
+-          setEngine('jev')
+-          if (decision.kind === 'actions') {
+-            decisionOrigin = decision.decisionOrigin ?? 'jev'
+-            decisionOperationId = decision.operationId
+-            const compiled = compileActions(decision.actions, decisionId)
+-            return compiled
+-          }
+-          if (decision.kind === 'inspect_scope') return { tool_calls: [{ id: decisionId, name: 'inspect_scope', args: { scopeIds: decision.scopeIds } }] }
+-          if (decision.kind === 'ask_user') return { tool_calls: [{ id: decisionId, name: 'ask_user', args: {
+-            questionId: decision.questionId,
+-            question: decision.question,
+-            options: decision.options,
+-            allowFreeText: decision.allowFreeText,
+-          } }] }
+-          if (decision.kind === 'complete') {
+-            // Result reconciliation does not turn a lost transport receipt into success.
+-            if (context.jevState?.material && context.jevState.unresolvedActions.size === 0)
+-              jevCompletionObservation = context.latestObservation
+-            return { tool_calls: [{ id: decisionId, name: 'finish_task', args: { kind: 'ready_for_submit', message: decision.message } }] }
+-          }
+-          if (decision.kind === 'authorize') {
+-            decisionOrigin = 'jev'
+-            decisionOperationId = decision.operationId
+-            modelObserver.recordEvent({ event: 'jev.action_gate.authorization', episodeId, decisionId, details: { operationId: decision.operationId, evidenceId: decision.evidenceId } })
+-            return { tool_calls: [{ id: decisionId, name: 'prepare_page_authorization', args: { action: decision.action.action } }] }
+-          }
+-          return { tool_calls: [{ id: decisionId, name: 'wait_page', args: {} }] }
++          return agentPolicy()
+         },
+         execute: async (call) => {
+-          if (localRecovery && call.name === 'finish_task' && (call.args as { kind?: string })?.kind === 'ready_for_submit') {
+-            modelObserver.recordEvent({ event: 'jev.recovery.local_completion', episodeId, decisionId, details: { operationId: localRecovery.operationId } })
+-            await waitPage.invoke({})
+-            return
+-          }
+-          if (localRecovery && context.latestObservation && (call.name === 'execute_page_action' || call.name === 'execute_page_actions')) {
+-            const input = (call.name === 'execute_page_action' ? canonicalizePageActionInput(call.args) : canonicalizeBatchActionInput(call.args)) as { action?: Record<string, unknown>; actions?: { action: Record<string, unknown> }[] }
+-            const actions = call.name === 'execute_page_action' ? [input.action] : input.actions?.map(entry => entry.action) ?? []
+-            const inScope = actions.length > 0 && actions.every(action => {
+-              if (!action) return false
+-              return recoveryAllows(resolveModelAction(context, action))
+-            })
+-            if (!inScope) {
+-              rejectRecoveryTarget()
+-              await waitPage.invoke({})
+-              return
+-            }
+-          }
+-          if (localRecovery && call.name === 'execute_page_actions') {
+-            const input = canonicalizeBatchActionInput(call.args) as { actions?: AgentDecision['actions'] }
+-            if (Array.isArray(input.actions)) call = compileActions(input.actions, call.id).tool_calls[0]!
+-          }
+           const pageTool = toolByName.get(call.name)
+           if (!pageTool) throw new Error(`Unknown page tool: ${call.name}`)
+           await pageTool.invoke(call.name === 'execute_page_action'
+diff --git a/src/server/context-projector.ts b/src/server/context-projector.ts
+--- a/src/server/context-projector.ts
++++ b/src/server/context-projector.ts
+@@ -19,7 +19,7 @@
+   agentState: {
+     userRequest: string
+     step: { current: number; max: number; remaining: number }
+-    activeUserModifications?: JournalUserChange[]
++    userModificationHistory?: JournalUserChange[]
+   }
+   checkpoint?: ContextCheckpoint
+   agentHistory: JournalTransaction[]
+@@ -51,8 +51,8 @@
+ export type HistoryDigest = {
+   omittedTransactionCount: number
+   transactions: HistoryDigestTransaction[]
+-  completedTransactions: HistoryDigestTransaction[]
+-  unknownDispatches: HistoryDigestTransaction[]
++  completedTransactions: number[][]
++  unknownDispatches: number[][]
+ }
+ 
+ export type ContextProjectionVariant = 'baseline' | 'candidate'
+@@ -78,13 +78,13 @@
+   const results = entries.filter(entry => entry.type === 'action.result')
+   const observations = entries.filter(entry => entry.type === 'observation')
+   const hasUnknownDispatch = results.some(result => result.dispatch === 'unknown')
+-  const expectedIntegrity: JournalTransactionIntegrity = hasUnknownDispatch
+-    ? 'atomic-unknown-dispatch'
+-    : 'complete-action-result-observation'
++  const missingObservation = transaction.integrity === 'action-result-without-observation'
++  const expectedIntegrity: JournalTransactionIntegrity = missingObservation ? 'action-result-without-observation'
++    : hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation'
+   const structurallyComplete = actions.length > 0
+     && results.length > 0
+-    && observations.length > 0
+-    && entries.at(-1)?.type === 'observation'
++    && (missingObservation ? observations.length === 0 && entries.at(-1)?.type === 'action.result'
++      : observations.length > 0 && entries.at(-1)?.type === 'observation')
+     && sequences.every((sequence, index) => Number.isSafeInteger(sequence) && sequence > 0 && (index === 0 || sequence > sequences[index - 1]!))
+     && transaction.integrity === expectedIntegrity
+   if (!structurallyComplete) return undefined
+@@ -122,7 +122,8 @@
+   transactions: JournalTransaction[],
+   omittedTransactionCount: number,
+ ): HistoryDigest | undefined => {
+-  if (omittedTransactionCount === 0 && !transactions.some(transaction => transaction.integrity === 'atomic-unknown-dispatch')) return undefined
++  if (omittedTransactionCount === 0 && !transactions.some(transaction =>
++    transaction.integrity === 'atomic-unknown-dispatch' || transaction.integrity === 'action-result-without-observation')) return undefined
+   try {
+     const summarized = transactions.map(digestTransaction)
+     if (summarized.some(transaction => transaction === undefined)) return undefined
+@@ -130,8 +131,8 @@
+     return {
+       omittedTransactionCount,
+       transactions: complete.slice(0, omittedTransactionCount),
+-      completedTransactions: complete.slice(0, omittedTransactionCount).filter(isCompletedDigest),
+-      unknownDispatches: complete.filter(transaction => transaction.integrity === 'atomic-unknown-dispatch'),
++      completedTransactions: complete.slice(0, omittedTransactionCount).filter(isCompletedDigest).map(transaction => transaction.sourceTransactionSequences),
++      unknownDispatches: complete.filter(transaction => transaction.resultDispatches.includes('unknown')).map(transaction => transaction.sourceTransactionSequences),
+     }
+   } catch {
+     return undefined
+@@ -163,7 +164,7 @@
+   const maxSteps = budget.recentTransactionLimit
+   const candidate = projectionVariant === 'candidate'
+   const allTransactions = candidate ? journal.recentTransactions(Number.MAX_SAFE_INTEGER) : []
+-  const activeUserModifications = candidate ? journal.userModifications() : []
++  const userModificationHistory = candidate ? journal.userModifications() : []
+ 
+   const project = (includeDigest: boolean, includeCandidateFacts: boolean): ContextProjection | undefined => {
+     for (let count = limit; count >= 0; count -= 1) {
+@@ -176,7 +177,8 @@
+       const omittedTransactionCount = Math.max(0, allTransactions.length - agentHistory.length)
+       const historyDigest = includeDigest ? buildHistoryDigest(allTransactions, omittedTransactionCount) : undefined
+       const digestRequired = omittedTransactionCount > 0
+-        || allTransactions.some(transaction => transaction.integrity === 'atomic-unknown-dispatch')
++        || allTransactions.some(transaction =>
++          transaction.integrity === 'atomic-unknown-dispatch' || transaction.integrity === 'action-result-without-observation')
+       if (includeDigest && digestRequired && !historyDigest) return undefined
+       const projection = {
+         agentState: {
+@@ -186,7 +188,7 @@
+             max: maxSteps,
+             remaining: Math.max(0, maxSteps - agentHistory.length),
+           },
+-          ...(includeCandidateFacts && activeUserModifications.length ? { activeUserModifications } : {}),
++          ...(includeCandidateFacts && userModificationHistory.length ? { userModificationHistory } : {}),
+         },
+         checkpoint,
+         agentHistory,
+diff --git a/src/server/workspace-journal.ts b/src/server/workspace-journal.ts
+--- a/src/server/workspace-journal.ts
++++ b/src/server/workspace-journal.ts
+@@ -35,7 +35,7 @@
+   nextGoal: string
+ }
+ 
+-export type JournalTransactionIntegrity = 'complete-action-result-observation' | 'atomic-unknown-dispatch'
++export type JournalTransactionIntegrity = 'complete-action-result-observation' | 'atomic-unknown-dispatch' | 'action-result-without-observation'
+ 
+ export type JournalUserModification = JournalUserChange & {
+   appliedToTransactionSequence: number
+@@ -148,17 +148,19 @@
+     this.currentObservation = undefined
+   }
+ 
+-  recordObservation(observation: JournalObservation): void {
+-    this.currentObservation = {
++  recordObservation(observation: JournalObservation | null): void {
++    this.currentObservation = observation ? {
+       documentId: observation.documentId,
+       observationId: observation.observationId,
+       pageRevision: observation.pageRevision,
+       elementCount: observation.elementCount,
+-    }
++    } : undefined
+     this.taskBaseline ??= this.currentObservation
+-    const entry: JournalEntry = { type: 'observation', sequence: this.nextSequence(), ...this.currentObservation }
++    const entry: JournalEntry | undefined = this.currentObservation
++      ? { type: 'observation', sequence: this.nextSequence(), ...this.currentObservation }
++      : undefined
+     if (!this.pendingAction || !this.currentRun) return
+-    this.pendingAction.push(entry)
++    if (entry) this.pendingAction.push(entry)
+     const hasUnknownDispatch = this.pendingAction.some(item => item.type === 'action.result' && item.dispatch === 'unknown')
+     const userModification = this.pendingUserModification
+       ? { ...this.pendingUserModification, retiredGoalIds: [...this.pendingUserModification.retiredGoalIds], appliedToTransactionSequence: this.pendingAction[0]!.sequence }
+@@ -167,7 +169,8 @@
+       scope: this.currentRun,
+       ...(this.pendingReflection ? { reflection: this.pendingReflection } : {}),
+       entries: this.pendingAction,
+-      integrity: hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation',
++      integrity: !entry ? 'action-result-without-observation'
++        : hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation',
+       ...(userModification ? { userModification } : {}),
+     })
+     this.pendingAction = undefined
+diff --git a/tests/agent.test.ts b/tests/agent.test.ts
+--- a/tests/agent.test.ts
++++ b/tests/agent.test.ts
+@@ -15,7 +15,7 @@
+ import { WorkspaceJournal } from '../src/server/workspace-journal.js'
+ import { ExecutionChannel } from '../src/server/execution-channel.js'
+ import { ClientToolGateway } from '../src/server/tool-gateway.js'
+-import type { AgentEvent, PageAction, PageObservation, ToolMessage } from '../src/shared/protocol.js'
++import type { AgentEvent, PageAction, PageActionResult, PageObservation, ToolMessage } from '../src/shared/protocol.js'
+ import type { FormSession } from '../src/demo/maycur-form-session.js'
+ import { procurementObservation, repeatedAddDecision } from './fixtures/agent-repeated-add-trace.js'
+ import { cityPickerLoopTraceFixture } from './fixtures/agent-city-picker-loop-trace.js'
+@@ -3895,9 +3895,9 @@
+ 
+   const messages = inputs[0] as Array<{ content?: unknown }>
+   const projection = JSON.parse(String(messages[1]?.content)) as {
+-    agentState: { activeUserModifications?: unknown[] }
+-  }
+-  expect(projection.agentState.activeUserModifications).toEqual([
++    agentState: { userModificationHistory?: unknown[] }
++  }
++  expect(projection.agentState.userModificationHistory).toEqual([
+     expect.objectContaining({ text: '金额改成 480', retiredGoalIds: [] }),
+   ])
+ })
+@@ -5253,6 +5253,80 @@
+   } })
+ })
+ 
++it.each(['failed', 'partial'] as const)('parks a %s batch with null observation without replay or fabricated readback', async status => {
++  const current = observation('before-null-batch')
++  const returnedResults: PageActionResult[] = [
++    { status: 'uncertain', message: 'execution and readback unavailable', observation: null },
++  ]
++  if (status === 'partial') returnedResults.unshift({
++    status: 'succeeded', dispatch: 'sent', effect: 'satisfied', evidence: [], message: 'prefix completed', observation: current,
++  })
++  const responses = [
++    { tool_calls: [{ name: 'execute_page_actions', args: { actions: [
++      { action: { type: 'click', target: current.elements[5]!.handle }, reason: 'first' },
++      { action: { type: 'click', target: current.elements[6]!.handle }, reason: 'second' },
++    ] }, id: 'null-batch' }] },
++    { tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: 'done' }, id: 'false-completion' }] },
++  ]
++  const invoke = vi.fn(async () => responses.shift()!)
++  const core = new AgentCore({ model: { bindTools: () => ({ invoke }) } as never, toolTimeoutMs: 1_000 })
++  const requests: ToolMessage[] = []
++  const activities: string[] = []
++  let context: ReturnType<AgentCore['createRun']>
++  context = core.createRun(`null-batch-${status}`, event => {
++    if (event.type !== 'tool.request') return
++    requests.push(event.message)
++    context.lastBatchPolicy = { proposedActionCount: 2, deferredActionCount: 0, batchBoundary: 'fixture-batch' }
++    queueMicrotask(() => context.gateway.resolve({
++      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
++      type: 'page.execute.batch.result', payload: { result: { status,
++        results: returnedResults, stoppedAt: returnedResults.length - 1, observation: null } },
++    }))
++  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, 'Click both', text => activities.push(text))
++  primeAgentContext(context, current)
++  context.journal.recordAction({ type: 'click', targetId: 'earlier-action' })
++  context.journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++  context.journal.recordObservation({
++    documentId: current.page.documentId, observationId: current.page.observationId,
++    pageRevision: current.page.pageRevision, elementCount: current.elements.length,
++  })
++  context.journal.annotateLatestBatchPolicy({ actionCount: 1, executedCount: 1, attemptedCount: 1, deferredCount: 0, boundary: 'earlier' })
++  const earlier = structuredClone(context.journal.recentTransactions(1)[0])
++  await core.run(context)
++  expect(context.waitingForUser).toBe(true)
++  expect(context.outcome).not.toBe('ready_for_submit')
++  expect(context.latestObservation).toBeUndefined()
++  expect(context.modelAliases.size).toBe(0)
++  expect(invoke).toHaveBeenCalledOnce()
++  expect(requests.map(request => request.type)).toEqual(['page.execute.batch.request'])
++  expect(activities.some(text => text.includes('重新观察'))).toBe(true)
++  const history = context.journal.recentTransactions(10)
++  expect(history[0]).toEqual(earlier)
++  expect(history).toHaveLength(2)
++  expect(history[1]).toMatchObject({
++    integrity: 'action-result-without-observation',
++    batchPolicy: { attemptedCount: returnedResults.length, executedCount: status === 'partial' ? 1 : 0 },
++  })
++  expect(history[1]!.entries.filter(entry => entry.type === 'action.result').map(entry => entry.status))
++    .toEqual(returnedResults.map(result => result.status))
++  expect(history[1]!.entries.some(entry => entry.type === 'observation')).toBe(false)
++  const resumed = core.createRun(`resume-null-batch-${status}`, () => {}, context.runOptions,
++    context.taskInput, undefined, undefined, `null-batch-${status}`, context.taskId)
++  expect(resumed.journal.recentTransactions(10)).toEqual(history)
++  expect(resumed.journal.canDispatchAction()).toBe(false)
++  const baseline = projectContext({ taskInput: 'Click both', journal: resumed.journal, projectionVariant: 'baseline',
++    budget: { contextWindowTokens: 10_000, reserveTokens: 100, recentTransactionLimit: 1 } })
++  expect(baseline.agentHistory[0]?.entries).toEqual(history[1]!.entries)
++  expect(baseline).not.toHaveProperty('historyDigest')
++  const projection = projectContext({ taskInput: 'Click both', journal: resumed.journal, projectionVariant: 'candidate',
++    budget: { contextWindowTokens: 10_000, reserveTokens: 100, recentTransactionLimit: 0 } })
++  expect(projection.historyDigest?.transactions).toContainEqual(expect.objectContaining({
++    integrity: 'action-result-without-observation', resultStatuses: returnedResults.map(result => result.status),
++    observationIds: [],
++  }))
++  expect(projection.historyDigest?.unknownDispatches).toContainEqual(history[1]!.entries.map(entry => entry.sequence))
++})
++
+ it('dispatches a model-provided action batch as one Runtime request', async () => {
+   const current = observation('observation-batch')
+   const responses = [
+@@ -5285,6 +5359,38 @@
+   const batch = requests[1] as Extract<ToolMessage, { type: 'page.execute.batch.request' }>
+   expect(batch.type).toBe('page.execute.batch.request')
+   expect(batch.payload.actions).toHaveLength(2)
++})
++
++it.each([0, 1])('shows zero-based batch stop %i as the corresponding human action number', async stoppedAt => {
++  const current = observation('batch-stop')
++  const responses = [
++    { tool_calls: [{ name: 'execute_page_actions', args: { actions: [
++      { action: { type: 'click', target: current.elements[5]!.handle }, reason: 'first' },
++      { action: { type: 'click', target: current.elements[6]!.handle }, reason: 'second' },
++    ] }, id: 'stopped-batch' }] },
++    { tool_calls: [{ name: 'finish_task', args: { kind: 'ready_for_submit', message: 'done' }, id: 'finish' }] },
++  ]
++  const core = new AgentCore({ model: { bindTools: () => ({ invoke: async () => responses.shift()! }) } as never })
++  const activities: string[] = []
++  const requests: ToolMessage[] = []
++  let context: ReturnType<AgentCore['createRun']>
++  context = core.createRun(`stopped-batch-${stoppedAt}`, event => {
++    if (event.type !== 'tool.request') return
++    requests.push(event.message)
++    queueMicrotask(() => context.gateway.resolve({
++      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
++      type: 'page.execute.batch.result', payload: { result: { status: stoppedAt === 0 ? 'failed' : 'partial',
++        results: [
++          ...Array.from({ length: stoppedAt }, () => ({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied', message: 'done', evidence: [], observation: current })),
++          { status: 'rejected', dispatch: 'not-sent', effect: 'not-applicable', message: 'stopped', failure: { code: 'ACTION_NOT_AVAILABLE' }, evidence: [], observation: current },
++        ], observation: current, stoppedAt } },
++    }))
++  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, 'Click both', text => activities.push(text))
++  primeAgentContext(context, current)
++  await core.run(context)
++  expect(activities).toContain(`批量执行在第 ${stoppedAt + 1} 项停止`)
++  expect(context.waitingForUser).toBe(true)
++  expect(requests.map(request => request.type)).toEqual(['page.execute.batch.request'])
+ })
+ 
+ it('normalizes provider batch fields before the Runtime wire schema', async () => {
+diff --git a/tests/context-projector-variants.test.ts b/tests/context-projector-variants.test.ts
+--- a/tests/context-projector-variants.test.ts
++++ b/tests/context-projector-variants.test.ts
+@@ -9,6 +9,32 @@
+   elementCount: index,
+ })
+ 
++it('serializes each historical transaction once and preserves ordered amendments without active claims', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'digest-once' })
++  journal.startRun({ taskId: 'task', sessionId: 'session' })
++  journal.recordObservation(observation(0))
++  const changes = ['Change amount to 25', 'Change city to Paris', 'Change amount to 10']
++  for (let index = 0; index < changes.length; index += 1) {
++    journal.recordUserChange({ userTurnId: `turn-${index}`, text: changes[index]!, retiredGoalIds: [] })
++    journal.recordAction({ type: 'input', targetId: `target-${index}`, value: `unique-payload-${index}` })
++    journal.recordActionResult({ status: index === 1 ? 'uncertain' : 'succeeded', dispatch: index === 1 ? 'unknown' : 'sent', effect: index === 1 ? 'unknown' : 'satisfied' })
++    journal.recordObservation(observation(index + 1))
++  }
++  const taskInput = ['Original request', ...changes].join('\n')
++  for (const recentTransactionLimit of [0, 1, 3]) {
++    const projection = projectContext({ taskInput, journal, projectionVariant: 'candidate',
++      budget: { contextWindowTokens: 10_000, reserveTokens: 100, recentTransactionLimit } })
++    const serialized = JSON.stringify(projection)
++    for (let index = 0; index < changes.length; index += 1) {
++      expect(serialized.split(`unique-payload-${index}`).length - 1).toBe(1)
++    }
++    expect(projection.agentState).not.toHaveProperty('activeUserModifications')
++    expect(projection.agentState.userModificationHistory?.map(change => change.text)).toEqual(changes)
++    expect(projection.agentState.userRequest).toBe(taskInput)
++    expect(journal.userModifications().map(change => change.text)).toEqual(changes)
++  }
++})
++
+ it('falls back to the exact baseline projection when a candidate digest is invalid', () => {
+   const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+   journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+@@ -38,6 +64,7 @@
+ 
+   expect(candidate).toEqual(baseline)
+   expect(candidate.agentState).not.toHaveProperty('activeUserModifications')
++  expect(candidate.agentState).not.toHaveProperty('userModificationHistory')
+   expect(candidate).not.toHaveProperty('historyDigest')
+   expect(candidate.agentHistory[0]).not.toHaveProperty('integrity')
+   expect(candidate.agentHistory[0]).not.toHaveProperty('userModification')
+@@ -145,12 +172,8 @@
+       documentIds: ['document-d'],
+     }),
+   ])
+-  expect(digest?.completedTransactions.map(transaction => transaction.actionTargetIds)).toEqual([
+-    ['field-complete'],
+-  ])
+-  expect(digest?.unknownDispatches.map(transaction => transaction.actionTargetIds)).toEqual([
+-    ['field-unknown'],
+-  ])
++  expect(digest?.completedTransactions).toEqual([[2, 3, 4]])
++  expect(digest?.unknownDispatches).toEqual([[8, 9, 10]])
+ })
+ 
+ it('keeps user modifications within one task and clears them with history for a new task', () => {
+@@ -175,7 +198,7 @@
+     budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 0 },
+   })
+ 
+-  expect(sameTask.agentState.activeUserModifications).toEqual([
++  expect(sameTask.agentState.userModificationHistory).toEqual([
+     { userTurnId: 'turn-2', text: 'replace the old value', retiredGoalIds: ['field-a'] },
+   ])
+   expect(sameTask.historyDigest?.transactions).toHaveLength(1)
+@@ -191,6 +214,7 @@
+ 
+   expect(newTask.agentHistory).toEqual([])
+   expect(newTask.agentState).not.toHaveProperty('activeUserModifications')
++  expect(newTask.agentState).not.toHaveProperty('userModificationHistory')
+   expect(newTask).not.toHaveProperty('historyDigest')
+   expect(newTask.taskBaseline).toEqual(observation(0, 'document-task-b'))
+ })
+diff --git a/tests/context-projector.test.ts b/tests/context-projector.test.ts
+--- a/tests/context-projector.test.ts
++++ b/tests/context-projector.test.ts
+@@ -49,7 +49,7 @@
+       omittedTransactionCount?: number
+       transactions?: unknown[]
+       unknownDispatches?: unknown[]
+-      completedTransactions?: Array<{ actionTargetIds: string[] }>
++      completedTransactions?: number[][]
+     }
+   }
+ 
+@@ -98,27 +98,19 @@
+     budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
+   })
+   const projected = projection as unknown as {
+-    agentState: { activeUserModifications?: unknown }
++    agentState: { userModificationHistory?: unknown }
+     historyDigest?: {
+       unknownDispatches?: unknown[]
+-      completedTransactions?: Array<{ actionTargetIds: string[] }>
++      completedTransactions?: number[][]
+     }
+   }
+ 
+-  expect(projected.agentState.activeUserModifications).toEqual([
++  expect(projected.agentState.userModificationHistory).toEqual([
+     { userTurnId: 'turn-2', text: '第二项删除，其他不变', retiredGoalIds: ['field-2'] },
+   ])
+-  expect(projected.historyDigest?.unknownDispatches).toEqual([
+-    expect.objectContaining({
+-      sourceTransactionSequences: [8, 9, 10],
+-      actionTargetIds: ['save'],
+-      message: 'Timeout after dispatch',
+-      observationIds: ['readback-unknown-save'],
+-      integrity: 'atomic-unknown-dispatch',
+-    }),
+-  ])
++  expect(projected.historyDigest?.unknownDispatches).toEqual([[8, 9, 10]])
+   expect(projected.historyDigest?.completedTransactions?.every(
+-    (transaction) => !transaction.actionTargetIds.includes('save'),
++    (sequences) => !sequences.includes(8),
+   )).toBe(true)
+ })
+ 
+diff --git a/tests/workspace-journal.test.ts b/tests/workspace-journal.test.ts
+--- a/tests/workspace-journal.test.ts
++++ b/tests/workspace-journal.test.ts
+@@ -3,6 +3,35 @@
+ 
+ const observation = (index: number) => ({
+   documentId: 'document-1', observationId: `observation-${index}`, pageRevision: index, elementCount: index,
++})
++
++it('keeps missing readback facts and their policy separate across resume and the next action', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-missing-readback' })
++  journal.startRun({ taskId: 'task', sessionId: 'before' })
++  journal.recordAction({ type: 'scroll' })
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', message: 'prior' })
++  journal.recordObservation(observation(1))
++  const prior = structuredClone(journal.recentTransactions(1)[0])
++  journal.recordActions([{ type: 'input', value: 'first' }, { type: 'input', value: 'second' }])
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', message: 'prefix' })
++  journal.recordActionResult({ status: 'uncertain', dispatch: 'unknown', message: 'unknown' })
++  journal.recordObservation(null)
++  journal.annotateLatestBatchPolicy({ actionCount: 2, executedCount: 1, attemptedCount: 2, deferredCount: 0, boundary: 'batch' })
++  const incomplete = structuredClone(journal.recentTransactions(1)[0])
++  expect(incomplete).toMatchObject({ integrity: 'action-result-without-observation', batchPolicy: { actionCount: 2 } })
++  expect(incomplete!.entries.some(entry => entry.type === 'observation')).toBe(false)
++  expect(journal.latestObservation()).toBeUndefined()
++  expect(journal.canDispatchAction()).toBe(false)
++
++  journal.startRun({ taskId: 'task', sessionId: 'resumed' })
++  journal.recordObservation(observation(2))
++  journal.recordAction({ type: 'scroll' })
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', message: 'next' })
++  journal.recordObservation(observation(3))
++  expect(journal.recentTransactions(10)).toHaveLength(3)
++  expect(journal.recentTransactions(10).slice(0, 2)).toEqual([prior, incomplete])
++  journal.startRun({ taskId: 'another-task', sessionId: 'new' })
++  expect(journal.recentTransactions(10)).toEqual([])
+ })
+ 
+ it('keeps an action, its result, and its following observation in one complete transaction', () => {

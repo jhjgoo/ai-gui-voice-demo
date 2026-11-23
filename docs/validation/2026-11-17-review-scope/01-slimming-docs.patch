@@ -1,0 +1,60 @@
+--- a/CONTEXT.md
++++ b/CONTEXT.md
+@@ -10,15 +10,15 @@
+ - **Active page**：用户在 SDK 入口中明确选择「开始协作」后注册为当前会话唯一可执行页面。同一会话没有已确认的 Active page 时，AgentCore 不得下发页面动作。
+ - **RuntimeSession**：AgentCore 在 Runtime 内仅保存的运行态，只有 `sessionId/revision/status`。它不包含表单字段、平台名或业务规则。
+ - **Demo Maycur FormSession**：仅供服务端 Demo Maycur Adapter 解析的脚本输入。它不进入 AgentCore、Runtime WebSocket 或 SDK IIFE。
+-- **Task offer**：AgentCore 在用户尚未接收前发送的任务摘要。用户接收后，服务端才向当前 Active page 下发通用页面工具命令。
++- **Task offer**：用户点击开始后，AgentCore 发送的任务摘要。正式 IIFE SDK 展示摘要并自动发送 `task.accepted`，不要求用户二次接收；服务端收到接收消息后才向当前 Active page 下发通用页面工具命令。
+ - **User takeover**：SDK 检测到用户在 AI 动作窗口外修改宿主 DOM 后上报交互元数据的事实。它会使当前页面句柄失效、进入 `waiting_user` 并要求重新观察；Generic Runtime 的恢复只能 observe-only，不得上报变更字段值或业务 `fieldCode`，也不得产生 `session.patch`。
+ - **Scripted validation**：不调用模型的确定性执行模式，用于验证 `FormSession → 页面工具` 的回归链路。
+-- **Agent inference**：由 AgentCore 中已配置的 LLM 提供商决定工具调用的模式，用于评估真实模型的延迟、工具调用数与失败模式；未配置时不得降级伪装为脚本执行。SDK 内没有 LLM。自动 E2E 只校验 Agent 设置的协议透传和任务摘要，确定性页面填写使用 Scripted validation。
++- **Agent inference**：由 AgentCore 中已配置的 LLM 提供商决定工具调用的模式，用于评估真实模型的延迟、工具调用数与失败模式；未配置时不得降级伪装为脚本执行。SDK 内没有 LLM。受控 E2E 与真实模型完整任务分别取证，覆盖边界见 [TCO](testing/TCO.md)。
+ - **Structured Agent Decision**：Agent 模式下模型返回的唯一高层决策对象，包含上一步评价、记忆、下一步目标和 `actions/ask_user/waiting_user/ready_for_submit/wait_page` 等决策。AgentCore 负责校验、修复一次、编译为 Runtime 原子/批量动作或恢复流程；脚本模式不创建该决策。
+ - **wait_page**：页面外壳已出现但任务预期内容可能仍在异步加载时，Agent 先做有界等待并重新观察的决策。它不是 `network idle`，也不能替代 Runtime 对初始空内容的短重扫。
+ - **Anchored User Question Layer**：独立于协作工作台的页面问题层，按目标控件几何位置自适应展示业务问题或操作确认；工作台只保留状态、历史和保留区域，不承载问题选项。
+-- **Action authorization question**：提交、审批、发送等高副作用动作被 Runtime 拦截后，AgentCore 生成的业务化确认问题。用户看到目标按钮和「暂不提交／确认提交」等业务选项；协议恢复仍依赖稳定 option id，不依赖展示文案。
+-- **RuntimeExecutionOptions**：用户在 SDK 浮框中为本次任务提供的严格互斥输入。`scripted` 只能是 `{ mode: 'scripted', formSession }`，且 `formSession` 必须由用户显式填写 JSON；`agent` 只能是 `{ mode: 'agent', model, thinking, taskInput }`，其中 `taskInput` 是必填自然语言任务描述。SDK 将它转为 `run.start`；脚本 JSON 只提交给 Server 取得不透明 `runRef`，SDK 不解析模型、不推理也不保留模型状态。Agent 运行没有服务端 Fixture 兜底。
++- **Action authorization question**：AgentCore 在服务端执行边界要求用户确认当前动作时生成的业务化问题。用户看到目标按钮和「暂不提交／确认提交」等业务选项；SDK 呈现问题并回传回答，不做业务风险判断。协议恢复依赖稳定 option id，不依赖展示文案。
++- **RuntimeExecutionOptions**：SDK 浮框提供的本次任务输入。`scripted` 使用 `{ mode: 'scripted', formSession }`，其中 `formSession` 是用户显式填写的 JSON 字符串；`agent` 和实验性 `jev` 使用 `{ mode, model, thinking, taskInput }`，其中 `taskInput` 是必填自然语言任务描述。两类输入都可携带 `gateEnabled` 和 `jevModel`。SDK 将它转为 `run.start`；脚本 JSON 只提交给 Server 取得不透明 `runRef`，SDK 不解析模型、不推理也不保留模型状态。Agent 运行没有服务端 Fixture 兜底。
+ - **M2a zero-intrusion runtime**：已完成自动验收。它把 M1 的 iframe/桥替换为同页 IIFE SDK、受认证 WebSocket 和 AgentCore 下发的页面工具通道；默认 `/` 宿主不导入 SDK，`/harness` 才保留 M1 回归桥。它不实现语音、Adapter 和字段业务映射。
+ - **M2b collaboration interaction**：已完成基础自动验收。在 M2a 通道之上使用同一个 SDK Shadow DOM root 提供悬浮协作 UI、可验证活动流、候选快捷确认、复杂候选页面引导、暂停/继续/取消和用户接管。当前实现继续使用通用页面事实、WorkspaceJournal 与 Runtime 状态协议；普通 Runtime 不按 URL、页面名称或预置 Demo 数据构造业务候选，也不使用 `session.patch` 把页面事实臆测为业务字段。SDK 仅呈现 `RuntimeExecutionOptions`，不显示模型原始思维链，也不实现语音。浮条/工作台的九月历史说明见 `docs/superpowers/CURRENT-BASELINE-2026-09.md`；现行职责见 [project-context](openspec/project-context.md)。
+ - **Generic resume boundary**：没有 Adapter 的 Generic Runtime 在用户接管后只能重新观察，并保持 `waiting_user`；它不能恢复已中止的脚本/模型循环、自动下发新写操作或把页面元素臆测为 `fieldCode`。稳定字段语义和安全局部续填属于 M3 Adapter。
+@@ -27,10 +27,10 @@
+ - **M5 voice input**：实时 ASR 只作为 M2b 已有确认与修改交互的输入方式，不能绕过候选确认、接管或提交边界。
+ - **M2D reliable PageController**：承接 M2C 后的通用 DOM 可靠性里程碑。SDK 以动态 `availableActions` 描述当前节点可做的技术动作，绝不以 ARIA role 静态推断“容器不可点击”；`ExpectedEffect` 是 AgentCore 下发、SDK 仅回传的可选 DOM 证据，不是业务字段规则，`not-observed` 不能否定已经成功的原子动作；AgentCore 必须依据同一结果的新 observation 决定下一步。
+ - **Generic DOM Affordance Runtime**：页面内 IIFE 的无业务 DOM 发现与执行内核。它只依据 Web Platform、composed tree、surface、结构和命中证据，为每个动作输出 `native/declared/inferred` Affordance；不认识平台、字段、表单或业务词。
+-- **Maycur Page Adapter**：浏览器侧的 Maycur 专属适配包。它理解 Maycur 前端组件、surface、loading 和可见错误，将复杂 DOM 归一化为逻辑控件，并通过 SDK Core 的受控动作原语执行；它不持有 `FormSession`。
++- **Maycur Page Adapter**：M3 待验证的浏览器侧 Maycur 专属适配包设计。它拟将 Maycur 组件和可见状态补充为页面事实，通过 SDK Core 执行动作，不持有 `FormSession`；真实 Maycur 适配尚未交付。
+ - **Maycur Task Compiler**：服务端 Scripted 路径的 Maycur 专属编译器。它把 `FormSession` 编译为页面意图，不直接访问或操作 DOM。
+-- **Component Driver**：Maycur Page Adapter 内针对 CityPicker、DatePicker、Select、Subform 等组件族的实现。它生成由 SDK Core 执行的动作计划和后置条件，不绕过 Safety Gateway、日志或通用结果协议。
++- **Component Driver**：M3 Maycur Page Adapter 的组件适配设计术语，不代表现行已交付能力。原无消费者的 `component-drivers.ts` 已移除；后续实现沿现行 PageAdapter 契约验证，不恢复占位接口。
+ - **Demo Page Adapter**：仅用于 `/runtime` adversarial fixture 的 Page Adapter 契约仿真包。Agent 与 Scripted 共同使用它测量 Adapter uplift；它不读取 `FormSession` 或任务答案，不进入正式 IIFE 构建，也不代表 Maycur Adapter 已完成。
+-- **Platform Adapter**：平台特定的、由 SDK 静态受信配置加载的 JavaScript 插件。SDK 负责加载、调用、降级和 Safety Gateway；AgentCore 保持平台 DOM 无关。
++- **Platform Adapter**：通过宿主 `platformAdapter.load` 加载的可选 `PageAdapter`。现行接口以 `supplement` 补充页面事实、以 `plan` 提供动作计划，SDK 负责加载、机械执行和读回；业务风险判断仍由 AgentCore 负责。加载失败时使用通用 Runtime，不代表真实 Maycur Adapter 已交付。
+ - **Platform Connector**：独立标准表单路线的服务端契约，用于读取外部表单配置/候选并创建草稿。它与 Embedded route 的页面执行机制无关。
+ - **Draft creation**：在用户确认后创建平台草稿的写入，和最终提交严格区分。
+--- a/LESSONS.md
++++ b/LESSONS.md
+@@ -53,6 +53,8 @@
+ 
+ **执行 [R01](AGENTS.md#r01)。** 根因涉及 PLAN 时必须把 PLAN 输入、输出及下游消费纳入任务依赖；文档必须先于改变合同的开发。
+ 
++维护协议术语时核对实际发送体的 `type` 与消费入口，不能从方法名推测消息名；现行勘误与冻结历史来源分开处理。[瘦身复核](docs/validation/2026-11-17-repository-slimming/REPORT.md)发现 `accept()` 发送的是 `task.accepted`，文档链接检查无法识别此类误写。
++
+ 原因：用户多次纠正只优化 Dispatch 的范围，并指出更新文档前已开始开发。作用层选错时，下游局部补丁无法约束上游错误目标。
+ 
+ 依据：[SDD 开发顺序](openspec/project-context.md#sdd-development-workflow)、[参数优化业务价值设计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[历史恢复验收设计](openspec/changes/archive/2026-10-20-jev-recovery-acceptance/design.md)。这不要求每次修复重写 PLAN，而是要求按证据安排依赖。
+--- a/openspec/README.md
++++ b/openspec/README.md
+@@ -26,9 +26,7 @@
+ 
+ **2026-10-21 普通 Agent 投影实验：** `AGENT_CONTEXT_PROJECTION_VARIANT=candidate` 可显式启用 AgentCore 宿主生成的事务摘要和按页面变化选择的 action-space 投影；未设置、`baseline` 或未知值都保持变更前输入语义。该开关不改变普通 Agent ReAct、JEV/Gate/Scripted 分支或 SDK 协议。当前只有机制与自动回归证据，尚未达到 provider token、正确任务耗时、完整任务成功率和副作用联合门槛，因此默认仍为 baseline。
+ 
+-**2026-10-10 更新仅为规划。** PLAN局部任务→JEV工具循环→SDK读回是已确认待实施方向；主规格仍为基线，变更delta明确替代旧三表/patch及固定题型路径。原八类/十二类/R6门槛不降低，Bocha为真实验收provider。各tasks当前清单为执行入口，折叠历史保留原编号/当时状态和失败记录；完成数不是新架构开发百分比。未修改产品代码或重启服务。
+-
+-**2026-10-10实施续行：** 已交付局部PLAN模块、原语适配与controller局部工具入口、Score/Noul消费及操作后核对（扩展真实局部6/12，入口及约束核验仍失败）；[最新验证报告](../docs/validation/2026-10-10-jev-route-outcome/REPORT.md)区分真实provider、SDK边界与尚未完成的全链验收。上一段是文档修订时的规划状态；当前已修改局部产品代码，但未切换实时入口或重启，整项完成数不变。
++**2026-10-10 历史记录：** 当日先修订局部 PLAN/JEV 工具循环规划，随后实施局部模块、原语适配和操作后核对。扩展真实局部任务通过 6/12，入口及约束核验仍失败；当时未切换日常入口或重启服务。[当轮报告](../docs/validation/2026-10-10-jev-route-outcome/REPORT.md)保留真实 provider、SDK 边界及全链验收的区别，原八类/十二类/R6 门槛未降低。该方向已按 2026-10-20 决定[暂挂归档](changes/archive/README.md)，不是当前开发任务。
+ 
+ 其他未完成开发与验证逐条保留在各组 review 的 `open_items`，并在 [未闭合清单](migration/open-items.md) 汇总；未来 M3/M4/I1/I2/M5 不伪造为已完成 archive，也不立即创建几十个无执行优先级的 change。
+ 

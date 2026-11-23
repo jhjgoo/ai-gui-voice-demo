@@ -1,0 +1,21 @@
+PASS: source evidence, 16 current identities, and exact 16/7 patch path sets
+PASS: patch 02 alone on HEAD rejected as expected, exit=1
+error: patch failed: src/server/agent.ts:2694
+error: src/server/agent.ts: patch does not apply
+error: patch failed: src/server/context-projector.ts:19
+error: src/server/context-projector.ts: patch does not apply
+error: patch failed: src/server/workspace-journal.ts:35
+error: src/server/workspace-journal.ts: patch does not apply
+error: patch failed: tests/agent.test.ts:15
+error: tests/agent.test.ts: patch does not apply
+error: tests/context-projector-variants.test.ts: No such file or directory
+error: patch failed: tests/context-projector.test.ts:49
+error: tests/context-projector.test.ts: patch does not apply
+Traceback (most recent call last):
+  File "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/docs/validation/2026-11-17-mixed-source-split/verify.py", line 87, in <module>
+    apply(replay, "01-prior-projection.patch", "--check")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/docs/validation/2026-11-17-mixed-source-split/verify.py", line 34, in apply
+    assert result.returncode == 0, (command, result.stdout, result.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (['git', 'apply', '--check', '/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/docs/validation/2026-11-17-mixed-source-split/01-prior-projection.patch'], '', 'error: dev/null: No such file or directory\nerror: dev/null: No such file or directory\nerror: dev/null: No such file or directory\nerror: dev/null: No such file or directory\nerror: dev/null: No such file or directory\n')

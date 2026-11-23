@@ -1,0 +1,33 @@
+--- a/openspec/project-context.md
++++ b/openspec/project-context.md
+@@ -12,7 +12,7 @@
+ 
+ > 2026-10-14 裁决后，JEV 自治填单和 Gate 不再是当前主路径开发方向。相关工作包已按 2026-10-20 决定归档，入口见[归档索引](changes/archive/README.md)：[简化 PLAN](changes/archive/2026-10-20-jev-recovery-acceptance/design.md#local-plan-design)、[JEV 工具循环](changes/archive/2026-10-20-jev-decision-input-experiments/design.md#local-tool-design)、[跨批次证据](changes/archive/2026-10-20-jev-object-progress-evidence/design.md#batch-evidence-design)、[Agent + Gate](changes/archive/2026-10-20-agent-gate-primary-mode/proposal.md)。普通 Agent ReAct 提速由 [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) 跟踪。
+ 
+-历史设计内容：PLAN输出当前观察target、独立intent、可选value/constraints；宿主生成身份和版本。JEV先选工具再组参数，非机械语义判断交JEV；内容/新理解/批后全局复核回同一PLAN，普通Agent原ReAct、scripted和独立Gate保持边界。它曾计划取代旧“模型三层引用材料/无瞬态target/全目标patch/宿主固定题型”路径；实际失败与开放证据保留在各 change 和 validation 报告。TaskMaterial可保留旧会话读取/历史证据用途，不强制新PLAN继续生成它。原十二类、八类、R6与业务目标继续作为历史验收口径，不因方向收缩关闭。
++历史设计内容：PLAN输出当前观察target、独立intent、可选value/constraints；宿主生成身份和版本。JEV先选工具再组参数，非机械语义判断交JEV；内容/新理解/批后全局复核回同一PLAN，普通Agent原ReAct、scripted和独立Gate保持边界。它曾计划取代旧“模型三层引用材料/无瞬态target/全目标patch/宿主固定题型”路径；实际失败与开放证据保留在各 change 和 validation 报告。`TaskMaterial` 现仅服务独立 `JevFillController` 实验、直接测试和 benchmark，不是普通 Agent 运行时能力；不强制新 PLAN 继续生成它。原十二类、八类、R6与业务目标继续作为历史验收口径，不因方向收缩关闭。
+ 
+ ## 当前职责
+ 
+--- a/openspec/changes/agent-long-task-efficiency/tasks.md
++++ b/openspec/changes/agent-long-task-efficiency/tasks.md
+@@ -9,7 +9,7 @@
+ ## 2. 宿主事实投影与历史压缩
+ 
+ - [x] 2.1【Req: Bounded context projection / Scenario 长历史被紧凑投影】在 `src/server/context-projector.ts` / `src/server/workspace-journal.ts` 实现只由已有 journal 事实生成的有界 `historyDigest`（或等价最小结构），显式区分用户要求/修改、对象归属、动作 dispatch、effect、读回、未知/冲突和未完成项；不得调用第二个模型或加入业务名称/case 分支。验证 `tests/context-projector.test.ts` 覆盖字段保留、旧句柄不可执行和摘要失败回退 baseline。
+-- [x] 2.2【Req: Bounded context projection / Scenario 用户中途补充或修改任务】贯通用户变更和 checkpoint/投影的版本与适用对象，确保撤回、补充和修改不会被旧摘要覆盖，且新任务不继承上一个 task 的历史。验证 `tests/workspace-journal.test.ts`、`tests/agent.test.ts` 及用户修改/恢复集成夹具。
++- [x] 2.2【Req: Bounded context projection / Scenario 用户中途补充或修改任务】贯通用户变更和 checkpoint/投影的版本与适用对象：同一 task 保留按顺序排列的 `userModificationHistory`，撤回、补充和修改不被旧摘要覆盖，新任务不继承上一个 task 的历史。机制层验证 `tests/workspace-journal.test.ts`、`tests/agent.test.ts`、`tests/context-projector-variants.test.ts`；修改对连续同名/相反要求的完整业务判定仍由 2.3、4.2 和 5.3 取证，不因本项完成而关闭。
+ - [ ] 2.3【Req: Bounded context projection / Scenario 多个对象有相同字段名称】为重复字段、多对象、部分成功、sent-unknown、保存后读回和额外结果清理增加反例；独立 oracle 检查对象归属、字段终值、未重复副作用和保存结果。验证不得只检查投影 JSON schema，需运行 `tests/e2e/real-llm-expense-flow.spec.ts` 或等价受控 Runtime 入口并保留失败样本。
+ 
+ ## 3. 页面按需投影与模式隔离
+--- a/LESSONS.md
++++ b/LESSONS.md
+@@ -139,6 +139,8 @@
+ 
+ **执行 [R10](AGENTS.md#r10) 和 [R11](AGENTS.md#r11)。** 补验独列，失败保留；交付前核对实际运行产物，提速降本按完整任务对照。
+ 
++身份清单须由文件内容生成并逐项校验，不手抄哈希；发现记录误写时保留原清单并附更正，不用当前哈希冒充缺失的历史身份。证据：[提交范围核对勘误](docs/validation/2026-11-17-code-review-followup/REPORT.md)。
++
+ 日常入口探针先按现行协议区分外层 `tool.result` 和内层执行结果。浏览器响应与构建不同须定位完整差异；开发服务器仅追加 source map 时，必须证明可执行正文逐字相同且附加内容只有已核对的映射注释，不能任意删改响应后称版本一致。临时诊断端口关闭须独立核对监听已消失。2026-11-17 的探针失败与修正见[入口收口记录](docs/validation/2026-11-17-quality-closeout/REPORT.md)。
+ 
+ 原因：成功率改善不代表总调用量下降；并行调度和环境复验不能改写原成绩。测试模块与日常 runtime 可能加载不同实现。

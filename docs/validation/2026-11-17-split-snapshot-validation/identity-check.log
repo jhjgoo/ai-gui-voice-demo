@@ -1,0 +1,210 @@
+$ tail summaries
+
+[p-unit.log]
+{"at":"2026-11-17T08:42:53.150Z","level":"error","event":"run.terminal","sessionId":"demo-expense-001","status":"failed","failureCode":"TOOL_TIMEOUT"}
+{"at":"2026-11-17T08:42:53.152Z","level":"info","event":"run.started","sessionId":"demo-expense-001"}
+{"at":"2026-11-17T08:42:53.159Z","level":"info","event":"tool.result","sessionId":"demo-expense-001","status":"succeeded"}
+{"at":"2026-11-17T08:42:53.168Z","level":"info","event":"tool.result","sessionId":"demo-expense-001","status":"succeeded"}
+{"at":"2026-11-17T08:42:53.168Z","level":"error","event":"run.terminal","sessionId":"demo-expense-001","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-17T08:42:53.172Z","level":"info","event":"run.started","sessionId":"demo-expense-001"}
+{"at":"2026-11-17T08:42:53.178Z","level":"info","event":"tool.result","sessionId":"demo-expense-001","status":"succeeded"}
+{"at":"2026-11-17T08:42:53.179Z","level":"info","event":"run.terminal","sessionId":"demo-expense-001","status":"ready_for_submit"}
+{"at":"2026-11-17T08:42:53.180Z","level":"info","event":"run.started","sessionId":"demo-expense-001"}
+{"at":"2026-11-17T08:42:53.187Z","level":"info","event":"tool.result","sessionId":"demo-expense-001","status":"succeeded"}
+{"at":"2026-11-17T08:42:53.198Z","level":"info","event":"run.terminal","sessionId":"demo-expense-001","status":"ready_for_submit"}
+{"at":"2026-11-17T08:42:53.199Z","level":"info","event":"run.started","sessionId":"demo-expense-001"}
+{"at":"2026-11-17T08:42:53.206Z","level":"info","event":"tool.result","sessionId":"demo-expense-001","status":"succeeded"}
+{"at":"2026-11-17T08:42:53.210Z","level":"info","event":"run.terminal","sessionId":"demo-expense-001","status":"ready_for_submit"}
+{"at":"2026-11-17T08:42:53.211Z","level":"info","event":"run.started","sessionId":"demo-expense-001"}
+{"at":"2026-11-17T08:42:53.218Z","level":"info","event":"tool.result","sessionId":"demo-expense-001","status":"succeeded"}
+{"at":"2026-11-17T08:42:53.222Z","level":"info","event":"run.terminal","sessionId":"demo-expense-001","status":"ready_for_submit"}
+ ✓ tests/agent.test.ts (153 tests) 2097ms
+
+ Test Files  9 passed (9)
+      Tests  243 passed (243)
+   Start at  16:42:50
+   Duration  3.18s (transform 780ms, setup 0ms, collect 3.40s, tests 2.94s, environment 1ms, prepare 424ms)
+
+exit=0
+
+[p-typecheck.log]
+$ npx --no-install tsc --noEmit
+exit=0
+
+[p-build.log]
+dist/assets/ExpenseForm-C87-z8rV.js      1,060.65 kB │ gzip: 343.63 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.02s
+vite v7.3.6 building client environment for iife...
+transforming...
+✓ 98 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/ai-page-runtime.iife.js  204.92 kB │ gzip: 54.31 kB
+✓ built in 325ms
+
+ RUN  v3.2.7 /private/tmp/maycur-split-p
+
+ ✓ tests/build-output.test.ts (2 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:43:06
+   Duration  244ms (transform 15ms, setup 0ms, collect 13ms, tests 4ms, environment 0ms, prepare 37ms)
+
+exit=0
+
+[g2-without-g1-e2e.log]
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 0
+
+      94 |     else await core.runScripted(context, async port => { await port.execute({ type: 'input', target, value: 'ABC',
+      95 |       expectedEffect: { kind: 'value', target, equals: 'ABC' } }) })
+    > 96 |     expect(calls).toBe(2)
+         |                   ^
+      97 |     expect(observations[1]!.elements.find(element => element.tagName === 'input')!.handle.elementId).not.toBe(target.elementId)
+      98 |     if (lowAgain) {
+      99 |       expect(results).toHaveLength(0)
+        at /private/tmp/maycur-split-g2-pre-g1/tests/e2e/jev-observation.spec.ts:96:19
+
+    Error Context: test-results/jev-observation-Gate-uses--1b0d6-nce-jev-authorization-true--chrome/error-context.md
+
+  6 failed
+    [chrome] › tests/e2e/jev-local-dispatch.spec.ts:13:3 › local Dispatch reaches real SDK: input (controlled) 
+    [chrome] › tests/e2e/jev-local-dispatch.spec.ts:13:3 › local Dispatch reaches real SDK: select (controlled) 
+    [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (agent, authorization=false) 
+    [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (agent, authorization=true) 
+    [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=false) 
+    [chrome] › tests/e2e/jev-observation.spec.ts:11:3 › Gate uses real SDK fresh handles after controlled low confidence (jev, authorization=true) 
+  40 passed (36.9s)
+exit=1
+
+[g2-docs-spec.log]
+{"reviewed_plans_specs": 77, "reviewed_backgrounds": 4, "preserved_reference_only": 135, "valid_local_links": 902, "active_changes": 2, "completed_tasks": 32, "maintained_sources": ["README.md", "CONTEXT.md", "testing/TCO.md"], "original_migration_identity_unverified": ["testing/TCO.md"], "product_tests_run": false}
+docs_exit=0
+$ npm run spec:check
+
+> spec:check
+> openspec validate --all --strict --no-interactive
+
+✓ spec/acceptance-evidence
+✓ spec/action-gate
+✓ spec/adversarial-demo-validation
+✓ spec/agent-execution
+✓ change/agent-long-task-efficiency
+✓ change/audit-quality-remediation
+✓ spec/collaboration-interface
+✓ spec/execution-observability
+✓ spec/jev-dispatch
+✓ spec/jev-task-material
+✓ spec/page-observation-execution
+✓ spec/project-foundation
+✓ spec/runtime-mode-isolation
+  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
+✓ spec/sdk-bootstrap
+✓ spec/task-lifecycle
+Totals: 15 passed, 0 failed (15 items)
+spec_exit=0
+
+[g2-unit.log]
+{"at":"2026-11-17T08:43:44.264Z","level":"info","event":"runtime.socket.closed","socketId":"0f1c163d-8bc5-46a5-a219-8057b20e2cc4","closeCode":1006,"closeReason":"transport-closed"}
+ ✓ tests/server-routing.test.ts (20 tests) 22015ms
+   ✓ ignores A cancellation-timeout receipts on the same socket during B task  5359ms
+   ✓ ignores A cancellation-timeout receipts on the same socket during B tools  5358ms
+   ✓ ignores A cancellation-timeout receipts on the same socket during B ready  5364ms
+   ✓ keeps completed and simultaneous agent / agent tasks on their requesting sockets  412ms
+   ✓ keeps completed and simultaneous scripted / agent tasks on their requesting sockets  428ms
+   ✓ keeps completed and simultaneous agent / scripted tasks on their requesting sockets  419ms
+   ✓ keeps completed and simultaneous scripted / scripted tasks on their requesting sockets  416ms
+   ✓ keeps completed and simultaneous jev / agent tasks on their requesting sockets  413ms
+   ✓ keeps completed and simultaneous agent / jev tasks on their requesting sockets  412ms
+   ✓ keeps completed and simultaneous jev / jev tasks on their requesting sockets  412ms
+   ✓ resumes a paused socket without crossing another socket that starts while A waits  465ms
+   ✓ lets B finish after A cancels its accepted task  362ms
+   ✓ keeps B independent after A disconnects from its accepted task  363ms
+   ✓ rejects cross-socket acceptance and late results without stopping the owning task  309ms
+   ✓ only sends execution snapshots to SDKs advertising metrics support  309ms
+   ✓ an earlier resume finalizer cannot remove the session of a later prompt answer  330ms
+
+ Test Files  71 passed | 1 skipped (72)
+      Tests  1539 passed | 7 skipped (1546)
+   Start at  16:43:21
+   Duration  23.15s (transform 2.77s, setup 0ms, collect 16.18s, tests 52.30s, environment 11ms, prepare 3.05s)
+
+exit=0
+
+[g2-build.log]
+dist/assets/ExpenseForm-DCSWSpwA.js      1,060.78 kB │ gzip: 343.67 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.04s
+vite v7.3.6 building client environment for iife...
+transforming...
+✓ 97 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/ai-page-runtime.iife.js  205.95 kB │ gzip: 54.72 kB
+✓ built in 332ms
+
+ RUN  v3.2.7 /private/tmp/maycur-split-g2
+
+ ✓ tests/build-output.test.ts (2 tests) 4ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:43:51
+   Duration  270ms (transform 15ms, setup 0ms, collect 13ms, tests 4ms, environment 0ms, prepare 32ms)
+
+exit=0
+
+[g2-e2e.log]
+  ✓  205 [chrome] › tests/e2e/runtime-multi-page.spec.ts:8:38 › keeps completed runtime and bookmark pages isolated (reverse=false) (1.1s)
+{"at":"2026-11-17T08:46:55.892Z","level":"info","event":"runtime.socket.open","socketId":"73d13103-55d6-48e0-b3dc-ce4d2b1b8971"}
+{"at":"2026-11-17T08:46:55.908Z","level":"info","event":"run.start.received","workspaceId":"a89f3853-e132-4cfa-ac07-1ac436f21663","pageId":"79e9145e-6fbc-4ae5-ac7b-d33dd7b02139","messageId":"45aa0c54-aa40-46ff-9fa1-214b4dfe503c","phase":"run","mode":"agent","socketId":"73d13103-55d6-48e0-b3dc-ce4d2b1b8971"}
+{"at":"2026-11-17T08:46:55.908Z","level":"info","event":"run.offered","workspaceId":"a89f3853-e132-4cfa-ac07-1ac436f21663","taskId":"0a3f3337-fe9c-45a0-8afd-b934ddec8861","sessionId":"b018e359-07a2-420e-a127-eeab80feff1d","messageId":"45aa0c54-aa40-46ff-9fa1-214b4dfe503c","socketId":"73d13103-55d6-48e0-b3dc-ce4d2b1b8971"}
+{"at":"2026-11-17T08:46:55.909Z","level":"info","event":"run.accepted","taskId":"0a3f3337-fe9c-45a0-8afd-b934ddec8861","sessionId":"b018e359-07a2-420e-a127-eeab80feff1d","pageId":"79e9145e-6fbc-4ae5-ac7b-d33dd7b02139","socketId":"73d13103-55d6-48e0-b3dc-ce4d2b1b8971"}
+{"at":"2026-11-17T08:46:55.909Z","level":"info","event":"run.started","sessionId":"b018e359-07a2-420e-a127-eeab80feff1d"}
+{"at":"2026-11-17T08:46:55.910Z","level":"info","event":"tool.dispatched","taskId":"0a3f3337-fe9c-45a0-8afd-b934ddec8861","sessionId":"b018e359-07a2-420e-a127-eeab80feff1d","pageId":"79e9145e-6fbc-4ae5-ac7b-d33dd7b02139","requestId":"9032abfd-1b14-4c50-8046-9b302408d478","toolType":"page.observe.request"}
+{"at":"2026-11-17T08:46:55.926Z","level":"info","event":"tool.result","sessionId":"b018e359-07a2-420e-a127-eeab80feff1d","status":"succeeded"}
+{"at":"2026-11-17T08:46:55.928Z","level":"info","event":"tool.dispatched","taskId":"0a3f3337-fe9c-45a0-8afd-b934ddec8861","sessionId":"b018e359-07a2-420e-a127-eeab80feff1d","pageId":"79e9145e-6fbc-4ae5-ac7b-d33dd7b02139","requestId":"7f5802aa-4d0f-4765-83a5-5ca8df4f283a","toolType":"page.execute.request"}
+{"at":"2026-11-17T08:46:55.973Z","level":"info","event":"tool.result","sessionId":"b018e359-07a2-420e-a127-eeab80feff1d","status":"succeeded"}
+{"at":"2026-11-17T08:46:56.267Z","level":"info","event":"runtime.socket.open","socketId":"462bdc83-edc0-4826-8204-fc8b96b873ca"}
+{"at":"2026-11-17T08:46:56.283Z","level":"info","event":"run.start.received","workspaceId":"5643ec37-82f4-4905-8048-24c0abcb5cb7","pageId":"1c17efa6-a34b-4ed2-a782-91c9f4cb9661","messageId":"2727fcca-922d-43d2-aa61-45863fd799d1","phase":"run","mode":"agent","socketId":"462bdc83-edc0-4826-8204-fc8b96b873ca"}
+{"at":"2026-11-17T08:46:56.283Z","level":"info","event":"run.offered","workspaceId":"5643ec37-82f4-4905-8048-24c0abcb5cb7","taskId":"49dc47e8-4b6c-4e9d-837f-d832c501538c","sessionId":"39351862-c196-434b-92ca-bcfae63300bc","messageId":"2727fcca-922d-43d2-aa61-45863fd799d1","socketId":"462bdc83-edc0-4826-8204-fc8b96b873ca"}
+{"at":"2026-11-17T08:46:56.284Z","level":"info","event":"run.accepted","taskId":"49dc47e8-4b6c-4e9d-837f-d832c501538c","sessionId":"39351862-c196-434b-92ca-bcfae63300bc","pageId":"1c17efa6-a34b-4ed2-a782-91c9f4cb9661","socketId":"462bdc83-edc0-4826-8204-fc8b96b873ca"}
+{"at":"2026-11-17T08:46:56.284Z","level":"info","event":"run.started","sessionId":"39351862-c196-434b-92ca-bcfae63300bc"}
+{"at":"2026-11-17T08:46:56.285Z","level":"info","event":"tool.dispatched","taskId":"49dc47e8-4b6c-4e9d-837f-d832c501538c","sessionId":"39351862-c196-434b-92ca-bcfae63300bc","pageId":"1c17efa6-a34b-4ed2-a782-91c9f4cb9661","requestId":"8ed013c7-d396-4dae-90a4-287cf695e734","toolType":"page.observe.request"}
+{"at":"2026-11-17T08:46:56.302Z","level":"info","event":"tool.result","sessionId":"39351862-c196-434b-92ca-bcfae63300bc","status":"succeeded"}
+{"at":"2026-11-17T08:46:56.304Z","level":"info","event":"tool.dispatched","taskId":"49dc47e8-4b6c-4e9d-837f-d832c501538c","sessionId":"39351862-c196-434b-92ca-bcfae63300bc","pageId":"1c17efa6-a34b-4ed2-a782-91c9f4cb9661","requestId":"1ccba876-a926-4083-a28e-08ea216f4b05","toolType":"page.execute.request"}
+{"at":"2026-11-17T08:46:56.349Z","level":"info","event":"tool.result","sessionId":"39351862-c196-434b-92ca-bcfae63300bc","status":"succeeded"}
+{"at":"2026-11-17T08:46:56.373Z","level":"info","event":"runtime.socket.closed","socketId":"73d13103-55d6-48e0-b3dc-ce4d2b1b8971","closeCode":1001,"closeReason":"transport-closed"}
+{"at":"2026-11-17T08:46:56.390Z","level":"info","event":"runtime.socket.closed","socketId":"462bdc83-edc0-4826-8204-fc8b96b873ca","closeCode":1001,"closeReason":"transport-closed"}
+  ✓  206 [chrome] › tests/e2e/runtime-multi-page.spec.ts:8:38 › keeps completed runtime and bookmark pages isolated (reverse=true) (1.3s)
+
+  206 passed (2.9m)
+exit=0
+
+$ identity-check
+Traceback (most recent call last):
+  File "<stdin>", line 17, in <module>
+AssertionError: CONTEXT.md
+
+Corrected identity scope: source/test/script/package paths are exact G2 inputs; shared docs are explicitly current support after G2.
+PASS: P reconstructed endpoint matches for 16 files
+PASS: G2 reconstructed endpoint matches for 16 recovered/dependency files
+PASS: 48 quality-owned code/test/script/package paths match current G2 endpoint
+PASS: G1 fixture pair matches current endpoint
+INFO: 185 non-code quality-owned paths are not compared to old G2 hashes because this snapshot intentionally uses current shared governance support
+PASS: main index empty SHA-256=779623afbc7abd9de33cc5103e2c38fd07e1ac556002ccc4d0d7c228b91e887b
+PASS: main HEAD=247a6e50e529cc14a64db43ba8bf6a695a615e21
+$ git -C main diff --check
+exit=0

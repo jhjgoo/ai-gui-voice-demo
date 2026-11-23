@@ -1,0 +1,28 @@
+$ sha256sum -c docs/validation/2026-11-17-code-review-followup/verification.txt
+src/server/server.ts: OK
+tests/server-routing.test.ts: OK
+src/server/context-projector.ts: OK
+tests/context-projector-variants.test.ts: OK
+src/shared/runtime-protocol.ts: FAILED
+tests/runtime-protocol.test.ts: OK
+openspec/changes/agent-long-task-efficiency/tasks.md: OK
+openspec/project-context.md: OK
+sha256sum: WARNING: 1 computed checksum did NOT match
+exit=1
+$ sha256sum -c docs/validation/2026-11-17-code-review-followup/verification-corrected.sha256
+src/server/server.ts: OK
+tests/server-routing.test.ts: OK
+src/server/context-projector.ts: OK
+tests/context-projector-variants.test.ts: OK
+src/shared/runtime-protocol.ts: OK
+tests/runtime-protocol.test.ts: OK
+openspec/changes/agent-long-task-efficiency/tasks.md: OK
+openspec/project-context.md: OK
+exit=0
+$ sha256sum -c docs/validation/2026-11-17-code-review-followup/full-regression-before.sha256
+openspec/project-context.md: OK
+openspec/changes/agent-long-task-efficiency/tasks.md: OK
+src/server/server.ts: OK
+src/server/context-projector.ts: OK
+src/shared/runtime-protocol.ts: OK
+exit=0

@@ -9,7 +9,7 @@
 ## 2. 宿主事实投影与历史压缩
 
 - [x] 2.1【Req: Bounded context projection / Scenario 长历史被紧凑投影】在 `src/server/context-projector.ts` / `src/server/workspace-journal.ts` 实现只由已有 journal 事实生成的有界 `historyDigest`（或等价最小结构），显式区分用户要求/修改、对象归属、动作 dispatch、effect、读回、未知/冲突和未完成项；不得调用第二个模型或加入业务名称/case 分支。验证 `tests/context-projector.test.ts` 覆盖字段保留、旧句柄不可执行和摘要失败回退 baseline。
-- [x] 2.2【Req: Bounded context projection / Scenario 用户中途补充或修改任务】贯通用户变更和 checkpoint/投影的版本与适用对象，确保撤回、补充和修改不会被旧摘要覆盖，且新任务不继承上一个 task 的历史。验证 `tests/workspace-journal.test.ts`、`tests/agent.test.ts` 及用户修改/恢复集成夹具。
+- [x] 2.2【Req: Bounded context projection / Scenario 用户中途补充或修改任务】贯通用户变更和 checkpoint/投影的版本与适用对象：同一 task 保留按顺序排列的 `userModificationHistory`，撤回、补充和修改不被旧摘要覆盖，新任务不继承上一个 task 的历史。机制层验证 `tests/workspace-journal.test.ts`、`tests/agent.test.ts`、`tests/context-projector-variants.test.ts`；修改对连续同名/相反要求的完整业务判定仍由 2.3、4.2 和 5.3 取证，不因本项完成而关闭。
 - [ ] 2.3【Req: Bounded context projection / Scenario 多个对象有相同字段名称】为重复字段、多对象、部分成功、sent-unknown、保存后读回和额外结果清理增加反例；独立 oracle 检查对象归属、字段终值、未重复副作用和保存结果。验证不得只检查投影 JSON schema，需运行 `tests/e2e/real-llm-expense-flow.spec.ts` 或等价受控 Runtime 入口并保留失败样本。
 
 ## 3. 页面按需投影与模式隔离
