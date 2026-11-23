@@ -13,7 +13,7 @@
 
 | change | 交付价值 | 依赖/状态 |
 |---|---|---|
-| [audit-quality-remediation](changes/audit-quality-remediation/proposal.md) | 合并项目/前端审计，优先质量规则和流程，再修复已证实的 SDK、服务端与 UI 问题 | 本轮确定性工程验收通过；未自动 sync/archive，真实模型及业务缺口仍开放；证据见该 change tasks |
+| [audit-quality-remediation](changes/audit-quality-remediation/proposal.md) | 合并项目/前端审计，优先质量规则和流程，再修复已证实的 SDK、服务端与 UI 问题 | 确定性工程验收及日常入口受控冒烟通过，三个 delta 已同步主规格，提交范围已分组并标明混合限制；见该 change tasks；尚未提交或归档，真实模型及业务缺口仍开放 |
 | [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) | 结合真实长任务 trace，降低普通 Agent 重复上下文与无进展往返的成本，同时保持完整任务正确性 | 实施中；baseline 默认不变，candidate 的宿主摘要、页面投影和确定性回归已接入，真实 provider/完整任务对照仍开放 |
 
 **2026-10-14 产品方向更新：** JEV 自治填单降级为实验路径；普通 Agent ReAct 是通用填单主路径。Gate 位于 AgentCore 服务端执行边界，浏览器 SDK 不调用模型、不持有密钥、不做业务风险判断。后续 JEV 投入仅基于真实 trace 评估封闭候选排序和局部结果核验，未验证不进入产品。

@@ -32,3 +32,11 @@
 
 - [x] 5.1【全部；R06/R10/R11】运行最终 verify:contract（单元、构建、完整确定性 E2E、P0、docs/迁移/OpenSpec/类型），保留全部失败与补验，核对源码 hash；依赖1–4全部实施。证据：[gate-05 manifest](../../../docs/validation/2026-11-17-quality-remediation/gate-05/manifest.json)，七步退出0、运行中源码无变化；1539单元通过/7条件跳过、构建2项、206 E2E、P0六组通过；此前失败、取消及oracle假阳性全部保留在[报告](../../../docs/validation/2026-11-17-quality-remediation/REPORT.md)。
 - [x] 5.2【全部；Claims match evidence layer】复核 diff/任务与合并审计逐项对应，报告已修复/有据驳回/仍未验证，并更新 TCO/规则执行索引；依赖5.1；历史 provider/UAT 不伪造完成，不自动提交/部署/归档。证据：[22项处置及边界](../../../docs/validation/2026-11-17-quality-remediation/REPORT.md)、[独立复核](../../../docs/validation/2026-11-17-quality-remediation/independent-review.md)、[P0完整纠错记录](../../../docs/validation/2026-11-17-quality-remediation/p0.md)。
+
+## 6. 已授权的合同与日常入口收口
+
+2026-11-17 用户追加授权同步主规格、整理可审查提交范围及核对日常服务版本与入口冒烟。沿用上述工程验收；不提交、不归档、不执行真实模型或真实业务 UAT。
+
+- [x] 6.1【R01/R11】通过 sync-specs 合并三个已验收 delta，保留主规格原有场景与历史缺口；依赖5.2；验证五个 Requirement 合并、无重复、未涉及条款不变，OpenSpec 与文档检查通过。证据：[语义核对](../../../docs/validation/2026-11-17-quality-closeout/spec-semantic-check.json)、[规格检查](../../../docs/validation/2026-11-17-quality-closeout/spec-final.log)、[文档检查](../../../docs/validation/2026-11-17-quality-closeout/docs-final.log)。
+- [x] 6.2【R02/R11】按实际 dirty diff 和原始身份清单整理提交范围；依赖5.2；逐路径区分整改、前序改动及混合文件，提供审查顺序和排除清单，不整体暂存或提交。证据：[分组与拆分限制](../../../docs/validation/2026-11-17-quality-closeout/commit-scope.md)、[992路径清单](../../../docs/validation/2026-11-17-quality-closeout/commit-scope.json)。15个混合文件须按差异审查，其中7个源码/测试文件缺少整改前全文，不能安全机械拆分；本项完成仅指范围清单，不代表独立提交已构造或验证。
+- [x] 6.3【R10/R11】核对日常 Web/AgentCore 端口和进程归属，必要时按现有入口启动；依赖5.1；记录加载源码与浏览器 IIFE 身份，检查纯宿主、Runtime、Harness 及受控执行，保留全部失败。普通 Agent 模型推理及真实业务结果不以入口冒烟替代。证据：[入口报告与全部尝试](../../../docs/validation/2026-11-17-quality-closeout/REPORT.md)、[32个实际加载模块](../../../docs/validation/2026-11-17-quality-closeout/loaded-server.json)、[浏览器结果](../../../docs/validation/2026-11-17-quality-closeout/smoke-2026-11-17T05-56-11.027Z/result.json)。

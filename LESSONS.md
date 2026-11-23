@@ -137,6 +137,8 @@
 
 **执行 [R10](AGENTS.md#r10) 和 [R11](AGENTS.md#r11)。** 补验独列，失败保留；交付前核对实际运行产物，提速降本按完整任务对照。
 
+日常入口探针先按现行协议区分外层 `tool.result` 和内层执行结果。浏览器响应与构建不同须定位完整差异；开发服务器仅追加 source map 时，必须证明可执行正文逐字相同且附加内容只有已核对的映射注释，不能任意删改响应后称版本一致。临时诊断端口关闭须独立核对监听已消失。2026-11-17 的探针失败与修正见[入口收口记录](docs/validation/2026-11-17-quality-closeout/REPORT.md)。
+
 原因：成功率改善不代表总调用量下降；并行调度和环境复验不能改写原成绩。测试模块与日常 runtime 可能加载不同实现。
 
 证据：[v4 审计](docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-audit.md)、[包含环境异常及全部失败的报告](docs/validation/2026-10-13-jev-large-page-plan/REPORT.md)、[日常实际版本清单](docs/validation/2026-10-13-jev-large-page-plan/smoke-daily-final-manifest.json)。
