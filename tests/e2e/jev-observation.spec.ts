@@ -35,16 +35,18 @@ for (const lowAgain of [false, true]) {
         : { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done',
         args: { kind: 'ready_for_submit', message: 'done' } }] }) }) } as never,
       jevEvaluate: async (request: JevRequest): Promise<JevResponse> => {
-        if (!request.questions.repeat_judgment) {
+        if (!request.questions.repeat_judgment && !request.questions.risk_judgment) {
           const state = request.state as any
           return { model: 'jev-1.13.0', usage: { input_tokens: 0, output_tokens: 0 },
             answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
               if (question.type === 'noul') {
-                if (id === 'satisfied') resultChecks++
-                const nodes = [...(state.observationsByInstance ?? []).map((pair: any) => pair.current),
-                  ...(state.unpairedCurrent ?? []).map((entry: any) => entry.node)]
-                const reference = nodes.find((node: any) => node.name === 'Reference')
-                expect(reference?.valueReadback).toMatchObject({ status: 'observed', value: 'ABC' })
+                if (id === 'satisfied') {
+                  resultChecks++
+                  const nodes = [...(state.observationsByInstance ?? []).map((pair: any) => pair.current),
+                    ...(state.unpairedCurrent ?? []).map((entry: any) => entry.node)]
+                  const reference = nodes.find((node: any) => node.name === 'Reference')
+                  expect(reference?.valueReadback).toMatchObject({ status: 'observed', value: 'ABC' })
+                }
                 return [id, { type: 'noul', noul: id.endsWith('unsatisfied') ? .01 : .99 }]
               }
               const reference = state.page.nodes.find((node: any) => node.name === 'Reference')

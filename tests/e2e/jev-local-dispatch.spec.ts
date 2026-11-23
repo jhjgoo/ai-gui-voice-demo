@@ -72,6 +72,13 @@ for (const kind of ['input', 'select', 'entry', 'entry-form'] as const) {
         } }
       } else {
         const [id, question] = Object.entries(request.questions)[0]!
+        if (question.type === 'noul') {
+          response = { model: 'controlled', usage: { input_tokens: 0, output_tokens: 0 }, answers: {
+            [id]: { type: 'noul', noul: 1 },
+          } }
+          wire.push({ request, response, durationMs: performance.now() - start })
+          return response
+        }
         const nodes = (request.state as { page: { anchor: string } }).page
         const choice = id === 'tool' ? checkingResult ? 'verify_result' : 'execute_action' : Object.entries(question.criteria!).find(([key, text]) => {
           if (key === 'decline') return false
