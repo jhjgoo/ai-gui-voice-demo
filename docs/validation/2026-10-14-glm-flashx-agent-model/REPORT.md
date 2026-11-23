@@ -1,6 +1,6 @@
 # GLM-5.3-FlashX Agent 模型接入验证（机制层）
 
-日期：2026-10-14。变更：`openspec/changes/add-glm-5-3-flashx-agent-model`。本记录只覆盖机制接入与真实 provider 结构化决策冒烟，不声明业务填单成功率、速度或成本收益。
+日期：2026-10-14。变更：`openspec/changes/archive/2026-10-21-add-glm-5-3-flashx-agent-model`。本记录只覆盖机制接入与真实 provider 结构化决策冒烟，不声明业务填单成功率、速度或成本收益。
 
 ## 配置与版本
 

@@ -1,6 +1,6 @@
 # MiMo Runtime 失败修复与真实验证报告
 
-日期：2026-10-15。变更：`openspec/changes/add-mimo-v2-6-pro-ultraspeed-agent-model`。本报告覆盖任务 5.1/5.2 的机制修复和 5.3 的真实 Runtime 复验；结论是机制修复通过、业务任务失败，5.1/5.2/5.3 均不能按任务原文勾选。
+日期：2026-10-15。变更：`openspec/changes/archive/2026-10-21-add-mimo-v2-6-pro-ultraspeed-agent-model`。本报告覆盖任务 5.1/5.2 的机制修复和 5.3 的真实 Runtime 复验；结论是机制修复通过、业务任务失败，5.1/5.2/5.3 均不能按任务原文勾选。
 
 ## 版本
 

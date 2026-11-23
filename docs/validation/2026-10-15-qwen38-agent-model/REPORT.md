@@ -1,6 +1,6 @@
 # 百炼 Qwen3.8-Flash Agent 接入验证
 
-日期：2026-10-15。变更：`openspec/changes/add-qwen3-8-flash-agent-model`。本报告只证明接入、观测和一条受控单字段 Runtime 任务；没有验证完整报销单准确率或速度收益。
+日期：2026-10-15。变更：`openspec/changes/archive/2026-10-21-add-qwen3-8-flash-agent-model`。本报告只证明接入、观测和一条受控单字段 Runtime 任务；没有验证完整报销单准确率或速度收益。
 
 ## 版本和配置
 

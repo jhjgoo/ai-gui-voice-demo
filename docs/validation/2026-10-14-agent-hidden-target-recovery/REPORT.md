@@ -1,6 +1,6 @@
 # Agent 局部视图旧目标恢复验证
 
-日期：2026-10-14。变更：`openspec/changes/recover-agent-hidden-target`。
+日期：2026-10-14。变更：`openspec/changes/archive/2026-10-21-recover-agent-hidden-target`。
 
 ## 真实失败还原
 
