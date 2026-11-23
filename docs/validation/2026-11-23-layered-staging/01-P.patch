@@ -1,0 +1,3675 @@
+diff --git a/docs/validation/2026-10-20-agent-long-task-efficiency/REPORT.md b/docs/validation/2026-10-20-agent-long-task-efficiency/REPORT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8f7ecd47da150fd33c35a0eeec008153a5dd242
+--- /dev/null
++++ b/docs/validation/2026-10-20-agent-long-task-efficiency/REPORT.md
+@@ -0,0 +1,36 @@
++# Agent Long Task Efficiency: Baseline 1.2
++
++Generated from unchanged local logs by `build-baseline.py`.
++
++## Scope
++
++- Target session: `b7fcee02-2c06-4e02-810f-c89a57ad0d7d`
++- Long target episode: `3ac56100-8e4a-4f60-8844-464e1739b351`
++- Normal neighbor episode: `f1fe2047-374d-4097-8f66-fec6edbaf70f`
++- Source commit: `247a6e50e529cc14a64db43ba8bf6a695a615e21`
++- Model: `deepseek-v4-flash`
++- Provider adapter recorded by the model response: `openai`
++- Provider endpoint identity: not persisted in the trace; do not infer it from the adapter name.
++
++## Evidence Identity
++
++- `.logs/model-calls.jsonl` SHA-256: `74aad8f02ae12ab6b525adce12e002c11aafdf8b3e90cabf00e4e042f6aaae45`
++- `.logs/server.log` SHA-256: `5230380dcc96f480edfaadcbcadf9754d8080f30cf0bb0da172f07f7d9a93ec0`
++- Sanitized summary SHA-256: `df930f7fafa956537459e207830c37c0c663ea4749aa83caa6dfe0961c466d1e`
++- This report's companion manifest: `baseline-summary.sha256.json`
++- The per-call input snapshot fingerprints and bounded trace sequence fingerprints are in `baseline-summary.json`.
++
++## Bounded Results
++
++| Episode | Calls | Provider input tokens | Model time | Execution results | Result status | Readback |
++|---|---:|---:|---:|---:|---|---|
++| Normal neighbor | 6 | 50939 | 12702 ms | 4 | `succeeded` 4 | `satisfied` 4 |
++| Long target | 57 | 1760197 | 146071 ms | 36 | `succeeded` 34, `stale` 1, `rejected` 1 | `satisfied` 28, `pending` 6, `not_sent` 2 |
++
++The long target has one failed decision parse and twelve anomalous execution-result records. All twelve are retained in `baseline-summary.json` as status/sent/confirmed/readback facts only; no raw action or page value is copied.
++
++## Evidence Limits
++
++The target session has two `run.started` events, 48 `tool.dispatched`, and 47 `tool.result`, but no `run.terminal`. Neither episode has an independent final page-state oracle or save/persistence oracle. Therefore this artifact establishes a reproducible sanitized baseline and an action-chain normal neighbor only; it does not establish complete business success, final form correctness, or persistence.
++
++The existing `trace-analysis.md` contains different log hashes (`c09d…` and `e59a…`) from the current unchanged files. Those older hashes are not reused as current evidence; the discrepancy remains open and is recorded here by the current hashes.
+diff --git a/docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.json b/docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0d87dfe4ce94978367d70a179178f50c7dd7e336
+--- /dev/null
++++ b/docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.json
+@@ -0,0 +1,686 @@
++{
++  "schema": "agent-long-task-efficiency/1.2-baseline",
++  "sourceIdentity": {
++    "gitCommit": "247a6e50e529cc14a64db43ba8bf6a695a615e21",
++    "gitBranch": "codex/agent-long-task-efficiency",
++    "trackedInputFilesSha256": {
++      "src/server/agent.ts": "cba104229ac22b792c11247fba5946812f9d963b901ce573a8ffc42c89908e6e",
++      "src/server/model-observer.ts": "ad8cffcacf532c56b411d3675f3eaf0b4debdd12dcb7b34ee96e83bce4f803a5",
++      "src/server/context-projector.ts": "6d04232cbd2b1898f8c509bdd182bf95992f955ef7765d45f43934ddfcb50836",
++      "src/server/workspace-journal.ts": "fbdc776b7977e02dbe8ba298ba9828b6da704af729c24028e169c34f94b29261",
++      "src/server/model-projection.ts": "15d117ef48a6786f27de7b4d13f11e98d0f4d24062face571b07e0a7f6f680d5",
++      "package-lock.json": "31e03d491677a827655bb59d2273de0923b568c724e51a759ed61794810926a7",
++      ".env": "27e80f25c01bb198c737793991409075f2877cf50ef828ff98444bed4b791b5c"
++    }
++  },
++  "configurationIdentity": {
++    "envFileSha256": "27e80f25c01bb198c737793991409075f2877cf50ef828ff98444bed4b791b5c",
++    "runtimeConfigValues": "not copied; .env values are not included",
++    "capturePrompts": "not inferred as a new fact; raw prompts are excluded"
++  },
++  "logIdentity": {
++    "modelCallsPath": ".logs/model-calls.jsonl",
++    "modelCallsSha256": "74aad8f02ae12ab6b525adce12e002c11aafdf8b3e90cabf00e4e042f6aaae45",
++    "serverLogPath": ".logs/server.log",
++    "serverLogSha256": "5230380dcc96f480edfaadcbcadf9754d8080f30cf0bb0da172f07f7d9a93ec0",
++    "rawLogsModifiedByThisRun": false
++  },
++  "session": {
++    "sessionId": "b7fcee02-2c06-4e02-810f-c89a57ad0d7d",
++    "sourceLineRange": {
++      "modelCalls": {
++        "min": 526499,
++        "max": 526643
++      },
++      "server": {
++        "min": 434126,
++        "max": 434224
++      }
++    },
++    "modelCallRecords": 63,
++    "models": [
++      "deepseek-v4-flash"
++    ],
++    "providerAdapters": [
++      "openai"
++    ],
++    "providerIdentityLimit": "Trace records expose adapter metadata only; the provider endpoint was not persisted in the trace.",
++    "serverEvents": {
++      "run.offered": 1,
++      "run.accepted": 1,
++      "run.started": 2,
++      "tool.dispatched": 48,
++      "tool.result": 47
++    },
++    "episodes": {
++      "normalNeighbor": {
++        "episodeId": "f1fe2047-374d-4097-8f66-fec6edbaf70f",
++        "sourceLineRange": {
++          "modelCalls": {
++            "min": 526500,
++            "max": 526512
++          },
++          "modelEvents": {
++            "min": 526499,
++            "max": 526511
++          }
++        },
++        "calls": 6,
++        "inputTokens": 50939,
++        "outputTokens": 2434,
++        "inputBytes": 181996,
++        "outputBytes": 17173,
++        "modelCallDurationMs": 12702,
++        "timeRange": {
++          "start": "2026-10-20T09:03:28.892Z",
++          "end": "2026-10-20T09:03:44.799Z"
++        },
++        "models": [
++          "deepseek-v4-flash"
++        ],
++        "providerAdapters": {
++          "openai": 6
++        },
++        "providerModels": {
++          "deepseek-flash": 6
++        },
++        "parseStatus": {
++          "succeeded": 6
++        },
++        "pageRevisionRange": {
++          "min": 1,
++          "max": 6
++        },
++        "executionResultCount": 4,
++        "executionStatus": {
++          "succeeded": 4
++        },
++        "sent": {
++          "1": 4
++        },
++        "confirmed": {
++          "1": 4
++        },
++        "businessReadback": {
++          "satisfied": 4
++        },
++        "anomalies": [],
++        "inputSnapshotFingerprints": [
++          {
++            "callIndex": 1,
++            "stepIndex": 1,
++            "inputBytes": 15075,
++            "inputTokens": 4595,
++            "fingerprint": "629a42b34b5551e21f5ba30c3a1fdca0a90d0952919d6794a35c5ab32f6e0dd0"
++          },
++          {
++            "callIndex": 2,
++            "stepIndex": 2,
++            "inputBytes": 21997,
++            "inputTokens": 6194,
++            "fingerprint": "ff502035cb6f68782b131469c21681ebdcba3bdad6b12a73bb48cf33525d28e5"
++          },
++          {
++            "callIndex": 3,
++            "stepIndex": 3,
++            "inputBytes": 23663,
++            "inputTokens": 6783,
++            "fingerprint": "97104dd69b15ddf53c79806f38acfd2960291dc751d25b9daabb5ba0cd0ad950"
++          },
++          {
++            "callIndex": 4,
++            "stepIndex": 3,
++            "inputBytes": 32191,
++            "inputTokens": 8853,
++            "fingerprint": "572a29f187f639b188f9819c6d700c75b2a2bf0ca1ead55604df6b199a602965"
++          },
++          {
++            "callIndex": 5,
++            "stepIndex": 4,
++            "inputBytes": 35109,
++            "inputTokens": 9630,
++            "fingerprint": "62fca231fa6243007bd7d2ac3f965275d0233d196049edd64cfe08e57304c427"
++          },
++          {
++            "callIndex": 6,
++            "stepIndex": 5,
++            "inputBytes": 53961,
++            "inputTokens": 14884,
++            "fingerprint": "bb0bef1f482f13a0e13c4ac39b752e1715e3999c4c08e1ba229d30a75de71f5a"
++          }
++        ],
++        "traceSequenceFingerprint": "8fcf38ec0ea605e9163bfb73ec56c79a44c8304250fc8cb3394a1cdad090e3e5"
++      },
++      "longTarget": {
++        "episodeId": "3ac56100-8e4a-4f60-8844-464e1739b351",
++        "sourceLineRange": {
++          "modelCalls": {
++            "min": 526514,
++            "max": 526642
++          },
++          "modelEvents": {
++            "min": 526515,
++            "max": 526640
++          }
++        },
++        "calls": 57,
++        "inputTokens": 1760197,
++        "outputTokens": 26835,
++        "inputBytes": 6497391,
++        "outputBytes": 188859,
++        "modelCallDurationMs": 146071,
++        "timeRange": {
++          "start": "2026-10-20T09:03:54.308Z",
++          "end": "2026-10-20T09:06:55.547Z"
++        },
++        "models": [
++          "deepseek-v4-flash"
++        ],
++        "providerAdapters": {
++          "openai": 57
++        },
++        "providerModels": {
++          "deepseek-flash": 57
++        },
++        "parseStatus": {
++          "failed": 1,
++          "succeeded": 56
++        },
++        "pageRevisionRange": {
++          "min": 7,
++          "max": 48
++        },
++        "executionResultCount": 36,
++        "executionStatus": {
++          "succeeded": 34,
++          "stale": 1,
++          "rejected": 1
++        },
++        "sent": {
++          "1": 34,
++          "0": 2
++        },
++        "confirmed": {
++          "1": 28,
++          "0": 8
++        },
++        "businessReadback": {
++          "satisfied": 28,
++          "pending": 6,
++          "not_sent": 2
++        },
++        "anomalies": [
++          {
++            "resultOrdinal": 4,
++            "status": "succeeded",
++            "sent": 1,
++            "confirmed": 0,
++            "businessReadback": "pending"
++          },
++          {
++            "resultOrdinal": 10,
++            "status": "succeeded",
++            "sent": 1,
++            "confirmed": 0,
++            "businessReadback": "pending"
++          },
++          {
++            "resultOrdinal": 13,
++            "status": "succeeded",
++            "sent": 1,
++            "confirmed": 0,
++            "businessReadback": "pending"
++          },
++          {
++            "resultOrdinal": 14,
++            "status": "stale",
++            "sent": 0,
++            "confirmed": 0,
++            "businessReadback": "not_sent"
++          },
++          {
++            "resultOrdinal": 16,
++            "status": "succeeded",
++            "sent": 1,
++            "confirmed": 0,
++            "businessReadback": "pending"
++          },
++          {
++            "resultOrdinal": 23,
++            "status": "succeeded",
++            "sent": 1,
++            "confirmed": 0,
++            "businessReadback": "pending"
++          },
++          {
++            "resultOrdinal": 24,
++            "status": "succeeded",
++            "sent": 1,
++            "confirmed": 0,
++            "businessReadback": "pending"
++          },
++          {
++            "resultOrdinal": 36,
++            "status": "rejected",
++            "sent": 0,
++            "confirmed": 0,
++            "businessReadback": "not_sent"
++          }
++        ],
++        "inputSnapshotFingerprints": [
++          {
++            "callIndex": 1,
++            "stepIndex": 5,
++            "inputBytes": 40003,
++            "inputTokens": 11022,
++            "fingerprint": "bcf440a4bc5b69b1f1d80de0b539493bf213a29ed822c84fe69d07a9d7d4205f"
++          },
++          {
++            "callIndex": 2,
++            "stepIndex": 5,
++            "inputBytes": 41877,
++            "inputTokens": 11457,
++            "fingerprint": "112086cd5aa2948625b453620a8f81c719aaa4552be1e9a74e260a6044b0eb9d"
++          },
++          {
++            "callIndex": 3,
++            "stepIndex": 6,
++            "inputBytes": 58712,
++            "inputTokens": 16245,
++            "fingerprint": "4285007df10d06502d8ba391ce613f0e6cea994227892f28d6125c3ec38794da"
++          },
++          {
++            "callIndex": 4,
++            "stepIndex": 7,
++            "inputBytes": 49620,
++            "inputTokens": 13811,
++            "fingerprint": "93c63850645538d9575390785d912e1056b45ac1b3022cff5ade78732e7f71ee"
++          },
++          {
++            "callIndex": 5,
++            "stepIndex": 8,
++            "inputBytes": 53934,
++            "inputTokens": 14952,
++            "fingerprint": "767e9ab079e4b4ce757914ed9a33a5de3d34b9ade7fbcc71c5f7197863b4df14"
++          },
++          {
++            "callIndex": 6,
++            "stepIndex": 9,
++            "inputBytes": 55823,
++            "inputTokens": 15456,
++            "fingerprint": "09383a2133a80bbf24e6e6b9d426bb5d3af1cc259436b207bef1753f046e84f4"
++          },
++          {
++            "callIndex": 7,
++            "stepIndex": 10,
++            "inputBytes": 73946,
++            "inputTokens": 19935,
++            "fingerprint": "58a1d0f080ff4856dd8b04fa55a3182c53df14dbd5eeac496ae49331214122cf"
++          },
++          {
++            "callIndex": 8,
++            "stepIndex": 11,
++            "inputBytes": 76805,
++            "inputTokens": 20666,
++            "fingerprint": "155236d4c6e0d1d01f616220a792ad05dfdbccfb8450207bc2d0e5347b7e7494"
++          },
++          {
++            "callIndex": 9,
++            "stepIndex": 12,
++            "inputBytes": 68547,
++            "inputTokens": 18563,
++            "fingerprint": "8360145fdb254de0077f2757f8ffbd6210683a97c014e7e42291953f9896b263"
++          },
++          {
++            "callIndex": 10,
++            "stepIndex": 13,
++            "inputBytes": 68737,
++            "inputTokens": 18849,
++            "fingerprint": "0a585e1a94963474e0fa166519fd72b3edf0183cb48dff67f8dac78be8987c50"
++          },
++          {
++            "callIndex": 11,
++            "stepIndex": 13,
++            "inputBytes": 71514,
++            "inputTokens": 19593,
++            "fingerprint": "e6fe1835f9429b480974b20d6c374a841bc60e40cfe0150d2870dfcb90eb8cf0"
++          },
++          {
++            "callIndex": 12,
++            "stepIndex": 13,
++            "inputBytes": 71523,
++            "inputTokens": 19593,
++            "fingerprint": "e6fe1835f9429b480974b20d6c374a841bc60e40cfe0150d2870dfcb90eb8cf0"
++          },
++          {
++            "callIndex": 13,
++            "stepIndex": 14,
++            "inputBytes": 73092,
++            "inputTokens": 19997,
++            "fingerprint": "d344207d0409b5f0e845da35b459aff1fe75ae2c88cb5be3c373e2bbeab87ac9"
++          },
++          {
++            "callIndex": 14,
++            "stepIndex": 14,
++            "inputBytes": 77949,
++            "inputTokens": 21176,
++            "fingerprint": "5daaf50cdbf18a54ba11e914150609d2ce08401a1a220bfa573d9d39b9cde173"
++          },
++          {
++            "callIndex": 15,
++            "stepIndex": 15,
++            "inputBytes": 75167,
++            "inputTokens": 20559,
++            "fingerprint": "1f45cdfbb6ae6f1e55082a3a7f2896d2c791b6e97dd471a4df5be9be569d50f9"
++          },
++          {
++            "callIndex": 16,
++            "stepIndex": 15,
++            "inputBytes": 80024,
++            "inputTokens": 21738,
++            "fingerprint": "83f93a1e9b0c5937bd0c93cc7959a522605cd8495d32f58627f24e1a16b1024f"
++          },
++          {
++            "callIndex": 17,
++            "stepIndex": 16,
++            "inputBytes": 79740,
++            "inputTokens": 21775,
++            "fingerprint": "155236d4c6e0d1d01f616220a792ad05dfdbccfb8450207bc2d0e5347b7e7494"
++          },
++          {
++            "callIndex": 18,
++            "stepIndex": 16,
++            "inputBytes": 84810,
++            "inputTokens": 23010,
++            "fingerprint": "98567f05d670c2c1d31ba56560211781f16be8ca5bb847bc546ed2080525d910"
++          },
++          {
++            "callIndex": 19,
++            "stepIndex": 16,
++            "inputBytes": 81601,
++            "inputTokens": 22271,
++            "fingerprint": "b35bfb6513a260ca080402a13c53d4633365f33decae7a5fde522b01ffda0cf6"
++          },
++          {
++            "callIndex": 20,
++            "stepIndex": 17,
++            "inputBytes": 84091,
++            "inputTokens": 22919,
++            "fingerprint": "679b6d9d239033fdcee513d919ec9d13b5f15944cd423608aadfbd29b139de5f"
++          },
++          {
++            "callIndex": 21,
++            "stepIndex": 17,
++            "inputBytes": 89085,
++            "inputTokens": 24141,
++            "fingerprint": "67176808349001a8158db61f0bdc5953864cb7f4bac9493c29ffc61e6729e4ad"
++          },
++          {
++            "callIndex": 22,
++            "stepIndex": 18,
++            "inputBytes": 86125,
++            "inputTokens": 23467,
++            "fingerprint": "e7dcb3a0385a9ca77aff7858c24414013efb5a57899b0a62ecd597574eed36d8"
++          },
++          {
++            "callIndex": 23,
++            "stepIndex": 18,
++            "inputBytes": 91009,
++            "inputTokens": 24662,
++            "fingerprint": "9523a65ff4c06128d1e94f1927cab10dd3f9215d0473eca6055c286c6a97886c"
++          },
++          {
++            "callIndex": 24,
++            "stepIndex": 19,
++            "inputBytes": 94147,
++            "inputTokens": 25470,
++            "fingerprint": "fa7f998d61009a851cb9535f9d5fc862818db8e4a2932bb2ab12712f1134e773"
++          },
++          {
++            "callIndex": 25,
++            "stepIndex": 20,
++            "inputBytes": 97037,
++            "inputTokens": 26227,
++            "fingerprint": "5bc39ab8c9734e6171145a2353f3ffa758e6aad0f62620bef243eb19d9f90a5c"
++          },
++          {
++            "callIndex": 26,
++            "stepIndex": 21,
++            "inputBytes": 101112,
++            "inputTokens": 27398,
++            "fingerprint": "7297c9465af6e0035de2004b2e3705b95855d7374cff5e35612fd1322d816b97"
++          },
++          {
++            "callIndex": 27,
++            "stepIndex": 22,
++            "inputBytes": 104382,
++            "inputTokens": 28362,
++            "fingerprint": "529eb5fbcbbcd3705c3799b4f3800da935aba3096d9ccd4656ed9382075db349"
++          },
++          {
++            "callIndex": 28,
++            "stepIndex": 22,
++            "inputBytes": 106092,
++            "inputTokens": 28778,
++            "fingerprint": "21ac50bebdf78f78afd2324484db5c05768a56efa2b46c2cc2d466253dea1ba1"
++          },
++          {
++            "callIndex": 29,
++            "stepIndex": 23,
++            "inputBytes": 106704,
++            "inputTokens": 29148,
++            "fingerprint": "c006fbe559e361c78cc43064e3b724a117fce25933485b598d91f7e8b4605942"
++          },
++          {
++            "callIndex": 30,
++            "stepIndex": 23,
++            "inputBytes": 114521,
++            "inputTokens": 31119,
++            "fingerprint": "aca14eeab69416bb133f9fe3528c1c8a9d784314354c1f01cd0d88f097bd4272"
++          },
++          {
++            "callIndex": 31,
++            "stepIndex": 24,
++            "inputBytes": 113724,
++            "inputTokens": 30993,
++            "fingerprint": "f4881c8a2d1201f68e98c9fe989368d2f5313186569a1e18efa577e83b858f2d"
++          },
++          {
++            "callIndex": 32,
++            "stepIndex": 24,
++            "inputBytes": 119035,
++            "inputTokens": 32285,
++            "fingerprint": "bf9064d94910d7504f91bdb033a7fa3aa565d63130cf1a180cd52e3582803534"
++          },
++          {
++            "callIndex": 33,
++            "stepIndex": 25,
++            "inputBytes": 138999,
++            "inputTokens": 37312,
++            "fingerprint": "6621c1c2a00855dcb7a0cd7d302b74f9bd86e73a86a3d101d6e0da51a90c00e9"
++          },
++          {
++            "callIndex": 34,
++            "stepIndex": 26,
++            "inputBytes": 142574,
++            "inputTokens": 38212,
++            "fingerprint": "f308170c22b8328c8e7992d7232ad35fbe500f72878f833affcca570d922fec9"
++          },
++          {
++            "callIndex": 35,
++            "stepIndex": 27,
++            "inputBytes": 125846,
++            "inputTokens": 34092,
++            "fingerprint": "61cb6baa748c92c9a025d92f922e4e5efb68023a1762cd8406c6a411eb75c25d"
++          },
++          {
++            "callIndex": 36,
++            "stepIndex": 27,
++            "inputBytes": 129461,
++            "inputTokens": 34959,
++            "fingerprint": "352e46262aeaa84d6d83523760c2128dd0503e13a42512212d38a018ae6f47b8"
++          },
++          {
++            "callIndex": 37,
++            "stepIndex": 28,
++            "inputBytes": 127998,
++            "inputTokens": 34666,
++            "fingerprint": "fb9b4e6ea177a8d6afacc719de00bf10033435582f3526edf4e6176bfd5a2ba5"
++          },
++          {
++            "callIndex": 38,
++            "stepIndex": 28,
++            "inputBytes": 131621,
++            "inputTokens": 35537,
++            "fingerprint": "20ce9122fa056b0a9f4a8d89a92f0cd2a8e9bfee428d0dff8b272dab3160f16e"
++          },
++          {
++            "callIndex": 39,
++            "stepIndex": 29,
++            "inputBytes": 133378,
++            "inputTokens": 36162,
++            "fingerprint": "3b56588fa87f15b81a661153c2c75bad81f6d679cd90a2ef45b9c972d4767e07"
++          },
++          {
++            "callIndex": 40,
++            "stepIndex": 29,
++            "inputBytes": 139027,
++            "inputTokens": 37595,
++            "fingerprint": "97709d34229ba4c696b4cf54318fcf2acf04e31dbc136e4a64f773fb91f1c3a1"
++          },
++          {
++            "callIndex": 41,
++            "stepIndex": 30,
++            "inputBytes": 138994,
++            "inputTokens": 37748,
++            "fingerprint": "87185c731f6534af849bc4550aa20714d511ecdf75fcb2ddd40d2f0014aa1c7d"
++          },
++          {
++            "callIndex": 42,
++            "stepIndex": 30,
++            "inputBytes": 141992,
++            "inputTokens": 38481,
++            "fingerprint": "18edfabbf6cbac7fbcce1f5eb70e8e783cf4cec00d86ae33748e6be70c009e9c"
++          },
++          {
++            "callIndex": 43,
++            "stepIndex": 31,
++            "inputBytes": 156540,
++            "inputTokens": 42217,
++            "fingerprint": "088ac3c76b2ba7caef547872b0e6981648710fb7f690b5217d04c5204d948fb4"
++          },
++          {
++            "callIndex": 44,
++            "stepIndex": 32,
++            "inputBytes": 159138,
++            "inputTokens": 42931,
++            "fingerprint": "7d4caf5e7d8dc32491ce88d3bfa1b38cd5fb770ea1c4b476acec3fb8895f6363"
++          },
++          {
++            "callIndex": 45,
++            "stepIndex": 33,
++            "inputBytes": 163009,
++            "inputTokens": 43929,
++            "fingerprint": "ac0864cc2406e2f6e0c00e802a19dc2df993053866efcf2dbaeed3e3899cdea9"
++          },
++          {
++            "callIndex": 46,
++            "stepIndex": 34,
++            "inputBytes": 164848,
++            "inputTokens": 44450,
++            "fingerprint": "fe02806b459cca82fd664e5377a128c015ddaf081c7ded81a3eac79191a6eb1e"
++          },
++          {
++            "callIndex": 47,
++            "stepIndex": 35,
++            "inputBytes": 168399,
++            "inputTokens": 45372,
++            "fingerprint": "216a03f1874542dd043d966182d41637c13f2069d2bf6820b89985d887a26a2d"
++          },
++          {
++            "callIndex": 48,
++            "stepIndex": 36,
++            "inputBytes": 170202,
++            "inputTokens": 45885,
++            "fingerprint": "172280550a1688c5830d6bb34b4eedaccb8d810f9c886dc85be4ff03b39e3d04"
++          },
++          {
++            "callIndex": 49,
++            "stepIndex": 37,
++            "inputBytes": 174005,
++            "inputTokens": 46858,
++            "fingerprint": "5954b42ce6f74f946a51d870f318871530b821e32064c565d9b56761107ef5b9"
++          },
++          {
++            "callIndex": 50,
++            "stepIndex": 38,
++            "inputBytes": 175941,
++            "inputTokens": 47411,
++            "fingerprint": "f1edfd96b74a806563b125ecd3d96a4f865b229581a762686bf8b6d6103cbe4a"
++          },
++          {
++            "callIndex": 51,
++            "stepIndex": 39,
++            "inputBytes": 173245,
++            "inputTokens": 46761,
++            "fingerprint": "ae3893d3a6e569684ab2064212515a8f05cb6766a376f93c8c05c85b69e36e5a"
++          },
++          {
++            "callIndex": 52,
++            "stepIndex": 40,
++            "inputBytes": 175394,
++            "inputTokens": 47348,
++            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
++          },
++          {
++            "callIndex": 53,
++            "stepIndex": 40,
++            "inputBytes": 175394,
++            "inputTokens": 47348,
++            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
++          },
++          {
++            "callIndex": 54,
++            "stepIndex": 40,
++            "inputBytes": 175394,
++            "inputTokens": 47348,
++            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
++          },
++          {
++            "callIndex": 55,
++            "stepIndex": 40,
++            "inputBytes": 175394,
++            "inputTokens": 47348,
++            "fingerprint": "161ceaabac53595dbcecae830f89978856f3df0e18251a34e7b396de174ac5c2"
++          },
++          {
++            "callIndex": 56,
++            "stepIndex": 41,
++            "inputBytes": 177589,
++            "inputTokens": 47930,
++            "fingerprint": "64f762d1735b4f2c265b0abc06c2f1295afab448428595ed12e476e1ad6f1a61"
++          },
++          {
++            "callIndex": 57,
++            "stepIndex": 41,
++            "inputBytes": 172521,
++            "inputTokens": 46660,
++            "fingerprint": "6a54b46a1ae38cf8fed9a8bdf888e0da65946237cdf6480a79d79f2f85b37e60"
++          }
++        ],
++        "traceSequenceFingerprint": "493ac324c7cfcdc19cd02b64d969eed2d331646349d66966a1e478a45ceb70c0"
++      }
++    }
++  },
++  "oracleLimits": [
++    "No run.terminal event is present for this session in server.log.",
++    "No independent final page-state oracle is present.",
++    "No independent save/persistence oracle is present.",
++    "Action readback is an execution record, not proof of final business save.",
++    "This artifact contains no raw user request, page text, field value, model content, tool arguments, or identifiers from those values."
++  ],
++  "interpretation": {
++    "longTarget": "Long target has 57 model calls, one parse failure, 36 execution results, 34 succeeded, one stale, one rejected; its 12 anomalous result records are retained in the bounded summary.",
++    "normalNeighbor": "Normal neighbor means the immediately preceding episode in the same session with all four execution results succeeded, sent, confirmed, and businessReadback=satisfied. This is not a claim of complete task or save success because no terminal/save oracle exists."
++  }
++}
+diff --git a/docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.sha256.json b/docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.sha256.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0a2c1d87f067266795b5ddcc3eeb7037252640b
+--- /dev/null
++++ b/docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.sha256.json
+@@ -0,0 +1,5 @@
++{
++  "baseline-summary.json": "df930f7fafa956537459e207830c37c0c663ea4749aa83caa6dfe0961c466d1e",
++  ".logs/model-calls.jsonl": "74aad8f02ae12ab6b525adce12e002c11aafdf8b3e90cabf00e4e042f6aaae45",
++  ".logs/server.log": "5230380dcc96f480edfaadcbcadf9754d8080f30cf0bb0da172f07f7d9a93ec0"
++}
+diff --git a/docs/validation/2026-10-20-agent-long-task-efficiency/build-baseline.py b/docs/validation/2026-10-20-agent-long-task-efficiency/build-baseline.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..415ddbf9295285b51548ea7360499f78e109da0a
+--- /dev/null
++++ b/docs/validation/2026-10-20-agent-long-task-efficiency/build-baseline.py
+@@ -0,0 +1,438 @@
++#!/usr/bin/env python3
++"""Build a value-free baseline artifact from the existing local trace logs."""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import subprocess
++from collections import Counter, defaultdict
++from pathlib import Path
++from typing import Any
++
++
++ROOT = Path(__file__).resolve().parents[3]
++OUT = Path(__file__).resolve().parent
++MODEL_LOG = ROOT / ".logs" / "model-calls.jsonl"
++SERVER_LOG = ROOT / ".logs" / "server.log"
++SESSION = "b7fcee02-2c06-4e02-810f-c89a57ad0d7d"
++TARGET_EPISODE = "3ac56100-8e4a-4f60-8844-464e1739b351"
++NEIGHBOR_EPISODE = "f1fe2047-374d-4097-8f66-fec6edbaf70f"
++
++
++def sha256_file(path: Path) -> str:
++    digest = hashlib.sha256()
++    with path.open("rb") as handle:
++        for block in iter(lambda: handle.read(1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def sha256_json(value: Any) -> str:
++    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode()
++    return hashlib.sha256(data).hexdigest()
++
++
++def key_fingerprint(key: str) -> str:
++    return hashlib.sha256(key.encode()).hexdigest()[:16]
++
++
++def shape(value: Any) -> Any:
++    """Keep structure and lengths, never string/number/bool values."""
++    if isinstance(value, dict):
++        return {
++            "type": "object",
++            "keys": [key_fingerprint(str(key)) for key in sorted(value)],
++            "children": {
++                key_fingerprint(str(key)): shape(value[key])
++                for key in sorted(value)
++            },
++        }
++    if isinstance(value, list):
++        child_shapes = [shape(item) for item in value]
++        counts = Counter(sha256_json(item) for item in child_shapes)
++        return {
++            "type": "array",
++            "length": len(value),
++            "itemShapeCounts": dict(sorted(counts.items())),
++        }
++    if isinstance(value, str):
++        return {"type": "string", "lengthBucket": len(value) // 128}
++    if isinstance(value, bool):
++        return {"type": "boolean"}
++    if value is None:
++        return {"type": "null"}
++    if isinstance(value, (int, float)):
++        return {"type": "number"}
++    return {"type": type(value).__name__}
++
++
++def read_jsonl(path: Path) -> list[dict[str, Any]]:
++    rows: list[dict[str, Any]] = []
++    with path.open(errors="replace") as handle:
++        for line_number, line in enumerate(handle, 1):
++            try:
++                row = json.loads(line)
++            except json.JSONDecodeError:
++                continue
++            row["_line"] = line_number
++            rows.append(row)
++    return rows
++
++
++def git(*args: str) -> str:
++    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
++
++
++def safe_call(row: dict[str, Any], input_fingerprint: str) -> dict[str, Any]:
++    fields = (
++        "callIndex",
++        "stepIndex",
++        "startedAt",
++        "endedAt",
++        "durationMs",
++        "inputBytes",
++        "outputBytes",
++        "inputTokens",
++        "outputTokens",
++        "totalTokens",
++        "model",
++        "purpose",
++        "decisionParseStatus",
++        "formatRepairAttempt",
++        "staleRecovery",
++        "pageRevision",
++        "proposedActionCount",
++        "executedActionCount",
++        "attemptedActionCount",
++        "deferredActionCount",
++        "batchBoundary",
++    )
++    result = {field: row.get(field) for field in fields}
++    result["inputSnapshotFingerprint"] = input_fingerprint
++    metadata = (row.get("output") or {}).get("response_metadata") or {}
++    usage = metadata.get("usage") or {}
++    result["providerAdapter"] = metadata.get("model_provider")
++    result["providerModel"] = metadata.get("model_name")
++    result["providerUsage"] = {
++        key: usage.get(key)
++        for key in (
++            "prompt_tokens",
++            "completion_tokens",
++            "total_tokens",
++            "cached_tokens",
++            "prompt_cache_hit_tokens",
++            "prompt_cache_miss_tokens",
++        )
++        if key in usage
++    }
++    return result
++
++
++def summarize_episode(rows: list[dict[str, Any]], episode: str) -> dict[str, Any]:
++    calls = [
++        row
++        for row in rows
++        if row.get("purpose") == "agent" and row.get("episodeId") == episode
++    ]
++    results = [
++        row
++        for row in rows
++        if row.get("event") in ("execution.adopted", "execution.result")
++        and row.get("episodeId") == episode
++    ]
++    fingerprints = [
++        sha256_json(shape(row.get("input")))
++        for row in calls
++    ]
++    safe_calls = [
++        safe_call(row, fingerprint)
++        for row, fingerprint in zip(calls, fingerprints)
++    ]
++    statuses = Counter()
++    sent = Counter()
++    confirmed = Counter()
++    readback = Counter()
++    anomalies = []
++    for ordinal, row in enumerate(
++        [row for row in results if row.get("event") == "execution.result"], 1
++    ):
++        details = row.get("details") or {}
++        status = details.get("status")
++        sent_value = details.get("sent")
++        confirmed_value = details.get("confirmed")
++        readback_value = details.get("businessReadback")
++        statuses[str(status)] += 1
++        sent[str(sent_value)] += 1
++        confirmed[str(confirmed_value)] += 1
++        readback[str(readback_value)] += 1
++        if (
++            status != "succeeded"
++            or sent_value != 1
++            or confirmed_value != 1
++            or readback_value != "satisfied"
++        ):
++            anomalies.append(
++                {
++                    "resultOrdinal": ordinal,
++                    "status": status,
++                    "sent": sent_value,
++                    "confirmed": confirmed_value,
++                    "businessReadback": readback_value,
++                }
++            )
++    provider_adapters = Counter(
++        call["providerAdapter"] for call in safe_calls if call["providerAdapter"]
++    )
++    provider_models = Counter(
++        call["providerModel"] for call in safe_calls if call["providerModel"]
++    )
++    return {
++        "episodeId": episode,
++        "sourceLineRange": {
++            "modelCalls": {
++                "min": min((row["_line"] for row in calls), default=None),
++                "max": max((row["_line"] for row in calls), default=None),
++            },
++            "modelEvents": {
++                "min": min((row["_line"] for row in results), default=None),
++                "max": max((row["_line"] for row in results), default=None),
++            },
++        },
++        "calls": len(calls),
++        "inputTokens": sum(row.get("inputTokens") or 0 for row in calls),
++        "outputTokens": sum(row.get("outputTokens") or 0 for row in calls),
++        "inputBytes": sum(row.get("inputBytes") or 0 for row in calls),
++        "outputBytes": sum(row.get("outputBytes") or 0 for row in calls),
++        "modelCallDurationMs": sum(row.get("durationMs") or 0 for row in calls),
++        "timeRange": {
++            "start": min((row.get("startedAt") for row in calls), default=None),
++            "end": max((row.get("endedAt") for row in calls), default=None),
++        },
++        "models": sorted({row.get("model") for row in calls}),
++        "providerAdapters": dict(provider_adapters),
++        "providerModels": dict(provider_models),
++        "parseStatus": dict(
++            Counter(row.get("decisionParseStatus") for row in calls)
++        ),
++        "pageRevisionRange": {
++            "min": min(
++                (row.get("pageRevision") for row in calls if row.get("pageRevision") is not None),
++                default=None,
++            ),
++            "max": max(
++                (row.get("pageRevision") for row in calls if row.get("pageRevision") is not None),
++                default=None,
++            ),
++        },
++        "executionResultCount": len(
++            [row for row in results if row.get("event") == "execution.result"]
++        ),
++        "executionStatus": dict(statuses),
++        "sent": dict(sent),
++        "confirmed": dict(confirmed),
++        "businessReadback": dict(readback),
++        "anomalies": anomalies,
++        "inputSnapshotFingerprints": [
++            {
++                "callIndex": call["callIndex"],
++                "stepIndex": call["stepIndex"],
++                "inputBytes": call["inputBytes"],
++                "inputTokens": call["inputTokens"],
++                "fingerprint": call["inputSnapshotFingerprint"],
++            }
++            for call in safe_calls
++        ],
++        "traceSequenceFingerprint": sha256_json(
++            [
++                {
++                    "event": row.get("event") or row.get("purpose"),
++                    "callIndex": row.get("callIndex"),
++                    "stepIndex": row.get("stepIndex"),
++                    "pageRevision": row.get("pageRevision"),
++                    "status": (row.get("details") or {}).get("status"),
++                    "sent": (row.get("details") or {}).get("sent"),
++                    "confirmed": (row.get("details") or {}).get("confirmed"),
++                    "businessReadback": (row.get("details") or {}).get(
++                        "businessReadback"
++                    ),
++                }
++                for row in rows
++                if row.get("episodeId") == episode
++                and (
++                    row.get("purpose") == "agent"
++                    or row.get("event") in ("execution.adopted", "execution.result")
++                )
++            ]
++        ),
++    }
++
++
++def main() -> None:
++    model_rows = read_jsonl(MODEL_LOG)
++    server_rows = read_jsonl(SERVER_LOG)
++    session_rows = [row for row in model_rows if row.get("sessionId") == SESSION]
++    session_server_rows = [
++        row for row in server_rows if row.get("sessionId") == SESSION
++    ]
++    assert any(row.get("episodeId") == TARGET_EPISODE for row in session_rows)
++    assert any(row.get("episodeId") == NEIGHBOR_EPISODE for row in session_rows)
++
++    episodes = {
++        "normalNeighbor": summarize_episode(session_rows, NEIGHBOR_EPISODE),
++        "longTarget": summarize_episode(session_rows, TARGET_EPISODE),
++    }
++    neighbor = episodes["normalNeighbor"]
++    assert neighbor["executionStatus"] == {"succeeded": 4}
++    assert neighbor["confirmed"] == {"1": 4}
++    assert neighbor["businessReadback"] == {"satisfied": 4}
++
++    source_files = [
++        "src/server/agent.ts",
++        "src/server/model-observer.ts",
++        "src/server/context-projector.ts",
++        "src/server/workspace-journal.ts",
++        "src/server/model-projection.ts",
++        "package-lock.json",
++        ".env",
++    ]
++    source_identity = {
++        path: sha256_file(ROOT / path) for path in source_files if (ROOT / path).exists()
++    }
++    server_events = Counter(row.get("event") for row in session_server_rows)
++    summary = {
++        "schema": "agent-long-task-efficiency/1.2-baseline",
++        "sourceIdentity": {
++            "gitCommit": git("rev-parse", "HEAD"),
++            "gitBranch": git("branch", "--show-current"),
++            "trackedInputFilesSha256": source_identity,
++        },
++        "configurationIdentity": {
++            "envFileSha256": sha256_file(ROOT / ".env"),
++            "runtimeConfigValues": "not copied; .env values are not included",
++            "capturePrompts": "not inferred as a new fact; raw prompts are excluded",
++        },
++        "logIdentity": {
++            "modelCallsPath": ".logs/model-calls.jsonl",
++            "modelCallsSha256": sha256_file(MODEL_LOG),
++            "serverLogPath": ".logs/server.log",
++            "serverLogSha256": sha256_file(SERVER_LOG),
++            "rawLogsModifiedByThisRun": False,
++        },
++        "session": {
++            "sessionId": SESSION,
++            "sourceLineRange": {
++                "modelCalls": {
++                    "min": min((row["_line"] for row in session_rows), default=None),
++                    "max": max((row["_line"] for row in session_rows), default=None),
++                },
++                "server": {
++                    "min": min((row["_line"] for row in session_server_rows), default=None),
++                    "max": max((row["_line"] for row in session_server_rows), default=None),
++                },
++            },
++            "modelCallRecords": len(
++                [row for row in session_rows if row.get("purpose") == "agent"]
++            ),
++            "models": sorted(
++                {
++                    row.get("model")
++                    for row in session_rows
++                    if row.get("purpose") == "agent"
++                }
++            ),
++            "providerAdapters": sorted(
++                {
++                    (row.get("output") or {}).get("response_metadata", {}).get(
++                        "model_provider"
++                    )
++                    for row in session_rows
++                    if row.get("purpose") == "agent"
++                    and (row.get("output") or {}).get("response_metadata", {}).get(
++                        "model_provider"
++                    )
++                }
++            ),
++            "providerIdentityLimit": (
++                "Trace records expose adapter metadata only; the provider endpoint "
++                "was not persisted in the trace."
++            ),
++            "serverEvents": dict(server_events),
++            "episodes": episodes,
++        },
++        "oracleLimits": [
++            "No run.terminal event is present for this session in server.log.",
++            "No independent final page-state oracle is present.",
++            "No independent save/persistence oracle is present.",
++            "Action readback is an execution record, not proof of final business save.",
++            "This artifact contains no raw user request, page text, field value, model content, tool arguments, or identifiers from those values.",
++        ],
++        "interpretation": {
++            "longTarget": (
++                "Long target has 57 model calls, one parse failure, 36 execution "
++                "results, 34 succeeded, one stale, one rejected; its 12 anomalous "
++                "result records are retained in the bounded summary."
++            ),
++            "normalNeighbor": (
++                "Normal neighbor means the immediately preceding episode in the "
++                "same session with all four execution results succeeded, sent, "
++                "confirmed, and businessReadback=satisfied. This is not a claim "
++                "of complete task or save success because no terminal/save oracle exists."
++            ),
++        },
++    }
++    summary_path = OUT / "baseline-summary.json"
++    summary_path.write_text(
++        json.dumps(summary, ensure_ascii=True, indent=2) + "\n",
++        encoding="utf-8",
++    )
++    manifest = {
++        "baseline-summary.json": sha256_file(summary_path),
++        ".logs/model-calls.jsonl": summary["logIdentity"]["modelCallsSha256"],
++        ".logs/server.log": summary["logIdentity"]["serverLogSha256"],
++    }
++    (OUT / "baseline-summary.sha256.json").write_text(
++        json.dumps(manifest, ensure_ascii=True, indent=2) + "\n",
++    )
++    report = f"""# Agent Long Task Efficiency: Baseline 1.2
++
++Generated from unchanged local logs by `build-baseline.py`.
++
++## Scope
++
++- Target session: `{SESSION}`
++- Long target episode: `{TARGET_EPISODE}`
++- Normal neighbor episode: `{NEIGHBOR_EPISODE}`
++- Source commit: `{summary["sourceIdentity"]["gitCommit"]}`
++- Model: `deepseek-v4-flash`
++- Provider adapter recorded by the model response: `openai`
++- Provider endpoint identity: not persisted in the trace; do not infer it from the adapter name.
++
++## Immutable Evidence
++
++- `.logs/model-calls.jsonl` SHA-256: `{summary["logIdentity"]["modelCallsSha256"]}`
++- `.logs/server.log` SHA-256: `{summary["logIdentity"]["serverLogSha256"]}`
++- Sanitized summary SHA-256: `{manifest["baseline-summary.json"]}`
++- This report's companion manifest: `baseline-summary.sha256.json`
++- The per-call input snapshot fingerprints and bounded trace sequence fingerprints are in `baseline-summary.json`.
++
++## Bounded Results
++
++| Episode | Calls | Provider input tokens | Model time | Execution results | Result status | Readback |
++|---|---:|---:|---:|---:|---|---|
++| Normal neighbor | {neighbor["calls"]} | {neighbor["inputTokens"]} | {neighbor["modelCallDurationMs"]} ms | {neighbor["executionResultCount"]} | `succeeded` {neighbor["executionStatus"].get("succeeded", 0)} | `satisfied` {neighbor["businessReadback"].get("satisfied", 0)} |
++| Long target | {episodes["longTarget"]["calls"]} | {episodes["longTarget"]["inputTokens"]} | {episodes["longTarget"]["modelCallDurationMs"]} ms | {episodes["longTarget"]["executionResultCount"]} | `succeeded` {episodes["longTarget"]["executionStatus"].get("succeeded", 0)}, `stale` {episodes["longTarget"]["executionStatus"].get("stale", 0)}, `rejected` {episodes["longTarget"]["executionStatus"].get("rejected", 0)} | `satisfied` {episodes["longTarget"]["businessReadback"].get("satisfied", 0)}, `pending` {episodes["longTarget"]["businessReadback"].get("pending", 0)}, `not_sent` {episodes["longTarget"]["businessReadback"].get("not_sent", 0)} |
++
++The long target has one failed decision parse and twelve anomalous execution-result records. All twelve are retained in `baseline-summary.json` as status/sent/confirmed/readback facts only; no raw action or page value is copied.
++
++## Evidence Limits
++
++The target session has two `run.started` events, 48 `tool.dispatched`, and 47 `tool.result`, but no `run.terminal`. Neither episode has an independent final page-state oracle or save/persistence oracle. Therefore this artifact establishes a reproducible sanitized baseline and an action-chain normal neighbor only; it does not establish complete business success, final form correctness, or persistence.
++
++The existing `trace-analysis.md` contains different log hashes (`c09d…` and `e59a…`) from the current unchanged files. Those older hashes are not reused as current evidence; the discrepancy remains open and is recorded here by the current hashes.
++"""
++    (OUT / "REPORT.md").write_text(report, encoding="utf-8")
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/docs/validation/2026-10-20-agent-long-task-efficiency/experiment-gate.md b/docs/validation/2026-10-20-agent-long-task-efficiency/experiment-gate.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a7bf34bb25bd37d2343c856606f941a26b19eec9
+--- /dev/null
++++ b/docs/validation/2026-10-20-agent-long-task-efficiency/experiment-gate.md
+@@ -0,0 +1,22 @@
++# Agent Projection Experiment Gate
++
++`scripts/evaluate-agent-projection-experiment.mjs` evaluates immutable result JSON with schema `agent-long-task-efficiency/experiment/v1`.
++
++## Input contract
++
++Every attempt keeps its `passed`, `failed`, `timeout`, `skipped`, or `not_executed` status. Attempts are paired one-to-one by `taskId` and `configId`; a missing arm, duplicate arm, malformed field, empty task set, or invalid schema fails the CLI with a non-zero exit.
++
++## Adoption gate
++
++`adoptCandidate` is true only when all conditions hold:
++
++- every task where both arms are fully correct has at least 15% lower candidate provider input tokens;
++- the median candidate/baseline duration reduction over fully correct paired tasks is at least 10%;
++- candidate complete-task success rate over all attempts is not below baseline;
++- candidate introduces no `wrongObject`, `wrongField`, `extraSideEffect`, or `saveFailure`;
++- all usage and durations needed for the claimed gains are present;
++- at least one task is fully correct in both arms.
++
++Cost remains `unknown` and is not used to adopt the candidate. The reported default remains `baseline`; adoption only makes the measured candidate eligible for separate human review and default-variant change.
++
++This deterministic report does not replace task 4.2's fixed real-model experiment or its independent page/business oracle.
+diff --git a/docs/validation/2026-10-20-agent-long-task-efficiency/real-maycur-triage-2026-10-22.md b/docs/validation/2026-10-20-agent-long-task-efficiency/real-maycur-triage-2026-10-22.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5e012335420367b8e254481796db207aead1a376
+--- /dev/null
++++ b/docs/validation/2026-10-20-agent-long-task-efficiency/real-maycur-triage-2026-10-22.md
+@@ -0,0 +1,134 @@
++# 2026-10-22 Real Maycur Langfuse All-Trace Analysis
++
++## Current conclusion
++
++Today’s real Maycur runs show an operational regression in the long task: the resumed run ended failed after the user supplied the missing field, while the older frozen trace ended waiting for the user. The latest run also consumed 3,665,243 provider input tokens across 97 generations, versus 1,760,197 across 57 generations in the frozen trace.
++
++This is strong evidence that today’s user-visible behavior was poor, but it is not a fixed-condition causal comparison of the projection change. All 127 Langfuse generations in today’s window used `projectionVariant=baseline`; candidate was not exercised. The old and new traces also differ in task state, page state, date, resume count, and terminal oracle.
++
++The primary product defect to fix first is recovery after a user answer: the first resumed decision returned an empty action target, and the repair decision reused an element ID absent from the current page projection. Runtime correctly rejected the stale target, but recovery did not obtain fresh actionable evidence before retrying.
++
++## Scope and evidence identity
++
++- Window: `2026-10-21T16:00:00Z` to `2026-10-22T16:00:00Z` (2026-10-22 Beijing time).
++- Langfuse project: UAT endpoint configured locally; credentials are not recorded here.
++- Source commit at capture: `247a6e50e529cc14a64db43ba8bf6a695a615e21`.
++- Local model log SHA-256: `d22f52cda46a1e40ddcdc11c1dad93489ac466ddd3da7a703c85518c6008b541`.
++- Local server log SHA-256: `443f4a4413afd8cbd1ecdb90130651126931cb714f7b36b2dd5693b07efb7b40`.
++- Langfuse v4 observations were queried through `GET /api/public/v2/observations`; the deprecated trace/observation endpoints are unavailable on this deployment.
++
++The local logs are append-only runtime files. The hashes identify the evidence state used for this report; they are not a replacement for immutable raw fixtures.
++
++## Remote totals and local reconciliation
++
++| Evidence layer | Langfuse remote | Local log | Result |
++|---|---:|---:|---|
++| Trace roots (`SPAN`) | 6 | 6 `agent.run.finished` | 6/6 outcomes match |
++| Model calls (`GENERATION`) | 127 | 127 model rows | 127/127 matched |
++| Execution observations (`TOOL`) | 80 | 80 distinct decisions | 80/80 matched |
++| Generation input usage | 3,949,718 | 3,949,718 | No mismatch |
++| Generation output usage | 59,235 | 59,235 | No mismatch |
++| Failure stage | 5 error generations | 5 local failure records | No mismatch |
++
++For TOOL reconciliation, the comparison merged the local `execution.adopted`, `execution.result`, and `execution.readback` records for each decision before comparing stable status fields. This avoids treating the remote final `readback` observation and the local earlier `result` record as a semantic mismatch.
++
++Remote execution observations contain:
++
++- 77 `result` observations, 1 `adopted`-only observation, and 2 `readback` observations.
++- 77 `succeeded`, 2 `rejected`, and 1 adopted-only status without a final status.
++- 62 `businessReadback=satisfied`, 15 `pending`, and 2 `not_sent`.
++
++`businessReadback=satisfied` is an action-level result, not proof that the complete user task was saved or submitted.
++
++## All-trace inventory
++
++| Session / trace group | Calls | Input tokens | Output tokens | Remote root outcome | Main evidence |
++|---|---:|---:|---:|---|---|
++| `94caa7a3-62ad-494c-80bf-81adcb819387` real long task, 3 roots | 97 | 3,665,243 | 46,795 | `waiting_user`, `waiting_user`, `failed` | 4 errors; final recovery failed |
++| `ce670061-a2d3-4cbe-9967-c1b281316e77` short reimbursement | 21 | 235,529 | 8,404 | `ready_for_submit` | 1 invalid JSON; no submit/save oracle |
++| `6c9def30-64f5-4e9e-8118-9ca0d9dea8a3` short reimbursement, 2 roots | 9 | 48,946 | 4,036 | `waiting_user`, `ready_for_submit` | User clarification resumed the flow |
++| **Total** | **127** | **3,949,718** | **59,235** | **No complete business success proven** | **All baseline** |
++
++The 97-call long task is one session-cumulative recovery sequence, not one isolated 97-call attempt. Its roots were 62, 33, and 2 generations. The final root failed after the user answered the required field question.
++
++## Findings
++
++### P0 - User-answer recovery can terminate on a stale target
++
++The final long-task root has two generations and both are remote `ERROR`:
++
++1. The first decision returned an `actions` click with an empty target and failed `domain_schema`.
++2. The one repair call returned target `e161`, but Langfuse recorded `invalid_target` because that alias was not present in the current page projection.
++
++The repair call reused roughly the same large input: 69,484 input tokens on the first call and 70,005 on repair. The current page had 125 shown actions, 54 history transactions, and about 224 KB estimated projection bytes. The safe target rejection is correct; the missing behavior is to obtain a fresh observation/action map before attempting repair.
++
++This directly reproduces the hidden-target/recovery risk and should remain the first red test for the active change.
++
++### P1 - Long-task input cost is still dominated by baseline history and repeated recovery
++
++- Today’s average generation input was 31,100 tokens.
++- The long session used 3,665,243 input tokens over 97 calls; its largest call used 72,902 tokens.
++- The long roots grew from history transaction counts 0 to 35 to 54; estimated projection bytes grew from about 10,948 to 144,203 to 233,985.
++- Four format-repair calls consumed 149,899 input tokens. Three repairs led to a subsequent usable call; one ended in the stale-target failure above.
++- Today had 35 `inspect_scope`, 83 `actions`, 3 `wait_page`, 2 `ask_user`, and 2 `ready_for_submit` decisions. The long date flow repeatedly revisited the same interaction regions and target aliases after unchanged or insufficient progress.
++
++This explains why input cost did not fall in the real run. It does not show that the candidate projection is ineffective, because the candidate was never selected.
++
++### P1 - The real long task did not complete the business goal
++
++The remote root outcome was `failed`. Earlier roots ended `waiting_user`, and the two short flows ended `ready_for_submit`; none of these is an independent proof of final form persistence or submission. No root in today’s evidence contains a verified save/submit oracle.
++
++The older frozen trace `c521663b402512d32b0b5ce7a8181a01886877467cc71fbfe833a9a38f579c95` also ended `waiting_user` and had no final save oracle. It is therefore a valid input-cost reference, not a proven successful control.
++
++### P1 - Generated values need a separate authorization and persistence check
++
++In the short reimbursement resume, the user allowed unspecified amounts to be filled generically. The model then generated numeric values and a current-date value. The trace shows the generation decision and the execution/readback chain, but does not independently prove that the values were authorized under the product contract or persisted to the intended rows.
++
++This is not enough evidence to label it a confirmed authorization violation. It is enough to require a value-source/oracle red test alongside the recovery test: generated values must carry their source and authorization basis, and the independent page oracle must verify the correct object and saved result.
++
++### P2 - Structural repair is mostly effective but not sufficient
++
++There were 4 repair calls: 3 were followed by usable execution and 1 remained failed. The repair mechanism therefore recovers some malformed output, but it does not safely recover a target whose page identity has changed. Increasing repair attempts or feeding the same large projection again would increase cost without addressing the common cause.
++
++## Change effects observed
++
++The audit confirms that the baseline projection layer ran and was observable, while the candidate variant did not run. Therefore today’s traces can validate activation and diagnostic value, not candidate token savings or candidate decision quality.
++
++| Capability | Remote/local evidence | Result |
++|---|---|---|
++| Projection observability | 127/127 Langfuse generations carry projection/action-space metadata; the same 127 identities and usage values reconcile locally | Active; failure and cost drivers are independently auditable |
++| Bounded page action space | 65/127 calls used `scoped`; they exposed 3,705 of 8,970 available actions and omitted 5,265 (59%) | Active exposure reduction; not provider-token proof |
++| On-demand scope expansion | 35 `inspect_scope` calls; all 35 selected a non-empty scope, and 27 were followed by an action decision | Active; 25 of those 27 followed actions succeeded and 18 were independently read back as satisfied |
++| Recovery/structural full projection | Final recovery and large structural transitions used complete projections; runtime rejected the stale `e161` target | Active safety guard; recovery still failed because no fresh supported target was obtained |
++| Candidate history digest | 127/127 calls had `historyDigestCount=0` | Not exercised |
++| Candidate projection variant | 127/127 calls had `projectionVariant=baseline` | Not exercised |
++
++The scoped calls also had larger original action spaces and longer cumulative histories than complete calls, so their higher raw average input cannot be attributed to scoping. The accepted direct effect is bounded action exposure plus better independent diagnosis. Controlled baseline/candidate comparison remains required before any efficiency claim.
++
++## Frozen comparison and confidence
++
++| Comparison | Frozen trace | Today’s real long task |
++|---|---:|---:|
++| Generations | 57 | 97 |
++| Provider input tokens | 1,760,197 | 3,665,243 |
++| Root end | `waiting_user` | `failed` |
++| Candidate exercised | No evidence | No; 127/127 baseline |
++| Final save oracle | Missing | Missing |
++
++The observation supports the statement “today’s real run was worse in cost and terminal behavior than the frozen trace.” It does not support the stronger statement “the candidate projection caused the regression,” nor does it support rejecting the candidate. A controlled comparison still requires the same task, starting page, model/provider, runtime configuration, and independent completion oracle.
++
++## Test confidence
++
++- **High confidence:** Langfuse remote generations, execution observations, usage, failure stages, and root outcomes agree with the local logs for this window.
++- **High confidence:** The final user-answer recovery failed on an empty target followed by a stale target.
++- **Medium confidence:** Repeated page/date handling and accumulated history are the main cost drivers; this is supported by the input/history/projection curves but not isolated by an ablation.
++- **Low confidence / open:** Complete task success, field correctness, persistence, candidate efficiency, and causal regression attribution.
++
++## Required next evidence
++
++1. Add or complete a red/green test for user-answer resume where the old dropdown alias is absent from the fresh observation; require fresh observation or a supported current target before retry.
++2. Add a value-source test covering generated amount/date values, explicit authorization basis, object binding, and persistence readback.
++3. Run one controlled real Maycur baseline replay from the same starting state, preserving all failures and the final page/save oracle.
++4. Run the preregistered baseline/candidate interleaved matrix only after the recovery red test is green. Candidate adoption remains gated by provider tokens, correct-task median time, complete-task success, side effects, and save results.
++
++No additional user trace runs are needed to support the diagnosis above. Real-page reruns are needed for acceptance after the red-test fix; the user should run the fixed long task and the short reimbursement clarification case, not repeat arbitrary exploratory runs.
+diff --git a/docs/validation/2026-10-20-agent-long-task-efficiency/task-1.3-red-test-evidence.md b/docs/validation/2026-10-20-agent-long-task-efficiency/task-1.3-red-test-evidence.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..540b1bd237e5a94625ecad67e66484fcca7fcd06
+--- /dev/null
++++ b/docs/validation/2026-10-20-agent-long-task-efficiency/task-1.3-red-test-evidence.md
+@@ -0,0 +1,17 @@
++# Task 1.3 Red-Test Evidence
++
++## Baseline
++
++- Source commit: `247a6e50e529cc14a64db43ba8bf6a695a615e21`
++- Test inputs: the new `tests/workspace-journal.test.ts` and `tests/context-projector.test.ts` fixtures copied unchanged into a detached worktree at that commit.
++- Command: `npx vitest run tests/workspace-journal.test.ts tests/context-projector.test.ts --reporter=verbose`
++- Result: exit non-zero; 2 test files failed, with 4 failed and 12 passed tests.
++
++## Failures Against The Old Implementation
++
++1. `keeps a user modification attached to the transaction it modifies` received no `userModification` on the completed transaction.
++2. `keeps an unknown dispatch with its action, result, and readback observation` received no `atomic-unknown-dispatch` integrity marker.
++3. `does not split an action, result, and observation across projection history or digest boundaries` received no `historyDigest.omittedTransactionCount`.
++4. `keeps user modification and unknown dispatch facts separate from completed digests` received no `activeUserModifications` projection.
++
++These failures demonstrate that the fixtures distinguish the pre-change behavior from the candidate implementation. Passing the same fixtures on the candidate is required separately; this red run does not establish runtime or business acceptance.
+diff --git a/openspec/changes/agent-long-task-efficiency/design.md b/openspec/changes/agent-long-task-efficiency/design.md
+index 2894c6e522c258c5844b527a0c3d7226a46056b9..d1c0141fa218d88ac211a8f4c6dc414c6840bf32 100644
+--- a/openspec/changes/agent-long-task-efficiency/design.md
++++ b/openspec/changes/agent-long-task-efficiency/design.md
+@@ -43,6 +43,8 @@
+ 
+ 沿用 `projectAgentPageObservation` 的 scope 机制，只改变送入模型的可见投影策略：首轮/恢复/页面结构变化提供完整可执行 action space；连续同 revision 的局部动作可提供与当前目标相关的 scope 和变化摘要。任何 `execute_page_action` 仍在服务端以最新 observation、当前 document/pageRevision 和 alias map 做校验；模型未看到的目标不能被猜测或通过旧历史执行。
+ 
++用户回答恢复是高风险页面变更窗口：若首个动作目标无效且结构化 repair 仍重试旧 alias，Agent 不把该 repair 当作可执行决策，而是派发一次 `observe_page`。该次强制观察后的下一轮输入使用完整 action space，使模型只能从当前观察选择新目标；普通首轮运行中“一次 repair 后仍失败即终止”的保护保持不变。
++
+ 备选方案：只发送页面 diff。放弃原因：新模型回合可能需要未改变但仍相关的候选；diff 仅可作为补充，不能替代首次/恢复时的完整事实。
+ 
+ ### 4. 采用门槛以完整任务为单位
+diff --git a/openspec/changes/agent-long-task-efficiency/specs/agent-execution/spec.md b/openspec/changes/agent-long-task-efficiency/specs/agent-execution/spec.md
+index 24b06ed60ee1a908fd8a3ad75129e58fc6f7499b..f5a1ce61df2ff16853ce0c52ad8b1978c38a103e 100644
+--- a/openspec/changes/agent-long-task-efficiency/specs/agent-execution/spec.md
++++ b/openspec/changes/agent-long-task-efficiency/specs/agent-execution/spec.md
+@@ -33,6 +33,11 @@ Agent SHALL 将当前任务、可追溯 checkpoint、近期完整 action/result/
+ - **WHEN** 页面 revision 更新，而被压缩的历史中有先前 observation 的临时句柄
+ - **THEN** 投影必须将旧句柄标为历史/不可执行或不提供它；当前可执行目标只来自最新 observation，执行循环仍按原 ReAct 路径重新判断。
+ 
++#### Scenario: 用户回答恢复后旧目标失效
++
++- **WHEN** 用户回答触发任务恢复，首个动作目标无效且结构化 repair 仍重试历史中的旧目标
++- **THEN** 系统 MUST 不派发该目标，先取得新的页面观察，并向下一轮模型决策提供完整可执行 action space；若新观察后仍没有可执行目标，MUST 保持失败/等待用户，不得生成或派发不存在目标。
++
+ #### Scenario: 投影格式节省字节但未节省模型 tokens
+ 
+ - **WHEN** 候选格式减少 UTF-8 字节数，但同配置 provider 的实际 input tokens 未减少，或完整任务正确性/耗时不满足采用门槛
+diff --git a/openspec/changes/agent-long-task-efficiency/tasks.md b/openspec/changes/agent-long-task-efficiency/tasks.md
+index ecbeb529292b47cf486f0a9e581e204f7cef3bb6..2a78163f3289446565743a2da683cdd4986379cd 100644
+--- a/openspec/changes/agent-long-task-efficiency/tasks.md
++++ b/openspec/changes/agent-long-task-efficiency/tasks.md
+@@ -2,30 +2,31 @@
+ 
+ ## 1. 冻结基线与可观测性
+ 
+-- [ ] 1.1【Req: Bounded context projection / TCON-PROJ-01, TCON-CTX-01】在 `src/server/model-observer.ts`、`src/server/agent.ts` 和相关共享类型中为普通 Agent 模型调用记录投影版本、任务/episode/decision 关联、投影估算字节、历史事务/摘要计数、页面 revision、实际 provider input/output usage 与候选省略原因；默认不采集页面正文，验证 `tests/model-observer.test.ts`、`tests/agent.test.ts` 及脱敏断言通过。
+-- [ ] 1.2【Req: Bounded context projection / TCON-PROJ-01】建立 baseline 输入快照指纹与不可变的 trace 摘要产物，使用已确认的 session `b7fcee02-2c06-4e02-810f-c89a57ad0d7d` 及至少一条正常邻例；验证报告必须记录源码/配置/provider/model、完整失败分母、日志 SHA-256 和“无终态/保存 oracle”的证据限制，不复制原始页面或用户值。
+-- [ ] 1.3【Req: Bounded context projection / TCON-CTX-02】为 journal 事务边界补充测试夹具，证明 action、result、observation、用户修改和未知派发不能被摘要或尾部裁成互相分离的片段；验证 `tests/workspace-journal.test.ts` 与 `tests/context-projector.test.ts` 的旧红测在新实现前确实能抓住拆分错误。
++- [x] 1.1【Req: Bounded context projection / TCON-PROJ-01, TCON-CTX-01】在 `src/server/model-observer.ts`、`src/server/agent.ts` 和相关共享类型中为普通 Agent 模型调用记录投影版本、任务/episode/decision 关联、投影估算字节、历史事务/摘要计数、页面 revision、实际 provider input/output usage 与候选省略原因；默认不采集页面正文，验证 `tests/model-observer.test.ts`、`tests/agent.test.ts` 及脱敏断言通过。
++- [x] 1.2【Req: Bounded context projection / TCON-PROJ-01】建立 baseline 输入快照指纹与不可变的 trace 摘要产物，使用已确认的 session `b7fcee02-2c06-4e02-810f-c89a57ad0d7d` 及至少一条正常邻例；验证报告必须记录源码/配置/provider/model、完整失败分母、日志 SHA-256 和“无终态/保存 oracle”的证据限制，不复制原始页面或用户值。
++- [x] 1.3【Req: Bounded context projection / TCON-CTX-02】为 journal 事务边界补充测试夹具，证明 action、result、observation、用户修改和未知派发不能被摘要或尾部裁成互相分离的片段；验证 `tests/workspace-journal.test.ts` 与 `tests/context-projector.test.ts` 的旧红测在新实现前确实能抓住拆分错误。
+ 
+ ## 2. 宿主事实投影与历史压缩
+ 
+-- [ ] 2.1【Req: Bounded context projection / Scenario 长历史被紧凑投影】在 `src/server/context-projector.ts` / `src/server/workspace-journal.ts` 实现只由已有 journal 事实生成的有界 `historyDigest`（或等价最小结构），显式区分用户要求/修改、对象归属、动作 dispatch、effect、读回、未知/冲突和未完成项；不得调用第二个模型或加入业务名称/case 分支。验证 `tests/context-projector.test.ts` 覆盖字段保留、旧句柄不可执行和摘要失败回退 baseline。
+-- [ ] 2.2【Req: Bounded context projection / Scenario 用户中途补充或修改任务】贯通用户变更和 checkpoint/投影的版本与适用对象，确保撤回、补充和修改不会被旧摘要覆盖，且新任务不继承上一个 task 的历史。验证 `tests/workspace-journal.test.ts`、`tests/agent.test.ts` 及用户修改/恢复集成夹具。
++- [x] 2.1【Req: Bounded context projection / Scenario 长历史被紧凑投影】在 `src/server/context-projector.ts` / `src/server/workspace-journal.ts` 实现只由已有 journal 事实生成的有界 `historyDigest`（或等价最小结构），显式区分用户要求/修改、对象归属、动作 dispatch、effect、读回、未知/冲突和未完成项；不得调用第二个模型或加入业务名称/case 分支。验证 `tests/context-projector.test.ts` 覆盖字段保留、旧句柄不可执行和摘要失败回退 baseline。
++- [x] 2.2【Req: Bounded context projection / Scenario 用户中途补充或修改任务】贯通用户变更和 checkpoint/投影的版本与适用对象，确保撤回、补充和修改不会被旧摘要覆盖，且新任务不继承上一个 task 的历史。验证 `tests/workspace-journal.test.ts`、`tests/agent.test.ts` 及用户修改/恢复集成夹具。
+ - [ ] 2.3【Req: Bounded context projection / Scenario 多个对象有相同字段名称】为重复字段、多对象、部分成功、sent-unknown、保存后读回和额外结果清理增加反例；独立 oracle 检查对象归属、字段终值、未重复副作用和保存结果。验证不得只检查投影 JSON schema，需运行 `tests/e2e/real-llm-expense-flow.spec.ts` 或等价受控 Runtime 入口并保留失败样本。
+ 
+ ## 3. 页面按需投影与模式隔离
+ 
+-- [ ] 3.1【Req: Bounded context projection / Scenario 页面更新后历史包含旧句柄】在 `src/server/model-projection.ts` 与 `src/server/agent.ts` 将首轮、恢复、document/pageRevision 变化和结构变化标为完整 action-space 投影；连续同 revision 的局部回合可使用有界 scope/变化投影，但 `execute_page_action` 仍以最新 observation/alias map 校验。验证 `tests/model-projection.test.ts`、`tests/context-projector.test.ts`、`tests/agent.test.ts` 和 stale/hidden-target E2E。
+-- [ ] 3.2【Req: ReAct mode ownership】证明普通 Agent 不经过 JEV PLAN/Dispatch、Agent system prompt 和工具语义未改变；Gate/JEV/Scripted 分支不受新 variant 影响。验证 `tests/jev-agent.test.ts`、`tests/agent.test.ts`、`tests/server-routing.test.ts` 与运行模式隔离断言。
+-- [ ] 3.3【Req: Bounded context projection / Scenario 长任务仍超过模型上下文】保持 `ContextBoundAgentLoop` 一次 compact-and-retry、工具不重放和 `CONTEXT_EXHAUSTED` 出口；为投影构造失败、provider context-length、摘要不合法和超限回退增加集成测试。验证 `tests/context-bound-agent-loop.test.ts` 以及失败日志中的 reason code/终态分类。
++- [x] 3.1【Req: Bounded context projection / Scenario 页面更新后历史包含旧句柄】在 `src/server/model-projection.ts` 与 `src/server/agent.ts` 将首轮、恢复、document/pageRevision 变化和结构变化标为完整 action-space 投影；连续同 revision 的局部回合可使用有界 scope/变化投影，但 `execute_page_action` 仍以最新 observation/alias map 校验。验证 `tests/model-projection.test.ts`、`tests/context-projector.test.ts`、`tests/agent.test.ts` 和 stale/hidden-target E2E。
++- [x] 3.2【Req: ReAct mode ownership】证明普通 Agent 不经过 JEV PLAN/Dispatch、Agent system prompt 和工具语义未改变；Gate/JEV/Scripted 分支不受新 variant 影响。验证 `tests/jev-agent.test.ts`、`tests/agent.test.ts`、`tests/server-routing.test.ts` 与运行模式隔离断言。
++- [x] 3.3【Req: Bounded context projection / Scenario 长任务仍超过模型上下文】保持 `ContextBoundAgentLoop` 一次 compact-and-retry、工具不重放和 `CONTEXT_EXHAUSTED` 出口；为投影构造失败、provider context-length、摘要不合法和超限回退增加集成测试。验证 `tests/context-bound-agent-loop.test.ts` 以及失败日志中的 reason code/终态分类。
++- [x] 3.4【Req: Bounded context projection / Scenario 用户回答恢复后旧目标失效】在 `src/server/agent.ts` 保持用户回答恢复时旧目标零派发；当目标 repair 仍重试旧 alias，先强制新鲜观察且下一轮使用完整 action space，再由模型选择当前支持目标。验证 `tests/agent-compact-action-space.test.ts` 的 red/green 用例和普通重复 invalid target 仍失败的邻例；真实 Runtime/Langfuse 验收保留在 5.3。
+ 
+ ## 4. 固定条件的模型与完整任务对照
+ 
+-- [ ] 4.1【Req: Bounded context projection / Scenario 投影格式节省字节但未节省模型 tokens】扩展 `testing/TCO.md` 的 TCON-PROJ-01、TCON-CTX-05/06 与新 change 证据入口，定义 baseline、candidate、provider usage、模型调用、工具耗时、正确任务总耗时、错误对象/字段、额外副作用、保存结果和成本未知的统计口径；验证 OpenSpec 链接与迁移 hash 一致。
++- [x] 4.1【Req: Bounded context projection / Scenario 投影格式节省字节但未节省模型 tokens】扩展 `testing/TCO.md` 的 TCON-PROJ-01、TCON-CTX-05/06 与新 change 证据入口，定义 baseline、candidate、provider usage、模型调用、工具耗时、正确任务总耗时、错误对象/字段、额外副作用、保存结果和成本未知的统计口径；验证 OpenSpec 链接与迁移 hash 一致。
+ - [ ] 4.2【Req: Bounded context projection】使用相同 provider/model/thinking/tool choice、任务输入、页面起始状态和运行配置，交错执行 baseline/candidate 的固定任务集，覆盖正常邻例、长页面、多对象同名字段、中途修改、异步等待、保存和 provider/context-length 故障；每轮保留所有失败、超时、跳过和未执行项。验证 `docs/validation/2026-10-20-agent-long-task-efficiency/` 中的版本化报告、原始结果路径和独立页面/业务 oracle。
+-- [ ] 4.3【Req: Bounded context projection】只有 candidate 同时满足 provider input tokens 至少下降 15%、正确任务中位总耗时至少下降 10%、完整任务成功率不低于 baseline、无新增对象/字段/额外副作用/保存失败时，才允许开启默认 variant；否则保持 baseline。验证自动统计脚本的门槛判定和人工复核，禁止以单题通过、字节数或模型自报完成勾选任务。
++- [x] 4.3【Req: Bounded context projection】只有 candidate 同时满足 provider input tokens 至少下降 15%、正确任务中位总耗时至少下降 10%、完整任务成功率不低于 baseline、无新增对象/字段/额外副作用/保存失败时，才允许开启默认 variant；否则保持 baseline。验证自动统计脚本的门槛判定和人工复核，禁止以单题通过、字节数或模型自报完成勾选任务。
+ 
+ ## 5. 文档、回滚与最终验收
+ 
+-- [ ] 5.1【Req: Bounded context projection / TCON-PROJ-01】更新 `README.md`、`openspec/README.md`、`openspec/project-context.md` 和 `openspec/roadmap.md`，只记录已实施且有证据的 Agent 优化状态；明确 JEV/Gate 归档仍为暂挂、普通 Agent ReAct 边界不变，并保留历史文档路径。验证 `openspec validate --all --strict --no-interactive` 与 `python openspec/migration/check.py`。
+-- [ ] 5.2【Req: Bounded context projection】提供显式实验开关、默认 baseline、关闭候选即可回滚的运行说明；验证候选关闭后模型输入语义、SDK 协议、journal 原始记录和普通 Agent 任务结果与变更前一致。
++- [x] 5.1【Req: Bounded context projection / TCON-PROJ-01】更新 `README.md`、`openspec/README.md`、`openspec/project-context.md` 和 `openspec/roadmap.md`，只记录已实施且有证据的 Agent 优化状态；明确 JEV/Gate 归档仍为暂挂、普通 Agent ReAct 边界不变，并保留历史文档路径。验证 `openspec validate --all --strict --no-interactive` 与 `python openspec/migration/check.py`。
++- [x] 5.2【Req: Bounded context projection】提供显式实验开关、默认 baseline、关闭候选即可回滚的运行说明；验证候选关闭后模型输入语义、SDK 协议、journal 原始记录和普通 Agent 任务结果与变更前一致。
+ - [ ] 5.3【Req: Bounded context projection / TCON-PROJ-01, TCON-CTX-01..06】完成单元/集成/构建/受控浏览器/真实 provider 对照后，按 `testing/TCO.md` 分层回填证据；未完成的真实业务、Maycur Web/App/H5、费用和生产部署保持开放，不得以文档齐全或 OpenSpec 通过宣称产品验收。
+diff --git a/scripts/evaluate-agent-projection-experiment.mjs b/scripts/evaluate-agent-projection-experiment.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9f7e5fb2759958c074138d56d637b49330d710a8
+--- /dev/null
++++ b/scripts/evaluate-agent-projection-experiment.mjs
+@@ -0,0 +1,275 @@
++#!/usr/bin/env node
++import { readFile } from 'node:fs/promises'
++import { relative } from 'node:path'
++import { fileURLToPath } from 'node:url'
++
++const INPUT_SCHEMA = 'agent-long-task-efficiency/experiment/v1'
++const OUTPUT_SCHEMA = 'agent-long-task-efficiency/experiment-gate/v1'
++const ARMS = ['baseline', 'candidate']
++const STATUSES = ['passed', 'failed', 'timeout', 'skipped', 'not_executed']
++const DEFECTS = ['wrongObject', 'wrongField', 'extraSideEffect', 'saveFailure']
++
++class EvaluationError extends Error {}
++
++function fail(message) {
++  throw new EvaluationError(message)
++}
++
++function nonEmptyString(value, field) {
++  if (typeof value !== 'string' || value.trim() === '') fail(`${field} must be a non-empty string`)
++  return value
++}
++
++function nonNegativeNumber(attempt, field) {
++  const value = attempt[field]
++  if (value === undefined) return null
++  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
++    fail(`${field} must be a non-negative finite number`)
++  }
++  return value
++}
++
++function normalizeDefects(value) {
++  if (value === undefined) return Object.fromEntries(DEFECTS.map((name) => [name, false]))
++  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
++    fail('defects must be an object')
++  }
++  const normalized = {}
++  for (const name of DEFECTS) {
++    const defect = value[name]
++    if (typeof defect !== 'boolean') fail(`defects.${name} must be boolean`)
++    normalized[name] = defect
++  }
++  const unknown = Object.keys(value).filter((name) => !DEFECTS.includes(name))
++  if (unknown.length > 0) fail(`unknown defect: ${unknown[0]}`)
++  return normalized
++}
++
++function normalizeAttempt(raw, index) {
++  const field = (name) => `attempts[${index}].${name}`
++  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail(field('') + 'must be an object')
++  const arm = raw.arm
++  if (!ARMS.includes(arm)) fail(field('arm') + ' must be baseline or candidate')
++  const status = raw.status
++  if (!STATUSES.includes(status)) fail(field('status') + ` must be one of: ${STATUSES.join(', ')}`)
++  if (typeof raw.correct !== 'boolean') fail(field('correct') + ' must be boolean')
++
++  return {
++    taskId: nonEmptyString(raw.taskId, field('taskId')),
++    configId: nonEmptyString(raw.configId, field('configId')),
++    arm,
++    status,
++    correct: raw.correct,
++    completeSuccess: status === 'passed' && raw.correct,
++    providerInputTokens: nonNegativeNumber(raw, 'providerInputTokens'),
++    totalDurationMs: nonNegativeNumber(raw, 'totalDurationMs'),
++    defects: normalizeDefects(raw.defects),
++  }
++}
++
++function readInput(raw) {
++  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('input must be a JSON object')
++  if (raw.schema !== INPUT_SCHEMA) fail(`schema must be ${INPUT_SCHEMA}`)
++  nonEmptyString(raw.experimentId, 'experimentId')
++  if (typeof raw.configuration !== 'object' || raw.configuration === null || Array.isArray(raw.configuration)) {
++    fail('configuration must be an object')
++  }
++  nonEmptyString(raw.configuration.provider, 'configuration.provider')
++  nonEmptyString(raw.configuration.model, 'configuration.model')
++  if (!Array.isArray(raw.attempts) || raw.attempts.length === 0) fail('attempts must be a non-empty array')
++  return {
++    schema: raw.schema,
++    experimentId: raw.experimentId,
++    configuration: raw.configuration,
++    attempts: raw.attempts.map(normalizeAttempt),
++  }
++}
++
++function pairAttempts(attempts) {
++  const byKey = new Map()
++  for (const attempt of attempts) {
++    const key = `${attempt.taskId}\0${attempt.configId}\0${attempt.arm}`
++    if (byKey.has(key)) {
++      fail(`duplicate attempt for task/config/arm: ${attempt.taskId}/${attempt.configId}/${attempt.arm}`)
++    }
++    byKey.set(key, attempt)
++  }
++
++  const pairs = []
++  for (const baseline of attempts.filter((attempt) => attempt.arm === 'baseline')) {
++    const candidate = byKey.get(`${baseline.taskId}\0${baseline.configId}\0candidate`)
++    if (!candidate) fail(`missing candidate arm for paired task: ${baseline.taskId}/${baseline.configId}`)
++    pairs.push({ key: `${baseline.taskId}/${baseline.configId}`, baseline, candidate })
++  }
++  const baselineCount = attempts.filter((attempt) => attempt.arm === 'baseline').length
++  if (attempts.length !== baselineCount * 2 || pairs.length !== baselineCount) {
++    fail('every task/config must have exactly one baseline and one candidate attempt')
++  }
++  return pairs
++}
++
++function ratioMedian(values) {
++  if (values.length === 0) return null
++  const sorted = [...values].sort((left, right) => left - right)
++  const middle = Math.floor(sorted.length / 2)
++  return sorted.length % 2 === 1
++    ? sorted[middle]
++    : (sorted[middle - 1] + sorted[middle]) / 2
++}
++
++function successRate(attempts) {
++  const successes = attempts.filter((attempt) => attempt.completeSuccess).length
++  return {
++    successes,
++    attempts: attempts.length,
++    rate: attempts.length === 0 ? null : successes / attempts.length,
++  }
++}
++
++function statusCounts(attempts) {
++  return Object.fromEntries(STATUSES.map((status) => [
++    status,
++    attempts.filter((attempt) => attempt.status === status).length,
++  ]))
++}
++
++function evaluate(input) {
++  const pairs = pairAttempts(input.attempts)
++  const failureReasons = []
++  const tokenReductions = []
++  const durationReductions = []
++  const correctPairs = pairs.filter((pair) => pair.baseline.completeSuccess && pair.candidate.completeSuccess)
++
++  if (correctPairs.length === 0) failureReasons.push('no_correct_paired_tasks')
++
++  for (const pair of correctPairs) {
++    if (pair.baseline.providerInputTokens === null || pair.candidate.providerInputTokens === null) {
++      for (const attempt of [pair.baseline, pair.candidate]) {
++        if (attempt.providerInputTokens === null) {
++          failureReasons.push(`missing_provider_input_tokens:${pair.key}/${attempt.arm}`)
++        }
++      }
++    } else if (pair.baseline.providerInputTokens === 0) {
++      failureReasons.push(`invalid_baseline_provider_input_tokens:${pair.key}`)
++    } else {
++      const reduction = (pair.baseline.providerInputTokens - pair.candidate.providerInputTokens)
++        / pair.baseline.providerInputTokens
++      tokenReductions.push({ key: pair.key, baseline: pair.baseline.providerInputTokens, candidate: pair.candidate.providerInputTokens, reduction })
++      if (reduction < 0.15) failureReasons.push(`candidate_input_tokens_below_15_percent_for_task:${pair.key}`)
++    }
++
++    if (pair.baseline.totalDurationMs === null || pair.candidate.totalDurationMs === null) {
++      for (const attempt of [pair.baseline, pair.candidate]) {
++        if (attempt.totalDurationMs === null) {
++          failureReasons.push(`missing_total_duration_ms:${pair.key}/${attempt.arm}`)
++        }
++      }
++    } else if (pair.baseline.totalDurationMs === 0) {
++      failureReasons.push(`invalid_baseline_total_duration_ms:${pair.key}`)
++    } else {
++      durationReductions.push((pair.baseline.totalDurationMs - pair.candidate.totalDurationMs)
++        / pair.baseline.totalDurationMs)
++    }
++  }
++
++  if (tokenReductions.length < correctPairs.length) {
++    failureReasons.push('correct_task_token_usage_incomplete')
++  }
++  const medianDurationReduction = ratioMedian(durationReductions)
++  if (durationReductions.length < correctPairs.length) {
++    failureReasons.push('correct_task_duration_incomplete')
++  } else if (medianDurationReduction === null) {
++    failureReasons.push('no_correct_task_with_complete_duration')
++  } else if (medianDurationReduction < 0.10) {
++    failureReasons.push('correct_task_median_duration_below_10_percent')
++  }
++
++  const baselineRate = successRate(input.attempts.filter((attempt) => attempt.arm === 'baseline'))
++  const candidateRate = successRate(input.attempts.filter((attempt) => attempt.arm === 'candidate'))
++  if (candidateRate.rate < baselineRate.rate) failureReasons.push('candidate_success_rate_below_baseline')
++
++  const newDefects = []
++  const defectCounts = { baseline: {}, candidate: {} }
++  for (const arm of ARMS) {
++    for (const defect of DEFECTS) {
++      defectCounts[arm][defect] = input.attempts
++        .filter((attempt) => attempt.arm === arm && attempt.defects[defect])
++        .length
++    }
++  }
++  for (const pair of pairs) {
++    for (const defect of DEFECTS) {
++      if (pair.candidate.defects[defect] && !pair.baseline.defects[defect]) newDefects.push(defect)
++    }
++  }
++  for (const defect of DEFECTS) {
++    if (defectCounts.candidate[defect] > defectCounts.baseline[defect]) {
++      failureReasons.push(`new_${defect}`)
++    }
++  }
++
++  return {
++    schema: OUTPUT_SCHEMA,
++    inputSchema: input.schema,
++    experimentId: input.experimentId,
++    defaultVariant: 'baseline',
++    adoptCandidate: failureReasons.length === 0,
++    failureReasons: [...new Set(failureReasons)],
++    attemptStatusCounts: {
++      baseline: statusCounts(input.attempts.filter((attempt) => attempt.arm === 'baseline')),
++      candidate: statusCounts(input.attempts.filter((attempt) => attempt.arm === 'candidate')),
++    },
++    attemptLedger: input.attempts.map((attempt) => ({
++      taskId: attempt.taskId,
++      configId: attempt.configId,
++      arm: attempt.arm,
++      status: attempt.status,
++      correct: attempt.correct,
++      completeSuccess: attempt.completeSuccess,
++      providerInputTokens: attempt.providerInputTokens,
++      totalDurationMs: attempt.totalDurationMs,
++      defects: attempt.defects,
++    })),
++    metrics: {
++      pairedTaskCount: pairs.length,
++      correctPairedTaskCount: correctPairs.length,
++      usableTokenTaskCount: tokenReductions.length,
++      usableDurationTaskCount: durationReductions.length,
++      tokenReductionPerCorrectTask: tokenReductions,
++      correctTaskMedianDurationReduction: medianDurationReduction,
++      successRate: { baseline: baselineRate, candidate: candidateRate },
++      newDefects,
++      defectCounts,
++    },
++    cost: { status: 'unknown', adoptionEligibility: 'not_evaluated' },
++  }
++}
++
++async function main() {
++  const scriptPath = fileURLToPath(import.meta.url)
++  if (process.argv.length !== 3 || (process.argv[2] !== '--help' && process.argv[2] !== '-h')) {
++    if (process.argv.length !== 3) {
++      console.error(`Usage: node ${relative(process.cwd(), scriptPath)} <experiment.json>`)
++      process.exitCode = 2
++      return
++    }
++  }
++  if (process.argv[2] === '--help' || process.argv[2] === '-h') {
++    console.log(`Usage: node ${relative(process.cwd(), scriptPath)} <experiment.json>`)
++    return
++  }
++
++  let input
++  try {
++    input = JSON.parse(await readFile(process.argv[2], 'utf8'))
++  } catch (error) {
++    fail(`cannot read or parse input: ${error.message}`)
++  }
++  const result = evaluate(readInput(input))
++  console.log(JSON.stringify(result, null, 2))
++}
++
++main().catch((error) => {
++  console.error(error instanceof EvaluationError ? error.message : `unexpected error: ${error.message}`)
++  process.exitCode = 1
++})
+diff --git a/src/server/agent.ts b/src/server/agent.ts
+index d6a63918d4ae004f1873e64e3dbf71f883ae1d6b..52a3cf7260dbce8cc124cb336569497d6ce8a45e 100644
+--- a/src/server/agent.ts
++++ b/src/server/agent.ts
+@@ -25,7 +25,7 @@ import { ContextExhaustedError, createContextBoundModelPolicy, runContextBoundAg
+ import { projectContext } from './context-projector.js'
+ import { compactContext } from './context-compactor.js'
+ import { WorkspaceJournal } from './workspace-journal.js'
+-import { ModelObserver, jevObservationPurpose, jevObservationQuestionKind } from './model-observer.js'
++import { ModelObserver, jevObservationPurpose, jevObservationQuestionKind, type ModelCallObservation } from './model-observer.js'
+ import { modelActionSchema, type AgentDecision, type AskUserDecision } from '../shared/agent-decision.js'
+ import { AgentDecisionInvoker, type DecisionAttempt } from './agent-decision-invoker.js'
+ import { diffObservation, modelAliasesFor, progressFingerprint, projectPageObservation } from './model-projection.js'
+@@ -138,6 +138,10 @@ export interface RunContext {
+   modelVisibleAliases?: Set<string>
+   /** True after the current observation has been offered to the model. */
+   observationConsumed?: boolean
++  /** Set for a user-answer resume; repeated stale targets require fresh evidence. */
++  resumedFromUserAnswer?: boolean
++  /** Force one complete page projection after stale-target recovery. */
++  forceCompleteProjectionOnce?: boolean
+   handleTargets: Map<string, string>
+   recoverableSignatures: Set<string>
+   recoverableFailures: Map<string, number>
+@@ -1204,6 +1208,11 @@ export class AgentCore {
+       repeatedWithoutProgress: 0,
+       semanticNoProgress: new Map(),
+       journal: task.context.journal,
++      resumedFromUserAnswer: userAnswer !== undefined,
++    }
++    if (amendment) {
++      const turnId = `amendment:${recovery.session.sessionId}:${recovery.session.revision}`
++      recovery.journal.recordUserChange({ userTurnId: turnId, text: amendment, retiredGoalIds: [] })
+     }
+     task.recovery = recovery
+     try {
+@@ -2152,6 +2161,30 @@ export class AgentCore {
+     let agentScopeSelection: { observationId: string; pageRevision: number; scopeIds: string[] } | undefined
+     let agentAvailableScopeIds = new Set<string>()
+     let agentProjectionDetails: Record<string, unknown> = { mode: 'complete', partial: false }
++    const projectionVariant = process.env.AGENT_CONTEXT_PROJECTION_VARIANT === 'candidate' ? 'candidate' : 'baseline'
++    type CandidatePageIdentity = { documentId: string; pageRevision: number; fingerprint: string }
++    let deliveredCandidatePage: CandidatePageIdentity | undefined
++    let pendingCandidatePage: CandidatePageIdentity | undefined
++    const commitCandidatePage = (): void => {
++      context.forceCompleteProjectionOnce = false
++      if (!pendingCandidatePage) return
++      deliveredCandidatePage = pendingCandidatePage
++      pendingCandidatePage = undefined
++    }
++    const projectionObservation = (): Pick<ModelCallObservation,
++      'projectionVariant' | 'projectionEstimatedBytes' | 'projectionHistoryTransactionCount' |
++      'projectionHistoryDigestCount' | 'projectionOmissionReasons'> => ({
++      projectionVariant,
++      projectionEstimatedBytes: typeof agentProjectionDetails.estimatedBytes === 'number'
++        ? agentProjectionDetails.estimatedBytes : undefined,
++      projectionHistoryTransactionCount: typeof agentProjectionDetails.historyTransactionCount === 'number'
++        ? agentProjectionDetails.historyTransactionCount : undefined,
++      projectionHistoryDigestCount: typeof agentProjectionDetails.historyDigestCount === 'number'
++        ? agentProjectionDetails.historyDigestCount : undefined,
++      projectionOmissionReasons: Array.isArray(agentProjectionDetails.omissionReasons)
++        ? agentProjectionDetails.omissionReasons.filter((reason): reason is string => typeof reason === 'string')
++        : undefined,
++    })
+     let pageActionQueue = Promise.resolve()
+     const queuePageAction = async <T>(operation: () => Promise<T>): Promise<T> => {
+       const queued = pageActionQueue.then(operation, operation)
+@@ -2813,6 +2846,7 @@ export class AgentCore {
+     try {
+       const agentPolicy = createContextBoundModelPolicy({
+         project: () => {
++          pendingCandidatePage = undefined
+           if (localRecovery && context.latestObservation) {
+             const browserState = projectJevRecoveryPage(context.latestObservation, localRecovery.candidateIds)
+             context.modelVisibleAliases = new Set(browserState.elements.map(({ id }) => id))
+@@ -2838,10 +2872,27 @@ export class AgentCore {
+                 scope: { partial: true, originalCount: context.latestObservation.elements.length, shownCount: browserState.elements.length },
+               }))]
+           }
++          const currentPage = context.latestObservation
++          const candidatePage = projectionVariant === 'candidate'
++            && context.runOptions.mode === 'agent'
++            && currentPage
++            ? {
++                documentId: currentPage.page.documentId,
++                pageRevision: currentPage.page.pageRevision,
++                fingerprint: progressFingerprint(projectPageObservation(currentPage)),
++              }
++            : undefined
++          const sameCandidatePage = Boolean(candidatePage && deliveredCandidatePage
++            && candidatePage.documentId === deliveredCandidatePage.documentId
++            && candidatePage.pageRevision === deliveredCandidatePage.pageRevision
++            && candidatePage.fingerprint === deliveredCandidatePage.fingerprint)
++          const agentPageProjectionMode = context.forceCompleteProjectionOnce
++            || candidatePage && !sameCandidatePage ? 'complete' : 'bounded'
++          pendingCandidatePage = candidatePage
+           const currentScopeSelection = agentScopeSelection
+-          const scopeIds = currentScopeSelection && context.latestObservation
+-            && currentScopeSelection.observationId === context.latestObservation.page.observationId
+-            && currentScopeSelection.pageRevision === context.latestObservation.page.pageRevision
++          const scopeIds = agentPageProjectionMode === 'bounded' && currentScopeSelection && currentPage
++            && currentScopeSelection.observationId === currentPage.page.observationId
++            && currentScopeSelection.pageRevision === currentPage.page.pageRevision
+             ? currentScopeSelection.scopeIds
+             : []
+           const projection = projectContext({
+@@ -2849,6 +2900,8 @@ export class AgentCore {
+             journal: context.journal,
+             latestObservation: context.latestObservation,
+             agentScopeIds: scopeIds,
++            agentPageProjectionMode,
++            projectionVariant,
+             budget: { contextWindowTokens: 128_000, reserveTokens: 8_000, recentTransactionLimit },
+           })
+           const browserState = projection.browserState
+@@ -2871,6 +2924,14 @@ export class AgentCore {
+             omittedCount: actionSpace?.omittedCount ?? 0,
+             scopeCount: actionSpace?.scopes?.length ?? 0,
+             selectedScopeCount: actionSpace?.selectedScopeIds?.length ?? 0,
++            estimatedBytes: Buffer.byteLength(JSON.stringify(projection), 'utf8'),
++            historyTransactionCount: projection.agentHistory.length,
++            historyDigestCount: projection.historyDigest?.transactions.length ?? 0,
++            omissionReasons: [
++              ...(projection.agentHistory.length < context.journal.recentTransactions(recentTransactionLimit).length
++                ? ['history_budget'] : []),
++              ...((actionSpace?.omittedCount ?? 0) > 0 ? ['page_scope'] : []),
++            ],
+           }
+           return [new SystemMessage(systemPrompt), new HumanMessage(JSON.stringify(projection))]
+         },
+@@ -2916,6 +2977,7 @@ export class AgentCore {
+                     lastActionType: context.lastActionStatus,
+                     staleRecovery: context.lastActionStatus === 'stale',
+                     details: { actionSpace: agentProjectionDetails },
++                    ...projectionObservation(),
+                     ...(context.lastBatchPolicy ? {
+                       proposedActionCount: context.lastBatchPolicy.proposedActionCount,
+                       executedActionCount: context.lastBatchPolicy.executedActionCount,
+@@ -2954,12 +3016,14 @@ export class AgentCore {
+                     lastActionType: context.lastActionStatus,
+                     staleRecovery: context.lastActionStatus === 'stale',
+                     details: { actionSpace: agentProjectionDetails },
++                    ...projectionObservation(),
+                     ...(process.env.LANGFUSE_CAPTURE_PROMPTS === '1' ? { input: modelObserver.input(attemptInput) } : {}),
+                   })
+                 }
+                 let first: DecisionAttempt
+                 try {
+                   first = await decisionInvoker.invoke(input)
++                  commitCandidatePage()
+                 } catch (error) {
+                   recordProviderFailure(error, callIndex, startedAt, input, 0)
+                   throw error
+@@ -3008,12 +3072,21 @@ export class AgentCore {
+                     }
+                 } finally {
+                   recordAttempt(repaired, repairCallIndex, repairStartedAt, repairInput, 1)
++                }
++                if (repaired.failure?.stage === 'invalid_target' && context.resumedFromUserAnswer) {
++                  context.resumedFromUserAnswer = false
++                  context.observationConsumed = false
++                  context.modelVisibleAliases = undefined
++                    context.forceCompleteProjectionOnce = true
++                    deliveredCandidatePage = undefined
++                  return { tool_calls: [{ id: `decision-${repairCallIndex}`, name: 'observe_page', args: {} }] }
+                 }
+                   if (!repaired.decision || !repairedCompiled) throw new Error(repaired.failure?.message ?? '模型结构化输出修复失败，未返回可执行决策')
+                 return repairedCompiled!
+               }
+ 
+               const rawResponse = await model!.invoke(input, { callbacks: [modelUsage.callback] })
++              commitCandidatePage()
+               const supplied = rawResponse as { tool_calls?: ContextBoundToolCall[] }
+               // Return control after one recovery tool; never consume a speculative multi-step tool chain.
+               const response = localRecovery ? { ...supplied, tool_calls: supplied.tool_calls?.length
+@@ -3032,6 +3105,7 @@ export class AgentCore {
+                 ...responseUsageFor(rawResponse),
+                 toolCalls: response.tool_calls ?? [],
+                 details: { actionSpace: agentProjectionDetails },
++                ...projectionObservation(),
+                 ...(process.env.LANGFUSE_CAPTURE_PROMPTS === '1' ? { input: modelObserver.input(input), output: modelObserver.output(response) } : {}),
+               })
+               return response
+@@ -3050,6 +3124,7 @@ export class AgentCore {
+                 toolCalls: [],
+                 failure: error instanceof Error ? error.message : String(error),
+                 details: { actionSpace: agentProjectionDetails },
++                ...projectionObservation(),
+               })
+               throw error
+             }
+diff --git a/src/server/context-bound-agent-loop.ts b/src/server/context-bound-agent-loop.ts
+index 8b150a028dd3e95d3933d23db145cc9a41152ea8..d8257eb17c3953ef4d1390ced9e8f9f3e3dafd13 100644
+--- a/src/server/context-bound-agent-loop.ts
++++ b/src/server/context-bound-agent-loop.ts
+@@ -43,15 +43,17 @@ export const createContextBoundModelPolicy = ({
+ }: ContextBoundModelPolicyOptions): (() => Promise<ContextBoundDecision>) => {
+   let compacted = false
+   return async () => {
++    const input = project()
+     try {
+-      return await model.invoke(project())
++      return await model.invoke(input)
+     } catch (error) {
+       if (!isContextLengthError(error)) throw error
+       if (compacted || !compact) throw new ContextExhaustedError()
+       compacted = true
+       await compact()
++      const retryInput = project()
+       try {
+-        return await model.invoke(project())
++        return await model.invoke(retryInput)
+       } catch (retryError) {
+         if (isContextLengthError(retryError)) throw new ContextExhaustedError()
+         throw retryError
+diff --git a/src/server/context-projector.ts b/src/server/context-projector.ts
+index 2c72af30e72f9cdf8a3fc2d685d24e4dc823b799..3e3e989f5139332201bc4b6e398ddb15e55d031b 100644
+--- a/src/server/context-projector.ts
++++ b/src/server/context-projector.ts
+@@ -1,6 +1,13 @@
+ import type { PageObservation } from '../shared/protocol.js'
+-import type { ContextCheckpoint, JournalObservation, JournalTransaction, WorkspaceJournal } from './workspace-journal.js'
+-import { projectAgentPageObservation } from './model-projection.js'
++import type {
++  ContextCheckpoint,
++  JournalObservation,
++  JournalTransaction,
++  JournalTransactionIntegrity,
++  JournalUserChange,
++  WorkspaceJournal,
++} from './workspace-journal.js'
++import { projectAgentPageObservation, type AgentPageProjectionMode } from './model-projection.js'
+ 
+ export type ContextBudget = {
+   contextWindowTokens: number
+@@ -12,59 +19,195 @@ export type ContextProjection = {
+   agentState: {
+     userRequest: string
+     step: { current: number; max: number; remaining: number }
++    activeUserModifications?: JournalUserChange[]
+   }
+   checkpoint?: ContextCheckpoint
+   agentHistory: JournalTransaction[]
++  historyDigest?: HistoryDigest
+   taskBaseline?: JournalObservation
+   browserState?: ReturnType<typeof projectAgentPageObservation> | JournalObservation
+   estimatedTokens: number
+   withinBudget: boolean
+ }
+ 
++type HistoryDigestTransaction = {
++  sourceTransactionSequences: number[]
++  integrity: JournalTransactionIntegrity
++  executable: false
++  actionTypes: string[]
++  actionTargetIds: string[]
++  actionTargetNames: string[]
++  actionValues: string[]
++  resultStatuses: string[]
++  resultDispatches: string[]
++  resultEffects: string[]
++  observationIds: string[]
++  documentIds: string[]
++  pageRevisions: number[]
++  message?: string
++  userModification?: JournalTransaction['userModification']
++}
++
++export type HistoryDigest = {
++  omittedTransactionCount: number
++  transactions: HistoryDigestTransaction[]
++  completedTransactions: HistoryDigestTransaction[]
++  unknownDispatches: HistoryDigestTransaction[]
++}
++
++export type ContextProjectionVariant = 'baseline' | 'candidate'
++
+ type ProjectContextInput = {
+   taskInput: string
+   journal: WorkspaceJournal
+   budget: ContextBudget
+   latestObservation?: PageObservation
+   agentScopeIds?: string[]
++  agentPageProjectionMode?: AgentPageProjectionMode
++  // Standalone callers retain candidate behavior; AgentCore explicitly defaults to baseline.
++  projectionVariant?: ContextProjectionVariant
+ }
+ 
+ const estimateTokens = (value: Omit<ContextProjection, 'estimatedTokens' | 'withinBudget'>): number =>
+   Math.ceil(Buffer.byteLength(JSON.stringify(value), 'utf8') / 4)
+ 
+-export const projectContext = ({ taskInput, journal, budget, latestObservation: observedPage, agentScopeIds }: ProjectContextInput): ContextProjection => {
++const digestTransaction = (transaction: JournalTransaction): HistoryDigestTransaction | undefined => {
++  const entries = transaction.entries
++  const sequences = entries.map(entry => entry.sequence)
++  const actions = entries.filter(entry => entry.type === 'action')
++  const results = entries.filter(entry => entry.type === 'action.result')
++  const observations = entries.filter(entry => entry.type === 'observation')
++  const hasUnknownDispatch = results.some(result => result.dispatch === 'unknown')
++  const expectedIntegrity: JournalTransactionIntegrity = hasUnknownDispatch
++    ? 'atomic-unknown-dispatch'
++    : 'complete-action-result-observation'
++  const structurallyComplete = actions.length > 0
++    && results.length > 0
++    && observations.length > 0
++    && entries.at(-1)?.type === 'observation'
++    && sequences.every((sequence, index) => Number.isSafeInteger(sequence) && sequence > 0 && (index === 0 || sequence > sequences[index - 1]!))
++    && transaction.integrity === expectedIntegrity
++  if (!structurallyComplete) return undefined
++
++  const messages = results.flatMap(result => result.message === undefined ? [] : [result.message])
++  return {
++    sourceTransactionSequences: sequences,
++    integrity: expectedIntegrity,
++    executable: false,
++    actionTypes: actions.map(action => action.actionType),
++    actionTargetIds: actions.flatMap(action => action.targetId === undefined ? [] : [action.targetId]),
++    actionTargetNames: actions.flatMap(action => action.targetName === undefined ? [] : [action.targetName]),
++    actionValues: actions.flatMap(action => action.value === undefined ? [] : [action.value]),
++    resultStatuses: results.map(result => result.status),
++    resultDispatches: results.flatMap(result => result.dispatch === undefined ? [] : [result.dispatch]),
++    resultEffects: results.flatMap(result => result.effect === undefined ? [] : [result.effect]),
++    observationIds: observations.map(observation => observation.observationId),
++    documentIds: observations.map(observation => observation.documentId),
++    pageRevisions: observations.map(observation => observation.pageRevision),
++    ...(messages[0] ? { message: messages[0] } : {}),
++    ...(transaction.userModification ? { userModification: transaction.userModification } : {}),
++  }
++}
++
++const isCompletedDigest = (transaction: HistoryDigestTransaction): boolean =>
++  transaction.integrity === 'complete-action-result-observation'
++  && transaction.resultStatuses.length > 0
++  && transaction.resultStatuses.every(status => status === 'succeeded')
++  && transaction.resultDispatches.length === transaction.resultStatuses.length
++  && transaction.resultDispatches.every(dispatch => dispatch === 'sent')
++  && transaction.resultEffects.length === transaction.resultStatuses.length
++  && transaction.resultEffects.every(effect => effect === 'satisfied')
++
++const buildHistoryDigest = (
++  transactions: JournalTransaction[],
++  omittedTransactionCount: number,
++): HistoryDigest | undefined => {
++  if (omittedTransactionCount === 0 && !transactions.some(transaction => transaction.integrity === 'atomic-unknown-dispatch')) return undefined
++  try {
++    const summarized = transactions.map(digestTransaction)
++    if (summarized.some(transaction => transaction === undefined)) return undefined
++    const complete = summarized as HistoryDigestTransaction[]
++    return {
++      omittedTransactionCount,
++      transactions: complete.slice(0, omittedTransactionCount),
++      completedTransactions: complete.slice(0, omittedTransactionCount).filter(isCompletedDigest),
++      unknownDispatches: complete.filter(transaction => transaction.integrity === 'atomic-unknown-dispatch'),
++    }
++  } catch {
++    return undefined
++  }
++}
++
++const sanitizeTransaction = (tx: JournalTransaction): JournalTransaction => ({
++  ...tx,
++  ...(tx.semanticIntent && typeof tx.semanticIntent === 'object'
++    ? { semanticIntent: Object.fromEntries(Object.entries(tx.semanticIntent).filter(([key]) => key !== 'targetId')) }
++    : {}),
++})
++
++export const projectContext = ({
++  taskInput,
++  journal,
++  budget,
++  latestObservation: observedPage,
++  agentScopeIds,
++  agentPageProjectionMode,
++  projectionVariant = 'candidate',
++}: ProjectContextInput): ContextProjection => {
+   const limit = Math.max(0, budget.recentTransactionLimit)
+   const maximumTokens = Math.max(0, budget.contextWindowTokens - budget.reserveTokens)
+-  const latestObservation = observedPage ? projectAgentPageObservation(observedPage, agentScopeIds) : journal.latestObservation()
++  const latestObservation = observedPage
++    ? projectAgentPageObservation(observedPage, agentScopeIds, agentPageProjectionMode)
++    : journal.latestObservation()
+   const checkpoint = journal.checkpoint()
+   const maxSteps = budget.recentTransactionLimit
++  const candidate = projectionVariant === 'candidate'
++  const allTransactions = candidate ? journal.recentTransactions(Number.MAX_SAFE_INTEGER) : []
++  const activeUserModifications = candidate ? journal.userModifications() : []
+ 
+-  for (let count = limit; count >= 0; count -= 1) {
+-    const agentHistory = journal.recentTransactions(count).map((tx) => ({
+-      ...tx,
+-      ...(tx.semanticIntent && typeof tx.semanticIntent === 'object'
+-        ? { semanticIntent: Object.fromEntries(Object.entries(tx.semanticIntent).filter(([key]) => key !== 'targetId')) }
+-        : {}),
+-    }))
+-    const projection = {
+-      agentState: {
+-        userRequest: taskInput,
+-        step: {
+-          current: agentHistory.length + 1,
+-          max: maxSteps,
+-          remaining: Math.max(0, maxSteps - agentHistory.length),
++  const project = (includeDigest: boolean, includeCandidateFacts: boolean): ContextProjection | undefined => {
++    for (let count = limit; count >= 0; count -= 1) {
++      const agentHistory = journal.recentTransactions(count).map(tx => {
++        if (includeCandidateFacts) return sanitizeTransaction(tx)
++        // Keep new journal metadata out of the legacy model input without mutating the journal.
++        const { integrity, userModification, ...baselineTransaction } = tx
++        return sanitizeTransaction(baselineTransaction)
++      })
++      const omittedTransactionCount = Math.max(0, allTransactions.length - agentHistory.length)
++      const historyDigest = includeDigest ? buildHistoryDigest(allTransactions, omittedTransactionCount) : undefined
++      const digestRequired = omittedTransactionCount > 0
++        || allTransactions.some(transaction => transaction.integrity === 'atomic-unknown-dispatch')
++      if (includeDigest && digestRequired && !historyDigest) return undefined
++      const projection = {
++        agentState: {
++          userRequest: taskInput,
++          step: {
++            current: agentHistory.length + 1,
++            max: maxSteps,
++            remaining: Math.max(0, maxSteps - agentHistory.length),
++          },
++          ...(includeCandidateFacts && activeUserModifications.length ? { activeUserModifications } : {}),
+         },
+-      },
+-      checkpoint,
+-      agentHistory,
+-      taskBaseline: journal.baseline(),
+-      browserState: latestObservation,
+-    }
+-    const estimatedTokens = estimateTokens(projection)
+-    if (estimatedTokens <= maximumTokens || count === 0) {
+-      return { ...projection, estimatedTokens, withinBudget: estimatedTokens <= maximumTokens }
++        checkpoint,
++        agentHistory,
++        ...(includeDigest && historyDigest ? { historyDigest } : {}),
++        taskBaseline: journal.baseline(),
++        browserState: latestObservation,
++      }
++      const estimatedTokens = estimateTokens(projection)
++      if (estimatedTokens <= maximumTokens) return { ...projection, estimatedTokens, withinBudget: true }
++      if (count === 0 && !includeDigest) return { ...projection, estimatedTokens, withinBudget: false }
+     }
++    return undefined
++  }
++
++  if (projectionVariant === 'candidate') {
++    const digested = project(true, true)
++    if (digested) return digested
+   }
+ 
++  const baseline = project(false, false)
++  if (baseline) return baseline
++
+   throw new Error('Unreachable context projection state')
+ }
+diff --git a/src/server/model-observer.ts b/src/server/model-observer.ts
+index 5c16388438f0b1fbfe47eef6414b362de8e2814a..03831a2585b590383bb0d056c5b55aedacff78dd 100644
+--- a/src/server/model-observer.ts
++++ b/src/server/model-observer.ts
+@@ -49,6 +49,11 @@ export type ModelCallObservation = {
+   valueRevisions?: Record<string, number>
+   evidenceId?: string
+   projectionCoverage?: Record<string, number>
++  projectionVariant?: string
++  projectionEstimatedBytes?: number
++  projectionHistoryTransactionCount?: number
++  projectionHistoryDigestCount?: number
++  projectionOmissionReasons?: string[]
+   questionKind?: JevQuestionKind
+   projectionSummary?: JevProjectionSummary
+   details?: Record<string, unknown>
+@@ -464,6 +469,11 @@ export class ModelObserver {
+       valueRevisions: entry.valueRevisions,
+       evidenceId: entry.evidenceId,
+       projectionCoverage: entry.projectionCoverage,
++      projectionVariant: entry.projectionVariant,
++      projectionEstimatedBytes: entry.projectionEstimatedBytes,
++      projectionHistoryTransactionCount: entry.projectionHistoryTransactionCount,
++      projectionHistoryDigestCount: entry.projectionHistoryDigestCount,
++      projectionOmissionReasons: entry.projectionOmissionReasons,
+       questionKind: entry.questionKind,
+       projectionSummary: entry.projectionSummary,
+       details: entry.details,
+diff --git a/src/server/model-projection.ts b/src/server/model-projection.ts
+index 3c0e86535b9d08542981e77541d97e4d11cb177f..e024de9d16e1644913abee90f5bd5204f714f27a 100644
+--- a/src/server/model-projection.ts
++++ b/src/server/model-projection.ts
+@@ -54,6 +54,8 @@ export type AgentPageProjection = ModelPageProjection & {
+   }
+ }
+ 
++export type AgentPageProjectionMode = 'bounded' | 'complete'
++
+ export type ObservationDelta = {
+   added: Array<{ key: string; role?: string; name?: string; value?: unknown }>
+   removed: Array<{ key: string; role?: string; name?: string }>
+@@ -123,9 +125,11 @@ const AGENT_COMPACT_TARGET_THRESHOLD = 100
+ export const projectAgentPageObservation = (
+   observation: PageObservation,
+   selectedScopeIds: string[] = [],
++  mode: AgentPageProjectionMode = 'bounded',
+ ): AgentPageProjection => {
+   const index = buildPageActionIndex(observation)
+   const complete = projectPageObservationFromIndex(observation, index)
++  if (mode === 'complete') return complete
+   if (complete.elements.length <= AGENT_COMPACT_TARGET_THRESHOLD) return complete
+ 
+   const modelIds = new Set(complete.elements.map(({ id }) => id))
+diff --git a/src/server/workspace-journal.ts b/src/server/workspace-journal.ts
+index b5e257492350c5b5df18f8b3ce71fabdb0ba49bd..ff67114be32ad1add918e59256681ef9a95d731f 100644
+--- a/src/server/workspace-journal.ts
++++ b/src/server/workspace-journal.ts
+@@ -35,6 +35,12 @@ export type JournalReflection = {
+   nextGoal: string
+ }
+ 
++export type JournalTransactionIntegrity = 'complete-action-result-observation' | 'atomic-unknown-dispatch'
++
++export type JournalUserModification = JournalUserChange & {
++  appliedToTransactionSequence: number
++}
++
+ export type JournalEntry =
+   | ({ type: 'observation' } & JournalObservation & { sequence: number })
+   | ({ type: 'action'; actionType: string; targetId?: string; targetName?: string; value?: string } & { sequence: number })
+@@ -44,6 +50,8 @@ export type JournalTransaction = {
+   scope: WorkspaceScope
+   reflection?: JournalReflection
+   entries: JournalEntry[]
++  integrity?: JournalTransactionIntegrity
++  userModification?: JournalUserModification
+   pageDelta?: {
+     added: Array<{ key: string; role?: string; name?: string; value?: unknown }>
+     removed: Array<{ key: string; role?: string; name?: string }>
+@@ -111,6 +119,7 @@ export class WorkspaceJournal {
+   private currentObservation?: JournalObservation
+   private taskBaseline?: JournalObservation
+   private currentCheckpoint?: ContextCheckpoint
++  private pendingUserModification?: JournalUserChange
+   private readonly transactions: JournalTransaction[] = []
+   private readonly userChanges = new Map<string, JournalUserChange>()
+   private readonly retiredGoalEvidence: RetiredGoalEvidence[] = []
+@@ -126,6 +135,7 @@ export class WorkspaceJournal {
+       this.taskBaseline = undefined
+       this.sequence = 0
+       this.userChanges.clear()
++      this.pendingUserModification = undefined
+       this.retiredGoalEvidence.length = 0
+       this.objectBindings.clear()
+       this.objectBindingsHistory.length = 0
+@@ -134,6 +144,7 @@ export class WorkspaceJournal {
+     this.currentRun = { workspaceId: this.workspace.workspaceId, ...scope }
+     this.pendingAction = undefined
+     this.pendingReflection = undefined
++    this.pendingUserModification = undefined
+     this.currentObservation = undefined
+   }
+ 
+@@ -148,13 +159,20 @@ export class WorkspaceJournal {
+     const entry: JournalEntry = { type: 'observation', sequence: this.nextSequence(), ...this.currentObservation }
+     if (!this.pendingAction || !this.currentRun) return
+     this.pendingAction.push(entry)
++    const hasUnknownDispatch = this.pendingAction.some(item => item.type === 'action.result' && item.dispatch === 'unknown')
++    const userModification = this.pendingUserModification
++      ? { ...this.pendingUserModification, retiredGoalIds: [...this.pendingUserModification.retiredGoalIds], appliedToTransactionSequence: this.pendingAction[0]!.sequence }
++      : undefined
+     this.transactions.push({
+       scope: this.currentRun,
+       ...(this.pendingReflection ? { reflection: this.pendingReflection } : {}),
+       entries: this.pendingAction,
++      integrity: hasUnknownDispatch ? 'atomic-unknown-dispatch' : 'complete-action-result-observation',
++      ...(userModification ? { userModification } : {}),
+     })
+     this.pendingAction = undefined
+     this.pendingReflection = undefined
++    this.pendingUserModification = undefined
+   }
+ 
+   recordReflection(reflection: JournalReflection): void {
+@@ -204,10 +222,16 @@ export class WorkspaceJournal {
+   }
+ 
+   recordUserChange(change: JournalUserChange): void {
+-    this.userChanges.set(change.userTurnId, {
++    const recorded = {
+       ...change,
+       retiredGoalIds: [...new Set(change.retiredGoalIds)],
+-    })
++    }
++    this.userChanges.set(change.userTurnId, recorded)
++    this.pendingUserModification = recorded
++  }
++
++  userModifications(): JournalUserChange[] {
++    return [...this.userChanges.values()].map(change => ({ ...change, retiredGoalIds: [...change.retiredGoalIds] }))
+   }
+ 
+   retireGoals(materialVersion: number, goalIds: string[], userTurnId: string): boolean {
+diff --git a/tests/agent-compact-action-space.test.ts b/tests/agent-compact-action-space.test.ts
+index 3d8716e67a07032f4272e1d1b82001132c9b1994..4b0285917945f1710364af1e20f9ba1fa7478c4f 100644
+--- a/tests/agent-compact-action-space.test.ts
++++ b/tests/agent-compact-action-space.test.ts
+@@ -1,4 +1,4 @@
+-import { expect, it, vi } from 'vitest'
++import { afterEach, expect, it, vi } from 'vitest'
+ import type { BaseMessage } from '@langchain/core/messages'
+ import { AgentCore } from '../src/server/agent.js'
+ import { modelAliasesFor } from '../src/server/model-projection.js'
+@@ -40,6 +40,53 @@ const prime = (context: ReturnType<AgentCore['createRun']>, current: PageObserva
+   })
+ }
+ 
++const runtimeChannelFor = (
++  core: AgentCore,
++  task: () => { context: ReturnType<AgentCore['createRun']> },
++  current: PageObservation,
++) => {
++  const requests: ToolMessage[] = []
++  const activities: string[] = []
++  return {
++    requests,
++    channel: {
++      offer: vi.fn(() => true),
++      sendTool: vi.fn((_sessionId: string, message: ToolMessage) => {
++        requests.push(message)
++        const runtimeTask = task()
++        queueMicrotask(() => core.resolveRuntimeToolResult(runtimeTask as never, {
++          protocolVersion: 1,
++          sessionId: message.sessionId,
++          requestId: message.requestId,
++          type: message.type === 'page.observe.request' ? 'page.observe.result' : 'page.execute.result',
++          payload: {
++            result: message.type === 'page.observe.request'
++              ? { status: 'succeeded', observation: current }
++              : {
++                status: 'succeeded', message: 'value applied', dispatch: 'sent',
++                effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
++                observation: current,
++              },
++          },
++        }))
++        return true
++      }),
++      sendStatus: vi.fn(() => true),
++      sendActivity: vi.fn((_sessionId: string, text: string) => {
++        activities.push(text)
++        return true
++      }),
++      pause: vi.fn(),
++      resume: vi.fn(),
++    },
++    activities,
++  }
++}
++
++afterEach(() => {
++  vi.unstubAllEnvs()
++})
++
+ it('inspects a compact Agent scope locally before executing a target from that scope', async () => {
+   const initial = observation()
+   const updated = observation('observation-2', 2, 'chosen value')
+@@ -169,6 +216,76 @@ it('still fails without dispatch when target repair repeats the omitted alias',
+   expect(events).toContainEqual(expect.objectContaining({ type: 'task.failed' }))
+ })
+ 
++it('relocates instead of repairing an old alias after a user answer changed the page', async () => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
++  const before = observation()
++  const after = structuredClone(observation())
++  after.page.observationId = 'observation-after-answer'
++  after.page.pageRevision = 2
++  for (const element of after.elements) {
++    element.handle.observationId = after.page.observationId
++    element.handle.pageRevision = after.page.pageRevision
++  }
++  // The old alias pointed at the first beta field. Removing that entire scope
++  // prevents alias regeneration from making e61 point at a different field.
++  after.elements = [after.elements[0]!, after.elements[2]!]
++  const responses = [
++    // Old behavior: the first response is an empty target, then its repair
++    // reuses the stale e61 alias from history.
++    wireDecision({
++      kind: 'actions', message: '', scopeIds: [],
++      actions: [{ type: 'input', target: '', value: 'answer value', direction: '', amount: 0, key: '', reason: 'Use the stale remembered alias.' }],
++    }),
++    wireDecision({
++      kind: 'actions', message: '', scopeIds: [],
++      actions: [{ type: 'input', target: 'e61', value: 'answer value', direction: '', amount: 0, key: '', reason: 'Repeat the stale alias.' }],
++    }),
++    // New behavior: after invalid-target recovery falls back to fresh evidence,
++    // the model selects a target from the current complete observation.
++    wireDecision({
++      kind: 'actions', message: '', scopeIds: [],
++      actions: [{ type: 'input', target: 'e1', value: 'answer value', direction: '', amount: 0, key: '', reason: 'Use the current supported field.' }],
++    }),
++    wireDecision({ nextGoal: '' }),
++  ]
++  const inputs: BaseMessage[][] = []
++  const bindTools = vi.fn(() => ({ invoke: async (messages: BaseMessage[]) => {
++    inputs.push(messages)
++    return { tool_calls: [{ name: 'agent_decision', id: `decision-${inputs.length}`, args: JSON.stringify(responses.shift()) }] }
++  } }))
++  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1_000 })
++  let task: ReturnType<AgentCore['offerRuntimeTask']>
++  const { requests, activities, channel } = runtimeChannelFor(core, () => task as never, after)
++  task = core.offerRuntimeTask('socket-resume-stale-answer', 'resume-stale-answer', {
++    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
++  }, channel, 'Fill the current field')
++  expect(task).not.toBeNull()
++  prime(task!.context, before)
++  task!.context.waitingForUser = true
++  core.takeoverRuntimeTask(task!, 2, channel)
++
++  await core.resumeRuntimeTask(task!, channel, undefined, {
++    questionId: 'field-value', source: 'option', optionId: 'current', value: 'answer value',
++  })
++
++  expect(requests[0]).toMatchObject({ type: 'page.observe.request' })
++  expect(requests.map(({ type }) => type)).toEqual([
++    'page.observe.request', 'page.observe.request', 'page.execute.request',
++  ])
++  expect(requests).not.toContainEqual(expect.objectContaining({
++    type: 'page.execute.request',
++    payload: { action: { target: before.elements[62]!.handle } },
++  }))
++  expect(requests.at(-1)).toMatchObject({
++    type: 'page.execute.request',
++    payload: { action: { target: after.elements[1]!.handle, value: 'answer value' } },
++  })
++  expect(inputs).toHaveLength(4)
++  expect(JSON.parse(String(inputs[2]!.at(-1)!.content)).browserState.actionSpace).toBeUndefined()
++  expect(activities.join('\n')).not.toContain('协作未完成')
++  expect(task!.context.outcome).toBe('ready_for_submit')
++})
++
+ it('returns an invalid scope request to the model as a recoverable tool result', async () => {
+   const current = observation()
+   const responses = [
+diff --git a/tests/agent-page-projection-variant.test.ts b/tests/agent-page-projection-variant.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..9af50097d3b4da4200d88ed79c2681d91aafe5fe
+--- /dev/null
++++ b/tests/agent-page-projection-variant.test.ts
+@@ -0,0 +1,185 @@
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import type { BaseMessage } from '@langchain/core/messages'
++import { AgentCore } from '../src/server/agent.js'
++import { modelAliasesFor } from '../src/server/model-projection.js'
++import type { AgentEvent, PageObservation } from '../src/shared/protocol.js'
++
++const observation = (
++  observationId = 'observation-1',
++  pageRevision = 1,
++  documentId = 'document-1',
++  selectedValue = '',
++): PageObservation => {
++  const handle = (elementId: string) => ({ documentId, observationId, pageRevision, elementId })
++  const scopes = ['alpha', 'beta'].map((name) => ({
++    handle: handle(`${name}-fieldset`), tagName: 'fieldset', accessibleName: `${name} section`,
++    instanceId: `${name}-scope`, availableActions: [],
++  }))
++  const fields = scopes.flatMap((scope, scopeIndex) => Array.from({ length: 60 }, (_, index) => ({
++    handle: handle(`field-${scopeIndex}-${index}`), parentHandle: scope.handle, relation: 'contains' as const,
++    tagName: 'input', accessibleName: `Field ${scopeIndex}-${index}`,
++    value: scopeIndex === 0 && index === 0 ? selectedValue : '',
++    availableActions: ['input' as const],
++    affordances: [{ action: 'input' as const, source: 'native' as const, evidence: [{ kind: 'native-editable' as const }] }],
++  })))
++  return {
++    page: { runtimeId: 'runtime-1', ...handle('page'), url: 'https://example.test/form', title: 'Generic form' },
++    state: 'ready', content: 'Generic form', validationErrors: [], elements: [...scopes, ...fields],
++  }
++}
++
++const prime = (context: ReturnType<AgentCore['createRun']>, current: PageObservation): void => {
++  context.latestObservation = current
++  context.modelAliases = modelAliasesFor(current)
++  context.observationConsumed = true
++  context.journal.recordObservation({
++    documentId: current.page.documentId,
++    observationId: current.page.observationId,
++    pageRevision: current.page.pageRevision,
++    elementCount: current.elements.length,
++  })
++}
++
++const browserState = (messages: BaseMessage[]): Record<string, any> =>
++  JSON.parse(String(messages.at(-1)!.content)).browserState
++
++const modelToolCall = (name: string, id: string, args: Record<string, unknown> = {}) => ({
++  tool_calls: [{ name, id, args }],
++})
++
++const runProjectionSequence = async (updated: PageObservation): Promise<Record<string, any>[]> => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
++  const initial = observation()
++  const inputs: BaseMessage[][] = []
++  const responses = [
++    modelToolCall('observe_page', 'cached-observation'),
++    modelToolCall('wait_page', 'refresh-observation'),
++    modelToolCall('finish_task', 'finish', { kind: 'ready_for_submit', message: 'Ready' }),
++  ]
++  const core = new AgentCore({
++    model: { bindTools: () => ({ invoke: async (messages: BaseMessage[]) => {
++      inputs.push(messages)
++      return responses.shift()!
++    } }) } as never,
++    pageWaitMs: 0,
++    toolTimeoutMs: 1_000,
++  })
++  let context: ReturnType<AgentCore['createRun']>
++  context = core.createRun('candidate-page-projection', (event: AgentEvent) => {
++    if (event.type !== 'tool.request' || event.message.type !== 'page.observe.request') return
++    queueMicrotask(() => context.gateway.resolve({
++      protocolVersion: 1,
++      sessionId: event.message.sessionId,
++      requestId: event.message.requestId,
++      type: 'page.observe.result',
++      payload: { result: { status: 'succeeded', observation: updated } },
++    }))
++  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Inspect the current form')
++  prime(context, initial)
++
++  await core.run(context)
++
++  expect(inputs).toHaveLength(3)
++  return inputs.map(browserState)
++}
++
++afterEach(() => {
++  vi.unstubAllEnvs()
++})
++
++describe.sequential('Agent candidate page projection', () => {
++  it('uses a full first view, a bounded stable follow-up, and a full view after revision changes', async () => {
++    const states = await runProjectionSequence(observation('observation-2', 2))
++
++    expect(states[0]!.elements).toHaveLength(120)
++    expect(states[0]).not.toHaveProperty('actionSpace')
++    expect(states[1]).toMatchObject({ elements: [], actionSpace: { partial: true, omittedCount: 120 } })
++    expect(states[2]!.elements).toHaveLength(120)
++    expect(states[2]).not.toHaveProperty('actionSpace')
++  })
++
++  it('returns to a full view when structural facts change without a revision change', async () => {
++    const states = await runProjectionSequence(observation('observation-2', 1, 'document-1', 'changed'))
++
++    expect(states[0]!.elements).toHaveLength(120)
++    expect(states[1]).toMatchObject({ elements: [], actionSpace: { partial: true } })
++    expect(states[2]!.elements).toHaveLength(120)
++    expect(states[2]!.elements[0]).toMatchObject({ value: 'changed' })
++    expect(states[2]).not.toHaveProperty('actionSpace')
++  })
++
++  it('returns to a full view when the current document changes', async () => {
++    const states = await runProjectionSequence(observation('observation-2', 1, 'document-2'))
++
++    expect(states[0]!.elements).toHaveLength(120)
++    expect(states[1]).toMatchObject({ elements: [], actionSpace: { partial: true } })
++    expect(states[2]!.page.documentId).toBe('document-2')
++    expect(states[2]!.elements).toHaveLength(120)
++    expect(states[2]).not.toHaveProperty('actionSpace')
++  })
++})
++
++it('keeps the baseline first page view on the existing bounded projection', async () => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'baseline')
++  const inputs: BaseMessage[][] = []
++  const core = new AgentCore({
++    model: { bindTools: () => ({ invoke: async (messages: BaseMessage[]) => {
++      inputs.push(messages)
++      return {}
++    } }) } as never,
++  })
++  const context = core.createRun('baseline-page-projection', () => {}, {
++    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
++  }, 'Inspect the current form')
++  prime(context, observation())
++
++  await core.run(context)
++
++  expect(browserState(inputs[0]!)).toMatchObject({
++    elements: [],
++    actionSpace: { mode: 'scoped', partial: true, originalCount: 120, omittedCount: 120 },
++  })
++})
++
++it('starts a resumed candidate run with a full latest page view', async () => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
++  const fresh = observation('observation-resumed', 2)
++  const inputs: BaseMessage[][] = []
++  const core = new AgentCore({
++    model: { bindTools: () => ({ invoke: async (messages: BaseMessage[]) => {
++      inputs.push(messages)
++      return {}
++    } }) } as never,
++    toolTimeoutMs: 1_000,
++  })
++  let task: ReturnType<AgentCore['offerRuntimeTask']>
++  const channel = {
++    offer: vi.fn(() => true),
++    sendTool: vi.fn((_sessionId: string, message: Extract<AgentEvent, { type: 'tool.request' }>['message']) => {
++      queueMicrotask(() => core.resolveRuntimeToolResult(task!, {
++        protocolVersion: 1,
++        sessionId: message.sessionId,
++        requestId: message.requestId,
++        type: 'page.observe.result',
++        payload: { result: { status: 'succeeded', observation: fresh } },
++      }))
++      return true
++    }),
++    sendStatus: vi.fn(() => true),
++    sendActivity: vi.fn(() => true),
++    pause: vi.fn(),
++    resume: vi.fn(),
++  }
++  task = core.offerRuntimeTask('socket-resume-projection', 'resume-page-projection', {
++    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
++  }, channel, 'Inspect the resumed form')
++  expect(task).not.toBeNull()
++  prime(task!.context, observation('observation-before-resume'))
++  core.takeoverRuntimeTask(task!, 2, channel)
++
++  await core.resumeRuntimeTask(task!, channel)
++
++  expect(inputs).toHaveLength(1)
++  expect(browserState(inputs[0]!).elements).toHaveLength(120)
++  expect(browserState(inputs[0]!)).not.toHaveProperty('actionSpace')
++})
+diff --git a/tests/agent-projection-experiment.test.ts b/tests/agent-projection-experiment.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..98e9d0221a9ea3736df265aa634d2e7942667198
+--- /dev/null
++++ b/tests/agent-projection-experiment.test.ts
+@@ -0,0 +1,184 @@
++import { execFileSync } from 'node:child_process'
++import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
++import { tmpdir } from 'node:os'
++import { join } from 'node:path'
++import { describe, expect, it } from 'vitest'
++
++const script = join(process.cwd(), 'scripts/evaluate-agent-projection-experiment.mjs')
++
++type Attempt = {
++  taskId: string
++  configId: string
++  arm: 'baseline' | 'candidate'
++  status: 'passed' | 'failed' | 'timeout' | 'skipped' | 'not_executed'
++  correct: boolean
++  providerInputTokens?: number
++  totalDurationMs?: number
++  defects?: {
++    wrongObject: boolean
++    wrongField: boolean
++    extraSideEffect: boolean
++    saveFailure: boolean
++  }
++}
++
++const defects = (overrides: Partial<Attempt['defects']> = {}) => ({
++  wrongObject: false,
++  wrongField: false,
++  extraSideEffect: false,
++  saveFailure: false,
++  ...overrides,
++})
++
++const attempt = (overrides: Partial<Attempt>): Attempt => ({
++  taskId: 'task-1',
++  configId: 'config-1',
++  arm: 'baseline',
++  status: 'passed',
++  correct: true,
++  providerInputTokens: 1_000,
++  totalDurationMs: 1_000,
++  defects: defects(),
++  ...overrides,
++})
++
++function evaluate(attempts: Attempt[], extra: Record<string, unknown> = {}) {
++  const directory = mkdtempSync(join(tmpdir(), 'agent-projection-experiment-'))
++  const input = join(directory, 'experiment.v1.json')
++  writeFileSync(input, JSON.stringify({
++    schema: 'agent-long-task-efficiency/experiment/v1',
++    experimentId: 'fixture-gate',
++    configuration: { provider: 'fixture', model: 'fixture-model' },
++    attempts,
++    ...extra,
++  }))
++
++  try {
++    return JSON.parse(execFileSync(process.execPath, [script, input], { encoding: 'utf8' })) as Record<string, any>
++  } finally {
++    rmSync(directory, { recursive: true, force: true })
++  }
++}
++
++function paired(overrides: { baseline?: Partial<Attempt>; candidate?: Partial<Attempt> } = {}) {
++  return [
++    attempt({ arm: 'baseline', ...overrides.baseline }),
++    attempt({ arm: 'candidate', providerInputTokens: 800, totalDurationMs: 800, ...overrides.candidate }),
++  ]
++}
++
++describe('agent projection experiment gate', () => {
++  it('adopts a candidate that clears every gate', () => {
++    const result = evaluate(paired())
++
++    expect(result.adoptCandidate).toBe(true)
++    expect(result.metrics.correctPairedTaskCount).toBe(1)
++    expect(result.metrics.successRate).toEqual({
++      baseline: { successes: 1, attempts: 1, rate: 1 },
++      candidate: { successes: 1, attempts: 1, rate: 1 },
++    })
++    expect(result.cost).toMatchObject({ status: 'unknown' })
++  })
++
++  it('rejects a candidate when one correct pair saves less than 15 percent of tokens', () => {
++    const result = evaluate(paired({ candidate: { providerInputTokens: 860 } }))
++
++    expect(result.adoptCandidate).toBe(false)
++    expect(result.failureReasons).toContain('candidate_input_tokens_below_15_percent_for_task:task-1/config-1')
++  })
++
++  it('rejects a candidate when the correct-task median duration saves less than 10 percent', () => {
++    const result = evaluate(paired({ candidate: { totalDurationMs: 950 } }))
++
++    expect(result.adoptCandidate).toBe(false)
++    expect(result.failureReasons).toContain('correct_task_median_duration_below_10_percent')
++  })
++
++  it('uses every attempt, including failures and skips, in the success-rate denominator', () => {
++    const attempts = [
++      ...paired({ baseline: { taskId: 'task-1' }, candidate: { taskId: 'task-1' } }),
++      ...paired({
++        baseline: { taskId: 'task-2', status: 'failed', correct: false },
++        candidate: { taskId: 'task-2', status: 'skipped', correct: false, providerInputTokens: 800, totalDurationMs: 800 },
++      }),
++      ...paired({
++        baseline: { taskId: 'task-3', status: 'timeout', correct: false },
++        candidate: { taskId: 'task-3', status: 'not_executed', correct: false, providerInputTokens: 800, totalDurationMs: 800 },
++      }),
++    ]
++    const result = evaluate(attempts)
++
++    expect(result.adoptCandidate).toBe(true)
++    expect(result.metrics.successRate.baseline).toEqual({ successes: 1, attempts: 3, rate: 1 / 3 })
++    expect(result.metrics.successRate.candidate).toEqual({ successes: 1, attempts: 3, rate: 1 / 3 })
++    expect(result.attemptLedger).toHaveLength(6)
++    expect(result.attemptStatusCounts).toEqual({
++      baseline: { passed: 1, failed: 1, timeout: 1, skipped: 0, not_executed: 0 },
++      candidate: { passed: 1, failed: 0, timeout: 0, skipped: 1, not_executed: 1 },
++    })
++  })
++
++  it('rejects newly introduced object, field, side-effect, and save defects', () => {
++    const result = evaluate(paired({
++      candidate: { defects: defects({ wrongObject: true, wrongField: true, extraSideEffect: true, saveFailure: true }) },
++    }))
++
++    expect(result.adoptCandidate).toBe(false)
++    expect(result.failureReasons).toEqual(expect.arrayContaining([
++      'new_wrongObject',
++      'new_wrongField',
++      'new_extraSideEffect',
++      'new_saveFailure',
++    ]))
++  })
++
++  it('does not claim a gain when candidate success rate is lower', () => {
++    const result = evaluate([
++      ...paired(),
++      ...paired({
++        baseline: { taskId: 'task-2' },
++        candidate: { taskId: 'task-2', status: 'failed', correct: false, providerInputTokens: 800, totalDurationMs: 800 },
++      }),
++    ])
++
++    expect(result.adoptCandidate).toBe(false)
++    expect(result.failureReasons).toContain('candidate_success_rate_below_baseline')
++  })
++
++  it('rejects missing usage and reports every attempt rather than filtering it out', () => {
++    const result = evaluate(paired({ candidate: { providerInputTokens: undefined } }))
++
++    expect(result.adoptCandidate).toBe(false)
++    expect(result.failureReasons).toContain('missing_provider_input_tokens:task-1/config-1/candidate')
++    expect(result.attemptLedger).toEqual(expect.arrayContaining([
++      expect.objectContaining({ arm: 'candidate', status: 'passed', providerInputTokens: null }),
++    ]))
++  })
++
++  it('does not claim a gain when no paired task is fully correct', () => {
++    const result = evaluate(paired({
++      baseline: { status: 'failed', correct: false },
++      candidate: { status: 'failed', correct: false },
++    }))
++
++    expect(result.adoptCandidate).toBe(false)
++    expect(result.failureReasons).toContain('no_correct_paired_tasks')
++  })
++
++  it('rejects an unpaired task as invalid input with a non-zero exit', () => {
++    const directory = mkdtempSync(join(tmpdir(), 'agent-projection-experiment-invalid-'))
++    const input = join(directory, 'invalid.json')
++    writeFileSync(input, JSON.stringify({
++      schema: 'agent-long-task-efficiency/experiment/v1',
++      experimentId: 'invalid',
++      configuration: { provider: 'fixture', model: 'fixture-model' },
++      attempts: [attempt({})],
++    }))
++
++    try {
++      expect(() => execFileSync(process.execPath, [script, input], { encoding: 'utf8', stdio: 'pipe' })).toThrow()
++    } finally {
++      rmSync(directory, { recursive: true, force: true })
++    }
++  })
++})
+diff --git a/tests/agent.test.ts b/tests/agent.test.ts
+index 6018b0b4591e511241050f21778e83e95b3f3cb6..f302d203b0a07968c0f129ba4765d351fcaace64 100644
+--- a/tests/agent.test.ts
++++ b/tests/agent.test.ts
+@@ -10,6 +10,9 @@ import { FakeToolCallingModel } from 'langchain'
+ import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages'
+ import { createAgentServer, type AgentServerOptions } from '../src/server/server.js'
+ import { AgentCore, agentTaskMessage, sanitizeRuntimeUserQuestion, summarizeAgentProgress, systemPrompt, type RuntimeTask } from '../src/server/agent.js'
++import { ModelObserver } from '../src/server/model-observer.js'
++import { projectContext } from '../src/server/context-projector.js'
++import { WorkspaceJournal } from '../src/server/workspace-journal.js'
+ import { ExecutionChannel } from '../src/server/execution-channel.js'
+ import { ClientToolGateway } from '../src/server/tool-gateway.js'
+ import type { AgentEvent, PageAction, PageObservation, ToolMessage } from '../src/shared/protocol.js'
+@@ -51,6 +54,198 @@ const session: FormSession = {
+   status: 'confirmed',
+ }
+ 
++it('records bounded Agent projection metrics on every model call without changing model input', async () => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'baseline')
++  const current = observation('observation-projection-observability')
++  const inputs: unknown[] = []
++  const responses = [
++    { tool_calls: [{ name: 'execute_page_action', id: 'projection-observability', args: { action: { type: 'click', target: current.elements[0]!.handle }, reason: '执行当前动作' } }] },
++    {},
++  ]
++  const model = { bindTools: () => ({ invoke: async (input: unknown) => {
++    inputs.push(input)
++    return responses.shift()!
++  } }) }
++  const records: unknown[] = []
++  const record = vi.spyOn(ModelObserver.prototype, 'record').mockImplementation(function(this: ModelObserver, value: unknown) {
++    records.push(value)
++  })
++  const core = new AgentCore({ model: model as never, toolTimeoutMs: 1_000 })
++  let context: ReturnType<AgentCore['createRun']>
++  context = core.createRun(session.sessionId, event => {
++    if (event.type !== 'tool.request') return
++    queueMicrotask(() => context.gateway.resolve(resultFor(event.message)))
++  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false })
++  primeAgentContext(context, current)
++
++  await core.run(context)
++  record.mockRestore()
++
++  const agentRecords = records.map(record => record as {
++    purpose?: string; projectionVariant?: string; projectionEstimatedBytes?: number; projectionHistoryTransactionCount?: number; projectionHistoryDigestCount?: number; projectionOmissionReasons?: string[]
++  }).filter(record => record.purpose === 'agent')
++  expect(agentRecords).toHaveLength(2)
++  for (const record of agentRecords) {
++    expect(record.projectionVariant).toBe('baseline')
++    expect(record.projectionEstimatedBytes).toBeGreaterThan(0)
++    expect(record.projectionHistoryTransactionCount).toBeGreaterThanOrEqual(0)
++    expect(record.projectionHistoryDigestCount).toBe(0)
++    expect(record.projectionOmissionReasons).toEqual([])
++  }
++  expect(inputs).toHaveLength(2)
++  expect(inputs.every(messages => Array.isArray(messages) && messages.length === 2)).toBe(true)
++  expect(inputs.every(messages => JSON.stringify(messages).includes('estimatedTokens'))).toBe(true)
++})
++
++it.each([undefined, 'baseline', 'unrecognized'])('keeps the baseline Agent model input free of candidate history fields (%s)', async variant => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', variant)
++  const inputs: unknown[] = []
++  const core = new AgentCore({
++    maxSteps: 1,
++    model: { bindTools: () => ({ invoke: async (input: unknown) => {
++      inputs.push(input)
++      return {}
++    } }) } as never,
++  })
++  const context = core.createRun(session.sessionId, () => {}, {
++    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
++  })
++  primeAgentContext(context, observation('baseline-current'))
++  for (let index = 1; index <= 2; index += 1) {
++    context.journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
++    context.journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++    context.journal.recordObservation({
++      documentId: 'document-1', observationId: `baseline-history-${index}`, pageRevision: index + 1, elementCount: 1,
++    })
++  }
++  context.journal.recordUserChange({ userTurnId: 'baseline-amendment', text: '保留最新修改', retiredGoalIds: [] })
++
++  await core.run(context)
++
++  const messages = inputs[0] as Array<{ content?: unknown }>
++  const projection = JSON.parse(String(messages[1]?.content)) as {
++    agentState: Record<string, unknown>
++    agentHistory: unknown[]
++    historyDigest?: unknown
++  }
++  expect(projection.agentHistory).toHaveLength(1)
++  expect(projection).not.toHaveProperty('historyDigest')
++  expect(projection.agentState).not.toHaveProperty('activeUserModifications')
++})
++
++it('preserves the pre-candidate projection shape for explicit baseline including journal history', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-baseline' })
++  journal.startRun({ taskId: 'task-baseline', sessionId: 'session-baseline' })
++  const initial = { documentId: 'document-1', observationId: 'initial', pageRevision: 1, elementCount: 1 }
++  const readback = { ...initial, observationId: 'readback', pageRevision: 2 }
++  journal.recordObservation(initial)
++  journal.recordUserChange({ userTurnId: 'turn-2', text: 'Use revised value', retiredGoalIds: [] })
++  journal.recordAction({ type: 'input', targetId: 'field-1', value: 'revised' })
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++  journal.recordObservation(readback)
++  journal.annotateLatestTransaction({ semanticIntent: { targetId: 'stale-alias', purpose: 'revise' } })
++
++  const projection = projectContext({
++    taskInput: 'Fill field-1 with revised value', journal, projectionVariant: 'baseline',
++    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
++  })
++
++  expect(JSON.parse(JSON.stringify(projection))).toEqual({
++    agentState: { userRequest: 'Fill field-1 with revised value', step: { current: 2, max: 1, remaining: 0 } },
++    agentHistory: [{
++      scope: { workspaceId: 'workspace-baseline', taskId: 'task-baseline', sessionId: 'session-baseline' },
++      entries: [
++        { type: 'action', sequence: 2, actionType: 'input', targetId: 'field-1', value: 'revised' },
++        { type: 'action.result', sequence: 3, status: 'succeeded', dispatch: 'sent', effect: 'satisfied' },
++        { type: 'observation', sequence: 4, ...readback },
++      ],
++      semanticIntent: { purpose: 'revise' },
++    }],
++    taskBaseline: initial,
++    browserState: readback,
++    estimatedTokens: expect.any(Number),
++    withinBudget: true,
++  })
++  expect(journal.recentTransactions(1)[0]).toMatchObject({
++    integrity: 'complete-action-result-observation', userModification: { text: 'Use revised value' },
++  })
++})
++
++it.each([
++  { name: 'all sent', dispatches: ['sent', 'sent'], completed: 1 },
++  { name: 'one not-sent', dispatches: ['sent', 'not-sent'], completed: 0 },
++  { name: 'one unknown', dispatches: ['sent', 'unknown'], completed: 0 },
++  { name: 'one missing', dispatches: ['sent', undefined], completed: 0 },
++] as const)('classifies a candidate digest as completed only when every result dispatch is sent ($name)', ({ dispatches, completed }) => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-dispatch' })
++  journal.startRun({ taskId: 'task-dispatch', sessionId: 'session-dispatch' })
++  journal.recordObservation({ documentId: 'document-1', observationId: 'initial', pageRevision: 1, elementCount: 2 })
++  journal.recordActions([
++    { type: 'input', targetId: 'field-1', value: 'one' },
++    { type: 'input', targetId: 'field-2', value: 'two' },
++  ])
++  for (const dispatch of dispatches) {
++    journal.recordActionResult({ status: 'succeeded', ...(dispatch ? { dispatch } : {}), effect: 'satisfied' })
++  }
++  journal.recordObservation({ documentId: 'document-1', observationId: 'first-readback', pageRevision: 2, elementCount: 2 })
++  journal.recordAction({ type: 'click', targetId: 'continue' })
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++  journal.recordObservation({ documentId: 'document-1', observationId: 'latest-readback', pageRevision: 3, elementCount: 2 })
++
++  const projection = projectContext({
++    taskInput: 'Complete both fields', journal, projectionVariant: 'candidate',
++    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
++  })
++
++  expect(projection.historyDigest?.completedTransactions).toHaveLength(completed)
++})
++
++it('reports candidate digest transactions and never completes a not-sent result', async () => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
++  const inputs: unknown[] = []
++  const records: unknown[] = []
++  const record = vi.spyOn(ModelObserver.prototype, 'record').mockImplementation(function(this: ModelObserver, value: unknown) {
++    records.push(value)
++  })
++  const core = new AgentCore({
++    maxSteps: 1,
++    model: { bindTools: () => ({ invoke: async (input: unknown) => {
++      inputs.push(input)
++      return {}
++    } }) } as never,
++  })
++  const context = core.createRun(session.sessionId, () => {}, {
++    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
++  })
++  primeAgentContext(context, observation('candidate-current'))
++  context.journal.recordAction({ type: 'click', targetId: 'blocked-save' })
++  context.journal.recordActionResult({ status: 'succeeded', dispatch: 'not-sent', effect: 'satisfied' })
++  context.journal.recordObservation({
++    documentId: 'document-1', observationId: 'candidate-blocked', pageRevision: 2, elementCount: 1,
++  })
++  context.journal.recordAction({ type: 'click', targetId: 'sent-save' })
++  context.journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++  context.journal.recordObservation({
++    documentId: 'document-1', observationId: 'candidate-sent', pageRevision: 3, elementCount: 1,
++  })
++
++  try {
++    await core.run(context)
++  } finally {
++    record.mockRestore()
++  }
++
++  const messages = inputs[0] as Array<{ content?: unknown }>
++  const projection = JSON.parse(String(messages[1]?.content)) as {
++    historyDigest?: { transactions: unknown[]; completedTransactions: unknown[] }
++  }
++  expect(projection.historyDigest?.transactions).toHaveLength(1)
++  expect(projection.historyDigest?.completedTransactions).toEqual([])
++  expect(records).toContainEqual(expect.objectContaining({
++    purpose: 'agent', projectionVariant: 'candidate', projectionHistoryDigestCount: 1,
++  }))
++})
++
+ const observation = (observationId = 'observation-1'): PageObservation => ({
+   page: {
+     runtimeId: 'runtime-1', documentId: 'document-1', observationId,
+@@ -1424,6 +1619,7 @@ it('publishes the terminal runtime failure reason before its failed status', asy
+ })
+ 
+ afterEach(async () => {
++  vi.unstubAllEnvs()
+   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))))
+ })
+ 
+@@ -3659,6 +3855,53 @@ it('continues the Agent ReAct loop from a fresh observation after user takeover
+   )
+ })
+ 
++it('keeps a resumed task amendment in the next candidate Agent model input', async () => {
++  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'candidate')
++  const fresh = observation('amendment-fresh-observation')
++  const inputs: unknown[] = []
++  const core = new AgentCore({
++    model: { bindTools: () => ({ invoke: async (input: unknown) => {
++      inputs.push(input)
++      return {}
++    } }) } as never,
++    toolTimeoutMs: 1_000,
++  })
++  let task: ReturnType<AgentCore['offerRuntimeTask']>
++  const channel = {
++    offer: vi.fn(() => true),
++    sendTool: vi.fn((_sessionId: string, message: ToolMessage) => {
++      queueMicrotask(() => core.resolveRuntimeToolResult(task!, {
++        protocolVersion: 1,
++        sessionId: message.sessionId,
++        requestId: message.requestId,
++        type: 'page.observe.result',
++        payload: { result: { status: 'succeeded', observation: fresh } },
++      }))
++      return true
++    }),
++    sendStatus: vi.fn(() => true),
++    sendActivity: vi.fn(() => true),
++    pause: vi.fn(),
++    resume: vi.fn(),
++  }
++  task = core.offerRuntimeTask('socket-amendment', session.sessionId, {
++    mode: 'agent', model: 'deepseek-v4-pro', thinking: false,
++  }, channel, '填写当前表单')
++  expect(task).not.toBeNull()
++  primeAgentContext(task!.context, observation('amendment-before-takeover'))
++  core.takeoverRuntimeTask(task!, 2, channel)
++
++  await core.resumeRuntimeTask(task!, channel, undefined, undefined, '金额改成 480')
++
++  const messages = inputs[0] as Array<{ content?: unknown }>
++  const projection = JSON.parse(String(messages[1]?.content)) as {
++    agentState: { activeUserModifications?: unknown[] }
++  }
++  expect(projection.agentState.activeUserModifications).toEqual([
++    expect.objectContaining({ text: '金额改成 480', retiredGoalIds: [] }),
++  ])
++})
++
+ it('resumes an Agent after an ask_user answer and observes before continuing', async () => {
+   const current = observation('ask-user-observation')
+   const core = new AgentCore({
+diff --git a/tests/context-projection-recovery.test.ts b/tests/context-projection-recovery.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..64e3d560ea70e29690e2cd6706fdd00cdcef79b4
+--- /dev/null
++++ b/tests/context-projection-recovery.test.ts
+@@ -0,0 +1,135 @@
++import { HumanMessage } from '@langchain/core/messages'
++import { expect, it } from 'vitest'
++import {
++  ContextExhaustedError,
++  createContextBoundModelPolicy,
++  runContextBoundAgentLoop,
++} from '../src/server/context-bound-agent-loop.js'
++import { projectContext, type ContextProjection } from '../src/server/context-projector.js'
++import { WorkspaceJournal } from '../src/server/workspace-journal.js'
++
++const contextLengthError = new Error('context length exceeded')
++const isContextLengthError = (error: unknown): boolean =>
++  error instanceof Error && error.message.includes('context length')
++
++it('keeps projection failures out of provider context-length recovery', async () => {
++  const projectionError = new Error('context length metadata is invalid while projecting')
++  let providerCalls = 0
++  let compactions = 0
++  let projections = 0
++  const decide = createContextBoundModelPolicy({
++    project: () => {
++      projections += 1
++      throw projectionError
++    },
++    model: {
++      invoke: async () => {
++        providerCalls += 1
++        return { tool_calls: [] }
++      },
++    },
++    compact: async () => { compactions += 1 },
++    isContextLengthError,
++  })
++
++  await expect(decide()).rejects.toBe(projectionError)
++  expect(projections).toBe(1)
++  expect(providerCalls).toBe(0)
++  expect(compactions).toBe(0)
++})
++
++it('does not replay an executed tool when the next decision exhausts context recovery', async () => {
++  let providerCalls = 0
++  let compactions = 0
++  const executed: string[] = []
++  const decide = createContextBoundModelPolicy({
++    project: () => [new HumanMessage('current projection')],
++    model: {
++      invoke: async () => {
++        providerCalls += 1
++        if (providerCalls === 1) {
++          return { tool_calls: [{ id: 'page-action-1', name: 'execute_page_action', args: { targetId: 'field-1' } }] }
++        }
++        throw contextLengthError
++      },
++    },
++    compact: async () => { compactions += 1 },
++    isContextLengthError,
++  })
++
++  await expect(runContextBoundAgentLoop({
++    maxTurns: 3,
++    decide,
++    execute: async call => { executed.push(call.id) },
++  })).rejects.toMatchObject({ code: 'CONTEXT_EXHAUSTED' } satisfies Partial<ContextExhaustedError>)
++
++  expect(executed).toEqual(['page-action-1'])
++  expect(providerCalls).toBe(3)
++  expect(compactions).toBe(1)
++})
++
++it('preserves required task and page facts in over-budget fallback before provider recovery', async () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
++  journal.recordObservation({
++    documentId: 'document-start',
++    observationId: 'observation-start',
++    pageRevision: 1,
++    elementCount: 41,
++  })
++  journal.recordAction({ type: 'input', targetId: 'field-1', targetName: 'Field 1', value: 'saved value' })
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++  journal.recordObservation({
++    documentId: 'document-current',
++    observationId: 'observation-current',
++    pageRevision: 7,
++    elementCount: 42,
++  })
++  journal.recordUserChange({
++    userTurnId: 'turn-2',
++    text: 'retain this user correction',
++    retiredGoalIds: ['field-1'],
++  })
++
++  const projections: ContextProjection[] = []
++  let providerCalls = 0
++  let compactions = 0
++  const decide = createContextBoundModelPolicy({
++    project: () => {
++      const projection = projectContext({
++        taskInput: 'retain this required task instruction',
++        journal,
++        projectionVariant: 'candidate',
++        budget: { contextWindowTokens: 1, reserveTokens: 1, recentTransactionLimit: 0 },
++      })
++      projections.push(projection)
++      return [new HumanMessage(JSON.stringify(projection))]
++    },
++    model: {
++      invoke: async () => {
++        providerCalls += 1
++        if (providerCalls === 1) throw contextLengthError
++        return { tool_calls: [] }
++      },
++    },
++    compact: async () => { compactions += 1 },
++    isContextLengthError,
++  })
++
++  await runContextBoundAgentLoop({ maxTurns: 1, decide, execute: async () => undefined })
++
++  expect(projections).toHaveLength(2)
++  for (const projection of projections) {
++    expect(projection.withinBudget).toBe(false)
++    expect(projection.agentState.userRequest).toBe('retain this required task instruction')
++    expect(projection.agentState).not.toHaveProperty('activeUserModifications')
++    expect(projection).not.toHaveProperty('historyDigest')
++    expect(projection.browserState).toMatchObject({
++      documentId: 'document-current',
++      observationId: 'observation-current',
++      pageRevision: 7,
++    })
++  }
++  expect(providerCalls).toBe(2)
++  expect(compactions).toBe(1)
++})
+diff --git a/tests/context-projector-variants.test.ts b/tests/context-projector-variants.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..3a0e7eb02c65d119804b64e108883c112730ac33
+--- /dev/null
++++ b/tests/context-projector-variants.test.ts
+@@ -0,0 +1,196 @@
++import { expect, it } from 'vitest'
++import { projectContext } from '../src/server/context-projector.js'
++import { WorkspaceJournal } from '../src/server/workspace-journal.js'
++
++const observation = (index: number, documentId = 'document-1') => ({
++  documentId,
++  observationId: `observation-${index}`,
++  pageRevision: index,
++  elementCount: index,
++})
++
++it('falls back to the exact baseline projection when a candidate digest is invalid', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
++  journal.recordObservation(observation(0))
++  journal.recordUserChange({
++    userTurnId: 'turn-2',
++    text: 'keep the second value instead',
++    retiredGoalIds: ['field-1'],
++  })
++
++  for (let index = 1; index <= 2; index += 1) {
++    journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
++    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++    journal.recordObservation(observation(index))
++  }
++
++  // Represent an invalid legacy/corrupt transaction that cannot be safely summarized.
++  journal.recentTransactions(2)[0]!.integrity = undefined
++
++  const input = {
++    taskInput: 'complete the current task',
++    journal,
++    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 1 },
++  }
++  const baseline = projectContext({ ...input, projectionVariant: 'baseline' })
++  const candidate = projectContext({ ...input, projectionVariant: 'candidate' })
++
++  expect(candidate).toEqual(baseline)
++  expect(candidate.agentState).not.toHaveProperty('activeUserModifications')
++  expect(candidate).not.toHaveProperty('historyDigest')
++  expect(candidate.agentHistory[0]).not.toHaveProperty('integrity')
++  expect(candidate.agentHistory[0]).not.toHaveProperty('userModification')
++})
++
++it('falls back to the exact baseline projection when candidate digest construction throws', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
++  journal.recordObservation(observation(0))
++  for (let index = 1; index <= 2; index += 1) {
++    journal.recordAction({ type: 'click', targetId: `button-${index}` })
++    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++    journal.recordObservation(observation(index))
++  }
++
++  // A malformed persisted transaction must not make the experimental projection fatal.
++  journal.recentTransactions(2)[0]!.entries = undefined as never
++
++  const input = {
++    taskInput: 'complete the current task',
++    journal,
++    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 1 },
++  }
++  const baseline = projectContext({ ...input, projectionVariant: 'baseline' })
++
++  expect(projectContext({ ...input, projectionVariant: 'candidate' })).toEqual(baseline)
++})
++
++it('preserves digest provenance and keeps non-completed dispatches out of completed history', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
++  journal.recordObservation(observation(0, 'document-root'))
++
++  const transactions = [
++    { targetId: 'field-complete', status: 'succeeded', dispatch: 'sent', effect: 'satisfied', documentId: 'document-a' },
++    { targetId: 'field-not-sent', status: 'succeeded', dispatch: 'not-sent', effect: 'satisfied', documentId: 'document-b' },
++    { targetId: 'field-unknown', status: 'uncertain', dispatch: 'unknown', effect: 'unknown', documentId: 'document-c' },
++    { targetId: 'field-incomplete', status: 'failed', dispatch: 'sent', effect: 'unsatisfied', documentId: 'document-d' },
++  ]
++  transactions.forEach((transaction, index) => {
++    journal.recordAction({
++      type: 'input',
++      targetId: transaction.targetId,
++      targetName: `Field ${index + 1}`,
++      value: `value-${index + 1}`,
++    })
++    journal.recordActionResult({
++      status: transaction.status,
++      dispatch: transaction.dispatch,
++      effect: transaction.effect,
++    })
++    journal.recordObservation(observation(index + 1, transaction.documentId))
++  })
++
++  const projection = projectContext({
++    taskInput: 'complete the current task',
++    journal,
++    projectionVariant: 'candidate',
++    budget: { contextWindowTokens: 8_000, reserveTokens: 200, recentTransactionLimit: 0 },
++  })
++  const digest = projection.historyDigest
++
++  expect(digest?.transactions).toEqual([
++    expect.objectContaining({
++      sourceTransactionSequences: [2, 3, 4],
++      executable: false,
++      actionTypes: ['input'],
++      actionTargetIds: ['field-complete'],
++      actionTargetNames: ['Field 1'],
++      actionValues: ['value-1'],
++      resultStatuses: ['succeeded'],
++      resultDispatches: ['sent'],
++      resultEffects: ['satisfied'],
++      observationIds: ['observation-1'],
++      documentIds: ['document-a'],
++      pageRevisions: [1],
++    }),
++    expect.objectContaining({
++      sourceTransactionSequences: [5, 6, 7],
++      executable: false,
++      actionTargetIds: ['field-not-sent'],
++      resultDispatches: ['not-sent'],
++      resultEffects: ['satisfied'],
++      observationIds: ['observation-2'],
++      documentIds: ['document-b'],
++    }),
++    expect.objectContaining({
++      sourceTransactionSequences: [8, 9, 10],
++      executable: false,
++      integrity: 'atomic-unknown-dispatch',
++      actionTargetIds: ['field-unknown'],
++      resultDispatches: ['unknown'],
++      resultEffects: ['unknown'],
++      observationIds: ['observation-3'],
++      documentIds: ['document-c'],
++    }),
++    expect.objectContaining({
++      sourceTransactionSequences: [11, 12, 13],
++      executable: false,
++      actionTargetIds: ['field-incomplete'],
++      resultStatuses: ['failed'],
++      resultDispatches: ['sent'],
++      resultEffects: ['unsatisfied'],
++      observationIds: ['observation-4'],
++      documentIds: ['document-d'],
++    }),
++  ])
++  expect(digest?.completedTransactions.map(transaction => transaction.actionTargetIds)).toEqual([
++    ['field-complete'],
++  ])
++  expect(digest?.unknownDispatches.map(transaction => transaction.actionTargetIds)).toEqual([
++    ['field-unknown'],
++  ])
++})
++
++it('keeps user modifications within one task and clears them with history for a new task', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-a', sessionId: 'session-1' })
++  journal.recordObservation(observation(0))
++  journal.recordAction({ type: 'input', targetId: 'field-a', value: 'old-value' })
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++  journal.recordObservation(observation(1))
++  journal.recordUserChange({
++    userTurnId: 'turn-2',
++    text: 'replace the old value',
++    retiredGoalIds: ['field-a'],
++  })
++
++  journal.startRun({ taskId: 'task-a', sessionId: 'session-2' })
++  journal.recordObservation(observation(2))
++  const sameTask = projectContext({
++    taskInput: 'continue task A',
++    journal,
++    projectionVariant: 'candidate',
++    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 0 },
++  })
++
++  expect(sameTask.agentState.activeUserModifications).toEqual([
++    { userTurnId: 'turn-2', text: 'replace the old value', retiredGoalIds: ['field-a'] },
++  ])
++  expect(sameTask.historyDigest?.transactions).toHaveLength(1)
++
++  journal.startRun({ taskId: 'task-b', sessionId: 'session-3' })
++  journal.recordObservation(observation(0, 'document-task-b'))
++  const newTask = projectContext({
++    taskInput: 'start task B',
++    journal,
++    projectionVariant: 'candidate',
++    budget: { contextWindowTokens: 4_000, reserveTokens: 200, recentTransactionLimit: 0 },
++  })
++
++  expect(newTask.agentHistory).toEqual([])
++  expect(newTask.agentState).not.toHaveProperty('activeUserModifications')
++  expect(newTask).not.toHaveProperty('historyDigest')
++  expect(newTask.taskBaseline).toEqual(observation(0, 'document-task-b'))
++})
+diff --git a/tests/context-projector.test.ts b/tests/context-projector.test.ts
+index 30ca214b0bd06c7ee4870ef719889dc400ad5fd2..10680afb8b5f68f62f2c5972de5b20d763ecda9f 100644
+--- a/tests/context-projector.test.ts
++++ b/tests/context-projector.test.ts
+@@ -29,6 +29,99 @@ it('bounds a long Journal projection while preserving the latest observation', (
+   expect(JSON.stringify(projection)).not.toContain('observation-1')
+ })
+ 
++it('does not split an action, result, and observation across projection history or digest boundaries', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-integrity', sessionId: 'session-1' })
++  journal.recordObservation(observation(0))
++  for (let index = 1; index <= 3; index += 1) {
++    journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
++    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++    journal.recordObservation(observation(index))
++  }
++
++  const projection = projectContext({
++    taskInput: 'complete all three fields',
++    journal,
++    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
++  })
++  const projected = projection as unknown as {
++    historyDigest?: {
++      omittedTransactionCount?: number
++      transactions?: unknown[]
++      unknownDispatches?: unknown[]
++      completedTransactions?: Array<{ actionTargetIds: string[] }>
++    }
++  }
++
++  expect(projected.historyDigest?.omittedTransactionCount).toBe(2)
++  expect(projected.historyDigest?.transactions).toEqual(expect.arrayContaining([
++    expect.objectContaining({
++      sourceTransactionSequences: [2, 3, 4],
++      integrity: 'complete-action-result-observation',
++      actionTargetIds: ['field-1'],
++      resultDispatches: ['sent'],
++      observationIds: ['observation-1'],
++    }),
++    expect.objectContaining({
++      sourceTransactionSequences: [5, 6, 7],
++      integrity: 'complete-action-result-observation',
++      actionTargetIds: ['field-2'],
++      resultDispatches: ['sent'],
++      observationIds: ['observation-2'],
++    }),
++  ]))
++  expect(projection.agentHistory.flatMap((transaction) => transaction.entries.map((entry) => entry.type))).toEqual([
++    'action',
++    'action.result',
++    'observation',
++  ])
++})
++
++it('keeps user modification and unknown dispatch facts separate from completed digests', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-special-facts', sessionId: 'session-1' })
++  journal.recordObservation(observation(0))
++  for (let index = 1; index <= 2; index += 1) {
++    journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
++    journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++    journal.recordObservation(observation(index))
++  }
++  journal.recordAction({ type: 'click', targetId: 'save' })
++  journal.recordActionResult({ status: 'uncertain', dispatch: 'unknown', effect: 'unknown', message: 'Timeout after dispatch' })
++  journal.recordObservation({ ...observation(3), observationId: 'readback-unknown-save' })
++  journal.recordUserChange({ userTurnId: 'turn-2', text: '第二项删除，其他不变', retiredGoalIds: ['field-2'] })
++  journal.retireGoals(4, ['field-2'], 'turn-2')
++
++  const projection = projectContext({
++    taskInput: 'complete the current task, then apply the latest user modification',
++    journal,
++    budget: { contextWindowTokens: 1_000, reserveTokens: 100, recentTransactionLimit: 1 },
++  })
++  const projected = projection as unknown as {
++    agentState: { activeUserModifications?: unknown }
++    historyDigest?: {
++      unknownDispatches?: unknown[]
++      completedTransactions?: Array<{ actionTargetIds: string[] }>
++    }
++  }
++
++  expect(projected.agentState.activeUserModifications).toEqual([
++    { userTurnId: 'turn-2', text: '第二项删除，其他不变', retiredGoalIds: ['field-2'] },
++  ])
++  expect(projected.historyDigest?.unknownDispatches).toEqual([
++    expect.objectContaining({
++      sourceTransactionSequences: [8, 9, 10],
++      actionTargetIds: ['save'],
++      message: 'Timeout after dispatch',
++      observationIds: ['readback-unknown-save'],
++      integrity: 'atomic-unknown-dispatch',
++    }),
++  ])
++  expect(projected.historyDigest?.completedTransactions?.every(
++    (transaction) => !transaction.actionTargetIds.includes('save'),
++  )).toBe(true)
++})
++
+ it('does not preserve arbitrary page content in Journal-backed projections', () => {
+   const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+   journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+diff --git a/tests/model-observer.test.ts b/tests/model-observer.test.ts
+index 5e8f3ceaf990d5dff7c7b7efd05fd9415658d647..211b2afeb8aa3c64effc4e1f85bce19b472763ca 100644
+--- a/tests/model-observer.test.ts
++++ b/tests/model-observer.test.ts
+@@ -73,6 +73,31 @@ it('correlates failed MiMo decisions and repairs with distinct local calls and r
+   })
+ })
+ 
++it('publishes Agent projection metrics without page or prompt content by default', async () => {
++  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
++  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
++  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
++  const observer = new ModelObserver({ traceId: 'agent-projection', sessionId: 'session-agent', model: 'deepseek-v4-flash', filePath: false, fetch })
++  observer.record({
++    callIndex: 1, model: 'deepseek-v4-flash', purpose: 'agent',
++    startedAt: new Date(0).toISOString(), endedAt: new Date(1).toISOString(), durationMs: 1,
++    inputBytes: 5_000, outputBytes: 1, toolCalls: [], episodeId: 'episode', decisionId: 'decision',
++    inputTokens: 1_250, outputTokens: 3, totalTokens: 1_253, pageRevision: 7,
++    projectionVariant: 'baseline', projectionEstimatedBytes: 5_000,
++    projectionHistoryTransactionCount: 3, projectionHistoryDigestCount: 0,
++    projectionOmissionReasons: ['history_budget', 'page_scope'],
++  })
++  await observer.flush()
++  const attributes = attributesOf(spansFrom(fetch).find(span => span.name === 'llm.agent'))
++  expect(JSON.parse(attributes['langfuse.observation.metadata']!)).toMatchObject({
++    episodeId: 'episode', decisionId: 'decision', projectionVariant: 'baseline',
++    projectionEstimatedBytes: 5_000, projectionHistoryTransactionCount: 3,
++    projectionHistoryDigestCount: 0, projectionOmissionReasons: ['history_budget', 'page_scope'],
++  })
++  expect(JSON.parse(attributes['langfuse.observation.usage_details']!)).toEqual({ input: 1_250, output: 3, total: 1_253 })
++  expect(JSON.parse(attributes['langfuse.observation.input']!)).toEqual({ messageCount: 0 })
++})
++
+ it('streams children without a root, then finishes the run exactly once with its full lifetime and IO', async () => {
+   vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+   vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+diff --git a/tests/workspace-journal.test.ts b/tests/workspace-journal.test.ts
+index aabdf55b04da26ca53c0cf68488deb00254cf6be..d77300c4022f980f4f04b6c8ceab5fb9b0429bf5 100644
+--- a/tests/workspace-journal.test.ts
++++ b/tests/workspace-journal.test.ts
+@@ -113,6 +113,53 @@ it('records dispatched, attempted, and deferred counts for a partial batch', ()
+   })
+ })
+ 
++it('keeps a user modification attached to the transaction it modifies', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
++  journal.startRun({ taskId: 'task-modification', sessionId: 'session-1' })
++  journal.recordObservation(observation(1))
++  journal.recordUserChange({ userTurnId: 'turn-2', text: '金额改成 480', retiredGoalIds: ['amount-1'] })
++  journal.recordAction({ type: 'input', targetId: 'amount-1', value: '520' })
++  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
++  journal.recordObservation(observation(2))
++  journal.retireGoals(2, ['amount-1'], 'turn-2')
++
++  const transaction = journal.recentTransactions(1)[0]!
++  expect((transaction as unknown as { userModification?: unknown }).userModification).toEqual({
++    userTurnId: 'turn-2',
++    text: '金额改成 480',
++    retiredGoalIds: ['amount-1'],
++    appliedToTransactionSequence: expect.any(Number),
++  })
++  expect(journal.recentTransactions(0)).toEqual([])
++})
++
++it('keeps an unknown dispatch with its action, result, and readback observation', () => {
++  const journal = new WorkspaceJournal({ workspaceId: 'workspace-unknown' })
++  journal.startRun({ taskId: 'task-unknown', sessionId: 'session-1' })
++  journal.recordObservation(observation(1))
++  journal.recordAction({ type: 'click', targetId: 'save' })
++  journal.recordActionResult({
++    status: 'uncertain',
++    dispatch: 'unknown',
++    effect: 'unknown',
++    message: 'Request timeout after dispatch',
++  })
++  journal.recordObservation({
++    ...observation(2),
++    observationId: 'readback-after-unknown-dispatch',
++  })
++
++  const transaction = journal.recentTransactions(1)[0]!
++  expect((transaction as unknown as { integrity?: unknown }).integrity).toEqual('atomic-unknown-dispatch')
++  expect(transaction.entries.map((entry) => entry.type)).toEqual([
++    'action',
++    'action.result',
++    'observation',
++  ])
++  // A later digest or tail trim must consume this transaction as a unit.
++  expect(journal.recentTransactions(1)).toHaveLength(1)
++})
++
+ it('clears task history when a different task starts in the same workspace', () => {
+   const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+   journal.startRun({ taskId: 'task-a', sessionId: 'session-a' })

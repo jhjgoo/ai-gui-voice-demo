@@ -1,0 +1,46 @@
+{
+  "tree": "c2638335c368dd426c433373df0510503efd44ca",
+  "results": [
+    {
+      "name": "p-directed-tests",
+      "command": [
+        "npx",
+        "--no-install",
+        "vitest",
+        "run",
+        "tests/agent.test.ts",
+        "tests/context-projector.test.ts",
+        "tests/context-projector-variants.test.ts",
+        "tests/workspace-journal.test.ts",
+        "tests/agent-page-projection-variant.test.ts",
+        "tests/agent-compact-action-space.test.ts",
+        "tests/context-projection-recovery.test.ts",
+        "tests/model-observer.test.ts",
+        "tests/agent-projection-experiment.test.ts"
+      ],
+      "exitCode": 0,
+      "log": "p-directed-tests.log"
+    },
+    {
+      "name": "p-typecheck",
+      "command": [
+        "npx",
+        "--no-install",
+        "tsc",
+        "--noEmit"
+      ],
+      "exitCode": 0,
+      "log": "p-typecheck.log"
+    },
+    {
+      "name": "p-build",
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "exitCode": 0,
+      "log": "p-build.log"
+    }
+  ]
+}

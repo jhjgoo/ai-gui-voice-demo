@@ -1,0 +1,24 @@
+
+> docs:check
+> node scripts/check-docs.mjs && python3 -B -m unittest discover -s openspec/migration -p 'test_check.py' && python3 openspec/migration/check.py
+
+{
+  "checked": 9,
+  "activeChanges": [
+    "add-glm-5-3-flashx-agent-model",
+    "add-mimo-v2-6-pro-ultraspeed-agent-model",
+    "add-qwen3-8-flash-agent-model",
+    "agent-long-task-efficiency",
+    "audit-quality-remediation",
+    "recover-agent-hidden-target"
+  ],
+  "errors": [
+    "openspec/README.md: missing active change add-glm-5-3-flashx-agent-model",
+    "openspec/README.md: missing active change add-mimo-v2-6-pro-ultraspeed-agent-model",
+    "openspec/README.md: missing active change add-qwen3-8-flash-agent-model",
+    "openspec/README.md: missing active change recover-agent-hidden-target",
+    ".test-privateer/project.md: unavailable source commit 247a6e50e529cc14a64db43ba8bf6a695a615e21"
+  ]
+}
+
+EXIT_CODE=1

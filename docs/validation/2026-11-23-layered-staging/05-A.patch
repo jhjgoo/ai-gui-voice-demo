@@ -1,0 +1,1566 @@
+diff --git a/CONTEXT.md b/CONTEXT.md
+index 88eaaa57cf20dbc2193408e2c9a350fda53f1071..52459aced4f006fa3fdb70655894bfbb15fdb374 100644
+--- a/CONTEXT.md
++++ b/CONTEXT.md
+@@ -10,15 +10,15 @@
+ - **Active page**：用户在 SDK 入口中明确选择「开始协作」后注册为当前会话唯一可执行页面。同一会话没有已确认的 Active page 时，AgentCore 不得下发页面动作。
+ - **RuntimeSession**：AgentCore 在 Runtime 内仅保存的运行态，只有 `sessionId/revision/status`。它不包含表单字段、平台名或业务规则。
+ - **Demo Maycur FormSession**：仅供服务端 Demo Maycur Adapter 解析的脚本输入。它不进入 AgentCore、Runtime WebSocket 或 SDK IIFE。
+-- **Task offer**：AgentCore 在用户尚未接收前发送的任务摘要。用户接收后，服务端才向当前 Active page 下发通用页面工具命令。
++- **Task offer**：用户点击开始后，AgentCore 发送的任务摘要。正式 IIFE SDK 展示摘要并自动发送 `task.accepted`，不要求用户二次接收；服务端收到接收消息后才向当前 Active page 下发通用页面工具命令。
+ - **User takeover**：SDK 检测到用户在 AI 动作窗口外修改宿主 DOM 后上报交互元数据的事实。它会使当前页面句柄失效、进入 `waiting_user` 并要求重新观察；Generic Runtime 的恢复只能 observe-only，不得上报变更字段值或业务 `fieldCode`，也不得产生 `session.patch`。
+ - **Scripted validation**：不调用模型的确定性执行模式，用于验证 `FormSession → 页面工具` 的回归链路。
+-- **Agent inference**：由 AgentCore 中已配置的 LLM 提供商决定工具调用的模式，用于评估真实模型的延迟、工具调用数与失败模式；未配置时不得降级伪装为脚本执行。SDK 内没有 LLM。自动 E2E 只校验 Agent 设置的协议透传和任务摘要，确定性页面填写使用 Scripted validation。
++- **Agent inference**：由 AgentCore 中已配置的 LLM 提供商决定工具调用的模式，用于评估真实模型的延迟、工具调用数与失败模式；未配置时不得降级伪装为脚本执行。SDK 内没有 LLM。受控 E2E 与真实模型完整任务分别取证，覆盖边界见 [TCO](testing/TCO.md)。
+ - **Structured Agent Decision**：Agent 模式下模型返回的唯一高层决策对象，包含上一步评价、记忆、下一步目标和 `actions/ask_user/waiting_user/ready_for_submit/wait_page` 等决策。AgentCore 负责校验、修复一次、编译为 Runtime 原子/批量动作或恢复流程；脚本模式不创建该决策。
+ - **wait_page**：页面外壳已出现但任务预期内容可能仍在异步加载时，Agent 先做有界等待并重新观察的决策。它不是 `network idle`，也不能替代 Runtime 对初始空内容的短重扫。
+ - **Anchored User Question Layer**：独立于协作工作台的页面问题层，按目标控件几何位置自适应展示业务问题或操作确认；工作台只保留状态、历史和保留区域，不承载问题选项。
+-- **Action authorization question**：提交、审批、发送等高副作用动作被 Runtime 拦截后，AgentCore 生成的业务化确认问题。用户看到目标按钮和「暂不提交／确认提交」等业务选项；协议恢复仍依赖稳定 option id，不依赖展示文案。
+-- **RuntimeExecutionOptions**：用户在 SDK 浮框中为本次任务提供的严格互斥输入。`scripted` 只能是 `{ mode: 'scripted', formSession }`，且 `formSession` 必须由用户显式填写 JSON；`agent` 只能是 `{ mode: 'agent', model, thinking, taskInput }`，其中 `taskInput` 是必填自然语言任务描述。SDK 将它转为 `run.start`；脚本 JSON 只提交给 Server 取得不透明 `runRef`，SDK 不解析模型、不推理也不保留模型状态。Agent 运行没有服务端 Fixture 兜底。
++- **Action authorization question**：AgentCore 在服务端执行边界要求用户确认当前动作时生成的业务化问题。用户看到目标按钮和「暂不提交／确认提交」等业务选项；SDK 呈现问题并回传回答，不做业务风险判断。协议恢复依赖稳定 option id，不依赖展示文案。
++- **RuntimeExecutionOptions**：SDK 浮框提供的本次任务输入。`scripted` 使用 `{ mode: 'scripted', formSession }`，其中 `formSession` 是用户显式填写的 JSON 字符串；`agent` 和实验性 `jev` 使用 `{ mode, model, thinking, taskInput }`，其中 `taskInput` 是必填自然语言任务描述。两类输入都可携带 `gateEnabled` 和 `jevModel`。SDK 将它转为 `run.start`；脚本 JSON 只提交给 Server 取得不透明 `runRef`，SDK 不解析模型、不推理也不保留模型状态。Agent 运行没有服务端 Fixture 兜底。
+ - **M2a zero-intrusion runtime**：已完成自动验收。它把 M1 的 iframe/桥替换为同页 IIFE SDK、受认证 WebSocket 和 AgentCore 下发的页面工具通道；默认 `/` 宿主不导入 SDK，`/harness` 才保留 M1 回归桥。它不实现语音、Adapter 和字段业务映射。
+ - **M2b collaboration interaction**：已完成基础自动验收。在 M2a 通道之上使用同一个 SDK Shadow DOM root 提供悬浮协作 UI、可验证活动流、候选快捷确认、复杂候选页面引导、暂停/继续/取消和用户接管。当前实现继续使用通用页面事实、WorkspaceJournal 与 Runtime 状态协议；普通 Runtime 不按 URL、页面名称或预置 Demo 数据构造业务候选，也不使用 `session.patch` 把页面事实臆测为业务字段。SDK 仅呈现 `RuntimeExecutionOptions`，不显示模型原始思维链，也不实现语音。浮条/工作台的九月历史说明见 `docs/superpowers/CURRENT-BASELINE-2026-09.md`；现行职责见 [project-context](openspec/project-context.md)。
+ - **Generic resume boundary**：没有 Adapter 的 Generic Runtime 在用户接管后只能重新观察，并保持 `waiting_user`；它不能恢复已中止的脚本/模型循环、自动下发新写操作或把页面元素臆测为 `fieldCode`。稳定字段语义和安全局部续填属于 M3 Adapter。
+@@ -27,10 +27,10 @@
+ - **M5 voice input**：实时 ASR 只作为 M2b 已有确认与修改交互的输入方式，不能绕过候选确认、接管或提交边界。
+ - **M2D reliable PageController**：承接 M2C 后的通用 DOM 可靠性里程碑。SDK 以动态 `availableActions` 描述当前节点可做的技术动作，绝不以 ARIA role 静态推断“容器不可点击”；`ExpectedEffect` 是 AgentCore 下发、SDK 仅回传的可选 DOM 证据，不是业务字段规则，`not-observed` 不能否定已经成功的原子动作；AgentCore 必须依据同一结果的新 observation 决定下一步。
+ - **Generic DOM Affordance Runtime**：页面内 IIFE 的无业务 DOM 发现与执行内核。它只依据 Web Platform、composed tree、surface、结构和命中证据，为每个动作输出 `native/declared/inferred` Affordance；不认识平台、字段、表单或业务词。
+-- **Maycur Page Adapter**：浏览器侧的 Maycur 专属适配包。它理解 Maycur 前端组件、surface、loading 和可见错误，将复杂 DOM 归一化为逻辑控件，并通过 SDK Core 的受控动作原语执行；它不持有 `FormSession`。
++- **Maycur Page Adapter**：M3 待验证的浏览器侧 Maycur 专属适配包设计。它拟将 Maycur 组件和可见状态补充为页面事实，通过 SDK Core 执行动作，不持有 `FormSession`；真实 Maycur 适配尚未交付。
+ - **Maycur Task Compiler**：服务端 Scripted 路径的 Maycur 专属编译器。它把 `FormSession` 编译为页面意图，不直接访问或操作 DOM。
+-- **Component Driver**：Maycur Page Adapter 内针对 CityPicker、DatePicker、Select、Subform 等组件族的实现。它生成由 SDK Core 执行的动作计划和后置条件，不绕过 Safety Gateway、日志或通用结果协议。
++- **Component Driver**：M3 Maycur Page Adapter 的组件适配设计术语，不代表现行已交付能力。原无消费者的 `component-drivers.ts` 已移除；后续实现沿现行 PageAdapter 契约验证，不恢复占位接口。
+ - **Demo Page Adapter**：仅用于 `/runtime` adversarial fixture 的 Page Adapter 契约仿真包。Agent 与 Scripted 共同使用它测量 Adapter uplift；它不读取 `FormSession` 或任务答案，不进入正式 IIFE 构建，也不代表 Maycur Adapter 已完成。
+-- **Platform Adapter**：平台特定的、由 SDK 静态受信配置加载的 JavaScript 插件。SDK 负责加载、调用、降级和 Safety Gateway；AgentCore 保持平台 DOM 无关。
++- **Platform Adapter**：通过宿主 `platformAdapter.load` 加载的可选 `PageAdapter`。现行接口以 `supplement` 补充页面事实、以 `plan` 提供动作计划，SDK 负责加载、机械执行和读回；业务风险判断仍由 AgentCore 负责。加载失败时使用通用 Runtime，不代表真实 Maycur Adapter 已交付。
+ - **Platform Connector**：独立标准表单路线的服务端契约，用于读取外部表单配置/候选并创建草稿。它与 Embedded route 的页面执行机制无关。
+ - **Draft creation**：在用户确认后创建平台草稿的写入，和最终提交严格区分。
+diff --git a/LESSONS.md b/LESSONS.md
+index b8fbff8d30a8bd01115dace82f9e8703a4cb5a55..7afbd81446410a4968919d91edc0046835d10c18 100644
+--- a/LESSONS.md
++++ b/LESSONS.md
+@@ -53,6 +53,8 @@
+ 
+ **执行 [R01](AGENTS.md#r01)。** 根因涉及 PLAN 时必须把 PLAN 输入、输出及下游消费纳入任务依赖；文档必须先于改变合同的开发。
+ 
++维护协议术语时核对实际发送体的 `type` 与消费入口，不能从方法名推测消息名；现行勘误与冻结历史来源分开处理。[瘦身复核](docs/validation/2026-11-17-repository-slimming/REPORT.md)发现 `accept()` 发送的是 `task.accepted`，文档链接检查无法识别此类误写。
++
+ 原因：用户多次纠正只优化 Dispatch 的范围，并指出更新文档前已开始开发。作用层选错时，下游局部补丁无法约束上游错误目标。
+ 
+ 依据：[SDD 开发顺序](openspec/project-context.md#sdd-development-workflow)、[参数优化业务价值设计](docs/superpowers/specs/2026-09-28-jev-parameter-business-value-optimization.md)、[历史恢复验收设计](openspec/changes/archive/2026-10-20-jev-recovery-acceptance/design.md)。这不要求每次修复重写 PLAN，而是要求按证据安排依赖。
+diff --git a/docs/migrations/README.md b/docs/migrations/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..64861396b76fa396604fe742d06bd5bcc5547ed4
+--- /dev/null
++++ b/docs/migrations/README.md
+@@ -0,0 +1,7 @@
++# 历史迁移材料
++
++本目录保存 2026-09-28 引入 OpenSpec 前的调研和演练。文中的“当前仓库没有 OpenSpec”“尚未 init”“未启用”均描述当时状态。仓库现已启用 OpenSpec，现行合同与任务见 [OpenSpec 项目入口](../../openspec/README.md)。
++
++- [引入调研](openspec-adoption.md)和[迁移示范](openspec-preview/README.md)是历史来源，不是现行配置或执行计划。
++- 原文及演练产物按[来源清单](../../openspec/migration/supporting-evidence.json)冻结，不因后续实施改写哈希。
++- 来源取代关系与迁移校验见[正式迁移记录](../../openspec/migration/README.md)。
+diff --git a/docs/validation/2026-11-17-repository-slimming/REPORT.md b/docs/validation/2026-11-17-repository-slimming/REPORT.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..eeabff85f0b3c6357631c2cb7c61562f37bdd32c
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/REPORT.md
+@@ -0,0 +1,44 @@
++# 仓库瘦身与文档勘误
++
++日期：2026-11-17。范围是清理无引用的过期临时文件、已保全的重复日志，以及文档中的现行状态冲突。未修改产品源码、测试、依赖或运行配置，也未重启日常服务。
++
++## 删除结果
++
++共删除 46 个被 Git 忽略的文件，文件内容合计 4,379,077 字节，约 4.18 MiB。该数字不含目录开销，也不是 Git 历史缩减量。
++
++| 对象 | 文件数 | 字节数 | 删除依据 |
++| --- | ---: | ---: | --- |
++| `.logs/quality/` 下五轮日志 | 36 | 3,976,594 | 与 `2026-11-17-quality-remediation/gate-01` 至 `gate-05` 的对应文件逐字相同；删除前再次核对 SHA-256 |
++| `.tmp/` 中诊断脚本、截图、日志及 PID | 10 | 402,483 | 未发现仓库正文或 JSON 中的文件名引用；没有进程打开这些文件，PID 90777 已不存在 |
++
++[删除清单](deleted-files.json)逐项记录原路径、大小、哈希；日志副本另记保留路径。删除前确认所有对象仍为普通文件且被 Git 忽略，哈希未变化；删除后确认路径已消失。没有使用 `git clean` 或清理未跟踪文件的通配命令。
++
++10 份临时诊断文件未另存原内容，删除依据是引用与进程检查，而非证明存在等价副本；不能据此宣称它们从未包含独有诊断信息。
++
++## 文档修正
++
++- [CONTEXT](../../../CONTEXT.md)明确点击开始后的自动 `task.accepted`，补齐 `jev`、`gateEnabled`、`jevModel`，区分服务端授权判断与 SDK 呈现，移除“Agent E2E 仅测协议”的过时限定。
++- 同一术语表将 Maycur Page Adapter 和 Component Driver 标为 M3 待验证设计，并按 `platformAdapter.load`、`supplement`、`plan` 描述现行扩展接口。没有恢复已退休的占位代码。
++- [OpenSpec 入口](../../../openspec/README.md)合并 2026-10-10 的规划与实施叙述，明确当轮失败和后续暂挂，避免历史“未改代码”被读为现状。
++- [历史迁移入口](../../migrations/README.md)说明引入调研、preview 中的“未启用”仅指 2026-09-28。两份原文受迁移哈希保护，保留原字节，不改写历史身份。
++
++实现依据为 `src/web/sdk-runtime/iife-entry.ts` 的 `showMessage`、`RuntimeClient.ts` 的 `RuntimeExecutionOptions`、`PageAdapter.ts` 的 `loadPageAdapter`，并与 `openspec/project-context.md`、`testing/TCO.md` 的现行职责交叉核对。
++
++## 保留项
++
++- `docs/validation/` 的历史成功、失败和压缩归档，以及冻结的 Superpowers、迁移源文档。日期旧、文件大不构成废弃依据。
++- `.tmp/` 中七份 `langfuse-*.json` 和 `e322-last-add.json`。未证明它们有等价保全副本，不能仅因位于临时目录删除。
++- `.logs/model-calls.jsonl`、服务日志、`.superpowers/` 的引用证据、代码图缓存及日常服务构建。此次不做日志轮转或服务生命周期变更。
++- 既有 75 个修改、308 个删除和 614 个未跟踪路径。起始 HEAD 为 `247a6e50e529cc14a64db43ba8bf6a695a615e21`，完整状态见 [workspace-before.txt](workspace-before.txt)；这些既有改动不计入本次删除成绩。
++
++## 验证与边界
++
++清理前 `npm run docs:check` 通过，包括 7 项迁移回归和 901 个本地链接；`npm run spec:check` 为 15 项通过。原始输出见 [docs-before.log](docs-before.log)、[spec-before.log](spec-before.log)。
++
++清理后 `npm run docs:check` 通过，含 7 项迁移回归、902 个本地链接；`npm run spec:check` 为 15 项通过，保留一条既有的长 Requirement 信息提示；`git diff --check` 退出 0。输出见 [docs-after.log](docs-after.log)、[spec-after.log](spec-after.log)、[diff-check.log](diff-check.log)。
++
++措辞复核发现初稿把 `accept()` 对应消息误写为 `task.accept`；读取 `RuntimeClient.accept` 的发送体后更正为 `task.accepted`。这不涉及协议实现变化，也说明链接和规格结构检查不能验证术语的业务准确性。
++
++首次检查输出保留在 [docs-after-initial.log](docs-after-initial.log)，术语更正后重新执行的结果见 `docs-after.log`。[身份与清理核对](verification.json)记录相关文件 SHA-256、删除路径消失及保留副本匹配结果。独立复核确认 46 个删除路径与 36 个副本，指出的术语错误和报告未回填均已修正；复核代理未提供可核实的模型标识，不宣称跨模型复核。
++
++适用规则为 R01、R10、R11、R12：本轮是文档勘误及临时副本清理，不创建产品 change；保留证据和失败，不借文档检查宣称产品验收。产品行为、测试入口、覆盖及长期风险未变，因此不改 `.test-privateer/project.md` 或 `testing/TCO.md`，不重复运行单元、构建、E2E、真实模型或业务 UAT。
+diff --git a/docs/validation/2026-11-17-repository-slimming/deleted-files.json b/docs/validation/2026-11-17-repository-slimming/deleted-files.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..af5224d4695a946ea138d75d8e96163d8216d397
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/deleted-files.json
+@@ -0,0 +1,278 @@
++[
++  {
++    "path": ".logs/quality/2026-11-17T04-45-21.191Z/manifest.json",
++    "bytes": 36066,
++    "sha256": "9ee090f2b6ccf7b0353101524a53be0ebb4493ea01cbebd7a326bf28e2c5a44a",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-01/manifest.json"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-21.191Z/typecheck.log",
++    "bytes": 183,
++    "sha256": "64e461b8e98ce031784ce61b84cad1acbec90606a4b0f1441d451e534e08c0bd",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-01/typecheck.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-21.191Z/workspace-before.txt",
++    "bytes": 57589,
++    "sha256": "b4e679b37d002ddc9dc5f2e1d656dcdaab25cc1743a5dbce67a43ceace454912",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-01/workspace-before.txt"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-51.689Z/docs.log",
++    "bytes": 710,
++    "sha256": "20b12651d1d40345fadc0c01096e93801bdfb892552a895e8ac5f55819c93684",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-02/docs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-51.689Z/manifest.json",
++    "bytes": 36696,
++    "sha256": "2598a56e1057a3aac1989261d4c5068b9a6895a4930afaa53dce3f62dbc3a88f",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-02/manifest.json"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-51.689Z/specs.log",
++    "bytes": 657,
++    "sha256": "b6bbda6c8ab0b559073af4b6b8f7c577b4e4393a0d3bd5781703b66eb9a941d1",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-02/specs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-51.689Z/typecheck.log",
++    "bytes": 60,
++    "sha256": "db51e0251a9c84c658cb705ad2824f5ccca8bf7d52b090c3ff6231aceb625559",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-02/typecheck.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-51.689Z/unit.log",
++    "bytes": 767013,
++    "sha256": "8cf8f3c51225f817b8bb54d9ab73efaf9c2156376f9f550f40134c957d42aaf5",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-02/unit.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-45-51.689Z/workspace-before.txt",
++    "bytes": 57589,
++    "sha256": "b4e679b37d002ddc9dc5f2e1d656dcdaab25cc1743a5dbce67a43ceace454912",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-02/workspace-before.txt"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/build.log",
++    "bytes": 2239,
++    "sha256": "62456af13582b4ab3519ba538248a25489cc71f9c812389d366c893a9ec28bc4",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/build.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/docs.log",
++    "bytes": 710,
++    "sha256": "20b12651d1d40345fadc0c01096e93801bdfb892552a895e8ac5f55819c93684",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/docs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/e2e.log",
++    "bytes": 65482,
++    "sha256": "6dffdc6b883810d2ac82ddb13fc5a6feb6d5948847af7a0a664c26d62d7262c3",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/e2e.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/manifest.json",
++    "bytes": 37376,
++    "sha256": "459b2dc5ad8e2342985422033635834de3cf24ee95bcbb1ed051b3e7255098b2",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/manifest.json"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/p0.log",
++    "bytes": 53,
++    "sha256": "f44ad3a9a6ae779db94df479b6721c53059b14436878a89ba56efedd92a6e0b4",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/p0.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/specs.log",
++    "bytes": 657,
++    "sha256": "b6bbda6c8ab0b559073af4b6b8f7c577b4e4393a0d3bd5781703b66eb9a941d1",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/specs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/typecheck.log",
++    "bytes": 60,
++    "sha256": "db51e0251a9c84c658cb705ad2824f5ccca8bf7d52b090c3ff6231aceb625559",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/typecheck.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/unit.log",
++    "bytes": 766457,
++    "sha256": "159679532c1c6481be9f1e4d2a1e6a825de4ffad4bc1f347725ce468cbd78e46",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/unit.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T04-50-15.064Z/workspace-before.txt",
++    "bytes": 57680,
++    "sha256": "9c086b6d35540abe71ffe4401b3e7e27f4f8dda9c24b4ce6b77044cec306aab5",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-03/workspace-before.txt"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/build.log",
++    "bytes": 2239,
++    "sha256": "f858a49dbd094d0bd1da2f0df87281ab3db8d64b050a474a4334cf0fd49fb8e2",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/build.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/docs.log",
++    "bytes": 710,
++    "sha256": "aca59026704eecc006d744da3554780276c2603d6242d34b7625bc535acba5e0",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/docs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/e2e.log",
++    "bytes": 65765,
++    "sha256": "6e4d13142c49e838899613d50c328fed256919d7b5922c3abca79fd4a4d0cc79",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/e2e.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/manifest.json",
++    "bytes": 37447,
++    "sha256": "7197de8dc7a5be4bb42718be5901f366c6e0d279870fa93add5de6d2acf0eb67",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/manifest.json"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/p0.log",
++    "bytes": 113400,
++    "sha256": "fc2437bd94c58e6ae270ef4cd9b9ae552101a375ed6687e35c4500860b411bc7",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/p0.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/specs.log",
++    "bytes": 657,
++    "sha256": "b6bbda6c8ab0b559073af4b6b8f7c577b4e4393a0d3bd5781703b66eb9a941d1",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/specs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/typecheck.log",
++    "bytes": 60,
++    "sha256": "db51e0251a9c84c658cb705ad2824f5ccca8bf7d52b090c3ff6231aceb625559",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/typecheck.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/unit.log",
++    "bytes": 766542,
++    "sha256": "67c7528dc7886d335fd16d7d51ebd0b47b9a7fe7354907ef954a1748328ebcb6",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/unit.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-25-56.411Z/workspace-before.txt",
++    "bytes": 57755,
++    "sha256": "ea605326ae416a75666d3e332b7452a00706beba2fa02f95ce536c4a4f35771f",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-04/workspace-before.txt"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/build.log",
++    "bytes": 2239,
++    "sha256": "2614e9737d6e7170e3e2f0e4c0ca5f195784b380ee13edea02cf4c818b2606bc",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/build.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/docs.log",
++    "bytes": 710,
++    "sha256": "bc0232dbfe2e7a3154ee613ad616e8cfb1967a21c747b86398f3f928103266d4",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/docs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/e2e.log",
++    "bytes": 65903,
++    "sha256": "5fea3697986d00e28e98b09c8e3b1087fcf6bf657f07bdb9996f7bba00ce8b80",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/e2e.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/manifest.json",
++    "bytes": 37447,
++    "sha256": "1223d44370c5702afb6e279d294e2880b4084012ffc89adb81b4f7fdfb1e5fe9",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/manifest.json"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/p0.log",
++    "bytes": 113430,
++    "sha256": "ddd88a87d925649f8023bd65e290e6e39f388c42b421af7274926938d8e2f57f",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/p0.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/specs.log",
++    "bytes": 657,
++    "sha256": "b6bbda6c8ab0b559073af4b6b8f7c577b4e4393a0d3bd5781703b66eb9a941d1",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/specs.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/typecheck.log",
++    "bytes": 60,
++    "sha256": "db51e0251a9c84c658cb705ad2824f5ccca8bf7d52b090c3ff6231aceb625559",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/typecheck.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/unit.log",
++    "bytes": 766541,
++    "sha256": "22183aa242d70e3797028eb32a640c25be4ba246ecedad7ac381efff71545a56",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/unit.log"
++  },
++  {
++    "path": ".logs/quality/2026-11-17T05-32-50.935Z/workspace-before.txt",
++    "bytes": 57755,
++    "sha256": "ea605326ae416a75666d3e332b7452a00706beba2fa02f95ce536c4a4f35771f",
++    "preserved": "docs/validation/2026-11-17-quality-remediation/gate-05/workspace-before.txt"
++  },
++  {
++    "path": ".tmp/auth-diagnose-fail.png",
++    "bytes": 32990,
++    "sha256": "7b401b8212380806c430f5f710a4a627ca9b4225e601f312f600a1c0fc825b63",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/auth-diagnose.mjs",
++    "bytes": 2338,
++    "sha256": "4efef51d86e5bf7a3c2664d19e51fc325d8120e562aa72fe934ffb196b1ddd90",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/auth-diagnose.png",
++    "bytes": 121021,
++    "sha256": "b965be0aabe849e024ee274254f79a0b5a25ac2479a7d706b8573e05e4e2b621",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/authorization-copy-acceptance-failure.png",
++    "bytes": 89761,
++    "sha256": "42341b297891ce3ee9f2fd937445965f5f830992ee142dff4dabc42f64bb2568",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/authorization-copy-acceptance.mjs",
++    "bytes": 3077,
++    "sha256": "5e9c83d97c5310f0523fe01ed6d053907bdf5a40240a28d074a5c9a8d7931936",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/authorization-copy-acceptance.png",
++    "bytes": 120908,
++    "sha256": "fde31e78dd171ba3949716b7f30ead0c8ad33dc393e92e228f1ab7a933abaf22",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/dev-acceptance.log",
++    "bytes": 7611,
++    "sha256": "4bb50bbdf1b2e4798b293c1591e3bd8001e488e9804a69f8751c0189213b2b75",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/dev.log",
++    "bytes": 24700,
++    "sha256": "4bc2dcf11b0394e0240ef5eac079b1ff12d5e81692486951c96a608ed204f171",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/vite.log",
++    "bytes": 71,
++    "sha256": "cac80ce4f23fddbe03d5e02808373410b863610cff0a00cbf4a87b5474126434",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  },
++  {
++    "path": ".tmp/vite.pid",
++    "bytes": 6,
++    "sha256": "650ef9c5acdbc688d2ededd78fde0ffff5b3d800dae058e96f59ed5997b95cfc",
++    "reason": "unreferenced inactive temporary diagnostic artifact"
++  }
++]
+diff --git a/docs/validation/2026-11-17-repository-slimming/diff-check.log b/docs/validation/2026-11-17-repository-slimming/diff-check.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/docs/validation/2026-11-17-repository-slimming/docs-after-initial.log b/docs/validation/2026-11-17-repository-slimming/docs-after-initial.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..b970b624a4ff0f46218e0b01493d8892d4be19d5
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/docs-after-initial.log
+@@ -0,0 +1,18 @@
++
++> docs:check
++> node scripts/check-docs.mjs && python3 -B -m unittest discover -s openspec/migration -p 'test_check.py' && python3 openspec/migration/check.py
++
++{
++  "checked": 9,
++  "activeChanges": [
++    "agent-long-task-efficiency",
++    "audit-quality-remediation"
++  ],
++  "errors": []
++}
++.......
++----------------------------------------------------------------------
++Ran 7 tests in 0.379s
++
++OK
++{"reviewed_plans_specs": 77, "reviewed_backgrounds": 4, "preserved_reference_only": 135, "valid_local_links": 902, "active_changes": 2, "completed_tasks": 32, "maintained_sources": ["README.md", "CONTEXT.md", "testing/TCO.md"], "original_migration_identity_unverified": ["testing/TCO.md"], "product_tests_run": false}
+diff --git a/docs/validation/2026-11-17-repository-slimming/docs-after.log b/docs/validation/2026-11-17-repository-slimming/docs-after.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..23b41e923acfd438ecf0b46e42d90e9254d3b94b
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/docs-after.log
+@@ -0,0 +1,18 @@
++
++> docs:check
++> node scripts/check-docs.mjs && python3 -B -m unittest discover -s openspec/migration -p 'test_check.py' && python3 openspec/migration/check.py
++
++{
++  "checked": 9,
++  "activeChanges": [
++    "agent-long-task-efficiency",
++    "audit-quality-remediation"
++  ],
++  "errors": []
++}
++.......
++----------------------------------------------------------------------
++Ran 7 tests in 0.366s
++
++OK
++{"reviewed_plans_specs": 77, "reviewed_backgrounds": 4, "preserved_reference_only": 135, "valid_local_links": 902, "active_changes": 2, "completed_tasks": 32, "maintained_sources": ["README.md", "CONTEXT.md", "testing/TCO.md"], "original_migration_identity_unverified": ["testing/TCO.md"], "product_tests_run": false}
+diff --git a/docs/validation/2026-11-17-repository-slimming/docs-before.log b/docs/validation/2026-11-17-repository-slimming/docs-before.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..04740a4c24aafa78c04465a45d9b4d2695689c65
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/docs-before.log
+@@ -0,0 +1,18 @@
++
++> docs:check
++> node scripts/check-docs.mjs && python3 -B -m unittest discover -s openspec/migration -p 'test_check.py' && python3 openspec/migration/check.py
++
++{
++  "checked": 9,
++  "activeChanges": [
++    "agent-long-task-efficiency",
++    "audit-quality-remediation"
++  ],
++  "errors": []
++}
++.......
++----------------------------------------------------------------------
++Ran 7 tests in 0.347s
++
++OK
++{"reviewed_plans_specs": 77, "reviewed_backgrounds": 4, "preserved_reference_only": 135, "valid_local_links": 901, "active_changes": 2, "completed_tasks": 32, "maintained_sources": ["README.md", "CONTEXT.md", "testing/TCO.md"], "original_migration_identity_unverified": ["testing/TCO.md"], "product_tests_run": false}
+diff --git a/docs/validation/2026-11-17-repository-slimming/spec-after.log b/docs/validation/2026-11-17-repository-slimming/spec-after.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..494ae3c92f5dc0931b8fc11c0ee2fc5379a85306
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/spec-after.log
+@@ -0,0 +1,21 @@
++
++> spec:check
++> openspec validate --all --strict --no-interactive
++
++✓ spec/acceptance-evidence
++✓ spec/action-gate
++✓ spec/adversarial-demo-validation
++✓ spec/agent-execution
++✓ change/agent-long-task-efficiency
++✓ change/audit-quality-remediation
++✓ spec/collaboration-interface
++✓ spec/execution-observability
++✓ spec/jev-dispatch
++✓ spec/jev-task-material
++✓ spec/page-observation-execution
++✓ spec/project-foundation
++✓ spec/runtime-mode-isolation
++  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
++✓ spec/sdk-bootstrap
++✓ spec/task-lifecycle
++Totals: 15 passed, 0 failed (15 items)
+diff --git a/docs/validation/2026-11-17-repository-slimming/spec-before.log b/docs/validation/2026-11-17-repository-slimming/spec-before.log
+new file mode 100644
+index 0000000000000000000000000000000000000000..494ae3c92f5dc0931b8fc11c0ee2fc5379a85306
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/spec-before.log
+@@ -0,0 +1,21 @@
++
++> spec:check
++> openspec validate --all --strict --no-interactive
++
++✓ spec/acceptance-evidence
++✓ spec/action-gate
++✓ spec/adversarial-demo-validation
++✓ spec/agent-execution
++✓ change/agent-long-task-efficiency
++✓ change/audit-quality-remediation
++✓ spec/collaboration-interface
++✓ spec/execution-observability
++✓ spec/jev-dispatch
++✓ spec/jev-task-material
++✓ spec/page-observation-execution
++✓ spec/project-foundation
++✓ spec/runtime-mode-isolation
++  ℹ [INFO] requirements[5]: Requirement text is very long (>500 characters). Consider breaking it down.
++✓ spec/sdk-bootstrap
++✓ spec/task-lifecycle
++Totals: 15 passed, 0 failed (15 items)
+diff --git a/docs/validation/2026-11-17-repository-slimming/verification.json b/docs/validation/2026-11-17-repository-slimming/verification.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c635825928a7c53c0dd9392bce93e9696741da35
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/verification.json
+@@ -0,0 +1,15 @@
++{
++  "head": "247a6e50e529cc14a64db43ba8bf6a695a615e21",
++  "files": {
++    "CONTEXT.md": "b1f62ddfe169aad6db9171f2cca32c7a3e8ce42b4cf2dd9ae9cb99c0575ab001",
++    "LESSONS.md": "cac130fd50545b5b2c9e242ed35cdf248811b9918c5fffe4ac67db575f9f8c1f",
++    "openspec/README.md": "f79964779607cec834100ef0886708a8ea1adca17d7c6b0a51d063908c0e9558",
++    "docs/migrations/README.md": "39a59a6d2b388b232d60ceced39c5a7d2d4b8a3e563361a952e67715745b96b6",
++    "src/web/sdk-runtime/iife-entry.ts": "95f78aec5eb11b6bf1ff041e7c45bb7739e0b58b43030c178196a1a33720b787",
++    "src/web/sdk-runtime/RuntimeClient.ts": "306b9a15cf419d537ac14895442097f4bdcca3524bbb6bf692723506226a1cbb",
++    "src/web/sdk-runtime/PageAdapter.ts": "1973bffff0b311c616846b1291327b23e8d01288f7ac11348efdc31a6f490931"
++  },
++  "deleted_files_absent": 46,
++  "preserved_copies_hash_matched": 36,
++  "edited_document_links_checked": 131
++}
+diff --git a/docs/validation/2026-11-17-repository-slimming/workspace-before.txt b/docs/validation/2026-11-17-repository-slimming/workspace-before.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c017be5ddf8613744f65e3273f084a289963bdc
+--- /dev/null
++++ b/docs/validation/2026-11-17-repository-slimming/workspace-before.txt
+@@ -0,0 +1,997 @@
++ M AGENTS.md
++ M CONTEXT.md
++ M LESSONS.md
++ M README.md
++ D docs/validation/2026-09-29-jev-criteria-and-contract/combined-continuation.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/combined.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/direct-criteria.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/effect.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/interaction-scope.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/interaction.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/next-step.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/observed-state.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/plan-contract.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/plan-holdout.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/replay.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/scope-ablation.jsonl
++ D docs/validation/2026-09-29-jev-criteria-and-contract/state-effect.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/concise-full.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/direct-neighbor-results.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/direct-results.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/effect-results.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/field-completion-results.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/grounded-results.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/nonthinking-auto.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/plan-results.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/pro-thinking-smoke.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/thinking-auto-smoke.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/thinking-auto.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/thinking-off.jsonl
++ D docs/validation/2026-09-29-jev-gap-effect/raw/thinking-on.jsonl
++ D docs/validation/2026-09-29-jev-menu-parameter-audit/raw/ablate.jsonl
++ D docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-coverage-contract-20260929/live-final.jsonl
++ D docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-goal-factor-20260929/ablate.jsonl
++ D docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-multiform-20260929/after-live.jsonl
++ D docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-multiform-20260929/before-live.jsonl
++ D docs/validation/2026-09-29-jev-observation-recovery/before-controlled.models.jsonl
++ D docs/validation/2026-09-29-jev-observation-recovery/controlled.models.jsonl
++ D docs/validation/2026-09-29-jev-plan-action-contract/ab.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-acceptance.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-chain.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-group-fixed.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-group-readback.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-group.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-local-final.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-patch-acceptance.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-patch-final.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/live-patch.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/plan-live.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/plan-patch-live.jsonl
++ D docs/validation/2026-09-29-jev-plan-chain/raw/plan-v2-live.jsonl
++ D docs/validation/2026-09-29-jev-progress-ablation/live-with-progress-0.jsonl
++ D docs/validation/2026-09-29-jev-progress-ablation/live-with-progress-1.jsonl
++ D docs/validation/2026-09-29-jev-progress-ablation/live-with-progress-2.jsonl
++ D docs/validation/2026-09-29-jev-progress-ablation/live-without-progress-0.jsonl
++ D docs/validation/2026-09-29-jev-progress-ablation/live-without-progress-1.jsonl
++ D docs/validation/2026-09-29-jev-progress-ablation/live-without-progress-2.jsonl
++ D docs/validation/2026-09-29-jev-transition-list-readback/raw/jev-list-readback-20260929/readback-ablate.jsonl
++ D docs/validation/2026-09-29-jev-transition-list-readback/raw/jev-transition-evidence-20260929/ablate.jsonl
++ D docs/validation/2026-09-30-jev-staged-requests/raw/completion-prompt-results.jsonl
++ D docs/validation/2026-09-30-jev-staged-requests/raw/completion-scope-results.jsonl
++ D docs/validation/2026-09-30-jev-staged-requests/raw/endpoint-results.jsonl
++ D docs/validation/2026-09-30-jev-staged-requests/raw/entity-role-results.jsonl
++ D docs/validation/2026-09-30-jev-staged-requests/raw/field-contract-results.jsonl
++ D docs/validation/2026-09-30-jev-staged-requests/raw/gap-grounding-results.jsonl
++ D docs/validation/2026-09-30-jev-staged-requests/raw/plan-model-results.jsonl
++ D docs/validation/2026-10-10-jev-action-changes/boundary-results.jsonl
++ D docs/validation/2026-10-10-jev-action-changes/direct-result.jsonl
++ D docs/validation/2026-10-10-jev-action-changes/followup-results.jsonl
++ D docs/validation/2026-10-10-jev-action-changes/local-results.jsonl
++ D docs/validation/2026-10-10-jev-action-changes/propositions-results.jsonl
++ D docs/validation/2026-10-10-jev-local-dispatch/bocha-entry.jsonl
++ D docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v2.jsonl
++ D docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v3.jsonl
++ D docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v4.jsonl
++ D docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v5.jsonl
++ D docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v6.jsonl
++ D docs/validation/2026-10-10-jev-local-dispatch/bocha-route.jsonl
++ D docs/validation/2026-10-10-jev-local-primitives/dev-v1.jsonl
++ D docs/validation/2026-10-10-jev-local-primitives/dev-v2.jsonl
++ D docs/validation/2026-10-10-jev-local-primitives/dev-v3.jsonl
++ D docs/validation/2026-10-10-jev-route-outcome/capabilities-results.jsonl
++ D docs/validation/2026-10-10-jev-route-outcome/delta-results.jsonl
++ D docs/validation/2026-10-10-jev-route-outcome/direct-result-results.jsonl
++ D docs/validation/2026-10-10-jev-route-outcome/effect-review-results.jsonl
++ D docs/validation/2026-10-10-jev-route-outcome/intent-results.jsonl
++ D docs/validation/2026-10-10-jev-route-outcome/optional-results.jsonl
++ D docs/validation/2026-10-10-jev-route-outcome/task-question-results.jsonl
++ D docs/validation/2026-10-12-jev-local-tools/baseline.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/fresh-review-v4.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/initial-plan-v4.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/initial-plan.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/loop-final-plans.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/plan-review-negative-final.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/plan-review-negative-v4.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/plan-review-negative.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/positive-review-v3.jsonl
++ D docs/validation/2026-10-12-jev-page-plan-fix/positive-review-v4.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-delayed-thinking-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-delayed-thinking.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-delayed-v3-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-disabled-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-save-supplement-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-save-supplement.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-v2-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-v2-thinking-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-handoff-fix/loop-v3-thinking-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/paired-events.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/plan-manual-provenance.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-self-check.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-v2.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/plan-phase.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/runtime-live-server.jsonl
++ D docs/validation/2026-10-12-jev-plan-runtime/runtime-revised-server.jsonl
++ D docs/validation/2026-10-12-jev-recovery-extra-results/frozen-extra-probe-v3.jsonl
++ D docs/validation/2026-10-12-jev-recovery-extra-results/paired-v2-events.jsonl
++ D docs/validation/2026-10-12-jev-recovery-extra-results/paired-v3-events.jsonl
++ D docs/validation/2026-10-12-jev-recovery-extra-results/plan-holdout-v2.jsonl
++ D docs/validation/2026-10-12-jev-recovery-extra-results/plan-holdout.jsonl
++ D docs/validation/2026-10-12-jev-result-plan-fix/loop-disabled-events.jsonl
++ D docs/validation/2026-10-12-jev-result-plan-fix/loop-stable-events.jsonl
++ D docs/validation/2026-10-12-jev-result-plan-fix/plan-compact-tools.jsonl
++ D docs/validation/2026-10-12-jev-result-plan-fix/plan-compact.jsonl
++ D docs/validation/2026-10-12-jev-result-plan-fix/value-compare.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/native-select-noop-fix-r2-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/native-select-noop-fix-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/native-select-noop-fix-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/plan-v2.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-baseline-v1-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-baseline-v1-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-baseline-v1.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v2-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v2-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v2.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-server.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/smoke-daily-final-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/smoke-daily-final.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/value-result-large-fix-r2-http.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/value-result-large-fix-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-large-page-plan/value-result-large-fix-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/plan-replay-v2.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/plan-scope-v1.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/plan-scope-v2.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/runtime-v1-models.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/runtime-v1-server.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/runtime-v2-server.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/runtime-v2.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/smoke-final-models.jsonl
++ D docs/validation/2026-10-13-jev-runtime-recovery/smoke-final.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/argument-stage-probe.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-environment-refused.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/plan-baseline.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/plan-candidate.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/plan-history-shared-observations-baseline.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/plan-history-shared-observations-candidate.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/result-saved-disabled-pairing-probe.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r1-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r1-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r1-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r1-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r1-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r1.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3-http.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3-models.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3-server.jsonl
++ D docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3.jsonl
++ M docs/validation/2026-10-14-agent-hidden-target-recovery/REPORT.md
++ M docs/validation/2026-10-14-glm-flashx-agent-model/REPORT.md
++ M docs/validation/2026-10-15-mimo-runtime-repair/REPORT.md
++ M docs/validation/2026-10-15-qwen38-agent-model/REPORT.md
++ M openspec/README.md
++ D openspec/changes/add-glm-5-3-flashx-agent-model/.openspec.yaml
++ D openspec/changes/add-glm-5-3-flashx-agent-model/design.md
++ D openspec/changes/add-glm-5-3-flashx-agent-model/proposal.md
++ D openspec/changes/add-glm-5-3-flashx-agent-model/specs/runtime-mode-isolation/spec.md
++ D openspec/changes/add-glm-5-3-flashx-agent-model/tasks.md
++ D openspec/changes/add-mimo-v2-6-pro-ultraspeed-agent-model/.openspec.yaml
++ D openspec/changes/add-mimo-v2-6-pro-ultraspeed-agent-model/design.md
++ D openspec/changes/add-mimo-v2-6-pro-ultraspeed-agent-model/proposal.md
++ D openspec/changes/add-mimo-v2-6-pro-ultraspeed-agent-model/specs/runtime-mode-isolation/spec.md
++ D openspec/changes/add-mimo-v2-6-pro-ultraspeed-agent-model/tasks.md
++ D openspec/changes/add-qwen3-8-flash-agent-model/.openspec.yaml
++ D openspec/changes/add-qwen3-8-flash-agent-model/design.md
++ D openspec/changes/add-qwen3-8-flash-agent-model/proposal.md
++ D openspec/changes/add-qwen3-8-flash-agent-model/specs/runtime-mode-isolation/spec.md
++ D openspec/changes/add-qwen3-8-flash-agent-model/tasks.md
++ M openspec/changes/agent-long-task-efficiency/design.md
++ M openspec/changes/agent-long-task-efficiency/specs/agent-execution/spec.md
++ M openspec/changes/agent-long-task-efficiency/tasks.md
++ M openspec/changes/archive/README.md
++ D openspec/changes/recover-agent-hidden-target/.openspec.yaml
++ D openspec/changes/recover-agent-hidden-target/design.md
++ D openspec/changes/recover-agent-hidden-target/proposal.md
++ D openspec/changes/recover-agent-hidden-target/specs/agent-execution/spec.md
++ D openspec/changes/recover-agent-hidden-target/tasks.md
++ M openspec/migration/README.md
++ M openspec/migration/background-review.json
++ M openspec/migration/check.py
++ M openspec/project-context.md
++ M openspec/roadmap.md
++ M openspec/specs/acceptance-evidence/spec.md
++ M openspec/specs/agent-execution/spec.md
++ M openspec/specs/jev-dispatch/spec.md
++ M openspec/specs/page-observation-execution/spec.md
++ M openspec/specs/runtime-mode-isolation/spec.md
++ M openspec/specs/sdk-bootstrap/spec.md
++ M package-lock.json
++ M package.json
++ M scripts/benchmark-jev-browser.ts
++ M scripts/dev.mjs
++ M scripts/p0-dom-benchmark.mjs
++ M src/server/agent.ts
++ M src/server/context-bound-agent-loop.ts
++ M src/server/context-projector.ts
++ M src/server/jev-fill-controller.ts
++ M src/server/model-observer.ts
++ M src/server/model-projection.ts
++ M src/server/server.ts
++ M src/server/workspace-journal.ts
++ M src/shared/page-protocol.ts
++ M src/shared/runtime-protocol.ts
++ D src/web/demo-adapter/component-drivers.ts
++ M src/web/host-form/ExpenseForm.tsx
++ M src/web/host-form/expense-form.css
++ M src/web/sdk-runtime/AnchoredUserQuestionPrompt.ts
++ D src/web/sdk-runtime/CandidatePrompt.ts
++ M src/web/sdk-runtime/CollaborationOverlay.ts
++ M src/web/sdk-runtime/DomObservation.ts
++ M src/web/sdk-runtime/ExecutionSettings.ts
++ M src/web/sdk-runtime/PageAdapter.ts
++ M src/web/sdk-runtime/PageRuntime.ts
++ M src/web/sdk-runtime/RuntimeClient.ts
++ M src/web/sdk-runtime/RuntimeLogger.ts
++ M src/web/sdk-runtime/iife-entry.ts
++ M testing/TCO.md
++ M tests/agent-compact-action-space.test.ts
++ M tests/agent.test.ts
++ M tests/benchmark/jev-browser-cli.test.ts
++ M tests/benchmark/jev-browser-shutdown.test.ts
++ M tests/benchmark/p0-runtime-matrix.ts
++ M tests/benchmark/runner.test.ts
++ M tests/collaboration-overlay.test.ts
++ M tests/context-projector.test.ts
++ M tests/dev-launcher.test.ts
++ M tests/e2e/jev-local-dispatch.spec.ts
++ M tests/e2e/jev-observation.spec.ts
++ M tests/e2e/page-runtime.spec.ts
++ M tests/e2e/real-llm-expense-flow.spec.ts
++ M tests/e2e/runtime-demo.spec.ts
++ M tests/jev-agent.test.ts
++ M tests/jev-common-gate.test.ts
++ M tests/model-observer.test.ts
++ M tests/page-runtime.test.ts
++ M tests/protocol.test.ts
++ M tests/runtime-client.test.ts
++ M tests/runtime-logger.test.ts
++ M tests/runtime-protocol.test.ts
++ M tests/server-routing.test.ts
++ M tests/workspace-journal.test.ts
++?? .codebase-memory/.gitattributes
++?? .codebase-memory/artifact.json
++?? .codebase-memory/graph.db.zst
++?? .github/workflows/quality.yml
++?? .test-privateer/project.md
++?? docs/validation/2026-09-29-jev-criteria-and-contract/combined-continuation.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/combined.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/direct-criteria.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/effect.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/interaction-scope.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/interaction.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/next-step.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/observed-state.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/plan-contract.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/plan-holdout.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/replay.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/scope-ablation.jsonl.gz
++?? docs/validation/2026-09-29-jev-criteria-and-contract/state-effect.jsonl.gz
++?? docs/validation/2026-09-29-jev-entry-and-completion/plan-object-eval.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/concise-full.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/direct-neighbor-results.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/direct-results.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/effect-results.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/field-completion-results.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/grounded-results.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/nonthinking-auto.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/plan-results.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/pro-thinking-smoke.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/thinking-auto-smoke.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/thinking-auto.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/thinking-off.jsonl.gz
++?? docs/validation/2026-09-29-jev-gap-effect/raw/thinking-on.jsonl.gz
++?? docs/validation/2026-09-29-jev-menu-parameter-audit/raw/ablate.jsonl.gz
++?? docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-coverage-contract-20260929/live-final.jsonl.gz
++?? docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-goal-factor-20260929/ablate.jsonl.gz
++?? docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-multiform-20260929/after-live.jsonl.gz
++?? docs/validation/2026-09-29-jev-multiform-plan-contract/raw/jev-multiform-20260929/before-live.jsonl.gz
++?? docs/validation/2026-09-29-jev-observation-recovery/before-controlled.models.jsonl.gz
++?? docs/validation/2026-09-29-jev-observation-recovery/controlled.models.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-action-contract/ab.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-acceptance.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-chain.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-group-fixed.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-group-readback.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-group.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-local-final.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-patch-acceptance.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-patch-final.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/live-patch.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/plan-live.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/plan-patch-live.jsonl.gz
++?? docs/validation/2026-09-29-jev-plan-chain/raw/plan-v2-live.jsonl.gz
++?? docs/validation/2026-09-29-jev-progress-ablation/live-with-progress-0.jsonl.gz
++?? docs/validation/2026-09-29-jev-progress-ablation/live-with-progress-1.jsonl.gz
++?? docs/validation/2026-09-29-jev-progress-ablation/live-with-progress-2.jsonl.gz
++?? docs/validation/2026-09-29-jev-progress-ablation/live-without-progress-0.jsonl.gz
++?? docs/validation/2026-09-29-jev-progress-ablation/live-without-progress-1.jsonl.gz
++?? docs/validation/2026-09-29-jev-progress-ablation/live-without-progress-2.jsonl.gz
++?? docs/validation/2026-09-29-jev-progress-ablation/progress-ablation.jsonl.gz
++?? docs/validation/2026-09-29-jev-transition-list-readback/raw/jev-list-readback-20260929/readback-ablate.jsonl.gz
++?? docs/validation/2026-09-29-jev-transition-list-readback/raw/jev-transition-evidence-20260929/ablate.jsonl.gz
++?? docs/validation/2026-09-30-jev-staged-requests/raw/completion-prompt-results.jsonl.gz
++?? docs/validation/2026-09-30-jev-staged-requests/raw/completion-scope-results.jsonl.gz
++?? docs/validation/2026-09-30-jev-staged-requests/raw/endpoint-results.jsonl.gz
++?? docs/validation/2026-09-30-jev-staged-requests/raw/entity-role-results.jsonl.gz
++?? docs/validation/2026-09-30-jev-staged-requests/raw/field-contract-results.jsonl.gz
++?? docs/validation/2026-09-30-jev-staged-requests/raw/gap-grounding-results.jsonl.gz
++?? docs/validation/2026-09-30-jev-staged-requests/raw/plan-model-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-action-changes/boundary-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-action-changes/direct-result.jsonl.gz
++?? docs/validation/2026-10-10-jev-action-changes/followup-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-action-changes/local-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-action-changes/propositions-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/bocha-entry.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v2.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v3.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v4.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v5.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/bocha-route-v6.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/bocha-route.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/constraint-dispatch-view.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/constraint-schema-after.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-dispatch/constraint-schema-before.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-plan/control-exits-live.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-plan/live-plan.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-plan/prompt-comparison-v2.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-plan/prompt-comparison-v3.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-plan/static-evidence-live.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-primitives/dev-v1.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-primitives/dev-v2.jsonl.gz
++?? docs/validation/2026-10-10-jev-local-primitives/dev-v3.jsonl.gz
++?? docs/validation/2026-10-10-jev-route-outcome/capabilities-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-route-outcome/delta-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-route-outcome/direct-result-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-route-outcome/effect-review-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-route-outcome/intent-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-route-outcome/optional-results.jsonl.gz
++?? docs/validation/2026-10-10-jev-route-outcome/task-question-results.jsonl.gz
++?? docs/validation/2026-10-12-jev-complete-verification/entry-results.jsonl.gz
++?? docs/validation/2026-10-12-jev-complete-verification/fresh.jsonl.gz
++?? docs/validation/2026-10-12-jev-complete-verification/plan-review-negative.jsonl.gz
++?? docs/validation/2026-10-12-jev-complete-verification/plan-review-neutral.jsonl.gz
++?? docs/validation/2026-10-12-jev-complete-verification/repeat.jsonl.gz
++?? docs/validation/2026-10-12-jev-complete-verification/routes.jsonl.gz
++?? docs/validation/2026-10-12-jev-dispatch-no-veto/paired-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-evidence-pairs/availability.jsonl.gz
++?? docs/validation/2026-10-12-jev-evidence-pairs/confirm.jsonl.gz
++?? docs/validation/2026-10-12-jev-evidence-pairs/sdk.jsonl.gz
++?? docs/validation/2026-10-12-jev-generated-checks/criteria-results.jsonl.gz
++?? docs/validation/2026-10-12-jev-local-tools/baseline.jsonl.gz
++?? docs/validation/2026-10-12-jev-local-tools/fact-results.jsonl.gz
++?? docs/validation/2026-10-12-jev-local-tools/plan-results.jsonl.gz
++?? docs/validation/2026-10-12-jev-native-followup/generic-sdk-v2.jsonl.gz
++?? docs/validation/2026-10-12-jev-native-followup/generic-sdk.jsonl.gz
++?? docs/validation/2026-10-12-jev-native-followup/replay.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/fresh-review-v4.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/initial-plan-v4.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/initial-plan.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/loop-final-plans.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/plan-review-negative-final.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/plan-review-negative-v4.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/plan-review-negative.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/positive-review-v3.jsonl.gz
++?? docs/validation/2026-10-12-jev-page-plan-fix/positive-review-v4.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-delayed-thinking-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-delayed-thinking.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-delayed-v3-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-disabled-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-save-supplement-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-save-supplement.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-v2-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-v2-thinking-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-handoff-fix/loop-v3-thinking-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/paired-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/plan-manual-provenance.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-self-check.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors-v2.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/plan-neighbors.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/plan-phase.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/runtime-live-server.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/runtime-live.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/runtime-revised-server.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/smoke-confirmed-models.jsonl.gz
++?? docs/validation/2026-10-12-jev-plan-runtime/smoke-confirmed.jsonl.gz
++?? docs/validation/2026-10-12-jev-recovery-extra-results/frozen-extra-probe-v3.jsonl.gz
++?? docs/validation/2026-10-12-jev-recovery-extra-results/paired-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-recovery-extra-results/paired-v2-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-recovery-extra-results/paired-v3-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-recovery-extra-results/plan-holdout-v2.jsonl.gz
++?? docs/validation/2026-10-12-jev-recovery-extra-results/plan-holdout-v3.jsonl.gz
++?? docs/validation/2026-10-12-jev-recovery-extra-results/plan-holdout.jsonl.gz
++?? docs/validation/2026-10-12-jev-result-plan-fix/loop-disabled-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-result-plan-fix/loop-stable-events.jsonl.gz
++?? docs/validation/2026-10-12-jev-result-plan-fix/plan-compact-tools.jsonl.gz
++?? docs/validation/2026-10-12-jev-result-plan-fix/plan-compact.jsonl.gz
++?? docs/validation/2026-10-12-jev-result-plan-fix/result-compare.jsonl.gz
++?? docs/validation/2026-10-12-jev-result-plan-fix/value-compare.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/native-select-noop-fix-r2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/native-select-noop-fix-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/native-select-noop-fix-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/parameters-external-readback-probe.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/parameters-question-scope-probe.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/plan-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-baseline-v1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-baseline-v1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-baseline-v1.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-portal-environment.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v3.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r1.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r2.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-r3.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/runtime-candidate-v4-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/smoke-daily-final-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/smoke-daily-final.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/value-result-large-fix-r2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/value-result-large-fix-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-large-page-plan/value-result-large-fix-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/plan-replay-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/plan-scope-v1.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/plan-scope-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/runtime-v1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/runtime-v1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/runtime-v2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/runtime-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/smoke-final-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-runtime-recovery/smoke-final.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/argument-stage-probe.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-fixed-r2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-neighbors-r1.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r1.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r10-r11.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r12-r13.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r14-r16.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r17-r19.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r20-r22.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r3.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r4.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r5.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r6.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r7.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-fixed-r8-r9.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-environment-refused.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r1.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/decision-value-full-unsaved-r3.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/plan-baseline.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/plan-candidate.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/plan-history-shared-observations-baseline.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/plan-history-shared-observations-candidate.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/result-saved-disabled-pairing-probe.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/resume-edge-v3.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r1-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-r3.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r1-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r1-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r1.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/runtime-candidate-v3-r3.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v2.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3-http.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3-models.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3-server.jsonl.gz
++?? docs/validation/2026-10-13-jev-semantic-recovery/semantic-runtime-v3.jsonl.gz
++?? docs/validation/2026-10-20-agent-long-task-efficiency/REPORT.md
++?? docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.json
++?? docs/validation/2026-10-20-agent-long-task-efficiency/baseline-summary.sha256.json
++?? docs/validation/2026-10-20-agent-long-task-efficiency/build-baseline.py
++?? docs/validation/2026-10-20-agent-long-task-efficiency/experiment-gate.md
++?? docs/validation/2026-10-20-agent-long-task-efficiency/real-maycur-triage-2026-10-22.md
++?? docs/validation/2026-10-20-agent-long-task-efficiency/task-1.3-red-test-evidence.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/REPORT.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/exceptions.jsonl
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/original-contexts/jev-local-dispatch-local-D-05a7d-real-SDK-select-controlled--chrome/error-context.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/original-contexts/jev-local-dispatch-local-D-d1493--real-SDK-input-controlled--chrome/error-context.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/original-contexts/jev-observation-Gate-uses--1b0d6-nce-jev-authorization-true--chrome/error-context.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/original-contexts/jev-observation-Gate-uses--31b49-ce-jev-authorization-false--chrome/error-context.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/original-contexts/jev-observation-Gate-uses--7001e--agent-authorization-false--chrome/error-context.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/original-contexts/jev-observation-Gate-uses--7ae1d-e-agent-authorization-true--chrome/error-context.md
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/reproduction.json
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/source-manifest.json
++?? docs/validation/2026-11-17-jev-gate-e2e-investigation/raw/stderr.log
++?? docs/validation/2026-11-17-modern-web-audit/REPORT.md
++?? docs/validation/2026-11-17-modern-web-audit/probe.mjs
++?? docs/validation/2026-11-17-modern-web-audit/raw/2026-11-17T03-46-37.730Z/baseline-dialog-320.png
++?? docs/validation/2026-11-17-modern-web-audit/raw/2026-11-17T03-46-37.730Z/browser-probe.json
++?? docs/validation/2026-11-17-modern-web-audit/raw/2026-11-17T03-46-37.730Z/native-host-modal.png
++?? docs/validation/2026-11-17-modern-web-audit/raw/2026-11-17T03-46-37.730Z/question-320.png
++?? docs/validation/2026-11-17-modern-web-audit/raw/2026-11-17T03-46-37.730Z/question-desktop.png
++?? docs/validation/2026-11-17-modern-web-audit/raw/audit-check.json
++?? docs/validation/2026-11-17-modern-web-audit/raw/baseline-dialog-320.png
++?? docs/validation/2026-11-17-modern-web-audit/raw/browser-probe.json
++?? docs/validation/2026-11-17-modern-web-audit/raw/legacy-scan.json
++?? docs/validation/2026-11-17-modern-web-audit/raw/question-320.png
++?? docs/validation/2026-11-17-modern-web-audit/raw/question-desktop.png
++?? docs/validation/2026-11-17-project-quality-audit/REPORT.md
++?? docs/validation/2026-11-17-project-quality-audit/decisions.tsv
++?? docs/validation/2026-11-17-project-quality-audit/raw/archive-verify.log
++?? docs/validation/2026-11-17-project-quality-audit/raw/diff-check.log
++?? docs/validation/2026-11-17-project-quality-audit/raw/e2e-list.log
++?? docs/validation/2026-11-17-project-quality-audit/raw/migration-check.log
++?? docs/validation/2026-11-17-project-quality-audit/raw/openspec-validate.log
++?? docs/validation/2026-11-17-project-quality-audit/raw/static-audit.json
++?? docs/validation/2026-11-17-project-quality-audit/raw/unused-symbols.log
++?? docs/validation/2026-11-17-project-quality-audit/run.md
++?? docs/validation/2026-11-17-project-quality-audit/static-audit.py
++?? docs/validation/2026-11-17-quality-closeout/REPORT.md
++?? docs/validation/2026-11-17-quality-closeout/commit-scope.json
++?? docs/validation/2026-11-17-quality-closeout/commit-scope.md
++?? docs/validation/2026-11-17-quality-closeout/daily-smoke.mjs
++?? docs/validation/2026-11-17-quality-closeout/diff-final.log
++?? docs/validation/2026-11-17-quality-closeout/docs-final.log
++?? docs/validation/2026-11-17-quality-closeout/final-checks.json
++?? docs/validation/2026-11-17-quality-closeout/final-service-state.json
++?? docs/validation/2026-11-17-quality-closeout/finalization.json
++?? docs/validation/2026-11-17-quality-closeout/gate-identity-check.json
++?? docs/validation/2026-11-17-quality-closeout/initial-identity.json
++?? docs/validation/2026-11-17-quality-closeout/initial-status.txt
++?? docs/validation/2026-11-17-quality-closeout/loaded-server-before-inspector-close-fix.json
++?? docs/validation/2026-11-17-quality-closeout/loaded-server-final.log
++?? docs/validation/2026-11-17-quality-closeout/loaded-server.json
++?? docs/validation/2026-11-17-quality-closeout/loaded-server.log
++?? docs/validation/2026-11-17-quality-closeout/service-launch.json
++?? docs/validation/2026-11-17-quality-closeout/service-startup.log
++?? docs/validation/2026-11-17-quality-closeout/smoke-2026-11-17T05-54-14.813Z/failure.png
++?? docs/validation/2026-11-17-quality-closeout/smoke-2026-11-17T05-54-14.813Z/result.json
++?? docs/validation/2026-11-17-quality-closeout/smoke-2026-11-17T05-55-12.584Z/failure.png
++?? docs/validation/2026-11-17-quality-closeout/smoke-2026-11-17T05-55-12.584Z/result.json
++?? docs/validation/2026-11-17-quality-closeout/smoke-2026-11-17T05-56-11.027Z/result.json
++?? docs/validation/2026-11-17-quality-closeout/smoke-2026-11-17T05-56-11.027Z/runtime.png
++?? docs/validation/2026-11-17-quality-closeout/smoke-console-01.log
++?? docs/validation/2026-11-17-quality-closeout/smoke-console-02.log
++?? docs/validation/2026-11-17-quality-closeout/smoke-console-03.log
++?? docs/validation/2026-11-17-quality-closeout/spec-final.log
++?? docs/validation/2026-11-17-quality-closeout/spec-semantic-check.json
++?? docs/validation/2026-11-17-quality-closeout/spec-sync.log
++?? docs/validation/2026-11-17-quality-closeout/verify-loaded-server.mjs
++?? docs/validation/2026-11-17-quality-remediation/REPORT.md
++?? docs/validation/2026-11-17-quality-remediation/benchmark-manifest-green.log
++?? docs/validation/2026-11-17-quality-remediation/benchmark-manifest-red.log
++?? docs/validation/2026-11-17-quality-remediation/build-identity.json
++?? docs/validation/2026-11-17-quality-remediation/ci-actions.txt
++?? docs/validation/2026-11-17-quality-remediation/decisions.tsv
++?? docs/validation/2026-11-17-quality-remediation/docs-before-full-gate.log
++?? docs/validation/2026-11-17-quality-remediation/docs-final.log
++?? docs/validation/2026-11-17-quality-remediation/docs-integrated.log
++?? docs/validation/2026-11-17-quality-remediation/final-harness-directed.log
++?? docs/validation/2026-11-17-quality-remediation/final-report-links.json
++?? docs/validation/2026-11-17-quality-remediation/finalization-identity.json
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/antd-2.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/browser-final-2.json
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/browser-final-2.stderr.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/browser-final.json
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/browser-final.stderr.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/contrast-red.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/green-1.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/identity.json
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/lifecycle-red.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/playwright-results/.last-run.json
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/red.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/typecheck-1.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/typecheck-2.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/typecheck-final.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/typecheck-handoff-2.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/typecheck-handoff.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/unit-final.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/unit-green-1.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend-raw/unit-red.txt
++?? docs/validation/2026-11-17-quality-remediation/frontend.md
++?? docs/validation/2026-11-17-quality-remediation/frontend.playwright.config.ts
++?? docs/validation/2026-11-17-quality-remediation/full-gate-01.console.log
++?? docs/validation/2026-11-17-quality-remediation/full-gate-02.console.log
++?? docs/validation/2026-11-17-quality-remediation/full-gate-03.console.log
++?? docs/validation/2026-11-17-quality-remediation/full-gate-04.console.log
++?? docs/validation/2026-11-17-quality-remediation/full-gate-05.console.log
++?? docs/validation/2026-11-17-quality-remediation/gate-01/manifest.json
++?? docs/validation/2026-11-17-quality-remediation/gate-01/typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-01/workspace-before.txt
++?? docs/validation/2026-11-17-quality-remediation/gate-02/docs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-02/manifest.json
++?? docs/validation/2026-11-17-quality-remediation/gate-02/specs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-02/typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-02/unit.log
++?? docs/validation/2026-11-17-quality-remediation/gate-02/workspace-before.txt
++?? docs/validation/2026-11-17-quality-remediation/gate-03/build.log
++?? docs/validation/2026-11-17-quality-remediation/gate-03/docs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-03/e2e.log
++?? docs/validation/2026-11-17-quality-remediation/gate-03/manifest.json
++?? docs/validation/2026-11-17-quality-remediation/gate-03/p0.log
++?? docs/validation/2026-11-17-quality-remediation/gate-03/specs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-03/typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-03/unit.log
++?? docs/validation/2026-11-17-quality-remediation/gate-03/workspace-before.txt
++?? docs/validation/2026-11-17-quality-remediation/gate-04-cleanup.json
++?? docs/validation/2026-11-17-quality-remediation/gate-04-owned-processes-e2e.json
++?? docs/validation/2026-11-17-quality-remediation/gate-04-owned-processes-p0.json
++?? docs/validation/2026-11-17-quality-remediation/gate-04/build.log
++?? docs/validation/2026-11-17-quality-remediation/gate-04/docs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-04/e2e.log
++?? docs/validation/2026-11-17-quality-remediation/gate-04/manifest.json
++?? docs/validation/2026-11-17-quality-remediation/gate-04/p0-report.json
++?? docs/validation/2026-11-17-quality-remediation/gate-04/p0.log
++?? docs/validation/2026-11-17-quality-remediation/gate-04/specs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-04/typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-04/unit.log
++?? docs/validation/2026-11-17-quality-remediation/gate-04/workspace-before.txt
++?? docs/validation/2026-11-17-quality-remediation/gate-05-cleanup.json
++?? docs/validation/2026-11-17-quality-remediation/gate-05-owned-processes-e2e.json
++?? docs/validation/2026-11-17-quality-remediation/gate-05-owned-processes-p0.json
++?? docs/validation/2026-11-17-quality-remediation/gate-05/build.log
++?? docs/validation/2026-11-17-quality-remediation/gate-05/docs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-05/e2e.log
++?? docs/validation/2026-11-17-quality-remediation/gate-05/manifest.json
++?? docs/validation/2026-11-17-quality-remediation/gate-05/p0-report.json
++?? docs/validation/2026-11-17-quality-remediation/gate-05/p0.log
++?? docs/validation/2026-11-17-quality-remediation/gate-05/specs.log
++?? docs/validation/2026-11-17-quality-remediation/gate-05/typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-05/unit.log
++?? docs/validation/2026-11-17-quality-remediation/gate-05/workspace-before.txt
++?? docs/validation/2026-11-17-quality-remediation/gate-cancel-early-close-green.log
++?? docs/validation/2026-11-17-quality-remediation/gate-cancel-early-close-red.log
++?? docs/validation/2026-11-17-quality-remediation/gate-cancel-early-close-typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-config-green.log
++?? docs/validation/2026-11-17-quality-remediation/gate-config-red.log
++?? docs/validation/2026-11-17-quality-remediation/gate-config-typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-detached-green-targeted.log
++?? docs/validation/2026-11-17-quality-remediation/gate-detached-green.log
++?? docs/validation/2026-11-17-quality-remediation/gate-detached-red.log
++?? docs/validation/2026-11-17-quality-remediation/gate-detached-typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-detached.md
++?? docs/validation/2026-11-17-quality-remediation/gate-env-green.log
++?? docs/validation/2026-11-17-quality-remediation/gate-env-red.log
++?? docs/validation/2026-11-17-quality-remediation/gate-env-typecheck.log
++?? docs/validation/2026-11-17-quality-remediation/gate-review.md
++?? docs/validation/2026-11-17-quality-remediation/governance.md
++?? docs/validation/2026-11-17-quality-remediation/independent-review.md
++?? docs/validation/2026-11-17-quality-remediation/journal-null-first-green.log
++?? docs/validation/2026-11-17-quality-remediation/journal-null-green.log
++?? docs/validation/2026-11-17-quality-remediation/journal-null-red.log
++?? docs/validation/2026-11-17-quality-remediation/logger-root-green.log
++?? docs/validation/2026-11-17-quality-remediation/logger-root-red.log
++?? docs/validation/2026-11-17-quality-remediation/p0-directed-02.json
++?? docs/validation/2026-11-17-quality-remediation/p0-directed-02.log
++?? docs/validation/2026-11-17-quality-remediation/p0-directed-03.json
++?? docs/validation/2026-11-17-quality-remediation/p0-directed-03.log
++?? docs/validation/2026-11-17-quality-remediation/p0-directed-04.json
++?? docs/validation/2026-11-17-quality-remediation/p0-directed-04.log
++?? docs/validation/2026-11-17-quality-remediation/p0-directed.json
++?? docs/validation/2026-11-17-quality-remediation/p0-directed.log
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-green/original-red.sha256
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-green/probe.mjs
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-green/source-hashes.json
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-green/stderr.log
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-green/stdout.log
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-review/probe.mjs
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-review/stderr.log
++?? docs/validation/2026-11-17-quality-remediation/p0-independent-review/stdout.log
++?? docs/validation/2026-11-17-quality-remediation/p0-native-select-green.log
++?? docs/validation/2026-11-17-quality-remediation/p0-native-select-red.log
++?? docs/validation/2026-11-17-quality-remediation/p0-oracle-green.log
++?? docs/validation/2026-11-17-quality-remediation/p0.md
++?? docs/validation/2026-11-17-quality-remediation/profile-source-governance-checkpoint.json
++?? docs/validation/2026-11-17-quality-remediation/protocol-green.log
++?? docs/validation/2026-11-17-quality-remediation/protocol-red.log
++?? docs/validation/2026-11-17-quality-remediation/quality-contract-initial.log
++?? docs/validation/2026-11-17-quality-remediation/quality-contract-manifest.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-adapter-uncertain-green.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-adapter-uncertain-red.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-assigned-final.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-batch-prefix-green.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-batch-prefix-red.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-takeover-batch-green.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-takeover-batch-red.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/independent3-typecheck-final.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/real-batch-prefix-green.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/real-batch-prefix-red.log
++?? docs/validation/2026-11-17-quality-remediation/sdk-evidence/sdk-integrated-green.log
++?? docs/validation/2026-11-17-quality-remediation/sdk.md
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-batch-red-valid.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-batch-red.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-benchmark-consumers.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-final-agent.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-final-consumers.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-green-targeted.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-red.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-regression.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-source-final.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-typecheck-final.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-typecheck-integration.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-unused-after.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-unused-before.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-unused-mid.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/server-unused-mid2.log
++?? docs/validation/2026-11-17-quality-remediation/server-evidence/source.sha256
++?? docs/validation/2026-11-17-quality-remediation/server.md
++?? docs/validation/2026-11-17-quality-remediation/spec-first.log
++?? docs/validation/2026-11-17-quality-remediation/spec-log-contract.log
++?? docs/validation/2026-11-17-quality-remediation/test-quality.md
++?? docs/validation/2026-11-17-quality-remediation/typecheck-integration-first.log
++?? docs/validation/2026-11-17-quality-remediation/typecheck-integration-second.log
++?? docs/validation/2026-11-17-quality-remediation/typecheck-pre-final.log
++?? docs/validation/README.md
++?? docs/validation/archive-manifest.json
++?? openspec/changes/archive/2026-10-21-add-glm-5-3-flashx-agent-model/.openspec.yaml
++?? openspec/changes/archive/2026-10-21-add-glm-5-3-flashx-agent-model/design.md
++?? openspec/changes/archive/2026-10-21-add-glm-5-3-flashx-agent-model/proposal.md
++?? openspec/changes/archive/2026-10-21-add-glm-5-3-flashx-agent-model/specs/runtime-mode-isolation/spec.md
++?? openspec/changes/archive/2026-10-21-add-glm-5-3-flashx-agent-model/tasks.md
++?? openspec/changes/archive/2026-10-21-add-mimo-v2-6-pro-ultraspeed-agent-model/.openspec.yaml
++?? openspec/changes/archive/2026-10-21-add-mimo-v2-6-pro-ultraspeed-agent-model/design.md
++?? openspec/changes/archive/2026-10-21-add-mimo-v2-6-pro-ultraspeed-agent-model/proposal.md
++?? openspec/changes/archive/2026-10-21-add-mimo-v2-6-pro-ultraspeed-agent-model/specs/runtime-mode-isolation/spec.md
++?? openspec/changes/archive/2026-10-21-add-mimo-v2-6-pro-ultraspeed-agent-model/tasks.md
++?? openspec/changes/archive/2026-10-21-add-qwen3-8-flash-agent-model/.openspec.yaml
++?? openspec/changes/archive/2026-10-21-add-qwen3-8-flash-agent-model/design.md
++?? openspec/changes/archive/2026-10-21-add-qwen3-8-flash-agent-model/proposal.md
++?? openspec/changes/archive/2026-10-21-add-qwen3-8-flash-agent-model/specs/runtime-mode-isolation/spec.md
++?? openspec/changes/archive/2026-10-21-add-qwen3-8-flash-agent-model/tasks.md
++?? openspec/changes/archive/2026-10-21-recover-agent-hidden-target/.openspec.yaml
++?? openspec/changes/archive/2026-10-21-recover-agent-hidden-target/design.md
++?? openspec/changes/archive/2026-10-21-recover-agent-hidden-target/proposal.md
++?? openspec/changes/archive/2026-10-21-recover-agent-hidden-target/specs/agent-execution/spec.md
++?? openspec/changes/archive/2026-10-21-recover-agent-hidden-target/tasks.md
++?? openspec/changes/audit-quality-remediation/.openspec.yaml
++?? openspec/changes/audit-quality-remediation/design.md
++?? openspec/changes/audit-quality-remediation/proposal.md
++?? openspec/changes/audit-quality-remediation/specs/acceptance-evidence/spec.md
++?? openspec/changes/audit-quality-remediation/specs/page-observation-execution/spec.md
++?? openspec/changes/audit-quality-remediation/specs/sdk-bootstrap/spec.md
++?? openspec/changes/audit-quality-remediation/tasks.md
++?? openspec/migration/frozen/CONTEXT-before-2026-11-17.txt
++?? openspec/migration/frozen/README-before-2026-11-17.txt
++?? openspec/migration/frozen/TCO-before-2026-11-17.txt
++?? openspec/migration/frozen/TCO-recorded-pre-2026-10-14.txt
++?? openspec/migration/frozen/TCO-recorded-pre-2026-11-17.txt
++?? openspec/migration/profile-source-manifest-2026-11-17.json
++?? openspec/migration/test_check.py
++?? scripts/archive-validation.py
++?? scripts/check-docs.d.mts
++?? scripts/check-docs.mjs
++?? scripts/evaluate-agent-projection-experiment.mjs
++?? scripts/verify-contract.d.mts
++?? scripts/verify-contract.mjs
++?? tests/agent-page-projection-variant.test.ts
++?? tests/agent-projection-experiment.test.ts
++?? tests/context-projection-recovery.test.ts
++?? tests/context-projector-variants.test.ts
++?? tests/e2e/modern-web-quality.spec.ts
++?? tests/e2e/p0-completion.spec.ts
++?? tests/e2e/real-llm-completion.ts
++?? tests/quality-contract.test.ts
++?? tests/real-llm-completion.test.ts
++?? tsconfig.source.json
+diff --git a/openspec/README.md b/openspec/README.md
+index 64623df3f926a030923e850a1bb088f9567f3aa7..80de879541583ec3d18116938b3bb91bf5fee137 100644
+--- a/openspec/README.md
++++ b/openspec/README.md
+@@ -26,9 +26,7 @@
+ 
+ **2026-10-21 普通 Agent 投影实验：** `AGENT_CONTEXT_PROJECTION_VARIANT=candidate` 可显式启用 AgentCore 宿主生成的事务摘要和按页面变化选择的 action-space 投影；未设置、`baseline` 或未知值都保持变更前输入语义。该开关不改变普通 Agent ReAct、JEV/Gate/Scripted 分支或 SDK 协议。当前只有机制与自动回归证据，尚未达到 provider token、正确任务耗时、完整任务成功率和副作用联合门槛，因此默认仍为 baseline。
+ 
+-**2026-10-10 更新仅为规划。** PLAN局部任务→JEV工具循环→SDK读回是已确认待实施方向；主规格仍为基线，变更delta明确替代旧三表/patch及固定题型路径。原八类/十二类/R6门槛不降低，Bocha为真实验收provider。各tasks当前清单为执行入口，折叠历史保留原编号/当时状态和失败记录；完成数不是新架构开发百分比。未修改产品代码或重启服务。
+-
+-**2026-10-10实施续行：** 已交付局部PLAN模块、原语适配与controller局部工具入口、Score/Noul消费及操作后核对（扩展真实局部6/12，入口及约束核验仍失败）；[最新验证报告](../docs/validation/2026-10-10-jev-route-outcome/REPORT.md)区分真实provider、SDK边界与尚未完成的全链验收。上一段是文档修订时的规划状态；当前已修改局部产品代码，但未切换实时入口或重启，整项完成数不变。
++**2026-10-10 历史记录：** 当日先修订局部 PLAN/JEV 工具循环规划，随后实施局部模块、原语适配和操作后核对。扩展真实局部任务通过 6/12，入口及约束核验仍失败；当时未切换日常入口或重启服务。[当轮报告](../docs/validation/2026-10-10-jev-route-outcome/REPORT.md)保留真实 provider、SDK 边界及全链验收的区别，原八类/十二类/R6 门槛未降低。该方向已按 2026-10-20 决定[暂挂归档](changes/archive/README.md)，不是当前开发任务。
+ 
+ 其他未完成开发与验证逐条保留在各组 review 的 `open_items`，并在 [未闭合清单](migration/open-items.md) 汇总；未来 M3/M4/I1/I2/M5 不伪造为已完成 archive，也不立即创建几十个无执行优先级的 change。
+ 

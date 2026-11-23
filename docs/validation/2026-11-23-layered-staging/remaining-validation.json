@@ -1,0 +1,60 @@
+{
+  "base": "c2254ac252d9480ba1f8a272cd78b8676c673fed",
+  "archiveEntries": 320,
+  "preservedWithoutArchive": 285,
+  "compressedOnly": 286,
+  "originalAndArchive": 34,
+  "originalsComparedWithHead": 320,
+  "firstCommitPaths": 613,
+  "historicalReportLinksChecked": 4,
+  "operatorHashesMatch": true,
+  "preparationFailure": "Initial assertion expected only 286 tracked original paths; all 320 are tracked. 34 originals are retained alongside archives. Corrected by manifest, filesystem and Git cross-check.",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "scripts/archive-validation.py",
+        "verify"
+      ],
+      "log": "remaining-archive-verify.log",
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "docs:check"
+      ],
+      "log": "remaining-docs-check.log",
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "spec:check"
+      ],
+      "log": "remaining-spec-check.log",
+      "exitCode": 0
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "docs:check"
+      ],
+      "log": "remaining-final-docs-check.log",
+      "exitCode": 0,
+      "reason": "Report updated with archive commit and evidence whitespace result."
+    }
+  ],
+  "archiveCommit": "59552a1cb172efda6202c2dbfe771f002dedcf72",
+  "sixCommitTreesMatch": true,
+  "sixPatchHashesMatch": true,
+  "archiveScriptSyntaxValid": true,
+  "archiveWhitespaceExitCode": 0,
+  "evidenceWhitespaceExitCode": 2,
+  "evidenceWhitespaceLog": "remaining-evidence-whitespace.log",
+  "evidenceWarningsLimitedToHistoricalLogsAndPatches": true,
+  "maintainedDocsWhitespaceExitCode": 0
+}
