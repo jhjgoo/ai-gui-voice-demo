@@ -5479,10 +5479,24 @@ it('keeps only directly selectable ask_user answers and falls back to free text'
     options: [{ id: 'provide', label: '我直接提供各明细的金额' }],
     allowFreeText: false,
   })).toMatchObject({ options: [], allowFreeText: true })
+
+  expect(sanitizeRuntimeUserQuestion({
+    questionId: 'meal-type',
+    question: '第二条明细是否按餐饮费填写？',
+    options: [
+      { id: 'leave-blank', label: '按餐饮费填写，金额和日期留空', recommended: true },
+      { id: 'provide-values', label: '我提供金额和日期', recommended: false },
+    ],
+    allowFreeText: true,
+  })).toMatchObject({
+    options: [{ id: 'leave-blank', label: '按餐饮费填写，金额和日期留空', recommended: true }],
+    allowFreeText: true,
+  })
 })
 
 it('requires bounded alternatives to be emitted as quick options and keeps element IDs distinct from scope IDs', () => {
   expect(systemPrompt).toContain('问题中存在明确备选答案时，必须把每个备选答案放入 options')
+  expect(systemPrompt).toContain('recommended=true')
   expect(systemPrompt).toContain('browserState.elements 的短 id 不是 scope ID')
 })
 

@@ -305,16 +305,24 @@ const projectAgentRegions = (
   }
   if (!admitBatch([...partials.values()])) selectedScopes.splice(0, selectedScopes.length)
   admitBatch(compactRegions.filter(region =>
+    !requested.has(region.id) && !admitted.has(region.id) && region.activation !== 'inactive'))
+  admitBatch(compactRegions.filter(region =>
     !requested.has(region.id) && !admitted.has(region.id)
-    && (region.activation !== 'inactive' || fullBackground)))
+    && (region.role === 'dialog' || region.role === 'alertdialog')))
+  if (fullBackground) {
+    admitBatch(compactRegions.filter(region =>
+      !requested.has(region.id) && !admitted.has(region.id) && region.activation === 'inactive'))
+  }
   for (const region of regions) {
     const entry = directory.get(region.id)!
-    entry.childScopeIds = entry.childScopeIds.filter(scopeId => {
-      const memberIds = groups.get(scopeId)!
-      const partial: ModelInteractionRegion = { ...entry, completeness: 'partial', memberIds }
-      partial.context = fullNames(regionTargetIds(partial))
-      return fits([partial])
-    })
+    entry.childScopeIds = entry.completeness === 'complete'
+      ? []
+      : entry.childScopeIds.filter(scopeId => {
+          const memberIds = groups.get(scopeId)!
+          const partial: ModelInteractionRegion = { ...entry, completeness: 'partial', memberIds }
+          partial.context = fullNames(regionTargetIds(partial))
+          return fits([partial])
+        })
     entry.inspectable = entry.completeness === 'complete' || fits([region]) || entry.childScopeIds.length > 0
   }
   for (const region of admitted.values()) for (const id of regionTargetIds(region)) visibleIds.add(id)

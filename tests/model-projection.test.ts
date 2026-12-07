@@ -515,3 +515,35 @@ it('does not throw when full-background scopes coexist with an oversize region',
   expect(projected.actionSpace!.budget!.completePageBytes).toBeGreaterThanOrEqual(bytes)
   expect(projected.actionSpace?.regions?.[0]).toMatchObject({ completeness: 'partial', omittedReason: 'oversize' })
 })
+
+it('admits an active region within budget in complete mode even when inactive regions would exceed the combined limit', () => {
+  const current = regionObservation([73, 10, 80], false)
+  current.interactionRegions![2]!.evidence = { boundary: 'semantic', focusWithin: true }
+  const projected = projectAgentPageObservation(current, [], 'complete', true)
+  expect(projected.actionSpace?.regions).toEqual([
+    expect.objectContaining({ id: 'r1', activation: 'inactive', completeness: 'deferred', omittedReason: 'budget' }),
+    expect.objectContaining({ id: 'r2', activation: 'inactive', completeness: 'deferred', omittedReason: 'budget' }),
+    expect.objectContaining({ id: 'r3', activation: 'active', completeness: 'complete' }),
+  ])
+  expect(projected.elements.filter(({ name }) => name?.startsWith('Choice 2-'))).toHaveLength(80)
+})
+
+it('prioritizes a visible semantic dialog over inactive background regions even when focus momentarily leaves the dialog', () => {
+  const current = regionObservation([73, 10, 20], false)
+  current.interactionRegions![2]!.role = 'dialog'
+  current.interactionRegions![2]!.evidence = { boundary: 'semantic' }
+  const projected = projectAgentPageObservation(current, [], 'complete', true)
+  expect(projected.actionSpace?.regions).toEqual([
+    expect.objectContaining({ id: 'r1', activation: 'inactive', completeness: 'deferred', omittedReason: 'budget' }),
+    expect.objectContaining({ id: 'r2', activation: 'inactive', completeness: 'deferred', omittedReason: 'budget' }),
+    expect.objectContaining({ id: 'r3', role: 'dialog', completeness: 'complete' }),
+  ])
+  expect(projected.elements.filter(({ name }) => name?.startsWith('Choice 2-'))).toHaveLength(20)
+})
+
+it('does not advertise childScopeIds on a region that is already complete', () => {
+  const projected = projectAgentPageObservation(regionObservation([42]), [], 'complete', true)
+  expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    id: 'r1', completeness: 'complete', childScopeIds: [],
+  })
+})

@@ -66,7 +66,7 @@ it.each([false, true])('routes JEV actions through the common Gate seam only whe
 
 it('freezes the pre-JEV Agent prompt as an exact regression prerequisite', () => {
   expect(createHash('sha256').update(systemPrompt).digest('hex'))
-    .toBe('7c34a2dc34f1dd8f1cdccffacfeaeb3ebb7410dd27beb85631ab2fe7d3cfd689')
+    .toBe('591f663a5f0dd4f112f110b6a76483a89fb0310ce82f8b619bc54c0e71b5e08e')
 })
 
 // TCON-JEV-01/02/03/05/06/08/09/10/12: daily runtime contract.

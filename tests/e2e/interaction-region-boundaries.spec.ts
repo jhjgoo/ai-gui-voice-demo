@@ -207,3 +207,21 @@ test('keeps disabled child state and visible label associations in readonly cont
     expect.objectContaining({ name: 'Read-only labelled value', value: 'known', state: expect.objectContaining({ disabled: true }) }),
   ]))
 })
+
+test('does not promote a full-viewport positioned layout shell into a popup interaction region', async ({ page }) => {
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML('beforeend', `
+      <div style="position:fixed;inset:0">
+        <input aria-label="Page title">
+        <button type="button">Save page</button>
+        <table><tbody><tr><td><button type="button">Row action</button></td></tr></tbody></table>
+      </div>`)
+  })
+  const current = await observe(page)
+  expect(current.interactionRegions).toHaveLength(1)
+  const region = current.interactionRegions![0]!
+  expect(region.evidence.boundary).toBe('semantic')
+  const memberIds = new Set(region.members.map(handle => handle.elementId))
+  const memberNames = current.elements.filter(element => memberIds.has(element.handle.elementId)).map(element => element.accessibleName)
+  expect(memberNames).toEqual(['Row action'])
+})

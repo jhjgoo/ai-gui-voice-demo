@@ -20,6 +20,7 @@ export type ModelCallObservation = {
   outputBytes: number
   toolCalls: Array<{ id: string; name: string; args: unknown }>
   inputTokens?: number
+  cachedInputTokens?: number
   outputTokens?: number
   totalTokens?: number
   input?: unknown
@@ -485,8 +486,9 @@ export class ModelObserver {
       attribute('langfuse.observation.output', output),
       attribute('gen_ai.request.model', entry.model),
       attribute('langfuse.observation.metadata', metadata),
-      ...(entry.inputTokens === undefined && entry.outputTokens === undefined && entry.totalTokens === undefined ? [] : [attribute('langfuse.observation.usage_details', {
+      ...(entry.inputTokens === undefined && entry.cachedInputTokens === undefined && entry.outputTokens === undefined && entry.totalTokens === undefined ? [] : [attribute('langfuse.observation.usage_details', {
         ...(entry.inputTokens === undefined ? {} : { input: entry.inputTokens }),
+        ...(entry.cachedInputTokens === undefined ? {} : { input_cache_read: entry.cachedInputTokens }),
         ...(entry.outputTokens === undefined ? {} : { output: entry.outputTokens }),
         ...(entry.totalTokens === undefined ? {} : { total: entry.totalTokens }),
       })]),

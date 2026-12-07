@@ -624,15 +624,25 @@ export class DomObservation {
   private interactionBoundaryFor(grid: HTMLElement): HTMLElement {
     if (grid.tagName === 'DIALOG' || ['dialog', 'alertdialog'].includes(grid.getAttribute('role') ?? '')
       || this.matches(grid, ':popover-open')) return grid
+    const view = grid.ownerDocument.defaultView
+    const viewportWidth = view?.innerWidth ?? 0
+    const viewportHeight = view?.innerHeight ?? 0
+    const isLayoutShell = (candidate: HTMLElement): boolean => {
+      if (candidate.querySelector('form, main, [role="form"], [role="main"]')) return true
+      if (viewportWidth <= 0 || viewportHeight <= 0) return false
+      const rect = candidate.getBoundingClientRect()
+      return rect.width >= viewportWidth * 0.9 && rect.height >= viewportHeight * 0.9
+    }
     let positioned: HTMLElement | undefined
     let current = this.composedParent(grid)
     while (current && !['BODY', 'HTML'].includes(current.tagName)) {
       const role = current.getAttribute('role')
-      if (['FORM', 'FIELDSET'].includes(current.tagName) || role === 'form') break
+      if (['FORM', 'FIELDSET', 'MAIN', 'NAV', 'HEADER', 'FOOTER', 'ASIDE'].includes(current.tagName)
+        || ['form', 'main', 'navigation', 'banner', 'contentinfo', 'complementary'].includes(role ?? '')) break
       if (current.tagName === 'DIALOG' || role === 'dialog' || role === 'alertdialog') return current
       if (this.matches(current, ':popover-open')) return current
-      const position = current.ownerDocument.defaultView?.getComputedStyle(current).position
-      if (!positioned && (position === 'absolute' || position === 'fixed')) positioned = current
+      const position = view?.getComputedStyle(current).position
+      if (!positioned && (position === 'absolute' || position === 'fixed') && !isLayoutShell(current)) positioned = current
       current = this.composedParent(current)
     }
     return positioned ?? grid

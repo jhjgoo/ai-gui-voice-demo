@@ -742,3 +742,28 @@ it('parses markdown-fenced JSON during context compaction recovery', async () =>
   expect(compactInvoke).toHaveBeenCalledTimes(1)
   expect(context.outcome).toBe('ready_for_submit')
 })
+
+it('stops boundedly with waiting_user instead of looping on repeated invalid inspect_scope calls', async () => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'enabled')
+  let calls = 0
+  const core = new AgentCore({
+    structuredDecisions: true,
+    maxSteps: 10,
+    model: { bindTools: () => ({ invoke: async () => {
+      calls += 1
+      return { tool_calls: [{ name: 'agent_decision', id: `loop-${calls}`, args: JSON.stringify(wireDecision({
+        kind: 'inspect_scope', message: '', scopeIds: ['s2', 's3'],
+      })) }] }
+    } }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const context = core.createRun('inspect-scope-loop-guard', () => {}, {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  }, 'Inspect region')
+  prime(context, activeRegionObservation())
+
+  await core.run(context)
+
+  expect(calls).toBeLessThanOrEqual(2)
+  expect(context.waitingForUser).toBe(true)
+})

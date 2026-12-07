@@ -573,6 +573,26 @@ it.each([
   vi.unstubAllEnvs()
 })
 
+it('forwards cachedInputTokens as input_cache_read in Langfuse usage_details', async () => {
+  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
+  const observer = new ModelObserver({ traceId: 'trace-cache-usage', model: 'deepseek-v4-flash', filePath: false, fetch })
+  observer.record({
+    callIndex: 1, model: 'deepseek-v4-flash', purpose: 'agent',
+    startedAt: new Date(0).toISOString(), endedAt: new Date(1).toISOString(), durationMs: 1,
+    inputBytes: 1, outputBytes: 1, toolCalls: [], inputTokens: 20_000, cachedInputTokens: 16_000, outputTokens: 400, totalTokens: 20_400,
+  })
+  await observer.flush()
+
+  const spans = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).resourceSpans[0].scopeSpans[0].spans
+  const attributes = spans[0].attributes.reduce((result: Record<string, string>, item: { key: string, value: { stringValue?: string } }) => ({ ...result, [item.key]: item.value.stringValue }), {})
+  expect(JSON.parse(attributes['langfuse.observation.usage_details'])).toEqual({
+    input: 20_000, input_cache_read: 16_000, output: 400, total: 20_400,
+  })
+  vi.unstubAllEnvs()
+})
+
 it('sends routing events as non-generation observations with distinct span ids', async () => {
   vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
   vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')

@@ -61,10 +61,10 @@ const agentActionWireSchema = z.object({
 }).strict()
 
 const decisionOptionWireSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  description: z.string(),
-  recommended: z.boolean().default(false),
+  id: z.string().describe('Short stable option id.'),
+  label: z.string().describe('Directly selectable concrete answer or confirmation; never write process instructions such as "I will provide it".'),
+  description: z.string().describe('Optional short rationale for this choice; use an empty string when unused.'),
+  recommended: z.boolean().default(false).describe('Set true on the single preferred concrete answer when one option is recommended; false otherwise.'),
 }).strict()
 
 export const agentDecisionWireSchema = z.object({
@@ -78,7 +78,7 @@ export const agentDecisionWireSchema = z.object({
   target: z.string().describe('ask_user anchor id; use an empty string when unused.'),
   questionId: z.string().describe('Stable id for ask_user; use an empty string for other kinds.'),
   question: z.string().describe('User-facing ask_user question; use an empty string for other kinds.'),
-  options: z.array(decisionOptionWireSchema).describe('Directly selectable ask_user answers; use an empty array for other kinds.'),
+  options: z.array(decisionOptionWireSchema).describe('Directly selectable ask_user answers (mark at most one preferred option with recommended=true); use an empty array for other kinds.'),
   allowFreeText: z.boolean().describe('Whether ask_user accepts free text; use false for other kinds.'),
 }).strict()
 
