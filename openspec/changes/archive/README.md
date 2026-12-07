@@ -35,6 +35,14 @@ MiMo 的 4 项未完成任务继续保留在归档任务清单中，不因归档
 
 该 change 的 delta spec 已合并到现行 `agent-execution` 主规格。日常服务重启核对和用户真实大表单复验保持未完成，归档不表示真实业务复验通过。
 
+## 2026-12-07 质量与前端审计整改
+
+| Change | 归档时进度 | 未完成 | 归档内容 |
+|---|---:|---:|---|
+| [audit-quality-remediation](./2026-12-07-audit-quality-remediation/proposal.md) | 19/19 | 0 | 22 项项目与前端质量审计整改、质量门禁、SDK/服务端/UI 修复及受控入口冒烟 |
+
+该 change 的三个 delta spec（`acceptance-evidence`、`page-observation-execution`、`sdk-bootstrap`）已合并到现行主规格；真实模型与原业务页面 UAT 仍由后续开放任务跟踪，不因归档关闭。
+
 ## 仍按原路径保留的历史材料
 
 `docs/superpowers/plans/`、`docs/superpowers/specs/`、`docs/research/`、`docs/validation/`、`testing/requirements/` 和 `openspec/migration/` 下的历史 JEV 研究、计划、评审、测试条件及失败报告均保留原路径，作为来源和证据，不代表当前待实施项。文档来源与迁移去向见[迁移总表](../../migration/README.md)、[JEV 逐文审阅](../../migration/jev-review.md)、[未闭合历史项](../../migration/open-items.md)。

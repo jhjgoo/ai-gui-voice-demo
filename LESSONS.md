@@ -48,6 +48,8 @@
 
 回归必须执行发生缺陷的真实入口，替身仅放在故障边界；不得删除该入口或新增旁路后，用旁路通过证明原入口修复。批前缀补测曾将 `runtime.executeBatch` 设为 undefined，128 项通过仍遗漏真实 PageRuntime 故障；替换为实际 PageRuntime→RuntimeClient 的 marker 异常后得到[真实 RED](docs/validation/2026-11-17-quality-remediation/sdk-evidence/real-batch-prefix-red.log)与[GREEN](docs/validation/2026-11-17-quality-remediation/sdk-evidence/real-batch-prefix-green.log)，多余兼容循环已删除。
 
+集合断言失败时，先逐项对照合同和实际节点，再修改成员筛选；不得为匹配过窄 expected 删除输入、键盘或非原生按钮能力。浏览器红例先核对布局尺寸，零尺寸夹具不代表产品丢失可见目标。每次运行日志使用独立路径，禁止覆盖失败输出。[活动区域实施记录](docs/validation/2026-11-23-active-calendar-projection/implementation/README.md)保留本次误判、已覆盖输出的证据缺口及重新建立的合同红绿。
+
 <a id="l02"></a>
 ## L02：合同和依赖变化必须先更新 change
 
@@ -121,7 +123,7 @@
 
 证据：[SDK 能力审查](docs/validation/2026-10-13-jev-large-page-plan/sdk-capacity-independent-review.md)、[手工记录误归属](docs/validation/2026-10-12-jev-plan-runtime/REPORT.md)、[额外结果复核](docs/validation/2026-10-12-jev-recovery-extra-results/REPORT.md)。
 
-批请求的正常、接管及异常分支必须返回同一请求类型的回执；中途抛错保留已成功前缀和实际停止位置。Adapter 只能在明确未派发时回退，`uncertain` 不等于未派发；新观察失败不得借旧观察宣称成功。审计复核已复现接管后双重执行、前缀丢失和批回执类型错误，闭环证据由 [SDK 整改记录](docs/validation/2026-11-17-quality-remediation/sdk.md)与 [change tasks](openspec/changes/audit-quality-remediation/tasks.md)维护。
+批请求的正常、接管及异常分支必须返回同一请求类型的回执；中途抛错保留已成功前缀和实际停止位置。Adapter 只能在明确未派发时回退，`uncertain` 不等于未派发；新观察失败不得借旧观察宣称成功。审计复核已复现接管后双重执行、前缀丢失和批回执类型错误，闭环证据由 [SDK 整改记录](docs/validation/2026-11-17-quality-remediation/sdk.md)与 [change tasks](openspec/changes/archive/2026-12-07-audit-quality-remediation/tasks.md)维护。
 
 读回缺失时仍须将已知动作及结果落为独立 journal 事务，不得留在会被恢复或下一动作覆盖的 pending 状态；批次统计只附于本批事务。验证必须经过实际恢复后再执行下一动作，核对成功前缀、未知派发和历史归属。证据：[原失败](docs/validation/2026-11-17-quality-remediation/journal-null-red.log)、[8 模块回归](docs/validation/2026-11-17-quality-remediation/journal-null-green.log)。
 

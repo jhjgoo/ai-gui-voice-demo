@@ -18,6 +18,22 @@ Prefer codebase-memory-mcp for code discovery: `search_graph`, `trace_path`, `ge
 
 AgentCore owns reasoning and intelligent decisions. SDK owns generic observation, mechanical execution and readback; no business-word risk/repeat rules. Ordinary Agent remains ReAct. JEV has dedicated PLAN and Dispatch; optional cross-mode Gate is independent. See [architecture lessons](LESSONS.md#l05) when changing shared capabilities.
 
+# 技术栈、常用检查与当前基线
+
+- **技术栈**：TypeScript、Node.js（npm）、Vite（Web + IIFE）、WebSocket、Vitest、Playwright、OpenSpec。
+- **常用检查**：
+  - 确定性全量门禁：`npm run verify:contract`
+  - 快速单项检查：`npm run typecheck`、`npm run docs:check`、`npm run spec:check`、`npm test`、`npm run build`、`openspec validate --all --strict --no-interactive`、`git diff --check`
+- **当前基线（2026-12）**：JEV 自治填单与 Gate 已暂挂归档（保留为实验路径），主线为普通 Agent（ReAct）在大页面/长任务中的正确率与效率。活动变更以 [openspec/README.md](openspec/README.md) 与 `openspec list` 为准；真实模型、Langfuse 双轨对账与原业务页面 UAT 仍为显式开放边界，不得以确定性门禁通过替代。
+
+# 分层测试护栏、活文档防漂移与分支规范
+
+- **分层测试向导护栏**：
+  - **小改动 / 边界补丁**：核对 [testing/TCO.md](testing/TCO.md) 受影响节点，先写 RED 再写 GREEN 定向回归，运行 `typecheck`、`docs:check`、`spec:check` 与受影响单元/浏览器测试。
+  - **大特性 / 新投影策略 / 新状态机 / 长任务流程**：交付验收前 MUST 走一轮 `/test-privateer` 精简闭环，运行 `npm run verify:contract`，并按对应 change 补齐构建产物实机旅程与必要的真实模型对照证据。
+- **活文档防漂移门禁**：在 change 阶段切换（如方案→实施→工程验收）、规格同步或归档前，MUST 同步核对 [README.md](README.md)、[openspec/README.md](openspec/README.md)、[openspec/project-context.md](openspec/project-context.md)、[testing/TCO.md](testing/TCO.md) 与 [.test-privateer/project.md](.test-privateer/project.md)，确保状态声明与 `tasks.md` 事实一致。
+- **分支与 Worktree**：遵循 [CONTRIBUTING.md](CONTRIBUTING.md)；主线保持随时可构建，新工作按单个可独立评审的 OpenSpec change 切短期分支（`feature/<slug>` / `bugfix/<slug>`），不再新增长期 `codex/*` 混合分支。并行开发或并行服务验收使用平级 worktree（`../ai-gui-voice-demo-wt/<slug>`）并隔离端口。
+
 <a id="lessons-and-recurring-mistakes"></a>
 # 项目硬规则
 
