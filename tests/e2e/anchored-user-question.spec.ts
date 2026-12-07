@@ -171,7 +171,7 @@ const askOpenQuestionThenFinish: DecisionFactory = (context, callIndex) => {
   return callIndex === 1
     ? decision({
       kind: 'ask_user', target: target.id, questionId: 'expense-values',
-      question: '请补充费用日期和金额', options: [], allowFreeText: true,
+      question: '请补充费用日期和金额', options: [{ id: 'default-today', label: '按今日日期填写', description: '默认使用当前页面日期', recommended: true }], allowFreeText: true,
     })
     : decision({ kind: 'ready_for_submit', message: '已收到补充信息' })
 }
@@ -212,6 +212,7 @@ test('anchors a structured question beside its host field and keeps the workbenc
 test('keeps free-text input focused and editable inside a host modal focus trap', async ({ page }) => {
   const fixture = await startFixture(page, 'width:160px;height:32px', askOpenQuestionThenFinish, true)
   try {
+    await page.getByRole('button', { name: '补充其他答案' }).click()
     const textarea = page.locator('[data-maycur-ai-question-input="true"]')
     await expect(textarea).toBeFocused()
     await textarea.fill('高铁票 2026-09-10 553元；工作餐 2026-09-10 480元')

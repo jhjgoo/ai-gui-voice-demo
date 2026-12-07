@@ -43,6 +43,7 @@ export const agentDecisionSchema = z.object({
   if (decision.kind === 'inspect_scope' && decision.scopeIds.length === 0) context.addIssue({ code: 'custom', path: ['scopeIds'], message: 'inspect_scope requires scopeIds' })
   if (decision.kind !== 'inspect_scope' && decision.scopeIds.length > 0) context.addIssue({ code: 'custom', path: ['scopeIds'], message: 'scopeIds are only valid for inspect_scope' })
   if (decision.kind === 'ask_user' && (!decision.questionId || !decision.question)) context.addIssue({ code: 'custom', path: ['question'], message: 'ask_user requires questionId and question' })
+  if (decision.kind === 'ask_user' && decision.options.length === 0) context.addIssue({ code: 'custom', path: ['options'], message: 'ask_user requires at least one concrete option in options (mark one preferred option recommended=true)' })
   if ((decision.kind === 'waiting_user' || decision.kind === 'ready_for_submit') && !decision.message) context.addIssue({ code: 'custom', path: ['message'], message: 'terminal decisions require message' })
 })
 
@@ -78,7 +79,7 @@ export const agentDecisionWireSchema = z.object({
   target: z.string().describe('ask_user anchor id; use an empty string when unused.'),
   questionId: z.string().describe('Stable id for ask_user; use an empty string for other kinds.'),
   question: z.string().describe('User-facing ask_user question; use an empty string for other kinds.'),
-  options: z.array(decisionOptionWireSchema).describe('Directly selectable ask_user answers (mark at most one preferred option with recommended=true); use an empty array for other kinds.'),
+  options: z.array(decisionOptionWireSchema).describe('Required for kind=ask_user: 1-6 directly selectable concrete answers or suggested values (mark one preferred option with recommended=true); use an empty array for other kinds.'),
   allowFreeText: z.boolean().describe('Whether ask_user accepts free text; use false for other kinds.'),
 }).strict()
 

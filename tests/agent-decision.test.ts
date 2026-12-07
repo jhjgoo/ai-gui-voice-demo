@@ -168,6 +168,18 @@ it('decodes a bounded local scope inspection decision', () => {
   expect(() => decodeAgentDecision({ ...wireDecision, kind: 'inspect_scope', actions: [], scopeIds: [] })).toThrow()
 })
 
+it('rejects ask_user decisions without at least one concrete option so repair populates recommended choices', () => {
+  expect(() => decodeAgentDecision({
+    ...wireDecision,
+    kind: 'ask_user',
+    actions: [],
+    questionId: 'missing-values',
+    question: '请提供发生日期与数值',
+    options: [],
+    allowFreeText: true,
+  })).toThrow(/options/i)
+})
+
 it.each([
   { ...wireDecision, actions: [{ ...wireDecision.actions[0], value: 'must be inactive' }] },
   { ...wireDecision, actions: [{ ...wireDecision.actions[0], direction: 'up' }] },
