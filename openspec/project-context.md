@@ -10,7 +10,7 @@
 
 ## 历史 JEV 局部任务设计（2026-10-10；2026-10-14 已收缩）
 
-> 2026-10-14 裁决后，JEV 自治填单和 Gate 不再是当前主路径开发方向。相关工作包已按 2026-10-20 决定归档，入口见[归档索引](changes/archive/README.md)：[简化 PLAN](changes/archive/2026-10-20-jev-recovery-acceptance/design.md#local-plan-design)、[JEV 工具循环](changes/archive/2026-10-20-jev-decision-input-experiments/design.md#local-tool-design)、[跨批次证据](changes/archive/2026-10-20-jev-object-progress-evidence/design.md#batch-evidence-design)、[Agent + Gate](changes/archive/2026-10-20-agent-gate-primary-mode/proposal.md)。普通 Agent ReAct 提速由 [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) 跟踪。
+> 2026-10-14 裁决后，JEV 自治填单和 Gate 不再是当前主路径开发方向。相关工作包已按 2026-10-20 决定归档，入口见[归档索引](changes/archive/README.md)：[简化 PLAN](changes/archive/2026-10-20-jev-recovery-acceptance/design.md#local-plan-design)、[JEV 工具循环](changes/archive/2026-10-20-jev-decision-input-experiments/design.md#local-tool-design)、[跨批次证据](changes/archive/2026-10-20-jev-object-progress-evidence/design.md#batch-evidence-design)、[Agent + Gate](changes/archive/2026-10-20-agent-gate-primary-mode/proposal.md)。普通 Agent ReAct 提速由 [agent-long-task-efficiency](changes/archive/2026-12-07-agent-long-task-efficiency/proposal.md) 跟踪（已归档）。
 
 历史设计内容：PLAN输出当前观察target、独立intent、可选value/constraints；宿主生成身份和版本。JEV先选工具再组参数，非机械语义判断交JEV；内容/新理解/批后全局复核回同一PLAN，普通Agent原ReAct、scripted和独立Gate保持边界。它曾计划取代旧“模型三层引用材料/无瞬态target/全目标patch/宿主固定题型”路径；实际失败与开放证据保留在各 change 和 validation 报告。`TaskMaterial` 现仅服务独立 `JevFillController` 实验、直接测试和 benchmark，不是普通 Agent 运行时能力；不强制新 PLAN 继续生成它。原十二类、八类、R6与业务目标继续作为历史验收口径，不因方向收缩关闭。
 

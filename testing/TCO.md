@@ -4,7 +4,7 @@
 
 本文件是项目覆盖、长期风险与证据入口，不保存单轮进度。活动变更的唯一清单见 [OpenSpec](../openspec/README.md)，架构与裁决顺序见 [project-context](../openspec/project-context.md)，未交付能力见 [roadmap](../openspec/roadmap.md)。
 
-普通 Agent 保持 ReAct。长任务投影 candidate 的机制已接入，默认仍为 baseline；真实 provider、完整任务对照及真实业务证据未满足联合采纳门槛。具体状态只在 [agent-long-task-efficiency tasks](../openspec/changes/agent-long-task-efficiency/tasks.md) 维护。
+普通 Agent 保持 ReAct。长任务投影 candidate 的机制已接入，默认仍为 baseline；真实 provider、完整任务对照及真实业务证据未满足联合采纳门槛。具体状态只在 [agent-long-task-efficiency tasks](../openspec/changes/archive/2026-12-07-agent-long-task-efficiency/tasks.md) 维护。
 
 JEV/Gate 工作已暂挂，[归档](../openspec/changes/archive/README.md)保留未完成任务及失败结论。六项 JEV/Gate 受控浏览器回归保护已恢复，见 [2026-11-17 调查报告](../docs/validation/2026-11-17-jev-gate-e2e-investigation/REPORT.md)；该证据不证明真实 provider 或业务推广通过。恢复研发需新建 current change 关联原任务，不改写归档结果。
 
@@ -77,7 +77,7 @@ M1、M2a、M2b 和后续通用稳定化具有历史自动回归证据；M3、M4�
 
 ## 长任务投影采纳口径
 
-2026-11-23 活动日历缺口：真实大页按周行拆分后，当前日期未进入模型输入，且存在模型误选后重选。通用区域机制由 [preserve-active-calendar-projection](../openspec/changes/preserve-active-calendar-projection/proposal.md) 跟踪，沿用 TCON-DOM-01/PROMPT-01/PROJ-01/ACT-01。[实施验证](../docs/validation/2026-11-23-active-calendar-projection/implementation/README.md)已覆盖跨组件完整候选、预算边界、当前句柄及独立日期读回，完整确定性门禁通过；开关默认关闭。[原调查与双轨计数](../docs/validation/2026-11-23-active-calendar-projection/REPORT.md)保留历史事实，真实模型新旧对照、原业务复验及性能改善仍未验证，业务问题保持开放。
+2026-11-23 活动日历缺口：真实大页按周行拆分后，当前日期未进入模型输入，且存在模型误选后重选。通用区域机制由 [preserve-active-calendar-projection](../openspec/changes/archive/2026-12-07-preserve-active-calendar-projection/proposal.md) 跟踪，沿用 TCON-DOM-01/PROMPT-01/PROJ-01/ACT-01。[实施验证](../docs/validation/2026-11-23-active-calendar-projection/implementation/README.md)已覆盖跨组件完整候选、预算边界、当前句柄及独立日期读回，完整确定性门禁通过；开关默认关闭。[原调查与双轨计数](../docs/validation/2026-11-23-active-calendar-projection/REPORT.md)保留历史事实，真实模型新旧对照、原业务复验及性能改善仍未验证，业务问题保持开放。
 
 `TCON-PROJ-01` 覆盖 `TCON-CTX-05`（本地 bytes/token 估算可能与 provider usage 不一致）和 `TCON-CTX-06`（摘要构造无效或失败时回退 baseline）。固定任务集的 baseline/candidate MUST 使用相同 provider、model、thinking、tool choice、任务文本、页面起始状态、运行配置和独立 oracle，并交错执行；受控 fixture、真实 Runtime 和真实 Maycur Web/App/H5 分开统计，不合并分母。
 

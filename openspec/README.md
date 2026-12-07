@@ -11,12 +11,9 @@
 
 ## 未完成变更
 
-| change | 交付价值 | 依赖/状态 |
-|---|---|---|
-| [agent-long-task-efficiency](changes/agent-long-task-efficiency/proposal.md) | 结合真实长任务 trace，降低普通 Agent 重复上下文与无进展往返的成本，同时保持完整任务正确性 | 实施中；baseline 默认不变，candidate 的宿主摘要、页面投影和确定性回归已接入，真实 provider/完整任务对照仍开放 |
-| [preserve-active-calendar-projection](changes/preserve-active-calendar-projection/proposal.md) | 大页面活动日历及通用复合区域完整投影，减少逐周查找与误选返工 | 实施中（1.1–4.2 确定性门禁通过，默认关闭）；通用区域事实、有界展示、跨组件回归已接入，真实模型对照、原业务复验与默认采纳仍开放，见该 change tasks |
+当前无活动变更（以 `openspec list` 为准）。
 
-**2026-12-07 质量整改归档：** `audit-quality-remediation`（19/19 任务完成，三个 delta 已同步主规格）已移入[归档索引](changes/archive/README.md)。归档仅代表确定性工程整改与受控入口冒烟结案，真实模型及原业务 UAT 仍保持开放。
+**2026-12-07 归档更新：** `audit-quality-remediation`（19/19）、`agent-long-task-efficiency`（13/16，delta 已同步 `agent-execution` 主规格）与 `preserve-active-calendar-projection`（7/10，delta 已同步 `agent-execution` 与 `page-observation-execution` 主规格）已按用户确认移入[归档索引](changes/archive/README.md)。归档保留未勾选的真实模型/性能门槛/原业务 UAT 任务，不表示默认开关已切换或所有业务验收已关闭。
 
 **2026-10-14 产品方向更新：** JEV 自治填单降级为实验路径；普通 Agent ReAct 是通用填单主路径。Gate 位于 AgentCore 服务端执行边界，浏览器 SDK 不调用模型、不持有密钥、不做业务风险判断。后续 JEV 投入仅基于真实 trace 评估封闭候选排序和局部结果核验，未验证不进入产品。
 

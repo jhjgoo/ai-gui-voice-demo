@@ -2,7 +2,7 @@
 
 ## Context
 
-动机和证据见 [proposal](proposal.md) 与[调查记录](../../../docs/validation/2026-11-23-active-calendar-projection/REPORT.md)。当前实现的三个约束决定作用点：
+动机和证据见 [proposal](proposal.md) 与[调查记录](../../../../docs/validation/2026-11-23-active-calendar-projection/REPORT.md)。当前实现的三个约束决定作用点：
 
 1. `projectAgentPageObservation` 在可操作目标超过 100 时，按 `PageActionIndex.nearestScope` 分组；周行优先成为日期格的 scope。`inspect_scope` 替换当前选择，新 observation 后选择失效。
 2. 共享 `nearestScope` 同时参与 `objectIdentity`。直接改共享 scope 优先级会影响执行归属、journal、JEV/Gate，不能用它修展示。
@@ -52,7 +52,7 @@ W3C APG 的日期弹窗示例将日期网格和月份导航放在同一交互中
 
 区域生成规则不判断“是不是日期”：
 
-1. 从当前可观察的复合结构根（grid/listbox/menu/tree）、含已有可执行子节点的原生 table，以及可交互 popover/dialog 建立候选。原生 table 的依据是当前 DOM 表格结构与既有动作能力，不要求 role=grid，不把 table 判为日历，不新增任何动作节点。已安装组件的[浏览器红例](../../../docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-red-02.log)证明 42 个 TD 已可点击，但无角色的 table 没有进入旧区域候选；仅扩大通用结构来源，仍沿相同独立边界与预算。
+1. 从当前可观察的复合结构根（grid/listbox/menu/tree）、含已有可执行子节点的原生 table，以及可交互 popover/dialog 建立候选。原生 table 的依据是当前 DOM 表格结构与既有动作能力，不要求 role=grid，不把 table 判为日历，不新增任何动作节点。已安装组件的[浏览器红例](../../../../docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-red-02.log)证明 42 个 TD 已可点击，但无角色的 table 没有进入旧区域候选；仅扩大通用结构来源，仍沿相同独立边界与预算。
 2. 网格位于弹层内时，选择包含该网格的最近独立弹层边界，将同边界内的网格、导航、输入、静态标题和确认入口归为一个区域。原生 popover/dialog 优先；无语义 Portal 可用最近 absolute/fixed 祖先作边界，但不得跨 body/html、另一独立 surface、document 或已有表单根。
 3. 同一边界中的双网格合并；嵌套 popover 作为独立区域，不能沿 labelled-by 合并。没有弹层边界的内联 grid 保留自身为区域，不猜相邻按钮属于它。
 4. `positioned` 只证明局部边界，不证明活动、字段归属、风险或可执行性。普通浮动表格也可形成区域，是否展开仍过 D2 的总预算。

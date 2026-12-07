@@ -40,8 +40,10 @@ MiMo 的 4 项未完成任务继续保留在归档任务清单中，不因归档
 | Change | 归档时进度 | 未完成 | 归档内容 |
 |---|---:|---:|---|
 | [audit-quality-remediation](./2026-12-07-audit-quality-remediation/proposal.md) | 19/19 | 0 | 22 项项目与前端质量审计整改、质量门禁、SDK/服务端/UI 修复及受控入口冒烟 |
+| [agent-long-task-efficiency](./2026-12-07-agent-long-task-efficiency/proposal.md) | 13/16 | 3 | 普通 Agent 长任务有界历史摘要、按需页面投影与 Prompt Cache 稳定前缀（默认仍为 baseline） |
+| [preserve-active-calendar-projection](./2026-12-07-preserve-active-calendar-projection/proposal.md) | 7/10 | 3 | 大页面通用交互区域观察与有界完整投影、活动/弹窗优先级与 `inspect_scope` 死循环保护（默认仍关闭） |
 
-该 change 的三个 delta spec（`acceptance-evidence`、`page-observation-execution`、`sdk-bootstrap`）已合并到现行主规格；真实模型与原业务页面 UAT 仍由后续开放任务跟踪，不因归档关闭。
+上述三个 change 的 delta spec 已合并到现行主规格（`acceptance-evidence`、`agent-execution`、`page-observation-execution`、`sdk-bootstrap`）；未勾选的固定条件真实模型对照、默认开关采纳与原业务页面 UAT 仍保留在归档任务清单中，不因归档关闭。
 
 ## 仍按原路径保留的历史材料
 

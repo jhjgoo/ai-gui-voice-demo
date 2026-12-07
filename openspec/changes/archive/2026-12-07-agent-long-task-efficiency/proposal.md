@@ -25,6 +25,6 @@
 
 - 主要代码入口：`src/server/context-projector.ts`、`src/server/model-projection.ts`、`src/server/workspace-journal.ts`、`src/server/context-bound-agent-loop.ts`、`src/server/agent.ts`；调用观测复用 `src/server/model-observer.ts`。
 - 主要回归：`tests/context-projector.test.ts`、`tests/model-projection.test.ts`、`tests/workspace-journal.test.ts`、`tests/context-bound-agent-loop.test.ts`、`tests/agent.test.ts` 及真实 Runtime/E2E 任务。
-- 证据入口：本 change 的 [2026-10-20 trace 专项分析](../../../docs/validation/2026-10-20-agent-long-task-efficiency/trace-analysis.md)，以及 `testing/TCO.md` 中既有 `TCON-PROJ-01`、`TCON-CTX-01..06` 和 `R-PROJ-01`。
+- 证据入口：本 change 的 [2026-10-20 trace 专项分析](../../../../docs/validation/2026-10-20-agent-long-task-efficiency/trace-analysis.md)，以及 `testing/TCO.md` 中既有 `TCON-PROJ-01`、`TCON-CTX-01..06` 和 `R-PROJ-01`。
 - 非目标：不恢复或实施 JEV PLAN/Dispatch，不推进独立 Gate，不改变普通 Agent 模式选择、ReAct 决策/工具语义、SDK 页面观察/执行能力、动作协议、批量执行策略、阈值、provider 默认值或产品业务流程；不新增工作流引擎、模型自执行代码或新的压缩依赖。
 - 阶段关系：这是 M2 后普通 Agent 稳定化的性能优化，不改变 M3 真实平台适配、M4 业务效率验收及后续 M5 的范围或验收门槛。
