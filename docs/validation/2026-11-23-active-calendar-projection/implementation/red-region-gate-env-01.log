@@ -1,0 +1,82 @@
+
+> test
+> vitest run tests/quality-contract.test.ts -t clears live|pins routing
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/quality-contract.test.ts (10 tests | 3 failed | 7 skipped) 131ms
+   ↓ detects an unlisted active change and broken links in current entries
+   ↓ runs real child processes and stops at the first failed gate while retaining its output
+   × clears live opt-ins and credentials, and includes a separate P0 gate 5ms
+     → expected { RUN_REAL_LLM: '0', …(12) } to deeply equal { RUN_REAL_LLM: '0', …(13) }
+   × pins routing, projection, model and log sinks from environment 62ms
+     → expected { ROUTING_REAL_MODEL: '0', …(5) } to deeply equal { ROUTING_REAL_MODEL: '0', …(5) }
+   × pins routing, projection, model and log sinks from dotenv 63ms
+     → expected { ROUTING_REAL_MODEL: '0', …(5) } to deeply equal { ROUTING_REAL_MODEL: '0', …(5) }
+   ↓ detects added, changed and removed source or fixture files in a dirty checkout
+   ↓ treats cancellation as failure even when the cancelled child exits zero
+   ↓ terminates an inherited grandchild when the quality runner is cancelled
+   ↓ awaits escalation for an ignoring grandchild after its parent closes
+   ↓ terminates a detached grandchild when the quality runner is cancelled
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/quality-contract.test.ts > clears live opt-ins and credentials, and includes a separate P0 gate
+AssertionError: expected { RUN_REAL_LLM: '0', …(12) } to deeply equal { RUN_REAL_LLM: '0', …(13) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,6 @@
+  {
+-   "AGENT_ACTIVE_REGION_PROJECTION": "disabled",
+    "AGENT_CONTEXT_PROJECTION_VARIANT": "baseline",
+    "DO_NOT_TRACK": "1",
+    "JEV_LOCAL_LIVE": "0",
+    "JEV_LOCAL_MODEL": "bocha-jev-v1",
+    "MODEL_LOG_FILE": "",
+
+ ❯ tests/quality-contract.test.ts:92:34
+     90|   expect(environment.DO_NOT_TRACK).toBe('1')
+     91|   expect([environment.ZHIPU_API_KEY, environment.BOCHA_JEV_API_KEY, en…
+     92|   expect(deterministicOverrides).toEqual({
+       |                                  ^
+     93|     RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0', JEV…
+     94|     ROUTING_REAL_MODEL: '0', AGENT_CONTEXT_PROJECTION_VARIANT: 'baseli…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/quality-contract.test.ts > pins routing, projection, model and log sinks from environment
+ FAIL  tests/quality-contract.test.ts > pins routing, projection, model and log sinks from dotenv
+AssertionError: expected { ROUTING_REAL_MODEL: '0', …(5) } to deeply equal { ROUTING_REAL_MODEL: '0', …(5) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "AGENT_ACTIVE_REGION_PROJECTION": "disabled",
++   "AGENT_ACTIVE_REGION_PROJECTION": "enabled",
+    "AGENT_CONTEXT_PROJECTION_VARIANT": "baseline",
+    "JEV_LOCAL_MODEL": "bocha-jev-v1",
+    "MODEL_LOG_FILE": "",
+    "ROUTING_REAL_MODEL": "0",
+    "SERVER_LOG_FILE": "",
+
+ ❯ tests/quality-contract.test.ts:129:30
+    127|     `console.log(JSON.stringify(Object.fromEntries(${JSON.stringify(Ob…
+    128|   ], { env: deterministicEnvironment(source === 'environment' ? inheri…
+    129|   expect(JSON.parse(output)).toEqual(expected)
+       |                              ^
+    130| })
+    131| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 7 skipped (10)
+   Start at  20:22:45
+   Duration  495ms (transform 30ms, setup 0ms, collect 33ms, tests 131ms, environment 0ms, prepare 39ms)
+

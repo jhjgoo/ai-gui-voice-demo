@@ -1,0 +1,86 @@
+{
+  "head": "9814d04313c06dad687f9b6ecdea0d9713e8e76d",
+  "indexEmpty": true,
+  "gateSourceFilesVerified": 310,
+  "postGateDocumentChanges": {
+    "openspec/changes/preserve-active-calendar-projection/tasks.md": {
+      "gate": "163ae43e54971192f0d8c79e8a1974b99bc285e8e7c5b809cf56c2d1369526dd",
+      "current": "34ebcf7bcd83216853c47c8724c48bf604620e8fc3dd2ff50170ab7e42d6f884"
+    },
+    "testing/TCO.md": {
+      "gate": "6474d66b331e473c29d626557bf066273b5f8a85d61a5a041da1b569501fc63b",
+      "current": "3b1f146ca2cd62a63179fcb4f5a52a8b51208bc4c83172161337f9cfac5fcc7a"
+    }
+  },
+  "changedProductFiles": [
+    "tests/e2e/agent-active-region.spec.ts",
+    "tests/e2e/fixtures/active-calendar.ts",
+    "tests/e2e/interaction-region-boundaries.spec.ts",
+    "tests/fixtures/active-calendar.ts",
+    "scripts/verify-contract.mjs",
+    "src/server/agent.ts",
+    "src/server/context-projector.ts",
+    "src/server/model-projection.ts",
+    "src/shared/page-protocol.ts",
+    "src/web/sdk-runtime/DomObservation.ts",
+    "src/web/sdk-runtime/PageRuntime.ts",
+    "tests/agent-compact-action-space.test.ts",
+    "tests/context-projector.test.ts",
+    "tests/model-projection.test.ts",
+    "tests/page-runtime.test.ts",
+    "tests/protocol.test.ts",
+    "tests/quality-contract.test.ts",
+    "tests/runtime-protocol.test.ts"
+  ],
+  "changedProductFilesMissingFromGate": [],
+  "buildHashesMatch": true,
+  "preservedEvidenceHashesMatch": true,
+  "configurationTemplate": {
+    "path": ".env.example",
+    "sha256": "31202ab9d8fdd75c0c108a5bbf8857afab5227d7486ce78e4f692e0d6e55c3fa",
+    "capturedAt": "final handoff; not part of gate input manifest",
+    "runtimeConfiguration": "gate-01/manifest.json environmentOverrides"
+  },
+  "identityCheckAttempts": [
+    {
+      "attempt": 1,
+      "result": "failed",
+      "reason": ".env.example is not included in gate hashes; initial audit treated a documentation template as a runtime input."
+    },
+    {
+      "attempt": 2,
+      "result": "passed",
+      "scope": "All modified src/tests/scripts files are gate inputs; template identity is separately recorded without asserting its gate-time hash."
+    }
+  ],
+  "finalDocumentChecks": [
+    {
+      "name": "final-docs-01",
+      "command": [
+        "npm",
+        "run",
+        "docs:check"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "final-specs-01",
+      "command": [
+        "npm",
+        "run",
+        "spec:check"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "final-whitespace-01",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "workspaceStatus": " M .env.example\n M LESSONS.md\n M openspec/README.md\n M scripts/verify-contract.mjs\n M src/server/agent.ts\n M src/server/context-projector.ts\n M src/server/model-projection.ts\n M src/shared/page-protocol.ts\n M src/web/sdk-runtime/DomObservation.ts\n M src/web/sdk-runtime/PageRuntime.ts\n M testing/TCO.md\n M tests/agent-compact-action-space.test.ts\n M tests/context-projector.test.ts\n M tests/model-projection.test.ts\n M tests/page-runtime.test.ts\n M tests/protocol.test.ts\n M tests/quality-contract.test.ts\n M tests/runtime-protocol.test.ts\n?? docs/validation/2026-11-23-active-calendar-projection/\n?? openspec/changes/preserve-active-calendar-projection/\n?? tests/e2e/agent-active-region.spec.ts\n?? tests/e2e/fixtures/\n?? tests/e2e/interaction-region-boundaries.spec.ts\n?? tests/fixtures/active-calendar.ts\n"
+}

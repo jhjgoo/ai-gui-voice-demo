@@ -1,0 +1,306 @@
+command=npm test -- tests/model-projection.test.ts
+
+> test
+> vitest run tests/model-projection.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/model-projection.test.ts (28 tests | 11 failed) 25ms
+   ✓ projects only actionable elements with short aliases and bounded text 1ms
+   ✓ maps aliases back to the current full handles 0ms
+   ✓ projects every model-addressable action type including focus 0ms
+   ✓ shows the input type to the Agent so it can prepare a compatible value 0ms
+   ✓ keeps parent aliases when an actionable child is observed before its parent 0ms
+   ✓ projects the Runtime authorization fact without relying on control text 0ms
+   ✓ includes authorization changes in the progress fingerprint 0ms
+   ✓ does not count observation identity changes as page progress 0ms
+   ✓ reports a newly added duplicate-named form field by stable ordinal 0ms
+   ✓ reports an input value change without exposing the runtime handle 0ms
+   ✓ keeps city field labels and aliases stable when placeholder text becomes a selected value 0ms
+   ✓ exposes an owner transition when a remounted gridcell moves from one control to another 0ms
+   ✓ projects a large structured page as complete scope summaries with explicit omission counts 1ms
+   ✓ keeps the no-flag compact Agent projection unchanged when observation regions are present 1ms
+   ✓ projects a bounded active calendar when the explicit region flag is enabled 1ms
+   × defers all equal-priority regions when their combined target budget exceeds the cap 6ms
+     → expected [ { id: 'e121', …(3) }, …(59) ] to have a length of +0 but got 60
+   × admits exactly 100 regional targets and marks 101 partial with real child scopes 3ms
+     → expected { id: 'r1', …(5) } to match object { completeness: 'partial', …(3) }
+(6 matching properties omitted from actual)
+   × uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets 1ms
+     → Cannot read properties of undefined (reading 'regions')
+   × preserves full long target labels in readonly region context and charges their bytes 1ms
+     → expected [ { role: 'heading', name: 'x' } ] to deep equally contain ObjectContaining{…}
+   × projects a sole visible candidate without inferring its owner 1ms
+     → expected { id: 'r1', …(4) } to match object { completeness: 'complete', …(1) }
+(6 matching properties omitted from actual)
+   × inspects an advertised region before equally active competitors without first-region bias 1ms
+     → expected 'Choice 0-0' to be 'Choice 1-0' // Object.is equality
+   × preserves regional context on a small bounded page 0ms
+     → expected undefined to match object { completeness: 'complete', …(1) }
+   × preserves regional context on a small complete page 0ms
+     → expected undefined to match object { completeness: 'complete', …(1) }
+   × does not let complete mode or an unpartitioned page bypass region budgets 2ms
+     → expected [ { id: 'e121', …(3) }, …(100) ] to have a length of +0 but got 101
+   × maps root, owner and activity evidence only to current executable aliases 1ms
+     → expected { id: 'r1', …(4) } to match object { owner: 'e1', evidence: { …(1) } }
+(6 matching properties omitted from actual)
+   × does not reuse region members with a previous observation version 1ms
+     → expected [ { id: 'r1', …(4) } ] to be undefined
+   ✓ expands selected scopes from the same observation without renumbering target aliases 0ms
+   ✓ keeps the complete Agent projection when no safe structural partition exists 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/model-projection.test.ts > defers all equal-priority regions when their combined target budget exceeds the cap
+AssertionError: expected [ { id: 'e121', …(3) }, …(59) ] to have a length of +0 but got 60
+
+- Expected
++ Received
+
+- 0
++ 60
+
+ ❯ tests/model-projection.test.ts:243:30
+    241|   const projected = projectAgentPageObservation(current, [], 'bounded'…
+    242| 
+    243|   expect(projected.elements).toHaveLength(0)
+       |                              ^
+    244|   expect(projected.actionSpace?.regions?.map(({ id, completeness, omit…
+    245|     id, completeness, omittedReason,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/model-projection.test.ts > admits exactly 100 regional targets and marks 101 partial with real child scopes
+AssertionError: expected { id: 'r1', …(5) } to match object { completeness: 'partial', …(3) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "candidateCount": 101,
+-   "childScopeIds": Any<Array>,
+-   "completeness": "partial",
++   "completeness": "oversize",
+    "omittedReason": "oversize",
+  }
+
+ ❯ tests/model-projection.test.ts:298:47
+    296|   expect(atLimit.actionSpace?.regions?.[0]?.completeness).toBe('comple…
+    297|   expect(overLimit.elements).toHaveLength(0)
+    298|   expect(overLimit.actionSpace?.regions?.[0]).toMatchObject({
+       |                                               ^
+    299|     completeness: 'partial', omittedReason: 'oversize', candidateCount…
+    300|     childScopeIds: expect.any(Array),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/model-projection.test.ts > uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets
+TypeError: Cannot read properties of undefined (reading 'regions')
+ ❯ projectedRegionBytes tests/model-projection.test.ts:283:43
+    281| 
+    282| const projectedRegionBytes = (projection: ReturnType<typeof projectAge…
+    283|   const regions = projection.actionSpace!.regions!.filter(({ completen…
+       |                                           ^
+    284|   const memberIds = new Set(regions.flatMap(({ memberIds }) => memberI…
+    285|   return Buffer.byteLength(JSON.stringify({
+ ❯ tests/model-projection.test.ts:316:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/model-projection.test.ts > preserves full long target labels in readonly region context and charges their bytes
+AssertionError: expected [ { role: 'heading', name: 'x' } ] to deep equally contain ObjectContaining{…}
+
+- Expected: 
+ObjectContaining {
+  "name": "名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称名称 distinctive suffix",
+}
+
++ Received: 
+[
+  {
+    "name": "x",
+    "role": "heading",
+  },
+]
+
+ ❯ tests/model-projection.test.ts:333:56
+    331|   const projected = projectAgentPageObservation(current, [], 'bounded'…
+    332|   expect(projected.elements[0]!.name).toHaveLength(160)
+    333|   expect(projected.actionSpace?.regions?.[0]?.context).toContainEqual(
+       |                                                        ^
+    334|     expect.objectContaining({ name: member.accessibleName }),
+    335|   )
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/model-projection.test.ts > projects a sole visible candidate without inferring its owner
+AssertionError: expected { id: 'r1', …(4) } to match object { completeness: 'complete', …(1) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "activation": "visible-only",
+    "completeness": "complete",
+  }
+
+ ❯ tests/model-projection.test.ts:344:47
+    342|   const projected = projectAgentPageObservation(regionObservation([42]…
+    343|   expect(projected.elements).toHaveLength(42)
+    344|   expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+       |                                               ^
+    345|     completeness: 'complete', activation: 'visible-only',
+    346|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/model-projection.test.ts > inspects an advertised region before equally active competitors without first-region bias
+AssertionError: expected 'Choice 0-0' to be 'Choice 1-0' // Object.is equality
+
+Expected: "Choice 1-0"
+Received: "Choice 0-0"
+
+ ❯ tests/model-projection.test.ts:353:39
+    351|   const projected = projectAgentPageObservation(regionObservation([60,…
+    352|   expect(projected.elements).toHaveLength(60)
+    353|   expect(projected.elements[0]!.name).toBe('Choice 1-0')
+       |                                       ^
+    354|   expect(projected.actionSpace?.regions).toEqual([
+    355|     expect.objectContaining({ id: 'r1', completeness: 'deferred', omit…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/model-projection.test.ts > preserves regional context on a small bounded page
+ FAIL  tests/model-projection.test.ts > preserves regional context on a small complete page
+AssertionError: expected undefined to match object { completeness: 'complete', …(1) }
+
+- Expected: 
+{
+  "completeness": "complete",
+  "context": [
+    {
+      "name": "x",
+      "role": "heading",
+    },
+  ],
+}
+
++ Received: 
+undefined
+
+ ❯ tests/model-projection.test.ts:365:47
+    363|   const projected = projectAgentPageObservation(current, [], mode, tru…
+    364|   expect(projected.elements).toHaveLength(3)
+    365|   expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+       |                                               ^
+    366|     completeness: 'complete', context: [{ role: 'heading', name: 'x' }…
+    367|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/model-projection.test.ts > does not let complete mode or an unpartitioned page bypass region budgets
+AssertionError: expected [ { id: 'e121', …(3) }, …(100) ] to have a length of +0 but got 101
+
+- Expected
++ Received
+
+- 0
++ 101
+
+ ❯ tests/model-projection.test.ts:378:79
+    376|       ? { ...element, parentHandle: current.interactionRegions![0]!.ro…
+    377|   const projected = projectAgentPageObservation(current, ['r1'], 'comp…
+    378|   expect(projected.elements.filter(({ name }) => name?.startsWith('Cho…
+       |                                                                               ^
+    379|   expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    380|     completeness: 'partial', omittedReason: 'oversize', childScopeIds:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  tests/model-projection.test.ts > maps root, owner and activity evidence only to current executable aliases
+AssertionError: expected { id: 'r1', …(4) } to match object { owner: 'e1', evidence: { …(1) } }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "evidence": {
+-     "expandedOwner": "e1",
++     "expandedOwner": {
++       "documentId": "document-1",
++       "elementId": "field-0-0",
++       "observationId": "observation-1",
++       "pageRevision": 7,
++       "runtimeId": "runtime-1",
++       "temporalContext": {
++         "localDate": "2026-09-09",
++         "timeZone": "Asia/Shanghai",
++       },
++       "title": "Expense",
++       "url": "https://example.test/",
+      },
+-   "owner": "e1",
++   },
+  }
+
+ ❯ tests/model-projection.test.ts:391:47
+    389|   region.evidence.expandedOwner = region.owner
+    390|   const projected = projectAgentPageObservation(current, [], 'bounded'…
+    391|   expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+       |                                               ^
+    392|     owner: 'e1', evidence: { expandedOwner: 'e1' },
+    393|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  tests/model-projection.test.ts > does not reuse region members with a previous observation version
+AssertionError: expected [ { id: 'r1', …(4) } ] to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+[
+  {
+    "completeness": "complete",
+    "context": [
+      {
+        "name": "x",
+        "role": "heading",
+      },
+    ],
+    "evidence": {
+      "boundary": "semantic",
+      "focusWithin": true,
+    },
+    "id": "r1",
+    "memberIds": [
+      "e121",
+      "e122",
+      "e123",
+    ],
+  },
+]
+
+ ❯ tests/model-projection.test.ts:402:42
+    400|   current.interactionRegions![0]!.members[0]!.observationId = 'old-obs…
+    401|   const projected = projectAgentPageObservation(current, ['r1'], 'boun…
+    402|   expect(projected.actionSpace?.regions).toBeUndefined()
+       |                                          ^
+    403|   expect(projected.actionSpace?.selectedScopeIds).not.toContain('r1')
+    404| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  11 failed | 17 passed (28)
+   Start at  20:24:22
+   Duration  338ms (transform 41ms, setup 0ms, collect 47ms, tests 25ms, environment 0ms, prepare 41ms)
+
+
+exit=1

@@ -50,6 +50,31 @@ it('accepts V3 page.register with only a page ID', () => {
   })).toMatchObject({ type: 'page.register', pageId: 'page-1' })
 })
 
+it('carries optional current regions through V3 tool results while preserving legacy observations', () => {
+  const handle = { documentId: 'document-1', observationId: 'observation-1', pageRevision: 0, elementId: 'choice' }
+  const region = {
+    id: 'r1', members: [handle],
+    context: [{ name: 'Unavailable choices', state: { disabled: true, activeDescendant: 'choice-2' } }],
+    evidence: { boundary: 'semantic' },
+  }
+  const result = (observation: unknown) => ({
+    ...envelope, type: 'tool.result', sessionId: 'session-1', pageId: 'page-1', requestId: 'request-1', pageRevision: 0,
+    payload: { result: { type: 'page.observe.result', payload: { result: { status: 'succeeded', observation } } } },
+  })
+  expect(sdkToCoreMessageSchema.safeParse(result(pageObservation)).success).toBe(true)
+  const current = {
+    ...pageObservation,
+    elements: [{ handle, tagName: 'button', availableActions: ['click'] }],
+    interactionRegions: [region],
+  }
+  expect(sdkToCoreMessageSchema.parse(result(current))).toMatchObject({
+    payload: { result: { payload: { result: { observation: { interactionRegions: [region] } } } } },
+  })
+  expect(sdkToCoreMessageSchema.safeParse(result({
+    ...current, interactionRegions: [{ ...region, members: [{ ...handle, observationId: 'old' }] }],
+  })).success).toBe(false)
+})
+
 it('rejects execution settings on V3 page.register', () => {
   expect(() => sdkToCoreMessageSchema.parse({
     ...envelope,

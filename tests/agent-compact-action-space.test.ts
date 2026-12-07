@@ -2,7 +2,9 @@ import { afterEach, expect, it, vi } from 'vitest'
 import type { BaseMessage } from '@langchain/core/messages'
 import { AgentCore } from '../src/server/agent.js'
 import { modelAliasesFor } from '../src/server/model-projection.js'
+import type { AgentPageProjection } from '../src/server/model-projection.js'
 import type { AgentEvent, PageObservation, ToolMessage } from '../src/shared/protocol.js'
+import { activeCalendarObservation } from './fixtures/active-calendar.js'
 
 const observation = (observationId = 'observation-1', pageRevision = 1, selectedValue = ''): PageObservation => {
   const handle = (elementId: string) => ({ documentId: 'document-1', observationId, pageRevision, elementId })
@@ -29,6 +31,19 @@ const wireDecision = (overrides: Record<string, unknown>) => ({
   questionId: '', question: '', options: [], allowFreeText: false,
   ...overrides,
 })
+
+const activeRegionObservation = (): PageObservation => {
+  const current = observation()
+  const root = current.elements[0]!
+  const members = current.elements.slice(2, 62)
+  current.interactionRegions = [{
+    id: 'r1', root: root.handle, role: 'grid', name: root.accessibleName,
+    members: members.map(({ handle }) => handle),
+    context: [{ role: 'heading', name: 'Generic full context' }],
+    evidence: { boundary: 'popover', focusWithin: true },
+  }]
+  return current
+}
 
 const prime = (context: ReturnType<AgentCore['createRun']>, current: PageObservation): void => {
   context.latestObservation = current
@@ -309,6 +324,227 @@ it('returns an invalid scope request to the model as a recoverable tool result',
   expect(invoke).toHaveBeenCalledTimes(3)
 })
 
+it.each([
+  ['enabled', true],
+  ['unknown', false],
+  ['disabled', false],
+  ['', false],
+] as const)('projects regions only when the Agent flag is %s', async (flag, enabled) => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', flag)
+  const responses = [
+    wireDecision({ kind: 'inspect_scope', message: '', scopeIds: ['r1'] }),
+    wireDecision({ nextGoal: '' }),
+  ]
+  const inputs: BaseMessage[][] = []
+  const bindTools = vi.fn(() => ({ invoke: async (messages: BaseMessage[]) => {
+    inputs.push(messages)
+    return { tool_calls: [{ name: 'agent_decision', id: `decision-${inputs.length}`, args: JSON.stringify(responses.shift()) }] }
+  } }))
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1_000 })
+  const context = core.createRun('active-region-projection', () => {}, {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  }, 'Choose a value')
+  prime(context, activeRegionObservation())
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', enabled ? 'disabled' : 'enabled')
+
+  await core.run(context)
+
+  const first: AgentPageProjection =
+    JSON.parse(String(inputs[0]!.at(-1)!.content)).browserState
+  expect(first.actionSpace?.regions?.[0]?.completeness).toBe(enabled ? 'complete' : undefined)
+  expect(first.elements).toHaveLength(enabled ? 60 : 0)
+  expect(inputs).toHaveLength(2)
+})
+
+it('expands rIDs from the advertised directory and clears the selection after a new observation', async () => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'enabled')
+  const initial = activeRegionObservation()
+  initial.interactionRegions!.push({
+    ...initial.interactionRegions![0]!, id: 'r2', root: initial.elements[1]!.handle,
+    members: initial.elements.slice(62).map(({ handle }) => handle),
+  })
+  const updated = observation('observation-2', 2, 'chosen value')
+  const responses = [
+    wireDecision({ kind: 'inspect_scope', message: '', scopeIds: ['r2'] }),
+    wireDecision({ kind: 'actions', message: '', actions: [{
+      type: 'input', target: 'e61', value: 'chosen value', direction: '', amount: 0, key: '', reason: 'Use the inspected current field.',
+    }] }),
+    wireDecision({ kind: 'inspect_scope', message: '', scopeIds: ['r2'] }),
+    wireDecision({ nextGoal: '' }),
+  ]
+  const inputs: BaseMessage[][] = []
+  const bindTools = vi.fn(() => ({ invoke: async (messages: BaseMessage[]) => {
+    inputs.push(messages)
+    return { tool_calls: [{ name: 'agent_decision', id: `decision-${inputs.length}`, args: JSON.stringify(responses.shift()) }] }
+  } }))
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1000 })
+  const requests: ToolMessage[] = []
+  const context = core.createRun('inspect-region', event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.result', payload: { result: {
+        status: 'succeeded', message: 'value applied', observation: updated,
+        dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
+      } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Fill the requested field')
+  prime(context, initial)
+
+  await core.run(context)
+
+  const states = inputs.map(messages => JSON.parse(String(messages.at(-1)!.content)).browserState)
+  expect(states[0].elements).toHaveLength(0)
+  expect(states[1].actionSpace.regions[1].completeness).toBe('complete')
+  expect(states[1].elements).toHaveLength(60)
+  expect(states[2].elements).toHaveLength(0)
+  expect(states[3].actionSpace.selectedScopeIds).toEqual([])
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toMatchObject({
+    type: 'page.execute.request', payload: { action: { target: initial.elements[62]!.handle } },
+  })
+})
+
+it('ends an explicit oversized context inspection without model or SDK retry loops', async () => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'enabled')
+  const current = activeRegionObservation()
+  current.interactionRegions![0]!.context = [{ name: '界'.repeat(12000) }]
+  const bindTools = vi.fn(() => ({ invoke: async () => ({
+    tool_calls: [{ name: 'agent_decision', id: 'oversized', args: JSON.stringify(
+      wireDecision({ kind: 'inspect_scope', scopeIds: ['r1'], message: '' }),
+    ) }],
+  }) }))
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1000 })
+  const requests: ToolMessage[] = []
+  const context = core.createRun('oversized-inspection', event => {
+    if (event.type === 'tool.request') requests.push(event.message)
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Inspect this region')
+  prime(context, current)
+
+  await core.run(context)
+
+  expect(context.waitingForUser).toBe(true)
+  expect(requests).toEqual([])
+  expect(context.outcome).not.toBe('ready_for_submit')
+})
+
+it.each(['baseline', 'candidate'])('rebuilds the full active calendar after the first date in %s mode', async variant => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'enabled')
+  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', variant)
+  const initial = activeCalendarObservation()
+  const next = structuredClone(initial)
+  next.page.observationId = 'observation-end-date'
+  next.page.pageRevision += 1
+  next.content = 'Start date selected. Choose the end date.'
+  const rewrite = (handle: PageObservation['elements'][number]['handle']) => ({
+    ...handle, observationId: next.page.observationId, pageRevision: next.page.pageRevision,
+  })
+  for (const element of next.elements) {
+    element.handle = rewrite(element.handle)
+    if (element.parentHandle) element.parentHandle = rewrite(element.parentHandle)
+    if (element.accessibleName === 'Day 22') element.state = { selected: true }
+  }
+  for (const region of next.interactionRegions!) {
+    region.members = region.members.map(rewrite)
+    if (region.root) region.root = rewrite(region.root)
+    if (region.owner) region.owner = rewrite(region.owner)
+    if (region.evidence.expandedOwner) region.evidence.expandedOwner = rewrite(region.evidence.expandedOwner)
+  }
+  const closed = structuredClone(next)
+  closed.page.observationId = 'observation-closed'
+  closed.page.pageRevision += 1
+  closed.content = 'Requested date range selected.'
+  closed.elements = closed.elements.filter(element => element.handle.elementId.startsWith('background'))
+  for (const element of closed.elements) {
+    element.handle = { ...element.handle, observationId: closed.page.observationId, pageRevision: closed.page.pageRevision }
+    if (element.parentHandle) element.parentHandle = { ...element.parentHandle,
+      observationId: closed.page.observationId, pageRevision: closed.page.pageRevision }
+  }
+  delete closed.interactionRegions
+  const inputs: AgentPageProjection[] = []
+  const bindTools = vi.fn(() => ({ invoke: async (messages: BaseMessage[]) => {
+    const view: AgentPageProjection = JSON.parse(String(messages.at(-1)!.content)).browserState
+    inputs.push(view)
+    const targetName = inputs.length === 1 ? 'Day 22' : 'Day 24'
+    const target = view.elements.find(element => element.name === targetName)
+    const result = inputs.length <= 2
+      ? wireDecision({ kind: 'actions', message: '', actions: [{
+        type: 'click', target: target?.id ?? 'missing', value: '', direction: '', amount: 0, key: '', reason: 'Use the current observed date.',
+      }] })
+      : wireDecision({ nextGoal: '' })
+    return { tool_calls: [{ name: 'agent_decision', id: `decision-${inputs.length}`, args: JSON.stringify(result) }] }
+  } }))
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1000 })
+  const requests: ToolMessage[] = []
+  const observations = [next, closed]
+  const context = core.createRun('calendar-endpoints', event => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    queueMicrotask(() => context.gateway.resolve({
+      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+      type: 'page.execute.result', payload: { result: {
+        status: 'succeeded', message: 'date selected', observation: observations.shift()!,
+        dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
+      } },
+    }))
+  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Choose the two requested dates')
+  prime(context, initial)
+
+  await core.run(context)
+
+  expect(inputs).toHaveLength(3)
+  for (const view of inputs.slice(0, 2)) {
+    expect(view.elements.filter(element => element.role === 'gridcell')).toHaveLength(41)
+    expect(view.actionSpace?.regions?.[0]?.completeness).toBe('complete')
+    expect(view.elements.map(element => element.name)).toContain('Previous month')
+  }
+  expect(inputs[2]!.actionSpace?.regions).toBeUndefined()
+  expect(requests).toHaveLength(2)
+  expect(requests[0]).toMatchObject({ type: 'page.execute.request', payload: { action: {
+    target: initial.elements.find(element => element.accessibleName === 'Day 22')!.handle,
+  } } })
+  expect(requests[1]).toMatchObject({ type: 'page.execute.request', payload: { action: {
+    target: next.elements.find(element => element.accessibleName === 'Day 24')!.handle,
+  } } })
+  expect(context.outcome).toBe('ready_for_submit')
+})
+
+it('preserves the frozen region opt-in across takeover and rebuilds from the resumed observation', async () => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'enabled')
+  const fresh = observation('observation-resumed-region', 2)
+  fresh.interactionRegions = [{
+    ...activeRegionObservation().interactionRegions![0]!,
+    root: fresh.elements[0]!.handle,
+    members: fresh.elements.slice(2, 62).map(({ handle }) => handle),
+  }]
+  const inputs: AgentPageProjection[] = []
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: { bindTools: () => ({ invoke: async (messages: BaseMessage[]) => {
+      inputs.push(JSON.parse(String(messages.at(-1)!.content)).browserState)
+      return { tool_calls: [{ name: 'agent_decision', id: 'resumed', args: JSON.stringify(wireDecision({ nextGoal: '' })) }] }
+    } }) } as never,
+    toolTimeoutMs: 1000,
+  })
+  let task: NonNullable<ReturnType<AgentCore['offerRuntimeTask']>>
+  const { channel, requests } = runtimeChannelFor(core, () => task, fresh)
+  task = core.offerRuntimeTask('socket-region', 'resumed-region', {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  }, channel, 'Inspect the current region')!
+  prime(task.context, activeRegionObservation())
+  core.takeoverRuntimeTask(task, 2, channel)
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'disabled')
+
+  await core.resumeRuntimeTask(task, channel)
+
+  expect(inputs).toHaveLength(1)
+  expect(inputs[0]!.page.observationId).toBe(fresh.page.observationId)
+  expect(inputs[0]!.actionSpace?.regions?.[0]?.completeness).toBe('complete')
+  expect(inputs[0]!.elements).toHaveLength(60)
+  expect(requests.map(request => request.type)).toEqual(['page.observe.request'])
+})
+
 it('rejects a remembered target alias that is omitted from the current compact view', async () => {
   const current = observation()
   const bindTools = vi.fn(() => ({ invoke: async () => ({
@@ -415,4 +651,94 @@ it('rejects a full handle that was never exposed even when the Agent view is com
 
   expect(requests).toEqual([])
   expect(context.outcome).toBe('failed')
+})
+
+it('avoids contradictory inspect_scope prohibition when active region projection is enabled', async () => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'enabled')
+  const systemMessages: string[] = []
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: { bindTools: () => ({ invoke: async (messages: BaseMessage[]) => {
+      systemMessages.push(String(messages[0]!.content))
+      return { tool_calls: [{ name: 'agent_decision', id: 'done', args: JSON.stringify(wireDecision({ nextGoal: '' })) }] }
+    } }) } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const context = core.createRun('region-prompt-consistency', () => {}, {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  }, 'Inspect region')
+  prime(context, activeRegionObservation())
+
+  await core.run(context)
+
+  expect(systemMessages).toHaveLength(1)
+  expect(systemMessages[0]).toContain('actionSpace.regions 也是 inspect_scope 的当前目录')
+  expect(systemMessages[0]).not.toContain('actionSpace.scopes 缺失或为空时不得返回 inspect_scope。')
+})
+
+it('keeps inspect_scope error and prompt free of regions when active region projection is disabled', async () => {
+  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'disabled')
+  const current = observation()
+  const systemMessages: string[] = []
+  let inspectTool: { invoke: (args: { scopeIds: string[] }) => Promise<unknown>; description?: string } | undefined
+  let inspectError = ''
+  const core = new AgentCore({
+    structuredDecisions: false,
+    model: { bindTools: (tools: Array<{ name?: string; invoke: (args: any) => Promise<unknown>; description?: string }>) => {
+      inspectTool = tools.find(tool => tool.name === 'inspect_scope')
+      return { invoke: async (messages: BaseMessage[]) => {
+        systemMessages.push(String(messages[0]!.content))
+        inspectError = String(await inspectTool!.invoke({ scopeIds: ['r1'] }))
+        return { tool_calls: [{ name: 'finish_task', id: 'done', args: { kind: 'waiting_user', message: 'stop' } }] }
+      } }
+    } } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const context = core.createRun('scope-error-disabled', () => {}, {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  }, 'Fill a field')
+  prime(context, current)
+
+  await core.run(context)
+
+  expect(systemMessages[0]).toContain('actionSpace.scopes 缺失或为空时不得返回 inspect_scope。')
+  expect(systemMessages[0]).not.toContain('actionSpace.regions 也是 inspect_scope 的当前目录')
+  expect(inspectError).toContain('browserState.actionSpace.scopes')
+  expect(inspectError).not.toContain('regions')
+})
+
+it('parses markdown-fenced JSON during context compaction recovery', async () => {
+  const current = observation()
+  let agentCalls = 0
+  const compactInvoke = vi.fn(async () => ({
+    content: '```json\n' + JSON.stringify({
+      goal: 'Fill the requested field',
+      confirmedState: 'Observed initial form',
+      completedActions: [],
+      blockedOrFailedActions: [],
+      pendingWork: ['Fill field'],
+      nextStep: 'Finish task',
+    }) + '\n```',
+  }))
+  const core = new AgentCore({
+    structuredDecisions: true,
+    model: {
+      invoke: compactInvoke,
+      bindTools: () => ({ invoke: async () => {
+        agentCalls += 1
+        if (agentCalls === 1) throw new Error('maximum context length exceeded')
+        return { tool_calls: [{ name: 'agent_decision', id: 'after-compact', args: JSON.stringify(wireDecision({ nextGoal: '' })) }] }
+      } }),
+    } as never,
+    toolTimeoutMs: 1_000,
+  })
+  const context = core.createRun('compact-fenced-json', () => {}, {
+    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
+  }, 'Fill a field')
+  prime(context, current)
+
+  await core.run(context)
+
+  expect(compactInvoke).toHaveBeenCalledTimes(1)
+  expect(context.outcome).toBe('ready_for_submit')
 })

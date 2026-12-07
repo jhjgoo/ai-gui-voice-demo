@@ -64,6 +64,7 @@ type ProjectContextInput = {
   latestObservation?: PageObservation
   agentScopeIds?: string[]
   agentPageProjectionMode?: AgentPageProjectionMode
+  activeRegionProjection?: boolean
   // Standalone callers retain candidate behavior; AgentCore explicitly defaults to baseline.
   projectionVariant?: ContextProjectionVariant
 }
@@ -153,12 +154,13 @@ export const projectContext = ({
   latestObservation: observedPage,
   agentScopeIds,
   agentPageProjectionMode,
+  activeRegionProjection = false,
   projectionVariant = 'candidate',
 }: ProjectContextInput): ContextProjection => {
   const limit = Math.max(0, budget.recentTransactionLimit)
   const maximumTokens = Math.max(0, budget.contextWindowTokens - budget.reserveTokens)
   const latestObservation = observedPage
-    ? projectAgentPageObservation(observedPage, agentScopeIds, agentPageProjectionMode)
+    ? projectAgentPageObservation(observedPage, agentScopeIds, agentPageProjectionMode, activeRegionProjection)
     : journal.latestObservation()
   const checkpoint = journal.checkpoint()
   const maxSteps = budget.recentTransactionLimit
@@ -180,22 +182,33 @@ export const projectContext = ({
         || allTransactions.some(transaction =>
           transaction.integrity === 'atomic-unknown-dispatch' || transaction.integrity === 'action-result-without-observation')
       if (includeDigest && digestRequired && !historyDigest) return undefined
-      const projection = {
-        agentState: {
-          userRequest: taskInput,
-          step: {
-            current: agentHistory.length + 1,
-            max: maxSteps,
-            remaining: Math.max(0, maxSteps - agentHistory.length),
-          },
-          ...(includeCandidateFacts && userModificationHistory.length ? { userModificationHistory } : {}),
+      const agentState = {
+        userRequest: taskInput,
+        step: {
+          current: agentHistory.length + 1,
+          max: maxSteps,
+          remaining: Math.max(0, maxSteps - agentHistory.length),
         },
-        checkpoint,
-        agentHistory,
-        ...(includeDigest && historyDigest ? { historyDigest } : {}),
-        taskBaseline: journal.baseline(),
-        browserState: latestObservation,
+        ...(includeCandidateFacts && userModificationHistory.length ? { userModificationHistory } : {}),
       }
+      const taskBaseline = journal.baseline()
+      const projection = includeCandidateFacts
+        ? {
+            taskBaseline,
+            checkpoint,
+            ...(includeDigest && historyDigest ? { historyDigest } : {}),
+            agentHistory,
+            agentState,
+            browserState: latestObservation,
+          }
+        : {
+            agentState,
+            checkpoint,
+            agentHistory,
+            ...(includeDigest && historyDigest ? { historyDigest } : {}),
+            taskBaseline,
+            browserState: latestObservation,
+          }
       const estimatedTokens = estimateTokens(projection)
       if (estimatedTokens <= maximumTokens) return { ...projection, estimatedTokens, withinBudget: true }
       if (count === 0 && !includeDigest) return { ...projection, estimatedTokens, withinBudget: false }

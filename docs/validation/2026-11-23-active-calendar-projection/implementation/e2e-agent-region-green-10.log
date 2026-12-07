@@ -1,0 +1,85 @@
+
+> test:e2e
+> playwright test tests/e2e/agent-active-region.spec.ts --grep native installed AntD --reporter=line --output=docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-green-10-artifacts
+
+[WebServer] (node:95507) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:95533) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:95535) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:95561) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:95562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 1 test using 1 worker
+
+(node:95563) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/1] [chrome] › tests/e2e/agent-active-region.spec.ts:263:1 › native installed AntD DatePicker exposes its whole unmodified panel to Agent and applies the selected date
+[chrome] › tests/e2e/agent-active-region.spec.ts:263:1 › native installed AntD DatePicker exposes its whole unmodified panel to Agent and applies the selected date
+{"at":"2026-11-23T12:45:45.532Z","level":"info","event":"run.started","sessionId":"calendar-1795437945532"}
+
+{"at":"2026-11-23T12:45:45.604Z","level":"info","event":"tool.result","sessionId":"calendar-1795437945532","status":"succeeded"}
+
+  1) [chrome] › tests/e2e/agent-active-region.spec.ts:263:1 › native installed AntD DatePicker exposes its whole unmodified panel to Agent and applies the selected date 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+    @@ -5,11 +5,10 @@
+        "button:Last year",
+        "button:Next month",
+        "button:Next year",
+        "button:Previous month",
+        "div:",
+    -   "div:",
+        "td:2026-11-01",
+        "td:2026-11-02",
+        "td:2026-11-03",
+        "td:2026-11-04",
+        "td:2026-11-05",
+
+      302 |       const describe = (entry: { tag: string; name: string }) => `${entry.tag}:${entry.name}`
+      303 |       expect(members.map(element => describe({ tag: element.tagName, name: element.accessibleName ?? '' })).sort())
+    > 304 |         .toEqual(dom.targets.map(describe).sort())
+          |          ^
+      305 |       const projectedById = new Map(view.elements.map(element => [element.id, element]))
+      306 |       expect(region!.memberIds.map(id => projectedById.get(id)?.name ?? '').sort()).toEqual(dom.targets.map(element => element.name).sort())
+      307 |       const actualDates = current.elements.filter(element => dom.dates.includes(element.accessibleName ?? ''))
+        at step (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/agent-active-region.spec.ts:304:10)
+        at Object.invoke (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/agent-active-region.spec.ts:100:58)
+        at AgentDecisionInvoker.invoke (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/agent-decision-invoker.ts:133:34)
+        at Object.invoke (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/agent.ts:2717:49)
+        at agentPolicy (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/context-bound-agent-loop.ts:48:26)
+        at decide (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/agent.ts:2847:18)
+        at runContextBoundAgentLoop (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/context-bound-agent-loop.ts:71:26)
+        at AgentCore.runLangChain (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/agent.ts:2842:13)
+        at AgentCore.runWith (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/agent.ts:1336:7)
+        at AgentCore.run (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/src/server/agent.ts:1303:7)
+        at runAgent (/Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/agent-active-region.spec.ts:128:5)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/agent-active-region.spec.ts:293:15
+
+    attachment #1: antd-dom-and-observation (application/json) ─────────────────────────────────────
+    docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-green-10-artifacts/agent-active-region-native-ee2ac-d-applies-the-selected-date-chrome/attachments/antd-dom-and-observation-227e0da7f2be4d8184e762b39b95fd8b451ebae1.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: agent-chain (application/json) ──────────────────────────────────────────────────
+    docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-green-10-artifacts/agent-active-region-native-ee2ac-d-applies-the-selected-date-chrome/attachments/agent-chain-ecc489084d888f9eb4c66c262c314b417356d6f9.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-green-10-artifacts/agent-active-region-native-ee2ac-d-applies-the-selected-date-chrome/error-context.md
+
+
+  1 failed
+    [chrome] › tests/e2e/agent-active-region.spec.ts:263:1 › native installed AntD DatePicker exposes its whole unmodified panel to Agent and applies the selected date 

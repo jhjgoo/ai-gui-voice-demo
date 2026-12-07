@@ -218,3 +218,47 @@ it('keeps user modifications within one task and clears them with history for a 
   expect(newTask).not.toHaveProperty('historyDigest')
   expect(newTask.taskBaseline).toEqual(observation(0, 'document-task-b'))
 })
+
+it('places stable prefix fields before volatile per-turn step and browserState in candidate mode without altering baseline order', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'cache-prefix' })
+  journal.startRun({ taskId: 'task-cache', sessionId: 'session-1' })
+  journal.recordObservation(observation(0))
+  journal.recordAction({ type: 'input', targetId: 'field-1', value: 'alpha' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  journal.recordObservation(observation(1))
+
+  const turn1Candidate = projectContext({
+    taskInput: 'fill all fields',
+    journal,
+    projectionVariant: 'candidate',
+    budget: { contextWindowTokens: 10_000, reserveTokens: 200, recentTransactionLimit: 10 },
+  })
+  const turn1Baseline = projectContext({
+    taskInput: 'fill all fields',
+    journal,
+    projectionVariant: 'baseline',
+    budget: { contextWindowTokens: 10_000, reserveTokens: 200, recentTransactionLimit: 10 },
+  })
+
+  journal.recordAction({ type: 'input', targetId: 'field-2', value: 'beta' })
+  journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
+  journal.recordObservation(observation(2))
+
+  const turn2Candidate = projectContext({
+    taskInput: 'fill all fields',
+    journal,
+    projectionVariant: 'candidate',
+    budget: { contextWindowTokens: 10_000, reserveTokens: 200, recentTransactionLimit: 10 },
+  })
+
+  expect(Object.keys(turn1Baseline).slice(0, 2)).toEqual(['agentState', 'checkpoint'])
+  const candidateKeys = Object.keys(turn1Candidate)
+  expect(candidateKeys.indexOf('taskBaseline')).toBeLessThan(candidateKeys.indexOf('agentState'))
+  expect(candidateKeys.indexOf('agentHistory')).toBeLessThan(candidateKeys.indexOf('agentState'))
+  expect(candidateKeys.indexOf('agentState')).toBeLessThan(candidateKeys.indexOf('browserState'))
+
+  const s1 = JSON.stringify(turn1Candidate)
+  const s2 = JSON.stringify(turn2Candidate)
+  const stablePrefix = s1.slice(0, s1.indexOf(',"agentState":') - 1)
+  expect(s2.startsWith(stablePrefix)).toBe(true)
+})

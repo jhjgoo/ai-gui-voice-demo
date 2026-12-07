@@ -1,0 +1,42 @@
+
+> test:e2e
+> playwright test tests/e2e/interaction-region-boundaries.spec.ts -g rendered composed
+
+[WebServer] (node:88909) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:88935) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:88937) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:88963) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:88964) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:89127) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:152:1 › only reads rendered composed text inside context headings and slots (669ms)
+
+
+  1) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:152:1 › only reads rendered composed text inside context headings and slots 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining ["November", "Visible heading", "Visible status", "Visible assigned text"]
+    Received: ["November", "Visible heading", "Visible status"]
+
+      169 |   })
+      170 |   const context = (await observe(page)).interactionRegions!.flatMap(region => region.context)
+    > 171 |   expect(context.map(item => item.name)).toEqual(expect.arrayContaining(['November', 'Visible heading', 'Visible status', 'Visible assigned text']))
+          |                                          ^
+      172 |   expect(JSON.stringify(context)).not.toMatch(/HIDDEN_CONTEXT|UNSLOTTED_CONTEXT|INACTIVE_FALLBACK/)
+      173 | })
+      174 |
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:171:42
+
+    Error Context: test-results/interaction-region-boundar-154a2--context-headings-and-slots-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:152:1 › only reads rendered composed text inside context headings and slots 

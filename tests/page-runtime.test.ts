@@ -65,12 +65,65 @@ it('builds generic opaque elements exclusively from controller snapshots', async
   expect(observation.elements).not.toContainEqual(expect.objectContaining({ accessibleName: 'ignored serialized control' }))
 })
 
+it('preserves controller interaction regions without changing executable elements', async () => {
+  const day = { index: 1, tagName: 'td', role: 'gridcell', accessibleName: '1', availableActions: ['click' as const] }
+  const navigation = { index: 2, tagName: 'button', accessibleName: 'Next month', availableActions: ['click' as const] }
+  const runtime = new PageRuntime(controller([
+    { ...day, interactionRegion: { memberIndexes: [1, 2], context: [{ role: 'heading', name: 'Month' }], evidence: { boundary: 'popover', focusWithin: true } } },
+    { ...navigation, interactionRegion: { memberIndexes: [1, 2], context: [{ role: 'heading', name: 'Month' }], evidence: { boundary: 'popover', focusWithin: true } } },
+  ]))
+
+  const observation = await runtime.observe()
+
+  expect(observation.interactionRegions).toEqual([{
+    id: 'r1',
+    members: [observation.elements[0]!.handle, observation.elements[1]!.handle],
+    context: [{ role: 'heading', name: 'Month' }],
+    evidence: { boundary: 'popover', focusWithin: true },
+  }])
+  expect(observation.elements).toHaveLength(2)
+})
+
 it('preserves native input types for action-value compatibility', async () => {
   const observation = await new PageRuntime(controller([
     { index: 1, tagName: 'input', type: 'number', accessibleName: '金额', value: '' },
   ])).observe()
 
   expect(observation.elements[0]).toMatchObject({ tagName: 'input', inputType: 'number', accessibleName: '金额' })
+})
+
+it('rebuilds region roots, owners and deduplicated members using only fresh handles', async () => {
+  const runtime = new PageRuntime(controller([
+    { index: 4, tagName: 'button', availableActions: ['click'] },
+    {
+      index: 8, tagName: 'div', role: 'grid', availableActions: ['pressKey'],
+      interactionRegion: {
+        rootIndex: 8, ownerIndex: 4, role: 'grid', name: 'Options',
+        memberIndexes: [8, 9, 9], context: [],
+        evidence: { boundary: 'semantic', expandedOwnerIndex: 4 },
+      },
+    },
+    { index: 9, tagName: 'button', availableActions: ['click'] },
+  ]))
+  const first = await runtime.observe()
+  const next = await runtime.observe()
+  expect(next.interactionRegions).toEqual([{
+    id: 'r1', role: 'grid', name: 'Options',
+    root: next.elements[1]!.handle, owner: next.elements[0]!.handle,
+    members: [next.elements[1]!.handle, next.elements[2]!.handle],
+    context: [], evidence: { boundary: 'semantic', expandedOwner: next.elements[0]!.handle },
+  }])
+  expect(next.interactionRegions![0]!.members).not.toEqual(first.interactionRegions![0]!.members)
+  expect(next.elements.map(element => element.handle.elementId)).toEqual(['handle-4', 'handle-5', 'handle-6'])
+})
+
+it('does not turn incomplete controller region references into a smaller complete region', async () => {
+  const current = await new PageRuntime(controller([{
+    index: 1, tagName: 'button', availableActions: ['click'],
+    interactionRegion: { memberIndexes: [1, 99], context: [], evidence: { boundary: 'semantic' } },
+  }])).observe()
+  expect(current.elements).toHaveLength(1)
+  expect(current.interactionRegions).toBeUndefined()
 })
 
 it('re-observes after initial content arrives instead of returning an empty page immediately', async () => {

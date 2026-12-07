@@ -1,0 +1,79 @@
+
+> test:e2e
+> playwright test tests/e2e/agent-active-region.spec.ts --grep portal targets.*en|wrong-date|native installed --reporter=line --output=docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-red-02-artifacts
+
+[WebServer] (node:86484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:86511) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:86519) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:86545) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:86546) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 3 tests using 1 worker
+
+(node:86619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/3] [chrome] › tests/e2e/agent-active-region.spec.ts:146:5 › first Agent input retains all executable portal targets with 120 background controls (en)
+[chrome] › tests/e2e/agent-active-region.spec.ts:146:5 › first Agent input retains all executable portal targets with 120 background controls (en)
+{"at":"2026-11-23T12:35:51.761Z","level":"info","event":"run.started","sessionId":"calendar-1795437351761"}
+
+{"at":"2026-11-23T12:35:51.865Z","level":"info","event":"tool.result","sessionId":"calendar-1795437351761","status":"succeeded"}
+
+{"at":"2026-11-23T12:35:52.151Z","level":"info","event":"tool.result","sessionId":"calendar-1795437351761","status":"succeeded"}
+
+[2/3] [chrome] › tests/e2e/agent-active-region.spec.ts:176:1 › wrong-date successful dispatch fails field oracle, correction and cross-month range use fresh complete regions
+[chrome] › tests/e2e/agent-active-region.spec.ts:176:1 › wrong-date successful dispatch fails field oracle, correction and cross-month range use fresh complete regions
+{"at":"2026-11-23T12:35:52.416Z","level":"info","event":"run.started","sessionId":"calendar-1795437352415"}
+
+{"at":"2026-11-23T12:35:52.480Z","level":"info","event":"tool.result","sessionId":"calendar-1795437352415","status":"succeeded"}
+
+{"at":"2026-11-23T12:35:52.737Z","level":"info","event":"tool.result","sessionId":"calendar-1795437352415","status":"succeeded"}
+
+{"at":"2026-11-23T12:35:52.986Z","level":"info","event":"tool.result","sessionId":"calendar-1795437352415","status":"succeeded"}
+
+{"at":"2026-11-23T12:35:53.235Z","level":"info","event":"tool.result","sessionId":"calendar-1795437352415","status":"succeeded"}
+
+{"at":"2026-11-23T12:35:53.484Z","level":"info","event":"tool.result","sessionId":"calendar-1795437352415","status":"succeeded"}
+
+{"at":"2026-11-23T12:35:53.729Z","level":"info","event":"tool.result","sessionId":"calendar-1795437352415","status":"succeeded"}
+
+[3/3] [chrome] › tests/e2e/agent-active-region.spec.ts:263:1 › native installed AntD DatePicker exposes its whole unmodified panel to Agent and applies the selected date
+  1) [chrome] › tests/e2e/agent-active-region.spec.ts:263:1 › native installed AntD DatePicker exposes its whole unmodified panel to Agent and applies the selected date 
+
+    Error: Unmodified installed component requires a generic observable boundary
+
+    expect(received).not.toHaveLength(expected)
+
+    Expected length: not 0
+    Received array:      []
+
+      280 |   await testInfo.attach('antd-dom-and-observation', { path, contentType: 'application/json' })
+      281 |   expect(dom.dates).toHaveLength(42)
+    > 282 |   expect(initial.interactionRegions ?? [], 'Unmodified installed component requires a generic observable boundary').not.toHaveLength(0)
+          |                                                                                                                         ^
+      283 |   const run = await runAgent(page, 'Set Installed component date to 2026-11-25.', [
+      284 |     async (view, current) => {
+      285 |       const region = view.actionSpace?.regions?.find(entry => entry.completeness === 'complete')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/agent-active-region.spec.ts:282:121
+
+    attachment #1: antd-dom-and-observation (application/json) ─────────────────────────────────────
+    docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-red-02-artifacts/agent-active-region-native-ee2ac-d-applies-the-selected-date-chrome/attachments/antd-dom-and-observation-9bd27dc4ece97b76627c185b3996678365af6b00.json
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: docs/validation/2026-11-23-active-calendar-projection/implementation/e2e-agent-region-red-02-artifacts/agent-active-region-native-ee2ac-d-applies-the-selected-date-chrome/error-context.md
+
+
+  1 failed
+    [chrome] › tests/e2e/agent-active-region.spec.ts:263:1 › native installed AntD DatePicker exposes its whole unmodified panel to Agent and applies the selected date 
+  2 passed (6.2s)

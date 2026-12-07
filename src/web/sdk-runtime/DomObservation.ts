@@ -1,4 +1,4 @@
-import type { Affordance, AvailableAction, PageElement } from '../../shared/page-protocol.js'
+import type { Affordance, AvailableAction, InteractionRegion, PageElement } from '../../shared/page-protocol.js'
 import type { PageAdapter } from './PageAdapter.js'
 
 export type DomElementSnapshot = {
@@ -22,6 +22,22 @@ export type DomElementSnapshot = {
   availableActions: AvailableAction[]
   scroll?: PageElement['scroll']
   scrollOffset?: { x: number, y: number }
+  interactionRegion?: DomInteractionRegionFact
+}
+
+export type DomInteractionRegionFact = {
+  memberIndexes: number[]
+  rootIndex?: number
+  ownerIndex?: number
+  role?: string
+  name?: string
+  context: InteractionRegion['context']
+  evidence: {
+    boundary: 'semantic' | 'popover' | 'positioned'
+    focusWithin?: boolean
+    popoverOpen?: boolean
+    expandedOwnerIndex?: number
+  }
 }
 
 export type ObservedDomElement = { element: HTMLElement, snapshot: DomElementSnapshot, marker: string }
@@ -127,6 +143,9 @@ export class DomObservation {
       const snapshot = this.snapshot(index, documentKey, element, context, indexByElement)
       return { element, snapshot, marker: this.markerFor(element, snapshot) }
     })
+    for (const { anchorIndex, fact } of this.interactionRegions(contexts, indexByElement)) {
+      this.observed[anchorIndex]!.snapshot.interactionRegion = fact
+    }
     this.clearActiveControl(true)
     return { elements: this.observed, pageMarker: this.pageMarkerFor(contexts[0]!) }
   }
@@ -528,6 +547,194 @@ export class DomObservation {
       && this.isOverlayPortal(element))
       .sort((left, right) => this.zIndex(left) - this.zIndex(right))
     return [custom, ...portals]
+  }
+
+  private interactionRegions(
+    contexts: DocumentContext[],
+    indexByElement: Map<HTMLElement, number>,
+  ): Array<{ anchorIndex: number; fact: DomInteractionRegionFact }> {
+    const regions: Array<{ anchorIndex: number; fact: DomInteractionRegionFact }> = []
+    const interactiveTables = new Set<HTMLElement>()
+    for (const [element, index] of indexByElement) {
+      if (!this.observed[index]!.snapshot.availableActions.length) continue
+      let parent = this.composedParent(element)
+      while (parent) {
+        if (parent.tagName === 'TABLE') interactiveTables.add(parent)
+        parent = this.composedParent(parent)
+      }
+    }
+    for (const context of contexts) {
+      const roots = new Set(context.elements
+        .filter(element => this.isReachable(element, context.activeSurfaceRoots)
+          && (['grid', 'listbox', 'menu', 'tree', 'dialog', 'alertdialog'].includes(element.getAttribute('role') ?? '')
+            || interactiveTables.has(element)
+            || element.tagName === 'DIALOG' || this.matches(element, ':popover-open')))
+        .map(element => this.interactionBoundaryFor(element)))
+      const grouped = new Map<HTMLElement, HTMLElement[]>()
+      const boundaryByElement = new Map<HTMLElement, HTMLElement | undefined>()
+      const boundaryFor = (element: HTMLElement): HTMLElement | undefined => {
+        if (boundaryByElement.has(element)) return boundaryByElement.get(element)
+        const parent = this.composedParent(element)
+        const boundary = roots.has(element) ? element : parent ? boundaryFor(parent) : undefined
+        boundaryByElement.set(element, boundary)
+        return boundary
+      }
+      for (const element of context.elements) {
+        const boundary = boundaryFor(element)
+        if (!boundary || !this.isReachable(element, context.activeSurfaceRoots)) continue
+        const elements = grouped.get(boundary) ?? []
+        elements.push(element)
+        grouped.set(boundary, elements)
+      }
+      let active = context.document.activeElement
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement
+      const focusedElement = context.elements.find(element => element === active)
+      for (const [boundary, elements] of grouped) {
+        const memberIndexes = elements.flatMap(element => {
+          const index = indexByElement.get(element)
+          return index !== undefined && this.observed[index]!.snapshot.availableActions.length ? [index] : []
+        })
+        if (!memberIndexes.length) continue
+        const rootIndex = indexByElement.get(boundary)
+        const owner = this.regionOwnerFor(boundary, context, indexByElement)
+        const name = ['aria-label', 'aria-labelledby', 'title'].some(attribute => boundary.hasAttribute(attribute))
+          ? this.accessibleName(boundary) : undefined
+        regions.push({
+          anchorIndex: rootIndex ?? memberIndexes[0]!,
+          fact: {
+            memberIndexes,
+            ...(rootIndex === undefined ? {} : { rootIndex }),
+            ...(owner ? { ownerIndex: owner.index } : {}),
+            role: boundary.getAttribute('role') ?? boundary.tagName.toLowerCase(),
+            ...(name ? { name } : {}),
+            context: this.regionContext(elements, new Set(memberIndexes), indexByElement),
+            evidence: {
+              boundary: this.regionBoundaryKind(boundary),
+              ...(focusedElement && this.composedContains(boundary, focusedElement) ? { focusWithin: true } : {}),
+              ...(this.matches(boundary, ':popover-open') ? { popoverOpen: true } : {}),
+              ...(owner?.expanded ? { expandedOwnerIndex: owner.index } : {}),
+            },
+          },
+        })
+      }
+    }
+    return regions
+  }
+
+  private interactionBoundaryFor(grid: HTMLElement): HTMLElement {
+    if (grid.tagName === 'DIALOG' || ['dialog', 'alertdialog'].includes(grid.getAttribute('role') ?? '')
+      || this.matches(grid, ':popover-open')) return grid
+    let positioned: HTMLElement | undefined
+    let current = this.composedParent(grid)
+    while (current && !['BODY', 'HTML'].includes(current.tagName)) {
+      const role = current.getAttribute('role')
+      if (['FORM', 'FIELDSET'].includes(current.tagName) || role === 'form') break
+      if (current.tagName === 'DIALOG' || role === 'dialog' || role === 'alertdialog') return current
+      if (this.matches(current, ':popover-open')) return current
+      const position = current.ownerDocument.defaultView?.getComputedStyle(current).position
+      if (!positioned && (position === 'absolute' || position === 'fixed')) positioned = current
+      current = this.composedParent(current)
+    }
+    return positioned ?? grid
+  }
+
+  private regionBoundaryKind(boundary: HTMLElement): DomInteractionRegionFact['evidence']['boundary'] {
+    const role = boundary.getAttribute('role')
+    if (this.matches(boundary, ':popover-open')) return 'popover'
+    if (['DIALOG', 'TABLE'].includes(boundary.tagName) || ['dialog', 'alertdialog', 'grid', 'listbox', 'menu', 'tree'].includes(role ?? '')) return 'semantic'
+    return 'positioned'
+  }
+
+  private regionOwnerFor(
+    boundary: HTMLElement, context: DocumentContext, indexByElement: Map<HTMLElement, number>,
+  ): { index: number; expanded: boolean } | undefined {
+    const boundaryId = boundary.id
+    if (!boundaryId) return undefined
+    const root = this.relationRoot(boundary)
+    if (context.elements.filter(element => element.id === boundaryId && this.relationRoot(element) === root).length !== 1) return undefined
+    const owners = context.elements.filter(element => this.relationRoot(element) === root
+      && (this.idRefs(element, 'aria-controls').includes(boundaryId)
+        || this.idRefs(element, 'aria-owns').includes(boundaryId)))
+    const owner = owners.length === 1 ? owners[0] : undefined
+    const index = owner ? indexByElement.get(owner) : undefined
+    return owner && index !== undefined ? { index, expanded: owner.getAttribute('aria-expanded') === 'true' } : undefined
+  }
+
+  private regionContext(
+    elements: HTMLElement[],
+    members: Set<number>,
+    indexByElement: Map<HTMLElement, number>,
+  ): DomInteractionRegionFact['context'] {
+    const context: DomInteractionRegionFact['context'] = []
+    const covered = new Set<HTMLElement>()
+    const visibleElements = new Set(elements)
+    for (const element of elements) {
+      let parent = this.composedParent(element)
+      while (parent && !covered.has(parent)) parent = this.composedParent(parent)
+      if (parent) continue
+      const candidateIndex = indexByElement.get(element)
+      if (candidateIndex !== undefined && members.has(candidateIndex)) {
+        if (!structuralRoles.has(element.getAttribute('role') ?? '') && element.tagName !== 'DIALOG') covered.add(element)
+        continue
+      }
+      const role = element.getAttribute('role')
+      const semanticText = /^H[1-6]$/.test(element.tagName) || ['TH', 'TD'].includes(element.tagName)
+        || ['heading', 'columnheader', 'gridcell'].includes(role ?? '') || this.isDisabled(element)
+      const labels = [
+        ...this.idRefs(element, 'aria-labelledby').flatMap(id => {
+          const label = this.relationRoot(element).getElementById(id)
+          return label ? [label] : []
+        }),
+        ...('labels' in element ? [...(element as HTMLInputElement).labels ?? []] : []),
+      ].filter((label): label is HTMLElement => visibleElements.has(label as HTMLElement))
+      const labelText = labels.map(label => this.regionText(label, visibleElements, true)).join(' ')
+      const name = semanticText
+        ? this.compact(element.getAttribute('aria-label') ?? (labelText || element.getAttribute('title') || this.regionText(element, visibleElements, true)))
+        : this.regionText(element, visibleElements, false)
+      if (!name || ['SCRIPT', 'STYLE', 'NOSCRIPT'].includes(element.tagName)) continue
+      const state = this.stateFor(element)
+      const select = element.tagName === 'SELECT' ? element as HTMLSelectElement : undefined
+      const value = element.tagName === 'INPUT' && element.getAttribute('type')?.toLowerCase() === 'password'
+        ? '[redacted]' : select ? select.value : this.valueFor(element)
+      context.push({
+        ...(role ? { role } : {}),
+        name,
+        ...(select || this.hasValue(element) ? { value } : {}),
+        ...(state ? { state } : {}),
+      })
+      if (select) {
+        for (const option of select.selectedOptions) {
+          if (option.label) context.push({ role: 'option', name: option.label, value: option.value, state: { selected: true, disabled: option.disabled || select.disabled } })
+        }
+      }
+      if (semanticText && !structuralRoles.has(role ?? '')) covered.add(element)
+    }
+    return context
+  }
+
+  private regionText(element: HTMLElement, visibleElements: Set<HTMLElement>, descendants: boolean): string {
+    if (element.shadowRoot) {
+      return this.compact([...element.childNodes].flatMap(node => {
+        if (node.nodeType !== 3) return []
+        const text = node as Text
+        const slot = text.assignedSlot
+        if (!slot || slot.closest('[hidden], [inert], [aria-hidden="true"]')
+          || element.ownerDocument.defaultView?.getComputedStyle(slot).visibility === 'hidden') return []
+        const range = element.ownerDocument.createRange()
+        range.selectNodeContents(text)
+        const rect = range.getBoundingClientRect()
+        return rect.width > 0 && rect.height > 0 ? [text.data] : []
+      }).join(' '))
+    }
+    const assigned = element.tagName === 'SLOT' ? (element as HTMLSlotElement).assignedNodes({ flatten: true }) : []
+    if (assigned.length) return ''
+    return this.compact([...element.childNodes].map(node => {
+      if (node.nodeType === 3) return node.textContent ?? ''
+      if (!descendants || node.nodeType !== 1) return ''
+      const child = node as HTMLElement
+      if (this.isNativeInteractive(child) || widgetRoles.has(child.getAttribute('role') ?? '') || this.isDisabled(child)) return ''
+      return visibleElements.has(child) ? this.regionText(child, visibleElements, true) : ''
+    }).join(' '))
   }
 
   private isOverlayPortal(element: HTMLElement): boolean {

@@ -1,0 +1,69 @@
+
+> test
+> vitest run tests/protocol.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/protocol.test.ts (32 tests | 1 failed) 17ms
+   ✓ keeps JEV separate from agent and scripted execution options 1ms
+   ✓ keeps the Agent model whitelist explicit 1ms
+   ✓ preserves browser-local temporal facts on a page observation 1ms
+   ✓ accepts optional evidence-based interaction regions without adding actions 1ms
+   ✓ requires an observation only for a successful batch 1ms
+   × rejects stale, cross-document and ambiguous region references at the protocol boundary 4ms
+     → expected true to be false // Object.is equality
+   ✓ accepts an execute request with a versioned temporary handle 0ms
+   ✓ derives compatible available actions from closed affordance evidence 1ms
+   ✓ parses explicit unsupported DOM boundaries without fabricating affordances 0ms
+   ✓ accepts only the supported pressKey keys 0ms
+   ✓ rejects a payload for the wrong message type 0ms
+   ✓ rejects unknown keys in click actions and their targets 0ms
+   ✓ accepts valid lifecycle and tool events 0ms
+   ✓ rejects events with an unknown type or invalid tool message payload 0ms
+   ✓ rejects tool events with the message direction reversed 0ms
+   ✓ accepts only the two observation result states 0ms
+   ✓ requires explicit mechanical outcome facts for known action outcomes 1ms
+   ✓ accepts rejected action results with every allowlisted failure code 0ms
+   ✓ rejects action results with an unknown failure code 0ms
+   ✓ rejects the removed surface expected effect and effect-only failure code 0ms
+   ✓ parses generic selectable elements and their accessibility state 0ms
+   ✓ parses DOM-derived node relations, actions, and scroll facts 0ms
+   ✓ parses a child-document handle related to its iframe host 0ms
+   ✓ parses focus and target-aware scroll with generic expected effects 0ms
+   ✓ requires every observed element to carry its DOM tag and available actions 0ms
+   ✓ rejects legacy field bindings and validation field codes 0ms
+   ✓ rejects legacy element names and states 0ms
+   ✓ validates the confirmed expense fixture with two detail rows 2ms
+   ✓ accepts allowlisted per-run execution and model options 0ms
+   ✓ rejects unallowlisted per-run model options 0ms
+   ✓ rejects unallowlisted per-run execution modes 0ms
+   ✓ rejects unknown fields in per-run options and requests 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/protocol.test.ts > rejects stale, cross-document and ambiguous region references at the protocol boundary
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/protocol.test.ts:132:17
+    130|     expect(pageObservationSchema.safeParse({
+    131|       ...current, interactionRegions: [{ ...region, members: [stale] }…
+    132|     }).success).toBe(false)
+       |                 ^
+    133|     expect(pageObservationSchema.safeParse({
+    134|       ...current, interactionRegions: [{ ...region, evidence: { bounda…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 31 passed (32)
+   Start at  20:17:35
+   Duration  515ms (transform 51ms, setup 0ms, collect 97ms, tests 17ms, environment 0ms, prepare 67ms)
+

@@ -1,0 +1,49 @@
+{
+  "source": {
+    "remoteTraceId": "e2de24b8a1cbb2f080c5d7c942095ebc5a1b7ad64d521a3853a23981e58a755b",
+    "localTraceId": "eb632dda-b8b3-4da6-8f5a-b2ac05e1a1ea",
+    "analysisHead": "9814d04313c06dad687f9b6ecdea0d9713e8e76d"
+  },
+  "sanitization": [
+    "Replace business task, customer, city, form, menu, and page labels with neutral labels.",
+    "Keep call order, date targets, scope IDs, aliases, decisions, readback transitions, and omission counts.",
+    "Do not reconstruct an original DOM observation from the model projection."
+  ],
+  "calls": [
+    {
+      "callIndex": 14,
+      "failure": "target candidates omitted by compact projection",
+      "decision": { "kind": "inspect_scope", "scopeIds": ["s6"] },
+      "projectedDateCellCount": 0,
+      "visibleScopeCandidateCounts": [7, 7, 7, 7, 7, 7]
+    },
+    {
+      "callIndex": 19,
+      "failure": "fresh observation reset scope selection and omitted candidates again",
+      "decision": { "kind": "inspect_scope", "scopeIds": ["s4", "s6", "s7", "s8"] },
+      "projectedDateCellCount": 0,
+      "fieldReadback": { "before": "", "after": "2026-11-25" }
+    },
+    {
+      "callIndex": 28,
+      "failure": "model selected a visible candidate different from its stated target",
+      "decision": { "kind": "actions", "target": "e193" },
+      "statedTargetDate": "2026-11-25",
+      "selectedTargetDate": "2026-11-23",
+      "projectedDateCellCount": 0,
+      "fieldReadback": { "before": "", "after": "2026-11-23" }
+    },
+    {
+      "callIndex": 33,
+      "failure": "corrective selection after reopening the calendar",
+      "decision": { "kind": "actions", "target": "e181" },
+      "selectedTargetDate": "2026-11-25",
+      "fieldReadback": { "before": "2026-11-23", "after": "2026-11-25" }
+    }
+  ],
+  "oracles": [
+    "A first-round projection is complete only when all currently rendered calendar targets and context are present.",
+    "A wrong-date click fails even when SDK dispatch succeeds; independent field readback must disagree.",
+    "Calls 14 and 19 distinguish omission from the wrong-selection failure at call 28."
+  ]
+}

@@ -1,0 +1,19 @@
+
+> typecheck
+> tsc --noEmit && tsc -p tsconfig.source.json
+
+src/server/agent.ts(2588,30): error TS2339: Property 'regions' does not exist on type '{ originalCount?: number | undefined; shownCount?: number | undefined; omittedCount?: number | undefined; selectedScopeIds?: string[] | undefined; scopes?: { id: string; }[] | undefined; }'.
+src/server/agent.ts(2588,46): error TS7031: Binding element 'id' implicitly has an 'any' type.
+src/server/model-projection.ts(150,26): error TS2322: Type '{ serializedBytes: number; targetCount: number; evidence: { boundary: "semantic" | "popover" | "positioned"; focusWithin?: boolean | undefined; popoverOpen?: boolean | undefined; expandedOwner?: { ...; } | undefined; }; ... 5 more ...; soleVisibleCandidate: boolean; }[]' is not assignable to type 'RegionProjection[]'.
+  Type '{ serializedBytes: number; targetCount: number; evidence: NonNullable<PageObservation["interactionRegions"]>[number]["evidence"]; id: string; context: NonNullable<PageObservation["interactionRegions"]>[number]["context"]; memberIds: string[]; omittedReason?: string | undefined; active: boolean; soleVisibleCandidate:...' is not assignable to type 'RegionProjection'.
+    Property 'completeness' is missing in type '{ serializedBytes: number; targetCount: number; evidence: NonNullable<PageObservation["interactionRegions"]>[number]["evidence"]; id: string; context: NonNullable<PageObservation["interactionRegions"]>[number]["context"]; memberIds: string[]; omittedReason?: string | undefined; active: boolean; soleVisibleCandidate:...' but required in type 'ModelInteractionRegion'.
+src/server/model-projection.ts(158,5): error TS2353: Object literal may only specify known properties, and 'completeness' does not exist in type 'Omit<RegionProjection, "serializedBytes" | "completeness">'.
+src/server/model-projection.ts(178,5): error TS2322: Type '"complete" | "oversize"' is not assignable to type '"partial" | "complete" | "deferred"'.
+  Type '"oversize"' is not assignable to type '"partial" | "complete" | "deferred"'.
+src/server/model-projection.ts(184,7): error TS2322: Type '"deferred" | "oversize"' is not assignable to type '"partial" | "complete" | "deferred"'.
+  Type '"oversize"' is not assignable to type '"partial" | "complete" | "deferred"'.
+src/server/model-projection.ts(282,15): error TS2367: This comparison appears to be unintentional because the types '"partial" | "complete" | "deferred"' and '"oversize"' have no overlap.
+src/web/sdk-runtime/DomObservation.ts(602,61): error TS2345: Argument of type 'Element' is not assignable to parameter of type 'HTMLElement'.
+  Type 'Element' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 129 more.
+tests/model-projection.test.ts(302,60): error TS2339: Property 'childScopeIds' does not exist on type 'ModelInteractionRegion'.
+tests/model-projection.test.ts(318,31): error TS2339: Property 'budget' does not exist on type '{ mode: "scoped"; partial: true; originalCount: number; shownCount: number; omittedCount: number; selectedScopeIds: string[]; scopes: ModelActionScope[]; regions?: ModelInteractionRegion[] | undefined; }'.

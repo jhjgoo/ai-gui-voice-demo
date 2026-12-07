@@ -1,5 +1,5 @@
 import { createUuid } from './Uuid.js'
-import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, PageActionBatchResult, PageActionExecution, PageActionFailureCode, PageActionResult, PageElement, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
+import type { Affordance, AvailableAction, ElementHandle, ExecutionEvidence, InteractionRegion, PageActionBatchResult, PageActionExecution, PageActionFailureCode, PageActionResult, PageElement, PageObservation, RuntimePageAction } from '../../shared/page-protocol.js'
 import type { HumanHandoffEntry } from '../../shared/runtime-protocol.js'
 import { createRuntimeLogger, sanitizeRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
@@ -44,6 +44,7 @@ export type InteractiveElementSnapshot = {
   affordances?: Affordance[]
   scroll?: PageElement['scroll']
   scrollOffset?: { x: number, y: number }
+  interactionRegion?: import('./DomObservation.js').DomInteractionRegionFact
 }
 
 export type HighlightResult = { status: 'succeeded' | 'failed' | 'stale', message: string, rect?: HighlightRect }
@@ -496,7 +497,8 @@ export class PageRuntime {
       const offset = records[index]!.snapshot.scrollOffset
       if (offset) this.scrollOffsetsByIdentity.set(records[index]!.identity, offset)
     }
-    const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title, temporalContext: browserTemporalContext() }, state: observationState, content: [state.header, state.content, state.footer].filter(Boolean).join('\n'), elements, validationErrors: [] }
+    const interactionRegions = this.interactionRegionsFor(snapshots, handlesByIndex)
+    const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title, temporalContext: browserTemporalContext() }, state: observationState, content: [state.header, state.content, state.footer].filter(Boolean).join('\n'), elements, ...(interactionRegions ? { interactionRegions } : {}), validationErrors: [] }
     this.latestObservation = observation
     this.logger.debug('page.observe', { observation })
     return observation
@@ -732,6 +734,53 @@ export class PageRuntime {
     }
     if (tag === 'button' || tag === 'a') return ['click', 'focus']
     return []
+  }
+
+  private interactionRegionsFor(
+    snapshots: InteractiveElementSnapshot[],
+    handlesByIndex: Map<number, ElementHandle>,
+  ): InteractionRegion[] | undefined {
+    const facts = snapshots
+      .map(({ interactionRegion }) => interactionRegion)
+      .filter((interactionRegion): interactionRegion is NonNullable<InteractiveElementSnapshot['interactionRegion']> => Boolean(interactionRegion))
+    const dedupedFacts = [...new Map(facts.map((fact) => [
+      JSON.stringify(fact),
+      fact,
+    ])).values()]
+    const regions = dedupedFacts
+      .filter(fact => {
+        const indexes = [...fact.memberIndexes, fact.rootIndex, fact.ownerIndex, fact.evidence.expandedOwnerIndex]
+          .filter((index): index is number => index !== undefined)
+        return indexes.every(index => handlesByIndex.has(index))
+          && new Set(indexes.map(index => handlesByIndex.get(index)!.documentId)).size === 1
+      })
+      .map((interactionRegion, index) => {
+        const members = [...new Set(interactionRegion.memberIndexes)]
+          .map((memberIndex) => handlesByIndex.get(memberIndex))
+          .filter((handle): handle is ElementHandle => Boolean(handle))
+        const expandedOwner = interactionRegion.evidence.expandedOwnerIndex === undefined
+          ? undefined
+          : handlesByIndex.get(interactionRegion.evidence.expandedOwnerIndex)
+        const root = interactionRegion.rootIndex === undefined ? undefined : handlesByIndex.get(interactionRegion.rootIndex)
+        const owner = interactionRegion.ownerIndex === undefined ? undefined : handlesByIndex.get(interactionRegion.ownerIndex)
+        return {
+          id: `r${index + 1}`,
+          ...(root ? { root } : {}),
+          ...(owner ? { owner } : {}),
+          ...(interactionRegion.role ? { role: interactionRegion.role } : {}),
+          ...(interactionRegion.name ? { name: interactionRegion.name } : {}),
+          members,
+          context: interactionRegion.context,
+          evidence: {
+            boundary: interactionRegion.evidence.boundary,
+            ...(interactionRegion.evidence.focusWithin === undefined ? {} : { focusWithin: interactionRegion.evidence.focusWithin }),
+            ...(interactionRegion.evidence.popoverOpen === undefined ? {} : { popoverOpen: interactionRegion.evidence.popoverOpen }),
+            ...(expandedOwner ? { expandedOwner } : {}),
+          },
+        }
+      })
+      .filter((region) => region.members.length > 0)
+    return regions.length ? regions : undefined
   }
   private affordancesForSnapshot(snapshot: InteractiveElementSnapshot): Affordance[] {
     if (snapshot.affordances) return snapshot.affordances

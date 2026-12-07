@@ -1,0 +1,175 @@
+
+> test
+> vitest run tests/protocol.test.ts tests/page-runtime.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/protocol.test.ts (31 tests | 1 failed) 18ms
+   ✓ keeps JEV separate from agent and scripted execution options 1ms
+   ✓ keeps the Agent model whitelist explicit 1ms
+   ✓ preserves browser-local temporal facts on a page observation 1ms
+   × accepts optional evidence-based interaction regions without adding actions 4ms
+     → [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "interactionRegions"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"interactionRegions\""
+  }
+]
+   ✓ requires an observation only for a successful batch 1ms
+   ✓ accepts an execute request with a versioned temporary handle 0ms
+   ✓ derives compatible available actions from closed affordance evidence 1ms
+   ✓ parses explicit unsupported DOM boundaries without fabricating affordances 0ms
+   ✓ accepts only the supported pressKey keys 0ms
+   ✓ rejects a payload for the wrong message type 0ms
+   ✓ rejects unknown keys in click actions and their targets 0ms
+   ✓ accepts valid lifecycle and tool events 0ms
+   ✓ rejects events with an unknown type or invalid tool message payload 0ms
+   ✓ rejects tool events with the message direction reversed 0ms
+   ✓ accepts only the two observation result states 0ms
+   ✓ requires explicit mechanical outcome facts for known action outcomes 1ms
+   ✓ accepts rejected action results with every allowlisted failure code 0ms
+   ✓ rejects action results with an unknown failure code 0ms
+   ✓ rejects the removed surface expected effect and effect-only failure code 0ms
+   ✓ parses generic selectable elements and their accessibility state 1ms
+   ✓ parses DOM-derived node relations, actions, and scroll facts 0ms
+   ✓ parses a child-document handle related to its iframe host 0ms
+   ✓ parses focus and target-aware scroll with generic expected effects 0ms
+   ✓ requires every observed element to carry its DOM tag and available actions 0ms
+   ✓ rejects legacy field bindings and validation field codes 0ms
+   ✓ rejects legacy element names and states 0ms
+   ✓ validates the confirmed expense fixture with two detail rows 1ms
+   ✓ accepts allowlisted per-run execution and model options 1ms
+   ✓ rejects unallowlisted per-run model options 0ms
+   ✓ rejects unallowlisted per-run execution modes 0ms
+   ✓ rejects unknown fields in per-run options and requests 0ms
+ ❯ tests/page-runtime.test.ts (47 tests | 1 failed) 94ms
+   ✓ keeps replaced DOM rules out of SameDocumentController 3ms
+   ✓ builds generic opaque elements exclusively from controller snapshots 29ms
+   × preserves controller interaction regions without changing executable elements 5ms
+     → expected undefined to deeply equal [ { id: 'r1', …(3) } ]
+   ✓ preserves native input types for action-value compatibility 1ms
+   ✓ re-observes after initial content arrives instead of returning an empty page immediately 22ms
+   ✓ marks an still-empty initial page as loading after the bounded wait 1ms
+   ✓ reports the browser-local date and time zone with each observation 1ms
+   ✓ preserves standard state from the controller snapshot 0ms
+   ✓ labels legacy controller actions as low-confidence compatibility evidence 0ms
+   ✓ does not infer authorization from a submit type 1ms
+   ✓ offers one-shot authorization for an explicitly marked control and consumes it once 1ms
+   ✓ prepares a one-shot authorization for any valid action without dispatching it 1ms
+   ✓ requires authorization when Enter targets an explicitly marked control 0ms
+   ✓ honors an adapter-provided authorization marker without matching business labels 0ms
+   ✓ blocks a neutral-label file input without invoking the PageController 0ms
+   ✓ returns stale with a fresh observation for an old handle 0ms
+   ✓ invalidates every observed handle immediately when the user takes over 0ms
+   ✓ retains the observed accessible name for a user-edited current host field 0ms
+   ✓ highlights only a current opaque handle 0ms
+   ✓ returns target geometry and scrolls only when requested 0ms
+   ✓ reports stale geometry for an old question target without invoking the controller 0ms
+   ✓ returns a rejected fresh observation when a select option is unavailable 0ms
+   ✓ logs generic observation and rejected-action evidence when debugging 1ms
+   ✓ adds phase timing to a completed action only when Runtime debug is enabled 3ms
+   ✓ returns a rejected result for an action type mismatch 0ms
+   ✓ rejects an action not declared by the current DOM evidence 6ms
+   ✓ keeps a completed action successful when its generic expected effect is not observed 1ms
+   ✓ routes declared pressKey affordances and returns explicit dispatch facts 1ms
+   ✓ marks preflight rejection as not sent with a fresh observation 3ms
+   ✓ marks an observed generic expected effect as satisfied 1ms
+   ✓ does not dispatch an input when the current page value already satisfies it 0ms
+   ✓ matches expected effects by stable logical identity after controller indices reorder 1ms
+   ✓ reports an unobserved scroll effect without rejecting the completed scroll 0ms
+   ✓ preserves sent dispatch when input readback does not match 0ms
+   ✓ returns unsupported with a fresh observation when a legacy controller throws before reporting dispatch 4ms
+   ✓ completes post-action settlement cleanup when dispatch throws 0ms
+   ✓ does not let settlement failure hide a completed dispatch 0ms
+   ✓ replans every adapter primitive from the fresh Core observation 0ms
+   ✓ never invokes generic fallback after an adapter primitive was dispatched 0ms
+   ✓ never replays generic fallback after an adapter result has uncertain dispatch 0ms
+   ✓ executes a production adapter plan with fresh observations between Core primitives 2ms
+   ✓ does not replay the generic action after a production adapter primitive dispatches 0ms
+   ✓ uses the shared adapter plan for batch actions and stops at the failed zero-based index 1ms
+   ✓ keeps a final observation failure from claiming a completed batch succeeded 0ms
+   ✓ stops a batch at the next unattempted action after a succeeded not-sent result 0ms
+   ✓ falls back generically only when adapter planning fails before dispatch 0ms
+   ✓ isolates adapter loading failure to the current document 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/page-runtime.test.ts > preserves controller interaction regions without changing executable elements
+AssertionError: expected undefined to deeply equal [ { id: 'r1', …(3) } ]
+
+- Expected: 
+[
+  {
+    "context": [
+      {
+        "name": "Month",
+        "role": "heading",
+      },
+    ],
+    "evidence": {
+      "boundary": "popover",
+      "focusWithin": true,
+    },
+    "id": "r1",
+    "members": [
+      {
+        "documentId": "document-1c5fe729-3d5d-4c5c-a2d6-8dacdbccd63b",
+        "elementId": "handle-1",
+        "observationId": "observation-1",
+        "pageRevision": 1,
+      },
+      {
+        "documentId": "document-1c5fe729-3d5d-4c5c-a2d6-8dacdbccd63b",
+        "elementId": "handle-2",
+        "observationId": "observation-1",
+        "pageRevision": 1,
+      },
+    ],
+  },
+]
+
++ Received: 
+undefined
+
+ ❯ tests/page-runtime.test.ts:75:42
+     73|   const observation = await runtime.observe()
+     74| 
+     75|   expect(observation.interactionRegions).toEqual([{
+       |                                          ^
+     76|     id: 'r1',
+     77|     members: [observation.elements[0]!.handle, observation.elements[1]…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/protocol.test.ts > accepts optional evidence-based interaction regions without adding actions
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "interactionRegions"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"interactionRegions\""
+  }
+]
+ ❯ tests/protocol.test.ts:60:40
+     58|   }
+     59| 
+     60|   const parsed = pageObservationSchema.parse({
+       |                                        ^
+     61|     ...observation,
+     62|     elements: [{
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 76 passed (78)
+   Start at  20:01:30
+   Duration  482ms (transform 122ms, setup 0ms, collect 214ms, tests 112ms, environment 0ms, prepare 82ms)
+

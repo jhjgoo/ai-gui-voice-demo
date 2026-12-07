@@ -1,0 +1,55 @@
+
+> test
+> vitest run tests/model-projection.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/model-projection.test.ts (16 tests | 1 failed) 11ms
+   ✓ projects only actionable elements with short aliases and bounded text 2ms
+   ✓ maps aliases back to the current full handles 0ms
+   ✓ projects every model-addressable action type including focus 0ms
+   ✓ shows the input type to the Agent so it can prepare a compatible value 0ms
+   ✓ keeps parent aliases when an actionable child is observed before its parent 0ms
+   ✓ projects the Runtime authorization fact without relying on control text 0ms
+   ✓ includes authorization changes in the progress fingerprint 0ms
+   ✓ does not count observation identity changes as page progress 0ms
+   ✓ reports a newly added duplicate-named form field by stable ordinal 0ms
+   ✓ reports an input value change without exposing the runtime handle 0ms
+   ✓ keeps city field labels and aliases stable when placeholder text becomes a selected value 0ms
+   ✓ exposes an owner transition when a remounted gridcell moves from one control to another 0ms
+   ✓ projects a large structured page as complete scope summaries with explicit omission counts 1ms
+   × keeps the no-flag compact Agent projection unchanged when observation regions are present 5ms
+     → expected [ { id: 'e121', …(4) }, …(40) ] to have a length of +0 but got 41
+   ✓ expands selected scopes from the same observation without renumbering target aliases 1ms
+   ✓ keeps the complete Agent projection when no safe structural partition exists 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/model-projection.test.ts > keeps the no-flag compact Agent projection unchanged when observation regions are present
+AssertionError: expected [ { id: 'e121', …(4) }, …(40) ] to have a length of +0 but got 41
+
+- Expected
++ Received
+
+- 0
++ 41
+
+ ❯ tests/model-projection.test.ts:220:72
+    218|   const projected = projectAgentPageObservation(activeCalendarObservat…
+    219| 
+    220|   expect(projected.elements.filter(({ role }) => role === 'gridcell'))…
+       |                                                                        ^
+    221|   expect(projected.actionSpace).not.toHaveProperty('regions')
+    222| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+   Start at  20:18:43
+   Duration  352ms (transform 38ms, setup 0ms, collect 42ms, tests 11ms, environment 0ms, prepare 52ms)
+
+
+exit=1

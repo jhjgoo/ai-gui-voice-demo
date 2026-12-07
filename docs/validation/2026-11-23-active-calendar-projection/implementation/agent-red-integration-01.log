@@ -1,0 +1,130 @@
+command=npm test -- tests/model-projection.test.ts tests/context-projector.test.ts tests/agent-compact-action-space.test.ts
+
+> test
+> vitest run tests/model-projection.test.ts tests/context-projector.test.ts tests/agent-compact-action-space.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ✓ tests/context-projector.test.ts (6 tests) 7ms
+ ❯ tests/model-projection.test.ts (31 tests | 1 failed) 32ms
+   ✓ projects only actionable elements with short aliases and bounded text 2ms
+   ✓ maps aliases back to the current full handles 0ms
+   ✓ projects every model-addressable action type including focus 0ms
+   ✓ shows the input type to the Agent so it can prepare a compatible value 0ms
+   ✓ keeps parent aliases when an actionable child is observed before its parent 0ms
+   ✓ projects the Runtime authorization fact without relying on control text 0ms
+   ✓ includes authorization changes in the progress fingerprint 0ms
+   ✓ does not count observation identity changes as page progress 0ms
+   ✓ reports a newly added duplicate-named form field by stable ordinal 0ms
+   ✓ reports an input value change without exposing the runtime handle 0ms
+   ✓ keeps city field labels and aliases stable when placeholder text becomes a selected value 0ms
+   ✓ exposes an owner transition when a remounted gridcell moves from one control to another 0ms
+   ✓ projects a large structured page as complete scope summaries with explicit omission counts 1ms
+   ✓ keeps the no-flag compact Agent projection unchanged when observation regions are present 1ms
+   ✓ projects a bounded active calendar when the explicit region flag is enabled 2ms
+   ✓ defers all equal-priority regions when their combined target budget exceeds the cap 2ms
+   ✓ admits exactly 100 regional targets and marks 101 partial with real child scopes 4ms
+   ✓ uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets 3ms
+   ✓ preserves full long target labels in readonly region context and charges their bytes 1ms
+   ✓ projects a sole visible candidate without inferring its owner 1ms
+   ✓ inspects an advertised region before equally active competitors without first-region bias 1ms
+   ✓ preserves regional context on a small bounded page 0ms
+   ✓ preserves regional context on a small complete page 0ms
+   ✓ does not let complete mode or an unpartitioned page bypass region budgets 2ms
+   ✓ maps root, owner and activity evidence only to current executable aliases 1ms
+   × preserves a same-origin frame region in its own document without expanding the background 4ms
+     → expected undefined to be 'complete' // Object.is equality
+   ✓ accounts for projected target values when equal-priority regions exceed bytes but not target count 1ms
+   ✓ reports actual final page bytes and keeps the complete comparison at least as large 3ms
+   ✓ does not reuse region members with a previous observation version 0ms
+   ✓ expands selected scopes from the same observation without renumbering target aliases 0ms
+   ✓ keeps the complete Agent projection when no safe structural partition exists 0ms
+{"at":"2026-11-23T12:36:58.445Z","level":"info","event":"run.started","sessionId":"compact-agent"}
+{"at":"2026-11-23T12:36:58.460Z","level":"info","event":"tool.result","sessionId":"compact-agent","status":"succeeded"}
+{"at":"2026-11-23T12:36:58.465Z","level":"info","event":"run.started","sessionId":"compact-recover-hidden-target"}
+{"at":"2026-11-23T12:36:58.470Z","level":"info","event":"tool.result","sessionId":"compact-recover-hidden-target","status":"succeeded"}
+{"at":"2026-11-23T12:36:58.473Z","level":"info","event":"run.started","sessionId":"compact-hidden-target-repeated"}
+{"at":"2026-11-23T12:36:58.475Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-target-repeated","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:36:58.477Z","level":"info","event":"run.started","sessionId":"resume-stale-answer"}
+{"at":"2026-11-23T12:36:58.479Z","level":"info","event":"tool.result","sessionId":"resume-stale-answer","status":"succeeded"}
+{"at":"2026-11-23T12:36:58.480Z","level":"info","event":"tool.result","sessionId":"resume-stale-answer","status":"succeeded"}
+{"at":"2026-11-23T12:36:58.481Z","level":"info","event":"run.started","sessionId":"compact-invalid-scope"}
+{"at":"2026-11-23T12:36:58.486Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:36:58.490Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:36:58.492Z","level":"info","event":"run.started","sessionId":"inspect-region"}
+{"at":"2026-11-23T12:36:58.495Z","level":"info","event":"tool.result","sessionId":"inspect-region","status":"succeeded"}
+{"at":"2026-11-23T12:36:58.498Z","level":"info","event":"run.started","sessionId":"oversized-inspection"}
+{"at":"2026-11-23T12:36:58.563Z","level":"error","event":"run.terminal","sessionId":"oversized-inspection","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:36:58.567Z","level":"info","event":"run.started","sessionId":"compact-hidden-target"}
+{"at":"2026-11-23T12:36:58.569Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-target","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:36:58.570Z","level":"info","event":"run.started","sessionId":"compact-agent-unstructured"}
+{"at":"2026-11-23T12:36:58.572Z","level":"info","event":"tool.result","sessionId":"compact-agent-unstructured","status":"succeeded"}
+{"at":"2026-11-23T12:36:58.574Z","level":"info","event":"run.started","sessionId":"compact-hidden-handle"}
+{"at":"2026-11-23T12:36:58.575Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-handle","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:36:58.576Z","level":"info","event":"run.started","sessionId":"complete-hidden-handle"}
+{"at":"2026-11-23T12:36:58.576Z","level":"error","event":"run.terminal","sessionId":"complete-hidden-handle","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+ ❯ tests/agent-compact-action-space.test.ts (13 tests | 1 failed) 136ms
+   ✓ inspects a compact Agent scope locally before executing a target from that scope 23ms
+   ✓ repairs a remembered target alias omitted from the current compact view before dispatch 8ms
+   ✓ still fails without dispatch when target repair repeats the omitted alias 3ms
+   ✓ relocates instead of repairing an old alias after a user answer changed the page 6ms
+   ✓ returns an invalid scope request to the model as a recoverable tool result 5ms
+   ✓ projects regions only when the Agent flag is enabled 4ms
+   ✓ projects regions only when the Agent flag is unknown 2ms
+   ✓ expands rIDs from the advertised directory and clears the selection after a new observation 6ms
+   × ends an explicit oversized context inspection without model or SDK retry loops 69ms
+     → expected false to be true // Object.is equality
+   ✓ rejects a remembered target alias that is omitted from the current compact view 3ms
+   ✓ lets the non-structured Agent inspect a scope and execute its short target alias 5ms
+   ✓ does not let the non-structured Agent bypass a compact view with a full hidden handle 1ms
+   ✓ rejects a full handle that was never exposed even when the Agent view is complete 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-compact-action-space.test.ts > ends an explicit oversized context inspection without model or SDK retry loops
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/agent-compact-action-space.test.ts:423:34
+    421|   await core.run(context)
+    422| 
+    423|   expect(context.waitingForUser).toBe(true)
+       |                                  ^
+    424|   expect(requests).toEqual([])
+    425|   expect(context.outcome).not.toBe('ready_for_submit')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/model-projection.test.ts > preserves a same-origin frame region in its own document without expanding the background
+AssertionError: expected undefined to be 'complete' // Object.is equality
+
+- Expected: 
+"complete"
+
++ Received: 
+undefined
+
+ ❯ tests/model-projection.test.ts:415:61
+    413|   const projected = projectAgentPageObservation(current, [], 'bounded'…
+    414| 
+    415|   expect(projected.actionSpace?.regions?.[0]?.completeness).toBe('comp…
+       |                                                             ^
+    416|   expect(projected.elements).toHaveLength(42)
+    417|   expect(projected.elements.some(({ name }) => name?.startsWith('Field…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  2 failed | 48 passed (50)
+   Start at  20:36:57
+   Duration  950ms (transform 234ms, setup 0ms, collect 746ms, tests 175ms, environment 0ms, prepare 134ms)
+
+
+exit=1

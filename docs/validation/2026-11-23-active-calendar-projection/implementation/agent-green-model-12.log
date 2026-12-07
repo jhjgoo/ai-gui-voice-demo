@@ -1,0 +1,75 @@
+command=npm test -- tests/model-projection.test.ts
+
+> test
+> vitest run tests/model-projection.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/model-projection.test.ts (28 tests | 1 failed) 24ms
+   ✓ projects only actionable elements with short aliases and bounded text 2ms
+   ✓ maps aliases back to the current full handles 0ms
+   ✓ projects every model-addressable action type including focus 0ms
+   ✓ shows the input type to the Agent so it can prepare a compatible value 0ms
+   ✓ keeps parent aliases when an actionable child is observed before its parent 0ms
+   ✓ projects the Runtime authorization fact without relying on control text 0ms
+   ✓ includes authorization changes in the progress fingerprint 0ms
+   ✓ does not count observation identity changes as page progress 0ms
+   ✓ reports a newly added duplicate-named form field by stable ordinal 0ms
+   ✓ reports an input value change without exposing the runtime handle 0ms
+   ✓ keeps city field labels and aliases stable when placeholder text becomes a selected value 0ms
+   ✓ exposes an owner transition when a remounted gridcell moves from one control to another 0ms
+   ✓ projects a large structured page as complete scope summaries with explicit omission counts 1ms
+   ✓ keeps the no-flag compact Agent projection unchanged when observation regions are present 1ms
+   ✓ projects a bounded active calendar when the explicit region flag is enabled 2ms
+   ✓ defers all equal-priority regions when their combined target budget exceeds the cap 2ms
+   ✓ admits exactly 100 regional targets and marks 101 partial with real child scopes 3ms
+   ✓ uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets 1ms
+   ✓ preserves full long target labels in readonly region context and charges their bytes 0ms
+   ✓ projects a sole visible candidate without inferring its owner 1ms
+   ✓ inspects an advertised region before equally active competitors without first-region bias 1ms
+   ✓ preserves regional context on a small bounded page 0ms
+   ✓ preserves regional context on a small complete page 0ms
+   × does not let complete mode or an unpartitioned page bypass region budgets 6ms
+     → expected [ 's1', 's2', 's3', 's4', 's5', 's6' ] to deeply equal []
+   ✓ maps root, owner and activity evidence only to current executable aliases 0ms
+   ✓ does not reuse region members with a previous observation version 0ms
+   ✓ expands selected scopes from the same observation without renumbering target aliases 1ms
+   ✓ keeps the complete Agent projection when no safe structural partition exists 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/model-projection.test.ts > does not let complete mode or an unpartitioned page bypass region budgets
+AssertionError: expected [ 's1', 's2', 's3', 's4', 's5', 's6' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "s1",
++   "s2",
++   "s3",
++   "s4",
++   "s5",
++   "s6",
++ ]
+
+ ❯ tests/model-projection.test.ts:383:62
+    381|   expect(projected.elements.filter(({ name }) => name?.startsWith('Cho…
+    382|   expect(projected.actionSpace?.regions?.[0]?.inspectable).toBe(false)
+    383|   expect(projected.actionSpace?.regions?.[0]?.childScopeIds).toEqual([…
+       |                                                              ^
+    384| })
+    385| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 passed (28)
+   Start at  20:31:17
+   Duration  450ms (transform 60ms, setup 0ms, collect 81ms, tests 24ms, environment 0ms, prepare 36ms)
+
+
+exit=1

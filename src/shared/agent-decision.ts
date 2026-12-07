@@ -74,7 +74,7 @@ export const agentDecisionWireSchema = z.object({
   kind: z.enum(['actions', 'inspect_scope', 'ask_user', 'waiting_user', 'ready_for_submit', 'wait_page']),
   message: z.string().describe('Terminal message for waiting_user/ready_for_submit; use an empty string for other kinds.'),
   actions: z.array(agentActionWireSchema).describe('Actions for kind=actions; use an empty array for other kinds.'),
-  scopeIds: z.array(z.string()).default([]).describe('Current browserState actionSpace scope ids for kind=inspect_scope; use an empty array for other kinds.'),
+  scopeIds: z.array(z.string()).default([]).describe('Current browserState actionSpace scope or region ids for kind=inspect_scope; use an empty array for other kinds.'),
   target: z.string().describe('ask_user anchor id; use an empty string when unused.'),
   questionId: z.string().describe('Stable id for ask_user; use an empty string for other kinds.'),
   question: z.string().describe('User-facing ask_user question; use an empty string for other kinds.'),

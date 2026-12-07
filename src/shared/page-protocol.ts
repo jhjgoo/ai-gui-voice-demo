@@ -52,6 +52,16 @@ const scrollStateSchema = z.object({
   atEnd: z.boolean(),
 }).strict()
 
+const pageElementStateSchema = z.object({
+  disabled: z.boolean().optional(),
+  readOnly: z.boolean().optional(),
+  checked: z.boolean().optional(),
+  selected: z.boolean().optional(),
+  expanded: z.boolean().optional(),
+  required: z.boolean().optional(),
+  activeDescendant: z.string().min(1).optional(),
+}).strict()
+
 export const pageElementSchema = z.object({
   handle: elementHandleSchema,
   // Stable DOM/controller instance within the document; execution handles rotate per observation.
@@ -69,15 +79,7 @@ export const pageElementSchema = z.object({
   }).strict().optional(),
   requiresUserAuthorization: z.boolean().optional(),
   value: z.unknown().optional(),
-  state: z.object({
-    disabled: z.boolean().optional(),
-    readOnly: z.boolean().optional(),
-    checked: z.boolean().optional(),
-    selected: z.boolean().optional(),
-    expanded: z.boolean().optional(),
-    required: z.boolean().optional(),
-    activeDescendant: z.string().min(1).optional(),
-  }).strict().optional(),
+  state: pageElementStateSchema.optional(),
   affordances: z.array(affordanceSchema).optional(),
   availableActions: z.array(availableActionSchema).optional(),
   scroll: scrollStateSchema.optional(),
@@ -107,6 +109,29 @@ export const pageElementSchema = z.object({
 
 export type PageElement = z.infer<typeof pageElementSchema>
 
+export const interactionRegionSchema = z.object({
+  id: z.string().min(1),
+  root: elementHandleSchema.optional(),
+  owner: elementHandleSchema.optional(),
+  role: z.string().min(1).optional(),
+  name: z.string().min(1).optional(),
+  members: z.array(elementHandleSchema).min(1),
+  context: z.array(z.object({
+    role: z.string().min(1).optional(),
+    name: z.string().min(1),
+    value: z.unknown().optional(),
+    state: pageElementStateSchema.optional(),
+  }).strict()),
+  evidence: z.object({
+    boundary: z.enum(['semantic', 'popover', 'positioned']),
+    focusWithin: z.boolean().optional(),
+    popoverOpen: z.boolean().optional(),
+    expandedOwner: elementHandleSchema.optional(),
+  }).strict(),
+}).strict()
+
+export type InteractionRegion = z.infer<typeof interactionRegionSchema>
+
 export const pageObservationSchema = z.object({
   page: z.object({
     runtimeId: z.string().min(1),
@@ -123,8 +148,40 @@ export const pageObservationSchema = z.object({
   state: z.enum(['ready', 'loading', 'blocked']),
   content: z.string(),
   elements: z.array(pageElementSchema),
+  interactionRegions: z.array(interactionRegionSchema).optional(),
   validationErrors: z.array(validationErrorSchema),
-}).strict()
+}).strict().superRefine((observation, context) => {
+  const handleKey = (handle: ElementHandle) => JSON.stringify([
+    handle.documentId, handle.observationId, handle.pageRevision, handle.elementId,
+  ])
+  const handles = new Set(observation.elements.map(({ handle }) => handleKey(handle)))
+  const regionIds = new Set<string>()
+  for (const [regionIndex, region] of observation.interactionRegions?.entries() ?? []) {
+    if (regionIds.has(region.id)) {
+      context.addIssue({ code: 'custom', path: ['interactionRegions', regionIndex, 'id'], message: 'Region IDs must be unique within an observation' })
+    }
+    regionIds.add(region.id)
+    const documentId = region.members[0]?.documentId
+    const references = [
+      ...region.members.map((member, index) => ({ handle: member, path: ['members', index] })),
+      ...(region.root ? [{ handle: region.root, path: ['root'] }] : []),
+      ...(region.owner ? [{ handle: region.owner, path: ['owner'] }] : []),
+      ...(region.evidence.expandedOwner ? [{ handle: region.evidence.expandedOwner, path: ['evidence', 'expandedOwner'] }] : []),
+    ]
+    for (const reference of references) {
+      if (!handles.has(handleKey(reference.handle))
+        || reference.handle.observationId !== observation.page.observationId
+        || reference.handle.pageRevision !== observation.page.pageRevision
+        || reference.handle.documentId !== documentId) {
+        context.addIssue({
+          code: 'custom',
+          path: ['interactionRegions', regionIndex, ...reference.path],
+          message: 'Region references must belong to the current observation and the same document',
+        })
+      }
+    }
+  }
+})
 
 export type PageObservation = z.infer<typeof pageObservationSchema>
 

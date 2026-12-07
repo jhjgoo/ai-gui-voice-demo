@@ -1,0 +1,152 @@
+
+> test:e2e
+> playwright test tests/e2e/interaction-region-boundaries.spec.ts
+
+[WebServer] (node:72626) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:72652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:72654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:72680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:72681) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:72747) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:16:1 › preserves every existing action and static disabled context in a positioned region (623ms)
+(node:72770) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  2 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:46:1 › keeps inline grids semantic and does not cross a form or labelled-by relation (419ms)
+(node:72799) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  3 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:64:1 › does not choose an owner when only one of two explicit owners is expanded (401ms)
+(node:72821) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  4 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:76:1 › records a unique explicit owner and the real focused element in an open shadow root (431ms)
+(node:72873) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  5 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:92:1 › keeps nested popovers independent and excludes inert and hidden descendants (515ms)
+(node:72885) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  6 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:114:1 › uses the focused document and never joins a parent region to a same-origin frame (470ms)
+
+
+  1) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:16:1 › preserves every existing action and static disabled context in a positioned region 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      30 |   })
+      31 |   const current = await observe(page)
+    > 32 |   expect(current.elements.some(element => element.accessibleName === 'Unavailable')).toBe(false)
+         |                                                                                      ^
+      33 |   expect(current.interactionRegions).toHaveLength(1)
+      34 |   const region = current.interactionRegions![0]!
+      35 |   expect(region.evidence).toMatchObject({ boundary: 'positioned', focusWithin: true })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:32:86
+
+    Error Context: test-results/interaction-region-boundar-6f916-text-in-a-positioned-region-chrome/error-context.md
+
+  2) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:46:1 › keeps inline grids semantic and does not cross a form or labelled-by relation 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "semantic"
+    Received: "positioned"
+
+      55 |   const current = await observe(page)
+      56 |   const region = current.interactionRegions![0]!
+    > 57 |   expect(region.evidence.boundary).toBe('semantic')
+         |                                    ^
+      58 |   const memberIds = new Set(region.members.map(handle => handle.elementId))
+      59 |   expect(current.elements.filter(element => memberIds.has(element.handle.elementId)).map(element => element.accessibleName))
+      60 |     .not.toContain('Outside')
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:57:36
+
+    Error Context: test-results/interaction-region-boundar-7dcc8-orm-or-labelled-by-relation-chrome/error-context.md
+
+  3) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:64:1 › does not choose an owner when only one of two explicit owners is expanded 
+
+    Error: expect(received).toBeUndefined()
+
+    Received: {"documentId": "document-17cdb043-704d-4240-8c11-fe715f8241e2", "elementId": "handle-1", "observationId": "observation-1", "pageRevision": 1}
+
+      71 |   const region = (await observe(page)).interactionRegions![0]!
+      72 |   expect(region.owner).toBeUndefined()
+    > 73 |   expect(region.evidence.expandedOwner).toBeUndefined()
+         |                                         ^
+      74 | })
+      75 |
+      76 | test('records a unique explicit owner and the real focused element in an open shadow root', async ({ page }) => {
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:73:41
+
+    Error Context: test-results/interaction-region-boundar-d7f7d-explicit-owners-is-expanded-chrome/error-context.md
+
+  4) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:76:1 › records a unique explicit owner and the real focused element in an open shadow root 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      85 |   const current = await observe(page)
+      86 |   const region = current.interactionRegions![0]!
+    > 87 |   expect(region.evidence.focusWithin).toBe(true)
+         |                                       ^
+      88 |   expect(region.owner).toEqual(current.elements.find(element => element.accessibleName === 'Open')!.handle)
+      89 |   expect(region.evidence.expandedOwner).toEqual(region.owner)
+      90 | })
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:87:39
+
+    Error Context: test-results/interaction-region-boundar-802f3-ment-in-an-open-shadow-root-chrome/error-context.md
+
+  5) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:92:1 › keeps nested popovers independent and excludes inert and hidden descendants 
+
+    TypeError: expect(received).toHaveLength(expected)
+
+    Matcher error: received value must have a length property whose value must be a number
+
+    Received has value: undefined
+
+      103 |   })
+      104 |   const current = await observe(page)
+    > 105 |   expect(current.interactionRegions).toHaveLength(2)
+          |                                      ^
+      106 |   const memberNames = current.interactionRegions!.map(region => {
+      107 |     const memberIds = new Set(region.members.map(handle => handle.elementId))
+      108 |     return current.elements.filter(element => memberIds.has(element.handle.elementId)).map(element => element.accessibleName)
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:105:38
+
+    Error Context: test-results/interaction-region-boundar-3964d-nert-and-hidden-descendants-chrome/error-context.md
+
+  6) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:114:1 › uses the focused document and never joins a parent region to a same-origin frame 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      125 |   const child = current.elements.find(element => element.accessibleName === 'Child')!
+      126 |   const region = current.interactionRegions!.find(region => region.members.some(handle => handle.elementId === child.handle.elementId))!
+    > 127 |   expect(region.evidence.focusWithin).toBe(true)
+          |                                       ^
+      128 |   expect(new Set(region.members.map(handle => handle.documentId)).size).toBe(1)
+      129 | })
+      130 |
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:127:39
+
+    Error Context: test-results/interaction-region-boundar-cc8e3-gion-to-a-same-origin-frame-chrome/error-context.md
+
+  6 failed
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:16:1 › preserves every existing action and static disabled context in a positioned region 
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:46:1 › keeps inline grids semantic and does not cross a form or labelled-by relation 
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:64:1 › does not choose an owner when only one of two explicit owners is expanded 
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:76:1 › records a unique explicit owner and the real focused element in an open shadow root 
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:92:1 › keeps nested popovers independent and excludes inert and hidden descendants 
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:114:1 › uses the focused document and never joins a parent region to a same-origin frame 

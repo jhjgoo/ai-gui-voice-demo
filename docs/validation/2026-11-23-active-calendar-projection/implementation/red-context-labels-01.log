@@ -1,0 +1,42 @@
+
+> test:e2e
+> playwright test tests/e2e/interaction-region-boundaries.spec.ts -g disabled child state --output .tmp/active-region-context-red
+
+[WebServer] (node:93179) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:93205) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:93207) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:93233) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:93234) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:93235) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:193:1 › keeps disabled child state and visible label associations in readonly context (441ms)
+
+
+  1) [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:193:1 › keeps disabled child state and visible label associations in readonly context 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    Expected: ArrayContaining [ObjectContaining {"name": "Unavailable date", "state": ObjectContaining {"disabled": true}}, ObjectContaining {"name": "Locked field", "state": ObjectContaining {"disabled": true}, "value": "retained"}, ObjectContaining {"name": "Read-only labelled value", "state": ObjectContaining {"disabled": true}, "value": "known"}]
+    Received: [{"name": "Read-only labelled value"}, {"name": "Unavailable date"}]
+
+      202 |   })
+      203 |   const context = (await observe(page)).interactionRegions!.flatMap(region => region.context)
+    > 204 |   expect(context).toEqual(expect.arrayContaining([
+          |                   ^
+      205 |     expect.objectContaining({ name: 'Unavailable date', state: expect.objectContaining({ disabled: true }) }),
+      206 |     expect.objectContaining({ name: 'Locked field', value: 'retained', state: expect.objectContaining({ disabled: true }) }),
+      207 |     expect.objectContaining({ name: 'Read-only labelled value', value: 'known', state: expect.objectContaining({ disabled: true }) }),
+        at /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo/tests/e2e/interaction-region-boundaries.spec.ts:204:19
+
+    Error Context: .tmp/active-region-context-red/interaction-region-boundar-dfae5-iations-in-readonly-context-chrome/error-context.md
+
+  1 failed
+    [chrome] › tests/e2e/interaction-region-boundaries.spec.ts:193:1 › keeps disabled child state and visible label associations in readonly context 

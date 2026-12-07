@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { projectContext } from '../src/server/context-projector.js'
 import { WorkspaceJournal } from '../src/server/workspace-journal.js'
+import type { PageObservation } from '../src/shared/page-protocol.js'
 
 const observation = (index: number) => ({
   documentId: 'document-1', observationId: `observation-${index}`, pageRevision: index, elementCount: index,
@@ -156,4 +157,40 @@ it('passes selected Agent scope IDs into the compact browser projection', () => 
     actionSpace: { mode: 'scoped', selectedScopeIds: ['s2'], shownCount: 60, omittedCount: 60 },
   })
   expect((projection.browserState as { elements?: Array<{ id: string }> }).elements?.[0]).toMatchObject({ id: 'e61' })
+})
+
+it('passes the Agent active-region opt-in to page projection', () => {
+  const journal = new WorkspaceJournal({ workspaceId: 'workspace-1' })
+  journal.startRun({ taskId: 'task-1', sessionId: 'session-1' })
+  const handle = (elementId: string) => ({ documentId: 'document-1', observationId: 'observation-1', pageRevision: 1, elementId })
+  const scopes = ['a', 'b'].map(id => ({
+    handle: handle(id), tagName: 'fieldset', accessibleName: id, availableActions: [],
+  }))
+  const elements = [
+    ...Array.from({ length: 120 }, (_, index) => ({
+      handle: handle(`field-${index}`), parentHandle: scopes[Math.floor(index / 60)]!.handle, relation: 'contains' as const,
+      tagName: 'input', accessibleName: `Field ${index}`, availableActions: ['input' as const],
+    })),
+  ]
+  const current: PageObservation = {
+    page: { runtimeId: 'runtime-1', ...handle('page'), url: 'https://example.test', title: 'Form' },
+    state: 'ready' as const, content: '', validationErrors: [], elements: [...scopes, ...elements],
+    interactionRegions: [{
+      id: 'r1', members: [handle('field-0')], context: [{ name: 'Context' }],
+      evidence: { boundary: 'popover' as const, focusWithin: true },
+    }],
+  }
+  const input = {
+    taskInput: 'complete the current page task', journal, latestObservation: current,
+    budget: { contextWindowTokens: 128_000, reserveTokens: 8_000, recentTransactionLimit: 1 },
+  }
+
+  const off = projectContext(input)
+  const on = projectContext({ ...input, activeRegionProjection: true })
+
+  expect((off.browserState as { elements?: unknown[] }).elements).toHaveLength(0)
+  expect(on.browserState).toMatchObject({
+    actionSpace: { regions: [{ id: 'r1', completeness: 'complete' }] },
+  })
+  expect((on.browserState as { elements?: unknown[] }).elements).toHaveLength(1)
 })

@@ -1,0 +1,109 @@
+
+> test
+> vitest run tests/page-runtime.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/page-runtime.test.ts (48 tests | 1 failed) 60ms
+   ✓ keeps replaced DOM rules out of SameDocumentController 3ms
+   ✓ builds generic opaque elements exclusively from controller snapshots 14ms
+   ✓ preserves controller interaction regions without changing executable elements 1ms
+   ✓ preserves native input types for action-value compatibility 0ms
+   × rebuilds region roots, owners and deduplicated members using only fresh handles 6ms
+     → expected [ { id: 'r1', …(3) } ] to deeply equal [ { id: 'r1', role: 'grid', …(6) } ]
+   ✓ re-observes after initial content arrives instead of returning an empty page immediately 22ms
+   ✓ marks an still-empty initial page as loading after the bounded wait 1ms
+   ✓ reports the browser-local date and time zone with each observation 0ms
+   ✓ preserves standard state from the controller snapshot 0ms
+   ✓ labels legacy controller actions as low-confidence compatibility evidence 0ms
+   ✓ does not infer authorization from a submit type 1ms
+   ✓ offers one-shot authorization for an explicitly marked control and consumes it once 1ms
+   ✓ prepares a one-shot authorization for any valid action without dispatching it 0ms
+   ✓ requires authorization when Enter targets an explicitly marked control 0ms
+   ✓ honors an adapter-provided authorization marker without matching business labels 0ms
+   ✓ blocks a neutral-label file input without invoking the PageController 0ms
+   ✓ returns stale with a fresh observation for an old handle 0ms
+   ✓ invalidates every observed handle immediately when the user takes over 0ms
+   ✓ retains the observed accessible name for a user-edited current host field 0ms
+   ✓ highlights only a current opaque handle 0ms
+   ✓ returns target geometry and scrolls only when requested 0ms
+   ✓ reports stale geometry for an old question target without invoking the controller 0ms
+   ✓ returns a rejected fresh observation when a select option is unavailable 0ms
+   ✓ logs generic observation and rejected-action evidence when debugging 1ms
+   ✓ adds phase timing to a completed action only when Runtime debug is enabled 0ms
+   ✓ returns a rejected result for an action type mismatch 0ms
+   ✓ rejects an action not declared by the current DOM evidence 0ms
+   ✓ keeps a completed action successful when its generic expected effect is not observed 0ms
+   ✓ routes declared pressKey affordances and returns explicit dispatch facts 0ms
+   ✓ marks preflight rejection as not sent with a fresh observation 0ms
+   ✓ marks an observed generic expected effect as satisfied 0ms
+   ✓ does not dispatch an input when the current page value already satisfies it 0ms
+   ✓ matches expected effects by stable logical identity after controller indices reorder 0ms
+   ✓ reports an unobserved scroll effect without rejecting the completed scroll 0ms
+   ✓ preserves sent dispatch when input readback does not match 0ms
+   ✓ returns unsupported with a fresh observation when a legacy controller throws before reporting dispatch 1ms
+   ✓ completes post-action settlement cleanup when dispatch throws 0ms
+   ✓ does not let settlement failure hide a completed dispatch 0ms
+   ✓ replans every adapter primitive from the fresh Core observation 0ms
+   ✓ never invokes generic fallback after an adapter primitive was dispatched 0ms
+   ✓ never replays generic fallback after an adapter result has uncertain dispatch 0ms
+   ✓ executes a production adapter plan with fresh observations between Core primitives 1ms
+   ✓ does not replay the generic action after a production adapter primitive dispatches 0ms
+   ✓ uses the shared adapter plan for batch actions and stops at the failed zero-based index 1ms
+   ✓ keeps a final observation failure from claiming a completed batch succeeded 0ms
+   ✓ stops a batch at the next unattempted action after a succeeded not-sent result 0ms
+   ✓ falls back generically only when adapter planning fails before dispatch 0ms
+   ✓ isolates adapter loading failure to the current document 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/page-runtime.test.ts > rebuilds region roots, owners and deduplicated members using only fresh handles
+AssertionError: expected [ { id: 'r1', …(3) } ] to deeply equal [ { id: 'r1', role: 'grid', …(6) } ]
+
+- Expected
++ Received
+
+@@ -22,22 +22,14 @@
+          "documentId": "document-b9acba49-82e5-493c-9f33-5ee3e111a26f",
+          "elementId": "handle-6",
+          "observationId": "observation-2",
+          "pageRevision": 2,
+        },
+-     ],
+-     "name": "Options",
+-     "owner": {
++       {
+          "documentId": "document-b9acba49-82e5-493c-9f33-5ee3e111a26f",
+-       "elementId": "handle-4",
++         "elementId": "handle-6",
+          "observationId": "observation-2",
+          "pageRevision": 2,
+        },
+-     "role": "grid",
+-     "root": {
+-       "documentId": "document-b9acba49-82e5-493c-9f33-5ee3e111a26f",
+-       "elementId": "handle-5",
+-       "observationId": "observation-2",
+-       "pageRevision": 2,
+-     },
++     ],
+    },
+  ]
+
+ ❯ tests/page-runtime.test.ts:110:35
+    108|   const first = await runtime.observe()
+    109|   const next = await runtime.observe()
+    110|   expect(next.interactionRegions).toEqual([{
+       |                                   ^
+    111|     id: 'r1', role: 'grid', name: 'Options',
+    112|     root: next.elements[1]!.handle, owner: next.elements[0]!.handle,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 47 passed (48)
+   Start at  20:19:29
+   Duration  423ms (transform 83ms, setup 0ms, collect 97ms, tests 60ms, environment 0ms, prepare 48ms)
+

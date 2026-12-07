@@ -1,0 +1,42 @@
+command=npm test -- tests/model-projection.test.ts tests/context-projector.test.ts tests/agent-compact-action-space.test.ts
+
+> test
+> vitest run tests/model-projection.test.ts tests/context-projector.test.ts tests/agent-compact-action-space.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ✓ tests/context-projector.test.ts (6 tests) 7ms
+ ✓ tests/model-projection.test.ts (31 tests) 31ms
+{"at":"2026-11-23T12:38:09.595Z","level":"info","event":"run.started","sessionId":"compact-agent"}
+{"at":"2026-11-23T12:38:09.610Z","level":"info","event":"tool.result","sessionId":"compact-agent","status":"succeeded"}
+{"at":"2026-11-23T12:38:09.615Z","level":"info","event":"run.started","sessionId":"compact-recover-hidden-target"}
+{"at":"2026-11-23T12:38:09.619Z","level":"info","event":"tool.result","sessionId":"compact-recover-hidden-target","status":"succeeded"}
+{"at":"2026-11-23T12:38:09.621Z","level":"info","event":"run.started","sessionId":"compact-hidden-target-repeated"}
+{"at":"2026-11-23T12:38:09.623Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-target-repeated","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:38:09.625Z","level":"info","event":"run.started","sessionId":"resume-stale-answer"}
+{"at":"2026-11-23T12:38:09.627Z","level":"info","event":"tool.result","sessionId":"resume-stale-answer","status":"succeeded"}
+{"at":"2026-11-23T12:38:09.628Z","level":"info","event":"tool.result","sessionId":"resume-stale-answer","status":"succeeded"}
+{"at":"2026-11-23T12:38:09.629Z","level":"info","event":"run.started","sessionId":"compact-invalid-scope"}
+{"at":"2026-11-23T12:38:09.633Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:38:09.637Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:38:09.640Z","level":"info","event":"run.started","sessionId":"inspect-region"}
+{"at":"2026-11-23T12:38:09.644Z","level":"info","event":"tool.result","sessionId":"inspect-region","status":"succeeded"}
+{"at":"2026-11-23T12:38:09.648Z","level":"info","event":"run.started","sessionId":"oversized-inspection"}
+{"at":"2026-11-23T12:38:09.650Z","level":"info","event":"run.started","sessionId":"compact-hidden-target"}
+{"at":"2026-11-23T12:38:09.651Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-target","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:38:09.652Z","level":"info","event":"run.started","sessionId":"compact-agent-unstructured"}
+{"at":"2026-11-23T12:38:09.654Z","level":"info","event":"tool.result","sessionId":"compact-agent-unstructured","status":"succeeded"}
+{"at":"2026-11-23T12:38:09.657Z","level":"info","event":"run.started","sessionId":"compact-hidden-handle"}
+{"at":"2026-11-23T12:38:09.658Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-handle","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:38:09.658Z","level":"info","event":"run.started","sessionId":"complete-hidden-handle"}
+{"at":"2026-11-23T12:38:09.659Z","level":"error","event":"run.terminal","sessionId":"complete-hidden-handle","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+ ✓ tests/agent-compact-action-space.test.ts (13 tests) 67ms
+
+ Test Files  3 passed (3)
+      Tests  50 passed (50)
+   Start at  20:38:08
+   Duration  915ms (transform 254ms, setup 0ms, collect 757ms, tests 105ms, environment 0ms, prepare 125ms)
+
+
+exit=0

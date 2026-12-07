@@ -52,6 +52,45 @@ it('preserves browser-local temporal facts on a page observation', () => {
   expect(parsed.page.temporalContext).toEqual({ localDate: '2026-09-01', timeZone: 'Asia/Shanghai' })
 })
 
+it('accepts optional evidence-based interaction regions without adding actions', () => {
+  const handle = {
+    documentId: 'doc-1', observationId: 'obs-1', pageRevision: 2, elementId: 'day-1',
+  }
+
+  const parsed = pageObservationSchema.parse({
+    ...observation,
+    elements: [{
+      handle,
+      tagName: 'td',
+      role: 'gridcell',
+      accessibleName: '1',
+      availableActions: ['click'],
+    }],
+    interactionRegions: [{
+      id: 'r1',
+      members: [handle],
+      context: [{ role: 'heading', name: 'Month' }],
+      evidence: { boundary: 'popover', focusWithin: true },
+    }],
+  })
+
+  expect(parsed.interactionRegions).toEqual([{
+    id: 'r1',
+    members: [handle],
+    context: [{ role: 'heading', name: 'Month' }],
+    evidence: { boundary: 'popover', focusWithin: true },
+  }])
+  expect(() => pageObservationSchema.parse({
+    ...observation,
+    interactionRegions: [{
+      id: 'r1',
+      members: [{ ...handle, elementId: 'missing' }],
+      context: [],
+      evidence: { boundary: 'popover', focusWithin: true },
+    }],
+  })).toThrow()
+})
+
 it('requires an observation only for a successful batch', () => {
   const actionResult = pageActionResultSchema.parse({
     status: 'succeeded',
@@ -72,6 +111,38 @@ it('requires an observation only for a successful batch', () => {
     results: [{ status: 'uncertain', message: 'Batch interrupted', observation: null }],
     observation: null,
   }).success).toBe(true)
+})
+
+it('rejects stale, cross-document and ambiguous region references at the protocol boundary', () => {
+  const handle = { documentId: 'doc-1', observationId: 'obs-1', pageRevision: 2, elementId: 'choice' }
+  const region = {
+    id: 'r1', members: [handle], context: [], evidence: { boundary: 'semantic' },
+  }
+  const current = {
+    ...observation,
+    elements: [{ handle, tagName: 'button', availableActions: ['click'] }],
+  }
+  expect(pageObservationSchema.safeParse({ ...current, interactionRegions: [region] }).success).toBe(true)
+  for (const stale of [
+    { ...handle, observationId: 'old' },
+    { ...handle, pageRevision: 1 },
+  ]) {
+    expect(pageObservationSchema.safeParse({
+      ...current, interactionRegions: [{ ...region, members: [stale] }],
+    }).success).toBe(false)
+    expect(pageObservationSchema.safeParse({
+      ...current, interactionRegions: [{ ...region, evidence: { boundary: 'semantic', expandedOwner: stale } }],
+    }).success).toBe(false)
+  }
+  expect(pageObservationSchema.safeParse({
+    ...current, interactionRegions: [region, region],
+  }).success).toBe(false)
+  const frameHandle = { ...handle, documentId: 'frame-doc', elementId: 'frame-choice' }
+  expect(pageObservationSchema.safeParse({
+    ...current,
+    elements: [...current.elements, { handle: frameHandle, tagName: 'button', availableActions: ['click'] }],
+    interactionRegions: [{ ...region, members: [handle, frameHandle] }],
+  }).success).toBe(false)
 })
 
 it('accepts an execute request with a versioned temporary handle', () => {

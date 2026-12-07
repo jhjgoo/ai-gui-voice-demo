@@ -28,7 +28,7 @@ import { WorkspaceJournal } from './workspace-journal.js'
 import { ModelObserver, jevObservationPurpose, jevObservationQuestionKind, type ModelCallObservation } from './model-observer.js'
 import { modelActionSchema, type AgentDecision, type AskUserDecision } from '../shared/agent-decision.js'
 import { AgentDecisionInvoker, type DecisionAttempt } from './agent-decision-invoker.js'
-import { diffObservation, modelAliasesFor, progressFingerprint, projectPageObservation } from './model-projection.js'
+import { diffObservation, modelAliasesFor, progressFingerprint, projectPageObservation, type AgentPageProjection, type ModelInteractionRegion } from './model-projection.js'
 import type { ExecutionChannel } from './execution-channel.js'
 import { SessionCoordinator, type RuntimeSession } from './session-coordinator.js'
 import type { ExecutionSnapshot, HumanHandoff } from '../shared/runtime-protocol.js'
@@ -139,6 +139,7 @@ export interface RunContext {
   resumedFromUserAnswer?: boolean
   /** Force one complete page projection after stale-target recovery. */
   forceCompleteProjectionOnce?: boolean
+  activeRegionProjection?: boolean
   handleTargets: Map<string, string>
   recoverableSignatures: Set<string>
   recoverableFailures: Map<string, number>
@@ -490,7 +491,10 @@ const jsonModelContent = (response: unknown): unknown => {
   const content = response && typeof response === 'object' && 'content' in response
     ? (response as { content: unknown }).content
     : response
-  return typeof content === 'string' ? JSON.parse(content) : content
+  if (typeof content !== 'string') return content
+  const trimmed = content.trim()
+  const fenced = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/i.exec(trimmed)
+  return JSON.parse(fenced ? fenced[1]!.trim() : trimmed)
 }
 
 const modelUsageTracker = () => {
@@ -899,6 +903,7 @@ export class AgentCore {
       repeatedWithoutProgress: 0,
       semanticNoProgress: new Map(),
       journal,
+      activeRegionProjection: runOptions.mode === 'agent' && process.env.AGENT_ACTIVE_REGION_PROJECTION === 'enabled',
     }
   }
 
@@ -1034,6 +1039,7 @@ export class AgentCore {
       session: task.context.session,
       coordinator: task.context.coordinator,
       runOptions: task.context.runOptions,
+      activeRegionProjection: task.context.activeRegionProjection,
       taskId: task.context.taskId,
       localJevState: localState,
       executionSnapshot: task.context.executionSnapshot,
@@ -2020,10 +2026,13 @@ export class AgentCore {
     let executedActions = 0
     let recentTransactionLimit = this.maxSteps()
     let cachedObservationRequests = 0
-    let agentScopeSelection: { observationId: string; pageRevision: number; scopeIds: string[] } | undefined
+    let agentScopeSelection: { documentId: string; observationId: string; pageRevision: number; scopeIds: string[] } | undefined
     let agentAvailableScopeIds = new Set<string>()
+    let agentRegionDirectory = new Map<string, ModelInteractionRegion>()
+    let advertisedPage: PageObservation['page'] | undefined
     let agentProjectionDetails: Record<string, unknown> = { mode: 'complete', partial: false }
     const projectionVariant = process.env.AGENT_CONTEXT_PROJECTION_VARIANT === 'candidate' ? 'candidate' : 'baseline'
+    const activeRegionProjection = context.activeRegionProjection === true
     type CandidatePageIdentity = { documentId: string; pageRevision: number; fingerprint: string }
     let deliveredCandidatePage: CandidatePageIdentity | undefined
     let pendingCandidatePage: CandidatePageIdentity | undefined
@@ -2366,18 +2375,39 @@ export class AgentCore {
       }).strict(),
     })
     const inspectScope = tool(({ scopeIds }: { scopeIds: string[] }) => {
+      const documentId = context.latestObservation?.page.documentId
       const observationId = context.latestObservation?.page.observationId
       const pageRevision = context.latestObservation?.page.pageRevision
-      if (!observationId || pageRevision === undefined) return resultText({ status: 'failed', message: '当前没有可扩展的页面观察' })
+      if (!documentId || !observationId || pageRevision === undefined
+        || advertisedPage?.documentId !== documentId || advertisedPage.observationId !== observationId
+        || advertisedPage.pageRevision !== pageRevision) {
+        agentScopeSelection = undefined
+        return resultText({ status: 'failed', message: '当前没有可扩展的页面观察' })
+      }
       const unique = [...new Set(scopeIds)]
       if (!unique.length || unique.some((id) => !agentAvailableScopeIds.has(id))) {
-        return resultText({ status: 'failed', message: 'scopeIds 必须来自当前 browserState.actionSpace.scopes' })
+        return resultText({
+          status: 'failed',
+          message: activeRegionProjection
+            ? 'scopeIds 必须来自当前 browserState.actionSpace.scopes 或 regions'
+            : 'scopeIds 必须来自当前 browserState.actionSpace.scopes',
+        })
       }
-      agentScopeSelection = { observationId, pageRevision, scopeIds: unique }
+      if (unique.some(id => agentRegionDirectory.get(id)?.inspectable === false)) {
+        const message = '该区域超过展示预算且没有可检查的子范围，请缩小页面范围或手动处理后继续'
+        context.askUser?.({
+          questionId: `agent-region-${randomUUID()}`, question: message, options: [], allowFreeText: true, purpose: 'input',
+        })
+        this.waitForUser(context, message)
+        return resultText({ status: 'failed', message })
+      }
+      agentScopeSelection = { documentId, observationId, pageRevision, scopeIds: unique }
       return resultText({ status: 'succeeded', scopeIds: unique, observationId })
     }, {
       name: 'inspect_scope',
-      description: '从当前 browserState.actionSpace.scopes 扩展一个或多个结构范围；只读取同一份 Server 观察，不向 SDK 发起页面操作。',
+      description: activeRegionProjection
+        ? '从当前 browserState.actionSpace.scopes 或 regions 扩展一个或多个结构范围；只读取同一份 Server 观察，不向 SDK 发起页面操作。'
+        : '从当前 browserState.actionSpace.scopes 扩展一个或多个结构范围；只读取同一份 Server 观察，不向 SDK 发起页面操作。',
       schema: z.object({ scopeIds: z.array(z.string().trim().min(1).max(80)).min(1).max(8) }).strict(),
     })
     const toolByName = new Map<string, { invoke: (args: any) => Promise<unknown> }>([
@@ -2554,6 +2584,7 @@ export class AgentCore {
           pendingCandidatePage = candidatePage
           const currentScopeSelection = agentScopeSelection
           const scopeIds = agentPageProjectionMode === 'bounded' && currentScopeSelection && currentPage
+            && currentScopeSelection.documentId === currentPage.page.documentId
             && currentScopeSelection.observationId === currentPage.page.observationId
             && currentScopeSelection.pageRevision === currentPage.page.pageRevision
             ? currentScopeSelection.scopeIds
@@ -2564,6 +2595,7 @@ export class AgentCore {
             latestObservation: context.latestObservation,
             agentScopeIds: scopeIds,
             agentPageProjectionMode,
+            activeRegionProjection,
             projectionVariant,
             budget: { contextWindowTokens: 128_000, reserveTokens: 8_000, recentTransactionLimit },
           })
@@ -2573,20 +2605,23 @@ export class AgentCore {
             : []
           context.modelVisibleAliases = new Set(elements.flatMap(({ id }) => typeof id === 'string' ? [id] : []))
           const actionSpace = browserState && 'actionSpace' in browserState
-            ? browserState.actionSpace as {
-              originalCount?: number; shownCount?: number; omittedCount?: number
-              selectedScopeIds?: string[]; scopes?: Array<{ id: string }>
-            } | undefined
+            ? browserState.actionSpace as AgentPageProjection['actionSpace']
             : undefined
-          agentAvailableScopeIds = new Set(actionSpace?.scopes?.map(({ id }) => id) ?? [])
+          agentAvailableScopeIds = new Set([
+            ...(actionSpace?.scopes?.map(({ id }) => id) ?? []),
+            ...(actionSpace?.regions?.map(({ id }) => id) ?? []),
+          ])
+          advertisedPage = currentPage?.page
+          agentRegionDirectory = new Map(actionSpace?.regions?.map(region => [region.id, region]) ?? [])
           agentProjectionDetails = {
-            mode: actionSpace ? 'scoped' : 'complete',
-            partial: Boolean(actionSpace),
+            mode: actionSpace?.mode ?? 'complete',
+            partial: actionSpace?.partial ?? false,
             originalCount: actionSpace?.originalCount ?? elements.length,
             shownCount: actionSpace?.shownCount ?? elements.length,
             omittedCount: actionSpace?.omittedCount ?? 0,
             scopeCount: actionSpace?.scopes?.length ?? 0,
             selectedScopeCount: actionSpace?.selectedScopeIds?.length ?? 0,
+            ...(actionSpace?.budget ? { regionBudget: actionSpace.budget } : {}),
             estimatedBytes: Buffer.byteLength(JSON.stringify(projection), 'utf8'),
             historyTransactionCount: projection.agentHistory.length,
             historyDigestCount: projection.historyDigest?.transactions.length ?? 0,
@@ -2596,7 +2631,13 @@ export class AgentCore {
               ...((actionSpace?.omittedCount ?? 0) > 0 ? ['page_scope'] : []),
             ],
           }
-          return [new SystemMessage(systemPrompt), new HumanMessage(JSON.stringify(projection))]
+          const effectiveSystemPrompt = activeRegionProjection
+            ? systemPrompt.replace(
+              'actionSpace.scopes 缺失或为空时不得返回 inspect_scope。',
+              'actionSpace.scopes 与 actionSpace.regions 均缺失或为空时不得返回 inspect_scope；启用区域投影时，actionSpace.regions 也是 inspect_scope 的当前目录，可用其中的 rID 检查区域，即使 scopes 为空。complete 只表示当前可观察区域完整；partial/deferred 表示未完整，omittedReason 说明原因。超限区域应按 childScopeIds 检查子范围；inspectable=false 时应请求用户协作。context 是只读页面事实，root/owner/evidence 中的短 id 不增加动作能力或授权。动作仍只能引用当前 elements 中的 id。',
+            )
+            : systemPrompt
+          return [new SystemMessage(effectiveSystemPrompt), new HumanMessage(JSON.stringify(projection))]
         },
         model: {
           invoke: async (input) => {

@@ -1,0 +1,102 @@
+command=npm test -- tests/model-projection.test.ts -t "owner"
+
+> test
+> vitest run tests/model-projection.test.ts -t owner
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/model-projection.test.ts (32 tests | 2 failed | 28 skipped) 12ms
+   ↓ projects only actionable elements with short aliases and bounded text
+   ↓ maps aliases back to the current full handles
+   ↓ projects every model-addressable action type including focus
+   ↓ shows the input type to the Agent so it can prepare a compatible value
+   ↓ keeps parent aliases when an actionable child is observed before its parent
+   ↓ projects the Runtime authorization fact without relying on control text
+   ↓ includes authorization changes in the progress fingerprint
+   ↓ does not count observation identity changes as page progress
+   ↓ reports a newly added duplicate-named form field by stable ordinal
+   ↓ reports an input value change without exposing the runtime handle
+   ↓ keeps city field labels and aliases stable when placeholder text becomes a selected value
+   ✓ exposes an owner transition when a remounted gridcell moves from one control to another 1ms
+   ↓ projects a large structured page as complete scope summaries with explicit omission counts
+   ↓ keeps the no-flag compact Agent projection unchanged when observation regions are present
+   ↓ projects a bounded active calendar when the explicit region flag is enabled
+   ↓ defers all equal-priority regions when their combined target budget exceeds the cap
+   ↓ admits exactly 100 regional targets and marks 101 partial with real child scopes
+   ↓ uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets
+   ↓ preserves full long target labels in readonly region context and charges their bytes
+   ✓ projects a sole visible candidate without inferring its owner 3ms
+   ↓ inspects an advertised region before equally active competitors without first-region bias
+   ↓ preserves regional context on a small bounded page
+   ↓ preserves regional context on a small complete page
+   ↓ does not let complete mode or an unpartitioned page bypass region budgets
+   × maps root, owner and activity evidence only to current executable aliases 5ms
+     → expected [ 'e121', 'e122', 'e123', 'e1' ] to deeply equal [ 'e121', 'e122', 'e123' ]
+   × charges an associated owner target against the 100 target budget without making it a member 3ms
+     → expected { id: 'r1', role: 'grid', …(11) } to match object { completeness: 'partial', …(2) }
+(12 matching properties omitted from actual)
+   ↓ preserves a same-origin frame region in its own document without expanding the background
+   ↓ accounts for projected target values when equal-priority regions exceed bytes but not target count
+   ↓ reports actual final page bytes and keeps the complete comparison at least as large
+   ↓ does not reuse region members with a previous observation version
+   ↓ expands selected scopes from the same observation without renumbering target aliases
+   ↓ keeps the complete Agent projection when no safe structural partition exists
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/model-projection.test.ts > maps root, owner and activity evidence only to current executable aliases
+AssertionError: expected [ 'e121', 'e122', 'e123', 'e1' ] to deeply equal [ 'e121', 'e122', 'e123' ]
+
+- Expected
++ Received
+
+  [
+    "e121",
+    "e122",
+    "e123",
++   "e1",
+  ]
+
+ ❯ tests/model-projection.test.ts:398:58
+    396|   expect(projected.actionSpace?.regions?.[0]).not.toHaveProperty('root…
+    397|   expect(JSON.stringify(projected.actionSpace?.regions)).not.toContain…
+    398|   expect(projected.actionSpace?.regions?.[0]?.memberIds).toEqual(['e12…
+       |                                                          ^
+    399|   expect(projected.elements.map(({ id }) => id)).toEqual(['e1', 'e121'…
+    400|   expect(projected.actionSpace?.budget?.targetCount).toBe(4)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/model-projection.test.ts > charges an associated owner target against the 100 target budget without making it a member
+AssertionError: expected { id: 'r1', role: 'grid', …(11) } to match object { completeness: 'partial', …(2) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "candidateCount": 100,
++   "candidateCount": 101,
+    "completeness": "partial",
+    "omittedReason": "oversize",
+  }
+
+ ❯ tests/model-projection.test.ts:407:47
+    405|   current.interactionRegions![0]!.owner = current.elements[2]!.handle
+    406|   const projected = projectAgentPageObservation(current, [], 'bounded'…
+    407|   expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+       |                                               ^
+    408|     completeness: 'partial', omittedReason: 'oversize', candidateCount…
+    409|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed | 28 skipped (32)
+   Start at  20:39:47
+   Duration  349ms (transform 46ms, setup 0ms, collect 53ms, tests 12ms, environment 0ms, prepare 43ms)
+
+
+exit=1

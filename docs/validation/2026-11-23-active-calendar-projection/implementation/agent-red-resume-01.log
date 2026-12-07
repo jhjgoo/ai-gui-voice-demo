@@ -1,0 +1,90 @@
+command=npm test -- tests/agent-compact-action-space.test.ts
+
+> test
+> vitest run tests/agent-compact-action-space.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+{"at":"2026-11-23T12:42:50.250Z","level":"info","event":"run.started","sessionId":"compact-agent"}
+{"at":"2026-11-23T12:42:50.266Z","level":"info","event":"tool.result","sessionId":"compact-agent","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.272Z","level":"info","event":"run.started","sessionId":"compact-recover-hidden-target"}
+{"at":"2026-11-23T12:42:50.276Z","level":"info","event":"tool.result","sessionId":"compact-recover-hidden-target","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.278Z","level":"info","event":"run.started","sessionId":"compact-hidden-target-repeated"}
+{"at":"2026-11-23T12:42:50.281Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-target-repeated","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:42:50.284Z","level":"info","event":"run.started","sessionId":"resume-stale-answer"}
+{"at":"2026-11-23T12:42:50.285Z","level":"info","event":"tool.result","sessionId":"resume-stale-answer","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.286Z","level":"info","event":"tool.result","sessionId":"resume-stale-answer","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.287Z","level":"info","event":"run.started","sessionId":"compact-invalid-scope"}
+{"at":"2026-11-23T12:42:50.290Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:42:50.297Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:42:50.299Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:42:50.302Z","level":"info","event":"run.started","sessionId":"active-region-projection"}
+{"at":"2026-11-23T12:42:50.303Z","level":"info","event":"run.started","sessionId":"inspect-region"}
+{"at":"2026-11-23T12:42:50.307Z","level":"info","event":"tool.result","sessionId":"inspect-region","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.310Z","level":"info","event":"run.started","sessionId":"oversized-inspection"}
+{"at":"2026-11-23T12:42:50.313Z","level":"info","event":"run.started","sessionId":"calendar-endpoints"}
+{"at":"2026-11-23T12:42:50.318Z","level":"info","event":"tool.result","sessionId":"calendar-endpoints","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.323Z","level":"info","event":"tool.result","sessionId":"calendar-endpoints","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.329Z","level":"info","event":"run.started","sessionId":"calendar-endpoints"}
+{"at":"2026-11-23T12:42:50.333Z","level":"info","event":"tool.result","sessionId":"calendar-endpoints","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.338Z","level":"info","event":"tool.result","sessionId":"calendar-endpoints","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.341Z","level":"info","event":"run.started","sessionId":"resumed-region"}
+{"at":"2026-11-23T12:42:50.346Z","level":"info","event":"run.started","sessionId":"compact-hidden-target"}
+{"at":"2026-11-23T12:42:50.348Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-target","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:42:50.349Z","level":"info","event":"run.started","sessionId":"compact-agent-unstructured"}
+{"at":"2026-11-23T12:42:50.353Z","level":"info","event":"tool.result","sessionId":"compact-agent-unstructured","status":"succeeded"}
+{"at":"2026-11-23T12:42:50.355Z","level":"info","event":"run.started","sessionId":"compact-hidden-handle"}
+{"at":"2026-11-23T12:42:50.356Z","level":"error","event":"run.terminal","sessionId":"compact-hidden-handle","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+{"at":"2026-11-23T12:42:50.356Z","level":"info","event":"run.started","sessionId":"complete-hidden-handle"}
+{"at":"2026-11-23T12:42:50.357Z","level":"error","event":"run.terminal","sessionId":"complete-hidden-handle","status":"failed","failureCode":"AGENT_EXECUTION_FAILED"}
+ ❯ tests/agent-compact-action-space.test.ts (18 tests | 1 failed) 110ms
+   ✓ inspects a compact Agent scope locally before executing a target from that scope 25ms
+   ✓ repairs a remembered target alias omitted from the current compact view before dispatch 6ms
+   ✓ still fails without dispatch when target repair repeats the omitted alias 4ms
+   ✓ relocates instead of repairing an old alias after a user answer changed the page 5ms
+   ✓ returns an invalid scope request to the model as a recoverable tool result 3ms
+   ✓ projects regions only when the Agent flag is enabled 4ms
+   ✓ projects regions only when the Agent flag is unknown 5ms
+   ✓ projects regions only when the Agent flag is disabled 2ms
+   ✓ projects regions only when the Agent flag is  2ms
+   ✓ expands rIDs from the advertised directory and clears the selection after a new observation 7ms
+   ✓ ends an explicit oversized context inspection without model or SDK retry loops 2ms
+   ✓ rebuilds the full active calendar after the first date in baseline mode 16ms
+   ✓ rebuilds the full active calendar after the first date in candidate mode 12ms
+   × preserves the frozen region opt-in across takeover and rebuilds from the resumed observation 6ms
+     → expected undefined to be 'complete' // Object.is equality
+   ✓ rejects a remembered target alias that is omitted from the current compact view 3ms
+   ✓ lets the non-structured Agent inspect a scope and execute its short target alias 6ms
+   ✓ does not let the non-structured Agent bypass a compact view with a full hidden handle 1ms
+   ✓ rejects a full handle that was never exposed even when the Agent view is complete 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/agent-compact-action-space.test.ts > preserves the frozen region opt-in across takeover and rebuilds from the resumed observation
+AssertionError: expected undefined to be 'complete' // Object.is equality
+
+- Expected: 
+"complete"
+
++ Received: 
+undefined
+
+ ❯ tests/agent-compact-action-space.test.ts:543:62
+    541|   expect(inputs).toHaveLength(1)
+    542|   expect(inputs[0]!.page.observationId).toBe(fresh.page.observationId)
+    543|   expect(inputs[0]!.actionSpace?.regions?.[0]?.completeness).toBe('com…
+       |                                                              ^
+    544|   expect(inputs[0]!.elements).toHaveLength(60)
+    545|   expect(requests.map(request => request.type)).toEqual(['page.observe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 passed (18)
+   Start at  20:42:49
+   Duration  885ms (transform 174ms, setup 0ms, collect 483ms, tests 110ms, environment 0ms, prepare 46ms)
+
+
+exit=1

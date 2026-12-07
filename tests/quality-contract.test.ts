@@ -92,6 +92,7 @@ it('clears live opt-ins and credentials, and includes a separate P0 gate', () =>
   expect(deterministicOverrides).toEqual({
     RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0', JEV_LOCAL_LIVE: '0',
     ROUTING_REAL_MODEL: '0', AGENT_CONTEXT_PROJECTION_VARIANT: 'baseline',
+    AGENT_ACTIVE_REGION_PROJECTION: 'disabled',
     JEV_LOCAL_MODEL: 'bocha-jev-v1', MODEL_LOG_FILE: '', SERVER_LOG_FILE: '',
     OPENSPEC_TELEMETRY: '0', DO_NOT_TRACK: '1', PLAYWRIGHT_CHANNEL: 'chrome',
     VERIFY_BUILD_OUTPUT: '0',
@@ -106,6 +107,7 @@ it.each(['environment', 'dotenv'])('pins routing, projection, model and log sink
   const inherited = {
     ROUTING_REAL_MODEL: '1',
     AGENT_CONTEXT_PROJECTION_VARIANT: 'candidate',
+    AGENT_ACTIVE_REGION_PROJECTION: 'enabled',
     JEV_LOCAL_MODEL: 'invalid-model',
     MODEL_LOG_FILE: resolve(root, 'daily-model.jsonl'),
     SERVER_LOG_FILE: resolve(root, 'daily-server.log'),
@@ -113,6 +115,7 @@ it.each(['environment', 'dotenv'])('pins routing, projection, model and log sink
   const expected = {
     ROUTING_REAL_MODEL: '0',
     AGENT_CONTEXT_PROJECTION_VARIANT: 'baseline',
+    AGENT_ACTIVE_REGION_PROJECTION: 'disabled',
     JEV_LOCAL_MODEL: 'bocha-jev-v1',
     MODEL_LOG_FILE: '',
     SERVER_LOG_FILE: '',

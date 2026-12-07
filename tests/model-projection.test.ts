@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { diffObservation, modelAliasesFor, progressFingerprint, projectAgentPageObservation, projectPageObservation } from '../src/server/model-projection.js'
 import type { PageObservation } from '../src/shared/protocol.js'
+import { activeCalendarObservation } from './fixtures/active-calendar.js'
 import { cityPickerLoopTraceFixture } from './fixtures/agent-city-picker-loop-trace.js'
 
 const observation: PageObservation = {
@@ -213,6 +214,253 @@ it('projects a large structured page as complete scope summaries with explicit o
   })
 })
 
+it('keeps the no-flag compact Agent projection unchanged when observation regions are present', () => {
+  const projected = projectAgentPageObservation(activeCalendarObservation() as PageObservation)
+
+  expect(projected.elements.filter(({ role }) => role === 'gridcell')).toHaveLength(0)
+  expect(projected.actionSpace).not.toHaveProperty('regions')
+})
+
+it('projects a bounded active calendar when the explicit region flag is enabled', () => {
+  const projected = projectAgentPageObservation(
+    activeCalendarObservation() as PageObservation, [], 'bounded', true,
+  )
+
+  expect(projected.elements.filter(({ role }) => role === 'gridcell')).toHaveLength(41)
+  expect(projected.elements.map(({ name }) => name)).toContain('Previous month')
+  expect(projected.actionSpace).toMatchObject({
+    selectedScopeIds: ['r1'],
+    regions: [
+      { id: 'r1', completeness: 'complete', context: [{ role: 'heading', name: 'Month 2026-11' }] },
+    ],
+  })
+})
+
+it('defers all equal-priority regions when their combined target budget exceeds the cap', () => {
+  const current = regionObservation([60, 60])
+  const projected = projectAgentPageObservation(current, [], 'bounded', true)
+
+  expect(projected.elements).toHaveLength(0)
+  expect(projected.actionSpace?.regions?.map(({ id, completeness, omittedReason }) => ({
+    id, completeness, omittedReason,
+  }))).toEqual([
+    { id: 'r1', completeness: 'deferred', omittedReason: 'budget' },
+    { id: 'r2', completeness: 'deferred', omittedReason: 'budget' },
+  ])
+})
+
+const regionObservation = (counts: number[], active = true): PageObservation => {
+  const current = structurallyLargeObservation()
+  const page = observation.page
+  current.interactionRegions = counts.map((count, regionIndex) => {
+    const root = {
+      handle: { ...page, elementId: `region-${regionIndex}` },
+      tagName: 'div', role: 'grid', accessibleName: `Region ${regionIndex}`, availableActions: [],
+    } satisfies PageObservation['elements'][number]
+    const rows = Array.from({ length: Math.ceil(count / 20) }, (_, rowIndex) => ({
+      handle: { ...root.handle, elementId: `region-${regionIndex}-row-${rowIndex}` },
+      parentHandle: root.handle, relation: 'contains' as const,
+      tagName: 'div', role: 'row', availableActions: [],
+    }))
+    const members = Array.from({ length: count }, (_, index) => ({
+      handle: { ...root.handle, elementId: `region-${regionIndex}-member-${index}` },
+      parentHandle: rows[Math.floor(index / 20)]!.handle, relation: 'contains' as const,
+      tagName: 'button', accessibleName: `Choice ${regionIndex}-${index}`,
+      availableActions: ['click' as const],
+      affordances: [{ action: 'click' as const, source: 'native' as const, evidence: [{ kind: 'native-element' as const }] }],
+    }))
+    current.elements.push(root, ...rows, ...members)
+    return {
+      id: `r${regionIndex + 1}`, root: root.handle, role: 'grid', name: root.accessibleName,
+      members: members.map(({ handle }) => handle),
+      context: [{ role: 'heading', name: 'x' }],
+      evidence: { boundary: 'semantic' as const, focusWithin: active },
+    }
+  })
+  return current
+}
+
+const projectedRegionBytes = (projection: ReturnType<typeof projectAgentPageObservation>): number => {
+  const regions = projection.actionSpace!.regions!.filter(({ completeness }) => completeness === 'complete')
+  const memberIds = new Set(regions.flatMap(({ memberIds }) => memberIds))
+  return Buffer.byteLength(JSON.stringify({
+    regions,
+    elements: projection.elements.filter(({ id }) => memberIds.has(id)),
+  }), 'utf8')
+}
+
+it('admits exactly 100 regional targets and marks 101 partial with real child scopes', () => {
+  const atLimit = projectAgentPageObservation(regionObservation([100]), [], 'bounded', true)
+  const overLimit = projectAgentPageObservation(regionObservation([101]), ['r1'], 'bounded', true)
+
+  expect(atLimit.elements).toHaveLength(100)
+  expect(atLimit.actionSpace?.regions?.[0]?.completeness).toBe('complete')
+  expect(overLimit.elements).toHaveLength(0)
+  expect(overLimit.actionSpace?.regions?.[0]).toMatchObject({
+    completeness: 'partial', omittedReason: 'oversize', candidateCount: 101,
+    childScopeIds: expect.any(Array),
+  })
+  const childScopeId = overLimit.actionSpace!.regions![0]!.childScopeIds[0]!
+  expect(overLimit.actionSpace!.scopes.some(({ id }) => id === childScopeId)).toBe(true)
+  const inspected = projectAgentPageObservation(regionObservation([101]), [childScopeId], 'bounded', true)
+  expect(inspected.elements).toHaveLength(20)
+  expect(inspected.actionSpace?.regions?.[0]?.completeness).toBe('partial')
+})
+
+it('uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets', () => {
+  const current = regionObservation([20])
+  const initial = projectAgentPageObservation(current, [], 'bounded', true)
+  const padding = 32768 - projectedRegionBytes(initial)
+  current.interactionRegions![0]!.context[0]!.name += '界'.repeat(Math.floor(padding / 3)) + 'x'.repeat(padding % 3)
+  const atLimit = projectAgentPageObservation(current, [], 'bounded', true)
+
+  expect(projectedRegionBytes(atLimit)).toBe(32768)
+  expect(atLimit.actionSpace?.regions?.[0]?.completeness).toBe('complete')
+  expect(atLimit.actionSpace?.budget?.regionBytes).toBe(32768)
+  current.interactionRegions![0]!.context[0]!.name += 'x'
+  const overLimit = projectAgentPageObservation(current, [], 'bounded', true)
+  expect(overLimit.actionSpace?.regions?.[0]).toMatchObject({
+    completeness: 'partial', omittedReason: 'oversize', context: [],
+  })
+  expect(overLimit.elements).toHaveLength(0)
+})
+
+it('preserves full long target labels in readonly region context and charges their bytes', () => {
+  const current = regionObservation([1])
+  const member = current.elements.at(-1)!
+  member.accessibleName = '名称'.repeat(120) + ' distinctive suffix'
+  const projected = projectAgentPageObservation(current, [], 'bounded', true)
+  expect(projected.elements[0]!.name).toHaveLength(160)
+  expect(projected.actionSpace?.regions?.[0]?.context).toContainEqual(
+    expect.objectContaining({ name: member.accessibleName }),
+  )
+  member.accessibleName = '界'.repeat(12000)
+  expect(projectAgentPageObservation(current, [], 'bounded', true).actionSpace?.regions?.[0])
+    .toMatchObject({ completeness: 'partial', omittedReason: 'oversize', context: [] })
+})
+
+it('projects a sole visible candidate without inferring its owner', () => {
+  const projected = projectAgentPageObservation(regionObservation([42], false), [], 'bounded', true)
+  expect(projected.elements).toHaveLength(42)
+  expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    completeness: 'complete', activation: 'visible-only',
+  })
+  expect(projected.actionSpace?.regions?.[0]).not.toHaveProperty('owner')
+})
+
+it('inspects an advertised region before equally active competitors without first-region bias', () => {
+  const projected = projectAgentPageObservation(regionObservation([60, 60]), ['r2'], 'bounded', true)
+  expect(projected.elements).toHaveLength(60)
+  expect(projected.elements[0]!.name).toBe('Choice 1-0')
+  expect(projected.actionSpace?.regions).toEqual([
+    expect.objectContaining({ id: 'r1', completeness: 'deferred', omittedReason: 'budget' }),
+    expect.objectContaining({ id: 'r2', completeness: 'complete' }),
+  ])
+})
+
+it.each(['bounded', 'complete'] as const)('preserves regional context on a small %s page', mode => {
+  const current = regionObservation([3])
+  current.elements = current.elements.filter(({ handle }) => handle.elementId.startsWith('region-'))
+  const projected = projectAgentPageObservation(current, [], mode, true)
+  expect(projected.elements).toHaveLength(3)
+  expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    completeness: 'complete', context: [{ role: 'heading', name: 'x' }],
+  })
+  expect(projected.actionSpace?.partial).toBe(false)
+})
+
+it('does not let complete mode or an unpartitioned page bypass region budgets', () => {
+  const current = regionObservation([101])
+  const region = current.interactionRegions![0]!
+  current.elements = current.elements.filter(({ handle }) => !handle.elementId.includes('-row-'))
+    .map(element => element.handle.elementId === region.root!.elementId
+      ? { ...element, role: 'group' }
+      : region.members.some(member => member.elementId === element.handle.elementId)
+        ? { ...element, parentHandle: region.root } : element)
+  const projected = projectAgentPageObservation(current, ['r1'], 'complete', true)
+  expect(projected.elements.filter(({ name }) => name?.startsWith('Choice'))).toHaveLength(0)
+  expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    completeness: 'partial', omittedReason: 'oversize', childScopeIds: [], inspectable: false,
+  })
+})
+
+it('maps root, owner and activity evidence only to current executable aliases', () => {
+  const current = regionObservation([3])
+  const region = current.interactionRegions![0]!
+  region.owner = current.elements[2]!.handle
+  region.evidence.expandedOwner = region.owner
+  const projected = projectAgentPageObservation(current, [], 'bounded', true)
+  expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    owner: 'e1', evidence: { expandedOwner: 'e1' },
+  })
+  expect(projected.actionSpace?.regions?.[0]).not.toHaveProperty('root')
+  expect(JSON.stringify(projected.actionSpace?.regions)).not.toContain('elementId')
+  expect(projected.actionSpace?.regions?.[0]?.memberIds).toEqual(['e121', 'e122', 'e123'])
+  expect(projected.elements.map(({ id }) => id)).toEqual(['e1', 'e121', 'e122', 'e123'])
+  expect(projected.actionSpace?.budget?.targetCount).toBe(4)
+})
+
+it('charges an associated owner target against the 100 target budget without making it a member', () => {
+  const current = regionObservation([100])
+  current.interactionRegions![0]!.owner = current.elements[2]!.handle
+  const projected = projectAgentPageObservation(current, [], 'bounded', true)
+  expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    completeness: 'partial', omittedReason: 'oversize', candidateCount: 100,
+  })
+})
+
+it('preserves a same-origin frame region in its own document without expanding the background', () => {
+  const current = regionObservation([42])
+  const rewrite = (handle: PageObservation['elements'][number]['handle']) => ({
+    ...handle, documentId: 'same-origin-frame',
+  })
+  current.elements = current.elements.map(element => element.handle.elementId.startsWith('region-')
+    ? { ...element, handle: rewrite(element.handle),
+      ...(element.parentHandle ? { parentHandle: rewrite(element.parentHandle) } : {}) }
+    : element)
+  const region = current.interactionRegions![0]!
+  region.members = region.members.map(rewrite)
+  region.root = rewrite(region.root!)
+
+  const projected = projectAgentPageObservation(current, [], 'bounded', true)
+
+  expect(projected.actionSpace?.regions?.[0]?.completeness).toBe('complete')
+  expect(projected.elements).toHaveLength(42)
+  expect(projected.elements.some(({ name }) => name?.startsWith('Field'))).toBe(false)
+  expect(projected.elements.map(({ id }) => id)).toEqual(
+    Array.from({ length: 42 }, (_, index) => `e${index + 121}`),
+  )
+})
+
+it('accounts for projected target values when equal-priority regions exceed bytes but not target count', () => {
+  const current = regionObservation([1, 1])
+  for (const element of current.elements) {
+    if (element.handle.elementId.includes('-member-')) element.value = '界'.repeat(5500)
+  }
+  const projected = projectAgentPageObservation(current, [], 'bounded', true)
+
+  expect(projected.elements).toEqual([])
+  expect(projected.actionSpace?.regions?.map(region => [region.completeness, region.omittedReason]))
+    .toEqual([['deferred', 'budget'], ['deferred', 'budget']])
+})
+
+it('reports actual final page bytes and keeps the complete comparison at least as large', () => {
+  for (const current of [regionObservation([42]), regionObservation([101]), regionObservation([60, 60])]) {
+    const projected = projectAgentPageObservation(current, [], 'bounded', true)
+    const bytes = Buffer.byteLength(JSON.stringify(projected), 'utf8')
+    expect(projected.actionSpace?.budget?.pageBytes).toBe(bytes)
+    expect(projected.actionSpace!.budget!.completePageBytes).toBeGreaterThanOrEqual(bytes)
+  }
+})
+
+it('does not reuse region members with a previous observation version', () => {
+  const current = regionObservation([3])
+  current.interactionRegions![0]!.members[0]!.observationId = 'old-observation'
+  const projected = projectAgentPageObservation(current, ['r1'], 'bounded', true)
+  expect(projected.actionSpace?.regions).toBeUndefined()
+  expect(projected.actionSpace?.selectedScopeIds ?? []).not.toContain('r1')
+})
+
 it('expands selected scopes from the same observation without renumbering target aliases', () => {
   const projected = projectAgentPageObservation(structurallyLargeObservation(), ['s2'])
 
@@ -235,4 +483,35 @@ it('keeps the complete Agent projection when no safe structural partition exists
 
   expect(projected.elements).toHaveLength(120)
   expect(projected.actionSpace).toBeUndefined()
+})
+
+it('does not throw when full-background scopes coexist with an oversize region', () => {
+  const base = regionObservation([101])
+  const background = Array.from({ length: 80 }, (_, section) => {
+    const scopeHandle = { ...base.elements[0]!.handle, elementId: `bg-sec-${section}` }
+    return [
+      {
+        handle: scopeHandle,
+        tagName: 'fieldset',
+        accessibleName: `Background section ${section} ${'详情'.repeat(70)}`,
+        availableActions: [],
+      },
+      {
+        handle: { ...scopeHandle, elementId: `bg-input-${section}` },
+        parentHandle: scopeHandle,
+        relation: 'contains' as const,
+        tagName: 'input',
+        accessibleName: `B${section}`,
+        availableActions: ['input' as const],
+        affordances: [{ action: 'input' as const, source: 'native' as const, evidence: [{ kind: 'native-editable' as const }] }],
+      },
+    ]
+  }).flat()
+  const regionElements = base.elements.filter(({ handle }) => handle.elementId.startsWith('region-'))
+  const current: PageObservation = { ...base, elements: [...background, ...regionElements] }
+  const projected = projectAgentPageObservation(current, [], 'complete', true)
+  const bytes = Buffer.byteLength(JSON.stringify(projected), 'utf8')
+  expect(projected.actionSpace?.budget?.pageBytes).toBe(bytes)
+  expect(projected.actionSpace!.budget!.completePageBytes).toBeGreaterThanOrEqual(bytes)
+  expect(projected.actionSpace?.regions?.[0]).toMatchObject({ completeness: 'partial', omittedReason: 'oversize' })
 })

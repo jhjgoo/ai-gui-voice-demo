@@ -1,0 +1,102 @@
+
+> test
+> vitest run tests/page-runtime.test.ts -t incomplete controller
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/page-runtime.test.ts (49 tests | 1 failed | 48 skipped) 17ms
+   ↓ keeps replaced DOM rules out of SameDocumentController
+   ↓ builds generic opaque elements exclusively from controller snapshots
+   ↓ preserves controller interaction regions without changing executable elements
+   ↓ preserves native input types for action-value compatibility
+   ↓ rebuilds region roots, owners and deduplicated members using only fresh handles
+   × does not turn incomplete controller region references into a smaller complete region 17ms
+     → expected [ { id: 'r1', …(3) } ] to be undefined
+   ↓ re-observes after initial content arrives instead of returning an empty page immediately
+   ↓ marks an still-empty initial page as loading after the bounded wait
+   ↓ reports the browser-local date and time zone with each observation
+   ↓ preserves standard state from the controller snapshot
+   ↓ labels legacy controller actions as low-confidence compatibility evidence
+   ↓ does not infer authorization from a submit type
+   ↓ offers one-shot authorization for an explicitly marked control and consumes it once
+   ↓ prepares a one-shot authorization for any valid action without dispatching it
+   ↓ requires authorization when Enter targets an explicitly marked control
+   ↓ honors an adapter-provided authorization marker without matching business labels
+   ↓ blocks a neutral-label file input without invoking the PageController
+   ↓ returns stale with a fresh observation for an old handle
+   ↓ invalidates every observed handle immediately when the user takes over
+   ↓ retains the observed accessible name for a user-edited current host field
+   ↓ highlights only a current opaque handle
+   ↓ returns target geometry and scrolls only when requested
+   ↓ reports stale geometry for an old question target without invoking the controller
+   ↓ returns a rejected fresh observation when a select option is unavailable
+   ↓ logs generic observation and rejected-action evidence when debugging
+   ↓ adds phase timing to a completed action only when Runtime debug is enabled
+   ↓ returns a rejected result for an action type mismatch
+   ↓ rejects an action not declared by the current DOM evidence
+   ↓ keeps a completed action successful when its generic expected effect is not observed
+   ↓ routes declared pressKey affordances and returns explicit dispatch facts
+   ↓ marks preflight rejection as not sent with a fresh observation
+   ↓ marks an observed generic expected effect as satisfied
+   ↓ does not dispatch an input when the current page value already satisfies it
+   ↓ matches expected effects by stable logical identity after controller indices reorder
+   ↓ reports an unobserved scroll effect without rejecting the completed scroll
+   ↓ preserves sent dispatch when input readback does not match
+   ↓ returns unsupported with a fresh observation when a legacy controller throws before reporting dispatch
+   ↓ completes post-action settlement cleanup when dispatch throws
+   ↓ does not let settlement failure hide a completed dispatch
+   ↓ replans every adapter primitive from the fresh Core observation
+   ↓ never invokes generic fallback after an adapter primitive was dispatched
+   ↓ never replays generic fallback after an adapter result has uncertain dispatch
+   ↓ executes a production adapter plan with fresh observations between Core primitives
+   ↓ does not replay the generic action after a production adapter primitive dispatches
+   ↓ uses the shared adapter plan for batch actions and stops at the failed zero-based index
+   ↓ keeps a final observation failure from claiming a completed batch succeeded
+   ↓ stops a batch at the next unattempted action after a succeeded not-sent result
+   ↓ falls back generically only when adapter planning fails before dispatch
+   ↓ isolates adapter loading failure to the current document
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/page-runtime.test.ts > does not turn incomplete controller region references into a smaller complete region
+AssertionError: expected [ { id: 'r1', …(3) } ] to be undefined
+
+- Expected: 
+undefined
+
++ Received: 
+[
+  {
+    "context": [],
+    "evidence": {
+      "boundary": "semantic",
+    },
+    "id": "r1",
+    "members": [
+      {
+        "documentId": "document-6309fabf-b038-4407-a632-118ad59f82a4",
+        "elementId": "handle-1",
+        "observationId": "observation-1",
+        "pageRevision": 1,
+      },
+    ],
+  },
+]
+
+ ❯ tests/page-runtime.test.ts:126:38
+    124|   }])).observe()
+    125|   expect(current.elements).toHaveLength(1)
+    126|   expect(current.interactionRegions).toBeUndefined()
+       |                                      ^
+    127| })
+    128| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 48 skipped (49)
+   Start at  20:34:10
+   Duration  371ms (transform 80ms, setup 0ms, collect 95ms, tests 17ms, environment 0ms, prepare 61ms)
+

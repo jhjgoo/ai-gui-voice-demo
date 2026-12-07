@@ -1,0 +1,188 @@
+command=npm test -- tests/model-projection.test.ts
+
+> test
+> vitest run tests/model-projection.test.ts
+
+
+ RUN  v3.2.7 /Users/jianghongjian/Workspace/Code/Maycur/ai-gui-voice-demo
+
+ ❯ tests/model-projection.test.ts (28 tests | 7 failed) 35ms
+   ✓ projects only actionable elements with short aliases and bounded text 2ms
+   ✓ maps aliases back to the current full handles 0ms
+   ✓ projects every model-addressable action type including focus 0ms
+   ✓ shows the input type to the Agent so it can prepare a compatible value 0ms
+   ✓ keeps parent aliases when an actionable child is observed before its parent 0ms
+   ✓ projects the Runtime authorization fact without relying on control text 0ms
+   ✓ includes authorization changes in the progress fingerprint 0ms
+   ✓ does not count observation identity changes as page progress 0ms
+   ✓ reports a newly added duplicate-named form field by stable ordinal 0ms
+   ✓ reports an input value change without exposing the runtime handle 0ms
+   ✓ keeps city field labels and aliases stable when placeholder text becomes a selected value 0ms
+   ✓ exposes an owner transition when a remounted gridcell moves from one control to another 0ms
+   ✓ projects a large structured page as complete scope summaries with explicit omission counts 1ms
+   ✓ keeps the no-flag compact Agent projection unchanged when observation regions are present 1ms
+   ✓ projects a bounded active calendar when the explicit region flag is enabled 2ms
+   × defers all equal-priority regions when their combined target budget exceeds the cap 10ms
+     → expected [ { id: 'e1', …(3) }, …(119) ] to have a length of +0 but got 120
+   × admits exactly 100 regional targets and marks 101 partial with real child scopes 4ms
+     → expected [ { id: 'e1', …(3) }, …(219) ] to have a length of 100 but got 220
+   × uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets 4ms
+     → expected [ { id: 'e1', …(3) }, …(119) ] to have a length of +0 but got 120
+   × preserves full long target labels in readonly region context and charges their bytes 1ms
+     → expected 'Field 0-0' to have a length of 160 but got 9
+   × projects a sole visible candidate without inferring its owner 1ms
+     → expected [ { id: 'e1', …(3) }, …(161) ] to have a length of 42 but got 162
+   × inspects an advertised region before equally active competitors without first-region bias 2ms
+     → expected [ { id: 'e1', …(3) }, …(179) ] to have a length of 60 but got 180
+   ✓ preserves regional context on a small bounded page 0ms
+   ✓ preserves regional context on a small complete page 0ms
+   × does not let complete mode or an unpartitioned page bypass region budgets 2ms
+     → expected [ { id: 'e121', …(3) }, …(100) ] to have a length of +0 but got 101
+   ✓ maps root, owner and activity evidence only to current executable aliases 1ms
+   ✓ does not reuse region members with a previous observation version 1ms
+   ✓ expands selected scopes from the same observation without renumbering target aliases 0ms
+   ✓ keeps the complete Agent projection when no safe structural partition exists 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/model-projection.test.ts > defers all equal-priority regions when their combined target budget exceeds the cap
+AssertionError: expected [ { id: 'e1', …(3) }, …(119) ] to have a length of +0 but got 120
+
+- Expected
++ Received
+
+- 0
++ 120
+
+ ❯ tests/model-projection.test.ts:243:30
+    241|   const projected = projectAgentPageObservation(current, [], 'bounded'…
+    242| 
+    243|   expect(projected.elements).toHaveLength(0)
+       |                              ^
+    244|   expect(projected.actionSpace?.regions?.map(({ id, completeness, omit…
+    245|     id, completeness, omittedReason,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/model-projection.test.ts > admits exactly 100 regional targets and marks 101 partial with real child scopes
+AssertionError: expected [ { id: 'e1', …(3) }, …(219) ] to have a length of 100 but got 220
+
+- Expected
++ Received
+
+- 100
++ 220
+
+ ❯ tests/model-projection.test.ts:295:28
+    293|   const overLimit = projectAgentPageObservation(regionObservation([101…
+    294| 
+    295|   expect(atLimit.elements).toHaveLength(100)
+       |                            ^
+    296|   expect(atLimit.actionSpace?.regions?.[0]?.completeness).toBe('comple…
+    297|   expect(overLimit.elements).toHaveLength(0)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/model-projection.test.ts > uses exactly 32768 UTF-8 bytes for serialized region metadata and actual targets
+AssertionError: expected [ { id: 'e1', …(3) }, …(119) ] to have a length of +0 but got 120
+
+- Expected
++ Received
+
+- 0
++ 120
+
+ ❯ tests/model-projection.test.ts:324:30
+    322|     completeness: 'partial', omittedReason: 'oversize', context: [],
+    323|   })
+    324|   expect(overLimit.elements).toHaveLength(0)
+       |                              ^
+    325| })
+    326| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/model-projection.test.ts > preserves full long target labels in readonly region context and charges their bytes
+AssertionError: expected 'Field 0-0' to have a length of 160 but got 9
+
+- Expected
++ Received
+
+- 160
++ 9
+
+ ❯ tests/model-projection.test.ts:332:39
+    330|   member.accessibleName = '名称'.repeat(120) + ' distinctive suffix'
+    331|   const projected = projectAgentPageObservation(current, [], 'bounded'…
+    332|   expect(projected.elements[0]!.name).toHaveLength(160)
+       |                                       ^
+    333|   expect(projected.actionSpace?.regions?.[0]?.context).toContainEqual(
+    334|     expect.objectContaining({ name: member.accessibleName }),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/model-projection.test.ts > projects a sole visible candidate without inferring its owner
+AssertionError: expected [ { id: 'e1', …(3) }, …(161) ] to have a length of 42 but got 162
+
+- Expected
++ Received
+
+- 42
++ 162
+
+ ❯ tests/model-projection.test.ts:343:30
+    341| it('projects a sole visible candidate without inferring its owner', ()…
+    342|   const projected = projectAgentPageObservation(regionObservation([42]…
+    343|   expect(projected.elements).toHaveLength(42)
+       |                              ^
+    344|   expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    345|     completeness: 'complete', activation: 'visible-only',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/model-projection.test.ts > inspects an advertised region before equally active competitors without first-region bias
+AssertionError: expected [ { id: 'e1', …(3) }, …(179) ] to have a length of 60 but got 180
+
+- Expected
++ Received
+
+- 60
++ 180
+
+ ❯ tests/model-projection.test.ts:352:30
+    350| it('inspects an advertised region before equally active competitors wi…
+    351|   const projected = projectAgentPageObservation(regionObservation([60,…
+    352|   expect(projected.elements).toHaveLength(60)
+       |                              ^
+    353|   expect(projected.elements[0]!.name).toBe('Choice 1-0')
+    354|   expect(projected.actionSpace?.regions).toEqual([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/model-projection.test.ts > does not let complete mode or an unpartitioned page bypass region budgets
+AssertionError: expected [ { id: 'e121', …(3) }, …(100) ] to have a length of +0 but got 101
+
+- Expected
++ Received
+
+- 0
++ 101
+
+ ❯ tests/model-projection.test.ts:378:79
+    376|       ? { ...element, parentHandle: current.interactionRegions![0]!.ro…
+    377|   const projected = projectAgentPageObservation(current, ['r1'], 'comp…
+    378|   expect(projected.elements.filter(({ name }) => name?.startsWith('Cho…
+       |                                                                               ^
+    379|   expect(projected.actionSpace?.regions?.[0]).toMatchObject({
+    380|     completeness: 'partial', omittedReason: 'oversize', childScopeIds:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 21 passed (28)
+   Start at  20:26:57
+   Duration  348ms (transform 51ms, setup 0ms, collect 55ms, tests 35ms, environment 0ms, prepare 51ms)
+
+
+exit=1
