@@ -119,8 +119,7 @@ describe.sequential('Agent candidate page projection', () => {
   })
 })
 
-it('keeps the baseline first page view on the existing bounded projection', async () => {
-  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'baseline')
+it('uses a full first page view by default without requiring an env switch', async () => {
   const inputs: BaseMessage[][] = []
   const core = new AgentCore({
     model: { bindTools: () => ({ invoke: async (messages: BaseMessage[]) => {
@@ -128,17 +127,15 @@ it('keeps the baseline first page view on the existing bounded projection', asyn
       return {}
     } }) } as never,
   })
-  const context = core.createRun('baseline-page-projection', () => {}, {
+  const context = core.createRun('default-page-projection', () => {}, {
     mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
   }, 'Inspect the current form')
   prime(context, observation())
 
   await core.run(context)
 
-  expect(browserState(inputs[0]!)).toMatchObject({
-    elements: [],
-    actionSpace: { mode: 'scoped', partial: true, originalCount: 120, omittedCount: 120 },
-  })
+  expect(browserState(inputs[0]!).elements).toHaveLength(120)
+  expect(browserState(inputs[0]!)).not.toHaveProperty('actionSpace')
 })
 
 it('starts a resumed candidate run with a full latest page view', async () => {

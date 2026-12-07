@@ -54,8 +54,7 @@ const session: FormSession = {
   status: 'confirmed',
 }
 
-it('records bounded Agent projection metrics on every model call without changing model input', async () => {
-  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', 'baseline')
+it('records bounded Agent projection metrics on every model call', async () => {
   const current = observation('observation-projection-observability')
   const inputs: unknown[] = []
   const responses = [
@@ -86,7 +85,7 @@ it('records bounded Agent projection metrics on every model call without changin
   }).filter(record => record.purpose === 'agent')
   expect(agentRecords).toHaveLength(2)
   for (const record of agentRecords) {
-    expect(record.projectionVariant).toBe('baseline')
+    expect(record.projectionVariant).toBe('candidate')
     expect(record.projectionEstimatedBytes).toBeGreaterThan(0)
     expect(record.projectionHistoryTransactionCount).toBeGreaterThanOrEqual(0)
     expect(record.projectionHistoryDigestCount).toBe(0)
@@ -97,8 +96,7 @@ it('records bounded Agent projection metrics on every model call without changin
   expect(inputs.every(messages => JSON.stringify(messages).includes('estimatedTokens'))).toBe(true)
 })
 
-it.each([undefined, 'baseline', 'unrecognized'])('keeps the baseline Agent model input free of candidate history fields (%s)', async variant => {
-  vi.stubEnv('AGENT_CONTEXT_PROJECTION_VARIANT', variant)
+it('enables candidate history digest and userModificationHistory by default for Agent runs', async () => {
   const inputs: unknown[] = []
   const core = new AgentCore({
     maxSteps: 1,
@@ -110,15 +108,15 @@ it.each([undefined, 'baseline', 'unrecognized'])('keeps the baseline Agent model
   const context = core.createRun(session.sessionId, () => {}, {
     mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
   })
-  primeAgentContext(context, observation('baseline-current'))
+  primeAgentContext(context, observation('candidate-default-current'))
   for (let index = 1; index <= 2; index += 1) {
     context.journal.recordAction({ type: 'input', targetId: `field-${index}`, value: `value-${index}` })
     context.journal.recordActionResult({ status: 'succeeded', dispatch: 'sent', effect: 'satisfied' })
     context.journal.recordObservation({
-      documentId: 'document-1', observationId: `baseline-history-${index}`, pageRevision: index + 1, elementCount: 1,
+      documentId: 'document-1', observationId: `candidate-default-history-${index}`, pageRevision: index + 1, elementCount: 1,
     })
   }
-  context.journal.recordUserChange({ userTurnId: 'baseline-amendment', text: '保留最新修改', retiredGoalIds: [] })
+  context.journal.recordUserChange({ userTurnId: 'candidate-default-amendment', text: '保留最新修改', retiredGoalIds: [] })
 
   await core.run(context)
 
@@ -126,11 +124,13 @@ it.each([undefined, 'baseline', 'unrecognized'])('keeps the baseline Agent model
   const projection = JSON.parse(String(messages[1]?.content)) as {
     agentState: Record<string, unknown>
     agentHistory: unknown[]
-    historyDigest?: unknown
+    historyDigest?: { omittedTransactionCount: number }
   }
   expect(projection.agentHistory).toHaveLength(1)
-  expect(projection).not.toHaveProperty('historyDigest')
-  expect(projection.agentState).not.toHaveProperty('activeUserModifications')
+  expect(projection.historyDigest?.omittedTransactionCount).toBe(1)
+  expect(projection.agentState.userModificationHistory).toEqual([
+    expect.objectContaining({ userTurnId: 'candidate-default-amendment', text: '保留最新修改' }),
+  ])
 })
 
 it('preserves the pre-candidate projection shape for explicit baseline including journal history', () => {

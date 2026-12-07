@@ -17,8 +17,7 @@ export const qualitySteps = [
 ]
 export const deterministicOverrides = Object.freeze({
   RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0', JEV_LOCAL_LIVE: '0',
-  ROUTING_REAL_MODEL: '0', AGENT_CONTEXT_PROJECTION_VARIANT: 'baseline',
-  AGENT_ACTIVE_REGION_PROJECTION: 'disabled',
+  ROUTING_REAL_MODEL: '0',
   JEV_LOCAL_MODEL: 'bocha-jev-v1', MODEL_LOG_FILE: '', SERVER_LOG_FILE: '',
   OPENSPEC_TELEMETRY: '0', DO_NOT_TRACK: '1', PLAYWRIGHT_CHANNEL: 'chrome',
   VERIFY_BUILD_OUTPUT: '0',

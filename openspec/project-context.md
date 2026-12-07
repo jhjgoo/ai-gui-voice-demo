@@ -27,7 +27,7 @@
 
 正式Runtime由IIFE+Shadow DOM+WebSocket组成，宿主保有真实表单；M1 iframe/SSE/HTTP仅Harness回归。服务端TaskMaterial/PageActionIndex/journal/observer复用，不新建智能SDK或工作流引擎。类型/协议验收与应用真实值/对象保存是不同层。
 
-普通 Agent 的长任务输入优化当前以服务端实验开关隔离：`AGENT_CONTEXT_PROJECTION_VARIANT=candidate` 才启用宿主生成的历史摘要和页面按需投影；默认、`baseline` 和未知值均沿用原模型输入。摘要只从 journal 事实生成，不调用第二个模型；旧事务 target 标记为不可执行，当前动作仍由最新 observation/alias map 校验。该机制通过不等于候选已采纳，真实 provider/完整任务门槛见 `testing/TCO.md`，未达门槛时回滚为 baseline。
+普通 Agent 默认启用宿主生成的历史摘要（含 Prompt Cache 稳定前缀）、页面按需投影以及通用活动交互区域投影（已移除实验开关）。摘要只从 journal 事实生成，不调用第二个模型，摘要不合法时仍自动回退至基础投影；旧事务 target 标记为不可执行，当前动作仍由最新 observation/alias map 校验。
 
 ## 规范、历史与证据如何裁决
 

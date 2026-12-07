@@ -23,7 +23,7 @@
 
 **2026-10-21 隐藏目标恢复归档：** `recover-agent-hidden-target` 已按用户决定移入[归档索引](changes/archive/README.md)，其已采纳 delta 已同步到 `agent-execution` 主规格。归档时进度为 5/6；日常服务重启核对和用户真实大表单复验仍未执行，不因归档视为通过。
 
-**2026-10-21 普通 Agent 投影实验：** `AGENT_CONTEXT_PROJECTION_VARIANT=candidate` 可显式启用 AgentCore 宿主生成的事务摘要和按页面变化选择的 action-space 投影；未设置、`baseline` 或未知值都保持变更前输入语义。该开关不改变普通 Agent ReAct、JEV/Gate/Scripted 分支或 SDK 协议。当前只有机制与自动回归证据，尚未达到 provider token、正确任务耗时、完整任务成功率和副作用联合门槛，因此默认仍为 baseline。
+**2026-12-08 普通 Agent 投影默认启用：** 按用户确认，普通 Agent 的宿主事务摘要/按需页面投影与通用活动交互区域投影均已默认启用并移除实验环境变量开关；摘要异常时仍保留代码内基础投影回退，且不影响 JEV/Gate/Scripted 分支或 SDK 协议。历史实验记录保留于[归档索引](changes/archive/README.md)。
 
 **2026-10-10 历史记录：** 当日先修订局部 PLAN/JEV 工具循环规划，随后实施局部模块、原语适配和操作后核对。扩展真实局部任务通过 6/12，入口及约束核验仍失败；当时未切换日常入口或重启服务。[当轮报告](../docs/validation/2026-10-10-jev-route-outcome/REPORT.md)保留真实 provider、SDK 边界及全链验收的区别，原八类/十二类/R6 门槛未降低。该方向已按 2026-10-20 决定[暂挂归档](changes/archive/README.md)，不是当前开发任务。
 

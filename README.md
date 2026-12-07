@@ -172,7 +172,7 @@ M1 面板可选择 DeepSeek 两档，以及 GLM-5.3-FlashX、MiMo V2.6 Pro Ultra
 
 Agent Server 默认使用结构化 `AgentDecision`，不再依赖 `AGENT_STRUCTURED_OUTPUT` 环境变量选择运行协议；`structuredDecisions: false` 只保留给显式 legacy 测试。
 
-普通 Agent 长任务上下文投影通过服务端环境变量 `AGENT_CONTEXT_PROJECTION_VARIANT` 做实验隔离：未设置、`baseline` 或未知值均使用变更前的 baseline 输入；仅显式设置为 `candidate` 才启用宿主生成的历史摘要和用户修改投影。关闭候选只需移除该变量或设置为 `baseline`，不会修改 journal 原始记录、SDK 协议或普通 Agent 的 ReAct 循环。candidate 在达到完整任务对照门槛前不得作为默认配置。
+普通 Agent 默认启用长任务宿主历史摘要（`historyDigest`、Prompt Cache 稳定前缀与按需页面投影）以及通用活动交互区域投影（大页面日历/弹窗按预算完整展示，并保留异常时自动回退至基础投影的容错路径），不再需要额外环境变量开关；不改变普通 Agent 的 ReAct 循环、journal 原始记录或 SDK 机械执行协议。
 
 ## 自动验证
 

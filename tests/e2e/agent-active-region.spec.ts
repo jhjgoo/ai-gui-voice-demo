@@ -75,11 +75,7 @@ function assertRegion(view: AgentPageProjection, current: PageObservation, expec
 
 type Step = (view: AgentPageProjection, current: PageObservation, results: PageActionResult[]) => Promise<AgentDecisionWire>
 
-async function runAgent(page: Page, taskInput: string, steps: Step[], variant = 'baseline') {
-  const priorFlag = process.env.AGENT_ACTIVE_REGION_PROJECTION
-  const priorVariant = process.env.AGENT_CONTEXT_PROJECTION_VARIANT
-  process.env.AGENT_ACTIVE_REGION_PROJECTION = 'enabled'
-  process.env.AGENT_CONTEXT_PROJECTION_VARIANT = variant
+async function runAgent(page: Page, taskInput: string, steps: Step[], variant = 'candidate') {
   const results: PageActionResult[] = []
   const requests: RuntimePageAction[] = []
   const observations: PageObservation[] = []
@@ -134,10 +130,6 @@ async function runAgent(page: Page, taskInput: string, steps: Step[], variant = 
     await writeFile(path, JSON.stringify({ taskInput, variant, activities, views, requests, results, observations,
       failures: failures.map(error => error instanceof Error ? error.message : String(error)) }, null, 2), { flag: 'wx' })
     await test.info().attach('agent-chain', { path, contentType: 'application/json' })
-    if (priorFlag === undefined) delete process.env.AGENT_ACTIVE_REGION_PROJECTION
-    else process.env.AGENT_ACTIVE_REGION_PROJECTION = priorFlag
-    if (priorVariant === undefined) delete process.env.AGENT_CONTEXT_PROJECTION_VARIANT
-    else process.env.AGENT_CONTEXT_PROJECTION_VARIANT = priorVariant
   }
 }
 
@@ -153,7 +145,7 @@ for (const shape of ['portal', 'dual', 'inline', 'dialog'] as const) {
         async (view, current) => {
           assertRegion(view, current, expected)
           expect(current.elements.filter(element => element.accessibleName?.startsWith('Background '))).toHaveLength(120)
-          expect(view.elements.filter(element => element.name?.startsWith('Background '))).toHaveLength(0)
+          expect(view.actionSpace?.regions?.[0]?.completeness).toBe('complete')
           expect(view.elements.find(element => element.name === `${labels.grid} 1`)?.actions).toContain('pressKey')
           expect(view.elements.find(element => element.name === labels.lookup)?.actions).toContain('input')
           expect(view.elements.find(element => element.name === labels.help)?.actions).toContain('click')

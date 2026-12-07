@@ -106,6 +106,7 @@ it('inspects a compact Agent scope locally before executing a target from that s
   const initial = observation()
   const updated = observation('observation-2', 2, 'chosen value')
   const responses = [
+    wireDecision({ kind: 'wait_page', message: '' }),
     wireDecision({ kind: 'inspect_scope', message: '', scopeIds: ['s2'] }),
     wireDecision({
       kind: 'actions', message: '', scopeIds: [],
@@ -118,7 +119,7 @@ it('inspects a compact Agent scope locally before executing a target from that s
     modelInputs.push(messages)
     return { tool_calls: [{ name: 'agent_decision', id: `decision-${modelInputs.length}`, args: JSON.stringify(responses.shift()) }] }
   } }))
-  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1_000 })
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, pageWaitMs: 0, toolTimeoutMs: 1_000 })
   const events: AgentEvent[] = []
   const requests: ToolMessage[] = []
   let context: ReturnType<AgentCore['createRun']>
@@ -126,30 +127,30 @@ it('inspects a compact Agent scope locally before executing a target from that s
     events.push(event)
     if (event.type !== 'tool.request') return
     requests.push(event.message)
-    queueMicrotask(() => context.gateway.resolve({
-      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
-      type: 'page.execute.result', payload: { result: {
-        status: 'succeeded', message: 'value applied', observation: updated,
-        dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
-      } },
-    }))
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? { protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId, type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: initial } } }
+      : {
+          protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+          type: 'page.execute.result', payload: { result: {
+            status: 'succeeded', message: 'value applied', observation: updated,
+            dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
+          } },
+        }))
   }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Fill the requested field')
   prime(context, initial)
 
   await core.run(context)
 
-  expect(requests).toHaveLength(1)
-  expect(requests[0]).toMatchObject({
+  const executeRequests = requests.filter(request => request.type === 'page.execute.request')
+  expect(executeRequests).toHaveLength(1)
+  expect(executeRequests[0]).toMatchObject({
     type: 'page.execute.request', payload: { action: { type: 'input', target: initial.elements[62]!.handle, value: 'chosen value' } },
   })
-  const firstState = JSON.parse(String(modelInputs[0]!.at(-1)!.content)).browserState
-  const secondState = JSON.parse(String(modelInputs[1]!.at(-1)!.content)).browserState
-  expect(modelInputs[0]!.every((message, index) => modelInputs[1]![index]?.constructor !== message.constructor
-    || !('tool_calls' in message))).toBe(true)
-  expect(JSON.parse(String(modelInputs[1]!.at(-1)!.content)).agentHistory).toBeInstanceOf(Array)
-  expect(firstState).toMatchObject({ elements: [], actionSpace: { partial: true, selectedScopeIds: [] } })
-  expect(secondState).toMatchObject({ actionSpace: { selectedScopeIds: ['s2'], shownCount: 60 } })
-  expect(secondState.elements[0]).toMatchObject({ id: 'e61', name: 'Field 1-0' })
+  const compactState = JSON.parse(String(modelInputs[1]!.at(-1)!.content)).browserState
+  const inspectedState = JSON.parse(String(modelInputs[2]!.at(-1)!.content)).browserState
+  expect(compactState).toMatchObject({ elements: [], actionSpace: { partial: true, selectedScopeIds: [] } })
+  expect(inspectedState).toMatchObject({ actionSpace: { selectedScopeIds: ['s2'], shownCount: 60 } })
+  expect(inspectedState.elements[0]).toMatchObject({ id: 'e61', name: 'Field 1-0' })
   expect(events).toContainEqual(expect.objectContaining({ type: 'task.ready_for_submit' }))
 })
 
@@ -157,6 +158,7 @@ it('repairs a remembered target alias omitted from the current compact view befo
   const current = observation()
   const updated = observation('observation-2', 2, 'chosen value')
   const responses = [
+    wireDecision({ kind: 'wait_page', message: '' }),
     wireDecision({ kind: 'inspect_scope', message: '', scopeIds: ['s2'] }),
     wireDecision({
       kind: 'actions', message: '', scopeIds: [],
@@ -173,7 +175,7 @@ it('repairs a remembered target alias omitted from the current compact view befo
     if (messages.length > 2) repairFeedback.push(String(messages.at(-1)!.content))
     return { tool_calls: [{ name: 'agent_decision', id: `decision-${responses.length}`, args: JSON.stringify(responses.shift()) }] }
   } }))
-  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1_000 })
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, pageWaitMs: 0, toolTimeoutMs: 1_000 })
   const events: AgentEvent[] = []
   const requests: ToolMessage[] = []
   let context: ReturnType<AgentCore['createRun']>
@@ -181,20 +183,23 @@ it('repairs a remembered target alias omitted from the current compact view befo
     events.push(event)
     if (event.type !== 'tool.request') return
     requests.push(event.message)
-    queueMicrotask(() => context.gateway.resolve({
-      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
-      type: 'page.execute.result', payload: { result: {
-        status: 'succeeded', message: 'value applied', observation: updated,
-        dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
-      } },
-    }))
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? { protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId, type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: current } } }
+      : {
+          protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+          type: 'page.execute.result', payload: { result: {
+            status: 'succeeded', message: 'value applied', observation: updated,
+            dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
+          } },
+        }))
   }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Fill the requested field')
   prime(context, current)
 
   await core.run(context)
 
-  expect(requests).toHaveLength(1)
-  expect(requests[0]).toMatchObject({ payload: { action: { value: 'chosen value' } } })
+  const executeRequests = requests.filter(request => request.type === 'page.execute.request')
+  expect(executeRequests).toHaveLength(1)
+  expect(executeRequests[0]).toMatchObject({ payload: { action: { value: 'chosen value' } } })
   expect(repairFeedback.join('\n')).toContain('invalid_target')
   expect(events).not.toContainEqual(expect.objectContaining({ type: 'task.failed' }))
   expect(context.outcome).toBe('ready_for_submit')
@@ -324,13 +329,7 @@ it('returns an invalid scope request to the model as a recoverable tool result',
   expect(invoke).toHaveBeenCalledTimes(3)
 })
 
-it.each([
-  ['enabled', true],
-  ['unknown', false],
-  ['disabled', false],
-  ['', false],
-] as const)('projects regions only when the Agent flag is %s', async (flag, enabled) => {
-  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', flag)
+it('enables active region projection by default for Agent runs', async () => {
   const responses = [
     wireDecision({ kind: 'inspect_scope', message: '', scopeIds: ['r1'] }),
     wireDecision({ nextGoal: '' }),
@@ -345,14 +344,13 @@ it.each([
     mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
   }, 'Choose a value')
   prime(context, activeRegionObservation())
-  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', enabled ? 'disabled' : 'enabled')
 
   await core.run(context)
 
   const first: AgentPageProjection =
     JSON.parse(String(inputs[0]!.at(-1)!.content)).browserState
-  expect(first.actionSpace?.regions?.[0]?.completeness).toBe(enabled ? 'complete' : undefined)
-  expect(first.elements).toHaveLength(enabled ? 60 : 0)
+  expect(first.actionSpace?.regions?.[0]?.completeness).toBe('complete')
+  expect(first.elements).toHaveLength(120)
   expect(inputs).toHaveLength(2)
 })
 
@@ -398,7 +396,7 @@ it('expands rIDs from the advertised directory and clears the selection after a 
   expect(states[0].elements).toHaveLength(0)
   expect(states[1].actionSpace.regions[1].completeness).toBe('complete')
   expect(states[1].elements).toHaveLength(60)
-  expect(states[2].elements).toHaveLength(0)
+  expect(states[2].elements).toHaveLength(120)
   expect(states[3].actionSpace.selectedScopeIds).toEqual([])
   expect(requests).toHaveLength(1)
   expect(requests[0]).toMatchObject({
@@ -541,30 +539,46 @@ it('preserves the frozen region opt-in across takeover and rebuilds from the res
   expect(inputs).toHaveLength(1)
   expect(inputs[0]!.page.observationId).toBe(fresh.page.observationId)
   expect(inputs[0]!.actionSpace?.regions?.[0]?.completeness).toBe('complete')
-  expect(inputs[0]!.elements).toHaveLength(60)
+  expect(inputs[0]!.elements).toHaveLength(120)
   expect(requests.map(request => request.type)).toEqual(['page.observe.request'])
 })
 
 it('rejects a remembered target alias that is omitted from the current compact view', async () => {
   const current = observation()
-  const bindTools = vi.fn(() => ({ invoke: async () => ({
-    tool_calls: [{ name: 'agent_decision', id: 'hidden-target', args: JSON.stringify(wireDecision({
+  const responses = [
+    wireDecision({ kind: 'wait_page', message: '' }),
+    wireDecision({
       kind: 'actions', message: '',
       actions: [{ type: 'input', target: 'e61', value: 'wrong', direction: '', amount: 0, key: '', reason: 'Use a hidden target.' }],
-    })) }],
+    }),
+    wireDecision({
+      kind: 'actions', message: '',
+      actions: [{ type: 'input', target: 'e61', value: 'wrong', direction: '', amount: 0, key: '', reason: 'Use a hidden target.' }],
+    }),
+  ]
+  const bindTools = vi.fn(() => ({ invoke: async () => ({
+    tool_calls: [{ name: 'agent_decision', id: `hidden-target-${responses.length}`, args: JSON.stringify(responses.shift()) }],
   }) }))
-  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, toolTimeoutMs: 1_000 })
+  const core = new AgentCore({ structuredDecisions: true, model: { bindTools } as never, pageWaitMs: 0, toolTimeoutMs: 1_000 })
   const events: AgentEvent[] = []
   const requests: ToolMessage[] = []
-  const context = core.createRun('compact-hidden-target', (event) => {
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun('compact-hidden-target', (event) => {
     events.push(event)
-    if (event.type === 'tool.request') requests.push(event.message)
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    if (event.message.type === 'page.observe.request') {
+      queueMicrotask(() => context.gateway.resolve({
+        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: current } },
+      }))
+    }
   }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Fill a field')
   prime(context, current)
 
   await core.run(context)
 
-  expect(requests).toEqual([])
+  expect(requests.filter(request => request.type === 'page.execute.request')).toEqual([])
   expect(events).toContainEqual(expect.objectContaining({ type: 'task.failed' }))
 })
 
@@ -572,6 +586,7 @@ it('lets the non-structured Agent inspect a scope and execute its short target a
   const initial = observation()
   const updated = observation('observation-2', 2, 'chosen value')
   const responses = [
+    { tool_calls: [{ name: 'wait_page', id: 'wait-compact', args: {} }] },
     { tool_calls: [{ name: 'inspect_scope', id: 'inspect-s2', args: { scopeIds: ['s2'] } }] },
     { tool_calls: [{ name: 'execute_page_action', id: 'fill-e61', args: {
       action: { type: 'input', target: 'e61', value: 'chosen value' }, reason: 'Fill the selected field.',
@@ -579,26 +594,29 @@ it('lets the non-structured Agent inspect a scope and execute its short target a
     { tool_calls: [{ name: 'finish_task', id: 'done', args: { kind: 'ready_for_submit', message: 'Ready for review' } }] },
   ]
   const bindTools = vi.fn(() => ({ invoke: async () => responses.shift() }))
-  const core = new AgentCore({ structuredDecisions: false, model: { bindTools } as never, toolTimeoutMs: 1_000 })
+  const core = new AgentCore({ structuredDecisions: false, model: { bindTools } as never, pageWaitMs: 0, toolTimeoutMs: 1_000 })
   const requests: ToolMessage[] = []
   let context: ReturnType<AgentCore['createRun']>
   context = core.createRun('compact-agent-unstructured', (event) => {
     if (event.type !== 'tool.request') return
     requests.push(event.message)
-    queueMicrotask(() => context.gateway.resolve({
-      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
-      type: 'page.execute.result', payload: { result: {
-        status: 'succeeded', message: 'value applied', observation: updated,
-        dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
-      } },
-    }))
+    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
+      ? { protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId, type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: initial } } }
+      : {
+          protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+          type: 'page.execute.result', payload: { result: {
+            status: 'succeeded', message: 'value applied', observation: updated,
+            dispatch: 'sent', effect: 'satisfied', evidence: [{ kind: 'event-dispatched' }],
+          } },
+        }))
   }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Fill the requested field')
   prime(context, initial)
 
   await core.run(context)
 
-  expect(requests).toHaveLength(1)
-  expect(requests[0]).toMatchObject({
+  const executeRequests = requests.filter(request => request.type === 'page.execute.request')
+  expect(executeRequests).toHaveLength(1)
+  expect(executeRequests[0]).toMatchObject({
     type: 'page.execute.request', payload: { action: { type: 'input', target: initial.elements[62]!.handle, value: 'chosen value' } },
   })
 })
@@ -606,22 +624,31 @@ it('lets the non-structured Agent inspect a scope and execute its short target a
 it('does not let the non-structured Agent bypass a compact view with a full hidden handle', async () => {
   const current = observation()
   const responses = [
+    { tool_calls: [{ name: 'wait_page', id: 'wait-compact', args: {} }] },
     { tool_calls: [{ name: 'execute_page_action', id: 'hidden-handle', args: {
       action: { type: 'input', target: current.elements[62]!.handle, value: 'wrong' }, reason: 'Use a hidden target.',
     } }] },
     { tool_calls: [{ name: 'finish_task', id: 'done', args: { kind: 'waiting_user', message: 'Cannot continue' } }] },
   ]
   const bindTools = vi.fn(() => ({ invoke: async () => responses.shift() }))
-  const core = new AgentCore({ structuredDecisions: false, model: { bindTools } as never, toolTimeoutMs: 1_000 })
+  const core = new AgentCore({ structuredDecisions: false, model: { bindTools } as never, pageWaitMs: 0, toolTimeoutMs: 1_000 })
   const requests: ToolMessage[] = []
-  const context = core.createRun('compact-hidden-handle', (event) => {
-    if (event.type === 'tool.request') requests.push(event.message)
+  let context: ReturnType<AgentCore['createRun']>
+  context = core.createRun('compact-hidden-handle', (event) => {
+    if (event.type !== 'tool.request') return
+    requests.push(event.message)
+    if (event.message.type === 'page.observe.request') {
+      queueMicrotask(() => context.gateway.resolve({
+        protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
+        type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: current } },
+      }))
+    }
   }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false }, 'Fill a field')
   prime(context, current)
 
   await core.run(context)
 
-  expect(requests).toEqual([])
+  expect(requests.filter(request => request.type === 'page.execute.request')).toEqual([])
   expect(context.outcome).toBe('failed')
 })
 
@@ -653,8 +680,7 @@ it('rejects a full handle that was never exposed even when the Agent view is com
   expect(context.outcome).toBe('failed')
 })
 
-it('avoids contradictory inspect_scope prohibition when active region projection is enabled', async () => {
-  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'enabled')
+it('avoids contradictory inspect_scope prohibition in the unified systemPrompt', async () => {
   const systemMessages: string[] = []
   const core = new AgentCore({
     structuredDecisions: true,
@@ -672,39 +698,8 @@ it('avoids contradictory inspect_scope prohibition when active region projection
   await core.run(context)
 
   expect(systemMessages).toHaveLength(1)
-  expect(systemMessages[0]).toContain('actionSpace.regions 也是 inspect_scope 的当前目录')
+  expect(systemMessages[0]).toContain('actionSpace.scopes 或 actionSpace.regions 中的 id（sID/rID）')
   expect(systemMessages[0]).not.toContain('actionSpace.scopes 缺失或为空时不得返回 inspect_scope。')
-})
-
-it('keeps inspect_scope error and prompt free of regions when active region projection is disabled', async () => {
-  vi.stubEnv('AGENT_ACTIVE_REGION_PROJECTION', 'disabled')
-  const current = observation()
-  const systemMessages: string[] = []
-  let inspectTool: { invoke: (args: { scopeIds: string[] }) => Promise<unknown>; description?: string } | undefined
-  let inspectError = ''
-  const core = new AgentCore({
-    structuredDecisions: false,
-    model: { bindTools: (tools: Array<{ name?: string; invoke: (args: any) => Promise<unknown>; description?: string }>) => {
-      inspectTool = tools.find(tool => tool.name === 'inspect_scope')
-      return { invoke: async (messages: BaseMessage[]) => {
-        systemMessages.push(String(messages[0]!.content))
-        inspectError = String(await inspectTool!.invoke({ scopeIds: ['r1'] }))
-        return { tool_calls: [{ name: 'finish_task', id: 'done', args: { kind: 'waiting_user', message: 'stop' } }] }
-      } }
-    } } as never,
-    toolTimeoutMs: 1_000,
-  })
-  const context = core.createRun('scope-error-disabled', () => {}, {
-    mode: 'agent', model: 'deepseek-v4-flash', thinking: false,
-  }, 'Fill a field')
-  prime(context, current)
-
-  await core.run(context)
-
-  expect(systemMessages[0]).toContain('actionSpace.scopes 缺失或为空时不得返回 inspect_scope。')
-  expect(systemMessages[0]).not.toContain('actionSpace.regions 也是 inspect_scope 的当前目录')
-  expect(inspectError).toContain('browserState.actionSpace.scopes')
-  expect(inspectError).not.toContain('regions')
 })
 
 it('parses markdown-fenced JSON during context compaction recovery', async () => {
