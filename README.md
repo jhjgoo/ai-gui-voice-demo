@@ -160,6 +160,8 @@ M1 面板可选择 DeepSeek 两档，以及 GLM-5.3-FlashX、MiMo V2.6 Pro Ultra
 
 Agent Server 默认使用结构化 `AgentDecision`，不再依赖 `AGENT_STRUCTURED_OUTPUT` 环境变量选择运行协议；`structuredDecisions: false` 只保留给显式 legacy 测试。
 
+普通 Agent 运行时默认由 `@mariozechner/pi-agent-core` + `@mariozechner/pi-ai` 驱动，采用原生多工具调用（`execute_page_actions`、`inspect_scope`、`ask_user`、`wait_page`、`finish_task`、`load_skill`），不再要求每轮重复输出 `memory` 与空哨兵字段；服务端自动发现受信 `skills/*/SKILL.md` 目录并支持按需加载业务 Skill（首个示范：`skills/travel-expense-estimation/SKILL.md`）。
+
 普通 Agent 默认启用长任务宿主历史摘要（`historyDigest`、Prompt Cache 稳定前缀与按需页面投影）以及通用活动交互区域投影（大页面日历/弹窗按预算完整展示，并保留异常时自动回退至基础投影的容错路径），不再需要额外环境变量开关；不改变普通 Agent 的 ReAct 循环、journal 原始记录或 SDK 机械执行协议。
 
 ## 自动验证

@@ -34,6 +34,10 @@ import { SessionCoordinator, type RuntimeSession } from './session-coordinator.j
 import type { HumanHandoff } from '../shared/runtime-protocol.js'
 import { compileActionPlan } from './action-batch-policy.js'
 import { evaluateSemanticConfirmation, evaluateSemanticProgress, semanticIntentFor } from './semantic-action-progress.js'
+import type { StreamFn } from '@mariozechner/pi-agent-core'
+import { resolvePiModelConfig } from './pi-model-provider.js'
+import { runPiAgent, type PiPageActionInput } from './pi-agent-runner.js'
+import { SkillRegistry } from './skill-registry.js'
 
 const elementIdentity = (e: PageObservation['elements'][number], elements: PageObservation['elements']): string => {
   const isRow = (node: PageObservation['elements'][number]) => node.role === 'row' || node.tagName.toLowerCase() === 'tr'
@@ -276,6 +280,8 @@ export type RuntimeTaskChannel = Pick<ExecutionChannel, 'offer'> & {
 
 export type AgentCoreOptions = {
   model?: BaseChatModel
+  piStreamFn?: StreamFn
+  skillRegistry?: SkillRegistry
   toolTimeoutMs?: number
   maxSteps?: number
   structuredDecisions?: boolean
@@ -828,8 +834,11 @@ const userTakeoverActivity = (eventType: string, target: { name?: string }): str
 export class AgentCore {
   private readonly logger = createServerLogger()
   private readonly workspaceJournals = new Map<string, WorkspaceJournal>()
+  private readonly skillRegistry: SkillRegistry
 
-  constructor(private readonly options: AgentCoreOptions = {}) {}
+  constructor(private readonly options: AgentCoreOptions = {}) {
+    this.skillRegistry = options.skillRegistry ?? new SkillRegistry()
+  }
 
   createRun(
     sessionId: string,
@@ -1848,6 +1857,171 @@ export class AgentCore {
       ['ask_user', askUser],
       ['inspect_scope', inspectScope],
     ])
+    if (!this.options.model) {
+      const projectPiBrowserState = (): unknown => {
+        const currentPage = context.latestObservation
+        const currentScopeSelection = agentScopeSelection
+        const scopeIds = currentScopeSelection && currentPage
+          && currentScopeSelection.documentId === currentPage.page.documentId
+          && currentScopeSelection.observationId === currentPage.page.observationId
+          && currentScopeSelection.pageRevision === currentPage.page.pageRevision
+          ? currentScopeSelection.scopeIds
+          : []
+        const projection = projectContext({
+          taskInput: agentTaskMessage(context.taskInput, context.humanHandoff),
+          journal: context.journal,
+          latestObservation: context.latestObservation,
+          agentScopeIds: scopeIds,
+          agentPageProjectionMode: scopeIds.length > 0 ? 'bounded' : 'complete',
+          activeRegionProjection,
+          projectionVariant: 'candidate',
+          budget: { contextWindowTokens: 128_000, reserveTokens: 8_000, recentTransactionLimit },
+        })
+        const browserState = projection.browserState
+        const elements = browserState && 'elements' in browserState && Array.isArray(browserState.elements)
+          ? browserState.elements as Array<{ id?: string }>
+          : []
+        context.modelVisibleAliases = new Set(elements.flatMap(({ id }) => typeof id === 'string' ? [id] : []))
+        const actionSpace = browserState && 'actionSpace' in browserState
+          ? browserState.actionSpace as AgentPageProjection['actionSpace']
+          : undefined
+        agentAvailableScopeIds = new Set([
+          ...(actionSpace?.scopes?.map(({ id }) => id) ?? []),
+          ...(actionSpace?.regions?.map(({ id }) => id) ?? []),
+        ])
+        advertisedPage = currentPage?.page
+        agentRegionDirectory = new Map(actionSpace?.regions?.map((region) => [region.id, region]) ?? [])
+        return browserState
+      }
+
+      const normalizePiAction = (item: PiPageActionInput): { action: RuntimePageAction; reason: string } => {
+        const raw: Record<string, unknown> = { type: item.type }
+        if (item.target) raw.target = item.target
+        if (item.type === 'input' || item.type === 'select') raw.value = item.value ?? ''
+        if (item.type === 'scroll') {
+          raw.direction = item.direction ?? 'down'
+          raw.amount = item.amount ?? 400
+        }
+        if (item.type === 'pressKey') raw.key = item.key ?? 'Enter'
+        return {
+          action: resolveModelAction(context, raw as { target?: unknown } & Record<string, unknown>, true),
+          reason: `${item.type}`,
+        }
+      }
+
+      const modelConfig = this.options.piStreamFn
+        ? {
+            model: {
+              id: context.runOptions.model,
+              name: context.runOptions.model,
+              api: 'openai-completions' as const,
+              provider: 'deepseek',
+              baseUrl: 'https://api.deepseek.com/v1',
+              reasoning: context.runOptions.thinking,
+              input: ['text' as const],
+              cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+              contextWindow: 128_000,
+              maxTokens: 4_096,
+            },
+            apiKey: 'injected-stream-fn',
+            thinkingLevel: context.runOptions.thinking ? 'low' as const : 'off' as const,
+            onPayload: (payload: unknown) => payload,
+          }
+        : resolvePiModelConfig(context.runOptions.model, context.runOptions.thinking)
+
+      try {
+        await runPiAgent({
+          modelConfig,
+          taskMessage: agentTaskMessage(context.taskInput, context.humanHandoff),
+          sessionId: context.session.sessionId,
+          maxTurns: this.maxSteps(),
+          skillRegistry: this.skillRegistry,
+          observer: modelObserver,
+          signal: context.decisionAbort?.signal,
+          streamFn: this.options.piStreamFn,
+          handlers: {
+            getInitialBrowserState: () => projectPiBrowserState(),
+            executeActions: async (actions) => {
+              if (!context.latestObservation) {
+                return { summary: { status: 'failed', message: '缺少页面观察' }, isError: true }
+              }
+              const resolved = actions.map(normalizePiAction)
+              const plan = compileActionPlan(resolved, context.latestObservation)
+              context.lastBatchPolicy = {
+                proposedActionCount: resolved.length,
+                executedActionCount: plan.kind === 'batch' ? plan.actions.length : 1,
+                attemptedActionCount: plan.kind === 'batch' ? plan.actions.length : 1,
+                deferredActionCount: plan.deferredCount,
+                batchBoundary: plan.boundary,
+              }
+              const rawResult = plan.kind === 'batch'
+                ? await executePageActions.invoke({ actions: plan.actions })
+                : await executePageAction.invoke(plan.action)
+              const parsed = (() => { try { return JSON.parse(String(rawResult)) } catch { return { status: 'unknown' } } })() as Record<string, unknown>
+              const { observation: _ignored, ...summary } = parsed
+              return {
+                summary: { ...summary, pageRevision: context.latestObservation?.page.pageRevision },
+                browserState: context.terminal ? undefined : projectPiBrowserState(),
+                terminate: context.terminal,
+              }
+            },
+            inspectScope: async (scopeIds) => {
+              const rawResult = await inspectScope.invoke({ scopeIds })
+              const parsed = (() => { try { return JSON.parse(String(rawResult)) } catch { return { status: 'failed' } } })() as Record<string, unknown>
+              return {
+                summary: parsed,
+                browserState: context.terminal ? undefined : projectPiBrowserState(),
+                terminate: context.terminal,
+              }
+            },
+            askUser: async (input) => {
+              const questionTarget = resolveQuestionTarget(context, input.target)
+              const question = sanitizeRuntimeUserQuestion({
+                questionId: input.questionId,
+                question: input.question,
+                options: input.options,
+                allowFreeText: input.allowFreeText,
+                ...(questionTarget ? { target: questionTarget } : {}),
+              })
+              if (!context.askUser || !context.askUser(question)) {
+                this.waitForUser(context, '无法向用户显示问题')
+                return { summary: { status: 'waiting_user', error: 'unable_to_display_question' }, terminate: true }
+              }
+              this.waitForUser(context, question.question)
+              return { summary: { status: 'waiting_user', questionId: question.questionId }, terminate: true }
+            },
+            waitPage: async () => {
+              const rawResult = await waitPage.invoke({})
+              const parsed = (() => { try { return JSON.parse(String(rawResult)) } catch { return { status: 'unknown' } } })() as Record<string, unknown>
+              const { observation: _ignored, ...summary } = parsed
+              return {
+                summary: { ...summary, pageRevision: context.latestObservation?.page.pageRevision },
+                browserState: context.terminal ? undefined : projectPiBrowserState(),
+                terminate: context.terminal,
+              }
+            },
+            finishTask: async (kind, message) => {
+              try {
+                await finishTask.invoke({ kind, message })
+              } catch (error) {
+                if (!(error instanceof TerminalAgentError)) throw error
+              }
+              return { summary: { status: kind, message }, terminate: true }
+            },
+            onActivity: (text) => activity(text),
+          },
+        })
+      } catch (error) {
+        if (!(error instanceof TerminalAgentError)) throw error
+      }
+      if (context.terminal) return
+      if (hasExpandedCombobox(context.latestObservation)) {
+        this.waitForUser(context, '候选列表仍展开，尚未确认选择，已暂停等待用户检查后继续')
+        return
+      }
+      for (const summary of summarizeAgentProgress({ executedActions })) activity(summary)
+      return
+    }
     const baseModel = this.model(context)
     const structuredEnabled = this.options.structuredDecisions === true
     const model = structuredEnabled

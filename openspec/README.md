@@ -11,7 +11,8 @@
 
 ## 未完成变更
 
-当前无活动变更（以 `openspec list` 为准）。
+当前活动变更（以 `openspec list` 为准）：
+- [`pi-agent-skill-runtime`](changes/pi-agent-skill-runtime/proposal.md)：将 `AgentCore` 普通 Agent 循环迁移至 `@mariozechner/pi-agent-core` + `@mariozechner/pi-ai`，并新增服务端受信 `skills/` 按需加载机制（方案已就绪，待实施）。
 
 **2026-12-07 归档更新：** `audit-quality-remediation`（19/19）、`agent-long-task-efficiency`（13/16，delta 已同步 `agent-execution` 主规格）与 `preserve-active-calendar-projection`（7/10，delta 已同步 `agent-execution` 与 `page-observation-execution` 主规格）已按用户确认移入[归档索引](changes/archive/README.md)。归档保留未勾选的真实模型/性能门槛/原业务 UAT 任务，不表示默认开关已切换或所有业务验收已关闭。
 
