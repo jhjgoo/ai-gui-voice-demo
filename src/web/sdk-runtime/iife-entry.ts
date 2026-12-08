@@ -119,6 +119,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
     overlay.setTaskState('idle')
   }
   overlay.setResetHandler(() => undefined)
+  overlay.setLayoutChangeHandler(() => { userQuestionPrompt?.reposition() })
   const showMessage = (message: RuntimeMessage) => {
     if (message.type === 'task.offered') {
       overlay.renderOffer(message.summary)

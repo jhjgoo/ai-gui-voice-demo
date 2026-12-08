@@ -31,6 +31,7 @@ export class CollaborationOverlay {
   private readonly home: Element | null
 
   private onReset: (() => void) | undefined
+  private onLayoutChange: (() => void) | undefined
 
   constructor(
     shadowRoot: ShadowRoot,
@@ -67,6 +68,10 @@ export class CollaborationOverlay {
 
   setResetHandler(handler: () => void): void {
     this.onReset = handler
+  }
+
+  setLayoutChangeHandler(handler: () => void): void {
+    this.onLayoutChange = handler
   }
 
   setRunControls(controls: { pause: () => void, resume: (amendment?: string) => void, cancel: () => void }): void {
@@ -195,6 +200,7 @@ export class CollaborationOverlay {
     if (this.panel) {
       this.panel.hidden = false
       this.renderPanel()
+      this.onLayoutChange?.()
       this.panel.querySelector?.<HTMLButtonElement>('[aria-label="收缩 AI 协作"]')?.focus?.()
       return
     }
@@ -206,6 +212,7 @@ export class CollaborationOverlay {
     this.panel.style.cssText = 'position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:min(364px,calc(100vw - 32px));max-height:calc(100vh - 92px);overflow-y:auto;z-index:2147483647;pointer-events:auto;background:#fff;border:1px solid #e1e3f0;box-shadow:0 12px 40px rgba(39,51,99,.15);border-radius:14px;padding:16px;color:#25324a;font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'
     this.shadowRoot.append(this.panel)
     this.renderPanel()
+    this.onLayoutChange?.()
     this.panel.querySelector<HTMLButtonElement>('[aria-label="关闭 AI 协作"]')?.focus?.()
   }
 
@@ -214,6 +221,7 @@ export class CollaborationOverlay {
     this.panel?.remove()
     this.panel = undefined
     this.launcher.hidden = false
+    this.onLayoutChange?.()
     this.launcher.focus?.()
   }
 
@@ -229,6 +237,7 @@ export class CollaborationOverlay {
       this.shadowRoot.append(this.compact)
     }
     this.renderCompact()
+    this.onLayoutChange?.()
     this.compact.querySelector?.<HTMLButtonElement>('[aria-label="展开 AI 协作"]')?.focus?.()
   }
 
@@ -247,9 +256,7 @@ export class CollaborationOverlay {
     heading.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:12px;'
     const status = this.document.createElement('strong')
     status.style.cssText = 'flex:1;font-size:16px;line-height:1.35;'
-    status.textContent = this.taskState === 'waiting_user' && this.userQuestionActive
-      ? 'AI · 等待确认信息'
-      : ({ idle: 'AI 协作', running: 'AI · 协作进行中', pausing: 'AI · 正在暂停', paused: 'AI · 协作已暂停', waiting_user: 'AI · 等待你处理', resuming: 'AI · 正在继续', cancelling: 'AI · 正在取消', ready: 'AI · 填写已完成', failed: 'AI · 协作未完成', cancelled: 'AI · 任务已取消' })[this.taskState]
+    status.textContent = ({ idle: 'AI 协作', running: 'AI · 协作进行中', pausing: 'AI · 正在暂停', paused: 'AI · 协作已暂停', waiting_user: 'AI · 等待你处理', resuming: 'AI · 正在继续', cancelling: 'AI · 正在取消', ready: 'AI · 填写已完成', failed: 'AI · 协作未完成', cancelled: 'AI · 任务已取消' })[this.taskState]
     heading.append(status)
     const showCompactControl = ['running', 'paused', 'waiting_user', 'pausing', 'resuming', 'cancelling'].includes(this.taskState)
       && !(this.taskState === 'waiting_user' && this.userQuestionActive)
@@ -284,6 +291,8 @@ export class CollaborationOverlay {
         ? '填写完成，请在原页面检查后自行提交'
         : this.taskState === 'cancelled'
           ? '任务已取消，已填写内容保留'
+          : this.taskState === 'waiting_user' && this.userQuestionActive
+            ? '请在「信息确认」卡片中回复'
           : this.taskState === 'paused' || this.taskState === 'waiting_user'
             ? latestLine || '在原页面处理后，点击 ▶ 继续协作'
             : latestLine || '等待执行信息'

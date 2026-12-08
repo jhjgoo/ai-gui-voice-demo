@@ -45,7 +45,7 @@ const initRuntime = async (page: Page, gateway: string, task = '完成字段任�
   }, { gatewayUrl: gateway, taskInput: task })
   const runtime = page.locator('[data-maycur-ai-runtime="true"]')
   await runtime.getByRole('button', { name: '打开 AI 协作' }).click(); await runtime.getByLabel('执行模式').selectOption('agent'); await runtime.getByRole('button', { name: '开始执行' }).click()
-  await expect(runtime.locator('[data-maycur-ai-compact="true"]')).toContainText(/填写完成|执行失败|协作未完成|原页面处理后|等待确认信息/, { timeout: 15_000 })
+  await expect(runtime.locator('[data-maycur-ai-compact="true"]')).toContainText(/填写完成|执行失败|协作未完成|原页面处理后|等待你处理/, { timeout: 15_000 })
   await runtime.getByRole('button', { name: '展开 AI 协作' }).click()
   return runtime
 }

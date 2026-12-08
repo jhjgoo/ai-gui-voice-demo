@@ -217,6 +217,10 @@ export class AnchoredUserQuestionPrompt {
     }
   }
 
+  reposition(): void {
+    this.handleReposition()
+  }
+
   destroy(): void {
     if (this.destroyed) return
     this.destroyed = true

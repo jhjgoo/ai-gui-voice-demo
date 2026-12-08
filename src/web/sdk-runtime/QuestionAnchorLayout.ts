@@ -57,6 +57,41 @@ export function calculateQuestionPlacement(input: {
     return { mode: 'viewport-bottom', left: mobilePadding, top, width, height: maxHeight }
   }
 
+  const placeFallback = (width: number, height: number): QuestionPlacement => {
+    const workbench = reserved[0]
+    if (workbench) {
+      const above = toRect(
+        clamp(right(workbench) - width, padding, input.viewport.width - padding - width),
+        workbench.top - margin - height,
+        width,
+        height,
+      )
+      if (above.top >= padding && !reserved.some((item) => intersects(above, item))) {
+        return { mode: 'viewport-bottom', left: above.left, top: above.top, width, height }
+      }
+      const leftOfWorkbench = toRect(
+        workbench.left - margin - width,
+        clamp(bottom(workbench) - height, padding, input.viewport.height - padding - height),
+        width,
+        height,
+      )
+      if (leftOfWorkbench.left >= padding && !reserved.some((item) => intersects(leftOfWorkbench, item))) {
+        return { mode: 'viewport-bottom', left: leftOfWorkbench.left, top: leftOfWorkbench.top, width, height }
+      }
+    }
+    const candidate = toRect(
+      clamp(input.viewport.width - padding - width, padding, input.viewport.width - padding - width),
+      input.viewport.height - padding - height,
+      width,
+      height,
+    )
+    const blocker = reserved.find((item) => intersects(candidate, item))
+    const top = blocker
+      ? clamp(blocker.top - margin - height, padding, input.viewport.height - padding - height)
+      : candidate.top
+    return { mode: 'viewport-bottom', left: candidate.left, top, width, height }
+  }
+
   if (
     !target ||
     target.width <= 0 ||
@@ -66,12 +101,7 @@ export function calculateQuestionPlacement(input: {
   ) {
     const width = Math.min(input.prompt.width, input.viewport.width - padding * 2)
     const height = Math.min(input.prompt.height, input.viewport.height - padding * 2)
-    const candidate = toRect(padding, input.viewport.height - padding - height, width, height)
-    const blocker = reserved.find((item) => intersects(candidate, item))
-    const top = blocker
-      ? clamp(blocker.top - margin - height, padding, input.viewport.height - padding - height)
-      : candidate.top
-    return { mode: 'viewport-bottom', left: padding, top, width, height }
+    return placeFallback(width, height)
   }
 
   const width = Math.min(input.prompt.width, input.viewport.width - padding * 2)
@@ -118,10 +148,5 @@ export function calculateQuestionPlacement(input: {
     }
   }
 
-  const fallback = toRect(padding, input.viewport.height - padding - height, width, height)
-  const blocker = reserved.find((item) => intersects(fallback, item))
-  const top = blocker
-    ? clamp(blocker.top - margin - height, padding, input.viewport.height - padding - height)
-    : fallback.top
-  return { mode: 'viewport-bottom', left: padding, top, width, height }
+  return placeFallback(width, height)
 }

@@ -58,4 +58,20 @@ describe('calculateQuestionPlacement', () => {
       reserved: [rect(520, 404, 364, 180)],
     }).mode).toBe('left')
   })
+
+  it('places an unanchored prompt directly above a compact bottom-right workbench', () => {
+    expect(calculateQuestionPlacement({
+      prompt: { width: 360, height: 220 },
+      viewport: { width: 1440, height: 900 },
+      reserved: [rect(1060, 764, 364, 120)],
+    })).toEqual({ mode: 'viewport-bottom', left: 1064, top: 530, width: 360, height: 220 })
+  })
+
+  it('places an unanchored prompt beside a tall expanded workbench instead of the far left edge', () => {
+    expect(calculateQuestionPlacement({
+      prompt: { width: 360, height: 260 },
+      viewport: { width: 1440, height: 900 },
+      reserved: [rect(1060, 120, 364, 704)],
+    })).toEqual({ mode: 'viewport-bottom', left: 686, top: 564, width: 360, height: 260 })
+  })
 })
