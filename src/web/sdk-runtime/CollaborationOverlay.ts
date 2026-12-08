@@ -264,14 +264,27 @@ export class CollaborationOverlay {
     const latest = this.document.createElement('div')
     latest.setAttribute('aria-live', 'polite')
     latest.dataset.compactLatest = 'true'
-    latest.style.cssText = 'height:42px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:13px;line-height:1.5;'
-    latest.textContent = this.taskState === 'failed' ? this.failureMessage ?? '执行失败，请展开查看详情' : this.taskState === 'ready' ? '填写完成，请在原页面检查后自行提交' : this.taskState === 'cancelled' ? '任务已取消，已填写内容保留' : this.taskState === 'paused' || this.taskState === 'waiting_user' ? '在原页面处理后，点击 ▶ 继续协作' : this.activities.at(-1)?.split('\n')[0] || '等待执行信息'
+    latest.style.cssText = 'min-height:38px;max-height:60px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;font-size:13px;line-height:1.45;'
+    const latestLine = this.activities.at(-1)?.split('\n')[0]?.trim()
+    latest.textContent = this.taskState === 'failed'
+      ? this.failureMessage ?? '执行失败，请展开查看详情'
+      : this.taskState === 'ready'
+        ? '填写完成，请在原页面检查后自行提交'
+        : this.taskState === 'cancelled'
+          ? '任务已取消，已填写内容保留'
+          : this.taskState === 'paused' || this.taskState === 'waiting_user'
+            ? latestLine || '在原页面处理后，点击 ▶ 继续协作'
+            : latestLine || '等待执行信息'
     if (activityOnly) {
       const current = this.compact.querySelector('[data-compact-latest="true"]')
       if (current) { current.textContent = latest.textContent; return }
     }
     const hint = this.document.createElement('small')
-    hint.textContent = this.taskState === 'running' ? '等待下一步 · 展开查看完整记录' : '展开查看完整记录'
+    hint.textContent = this.taskState === 'running'
+      ? '等待下一步 · 展开查看完整记录'
+      : this.taskState === 'paused' || this.taskState === 'waiting_user'
+        ? '原页面处理后点 ▶ 继续 · 展开查看详情'
+        : '展开查看完整记录'
     hint.style.cssText = 'color:#8792a6;'
     this.compact.replaceChildren(heading, latest, hint)
   }
@@ -431,10 +444,24 @@ export class CollaborationOverlay {
       primary.addEventListener('click', () => { if (!primary.disabled) this.requestControl('pause') })
       children.push(primary)
     } else if (this.taskState === 'paused' || this.taskState === 'waiting_user') {
+      const latestWaiting = this.activities.at(-1)?.split('\n')[0]?.trim()
+      if (latestWaiting) {
+        const notice = this.document.createElement('div')
+        notice.dataset.waitingNotice = 'true'
+        notice.style.cssText = 'margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#f7f8ff;border:1px solid #d9dff7;color:#25324a;font-size:13px;line-height:1.5;'
+        const noticeTitle = this.document.createElement('strong')
+        noticeTitle.style.cssText = 'display:block;font-size:13px;font-weight:600;margin-bottom:3px;color:#3b49b8;'
+        noticeTitle.textContent = latestWaiting
+        const noticeSub = this.document.createElement('span')
+        noticeSub.style.cssText = 'display:block;font-size:12px;color:#68758c;'
+        noticeSub.textContent = '在原页面手动处理后直接点「继续协作」即可；如需补充或修改要求再填写下方输入框。'
+        notice.append(noticeTitle, noticeSub)
+        children.push(notice)
+      }
       if (this.started && this.settings.getValue().mode !== 'scripted') {
         const amendment = this.document.createElement('textarea')
         amendment.setAttribute('aria-label', '补充或修改当前任务')
-        amendment.placeholder = '可选：补充或修改当前任务，然后继续'
+        amendment.placeholder = '可留空：仅在需要补充或修改任务要求时填写'
         amendment.maxLength = 2000
         amendment.value = this.amendmentDraft
         amendment.disabled = this.controlPending

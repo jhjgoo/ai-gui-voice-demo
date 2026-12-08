@@ -1646,7 +1646,8 @@ export class AgentCore {
         const count = stable || semanticProgress === 'unchanged' ? (context.semanticNoProgress.get(semanticKey) ?? 0) + 1 : 0
         if (count > 0) context.semanticNoProgress.set(semanticKey, count)
         if (count >= 2) {
-          this.waitForUser(context, '动作已派发但字段未变化，已停止自动重试，请用户检查后继续')
+          const targetLabel = observedTarget?.accessibleName || observedTarget?.control?.label || progress.completed
+          this.waitForUser(context, `「${targetLabel}」多次操作未生效，请在原页面手动处理后点击继续协作`)
         }
       }
       context.lastActionStatus = result.status
@@ -1664,7 +1665,7 @@ export class AgentCore {
         const strategyDetail = result.execution?.strategy === 'fallback'
           ? '\n常规方式未派发；已改用兼容交互方式。'
           : ''
-        activity(result.dispatch === 'not-sent' && result.effect === 'satisfied'
+        if (!context.terminal) activity(result.dispatch === 'not-sent' && result.effect === 'satisfied'
           ? `页面已满足：${progress.completed}\n未重复派发该动作，请继续核对剩余任务`
           : openedCombobox(resolvedAction, observedTarget, result)
           ? `已打开候选项：${progress.completed.replace(/^(按键|点击) /, '')}\n请从最新页面中的选项完成选择`

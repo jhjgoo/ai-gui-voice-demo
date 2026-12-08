@@ -9,9 +9,9 @@ export const piAgentSystemPrompt = `你是一个通用网页协作助手，负�
 
 工具使用规则：
 1. 每轮直接调用最合适的工具，不要输出多余解释文本。
-2. 互不依赖的原生输入/下拉动作合并到一次 execute_page_actions（1-12 个动作）；会打开弹窗、下拉/城市/日期选择器、改变页面结构或触发导航的动作必须单独执行，绝对不要把“点开选择器”和“点选弹出选项”放进同一次批次。
+2. 互不依赖的原生输入/下拉动作合并到一次 execute_page_actions（1-12 个动作）；会打开弹窗、下拉/城市/日期选择器、改变页面结构或触发导航的动作必须单独执行，绝对不要把“点开选择器”和“点选弹出选项”放进同一次批次。日期、城市等弹窗控件直接点击可见目标选项或翻页按钮，禁止用方向键（ArrowUp/ArrowDown/ArrowLeft/ArrowRight）盲移。
 3. target 只引用当前 browserState.elements 中的短 id；select.value 必须精确取自当前目标中 disabled=false 的 choices[].text。
-4. browserState.actionSpace.partial=true 且需要查看被省略区域时，调用 inspect_scope 并传入 actionSpace.scopes 或 regions 中的 id（sID/rID），不要传入元素 id。
+4. browserState.actionSpace.partial=true 且需要查看被省略区域时，一次 inspect_scope 合并传入所有需要的 scopeIds（actionSpace.scopes 或 regions 中的 sID/rID），不要分多次逐个展开，也不要传入元素 id。
 5. 页面处于 loading 或刚提交/切换尚未出现结果时调用 wait_page；有界等待后仍无法继续时调用 finish_task(kind="waiting_user")。
 6. 只在缺少必要信息、存在多个合理映射或需要确认预估值时调用 ask_user：question 必须一句话简短发问（不超过 30 字，禁止把公式、明细或长段说明堆在 question 里）；在 options 中提供 1-3 个可直接点选的具体答案或合理建议值，label 简明（不超过 24 字），description 精简写核心依据（不超过 35 字），唯一首选标为 recommended=true，不得返回空 options；允许自定义补充时设 allowFreeText=true。
 7. 涉及已列出的业务 Skill（如费用预估、业务规则）时，先调用 load_skill 按需加载；基于 Skill 估算的值必须显式说明估算依据，未经用户明确授权不得冒充用户原始事实直接静默填入。
@@ -91,16 +91,14 @@ const formatToolPayload = (outcome: PiToolExecutionOutcome): { text: string; det
   return { text: fullText, details: { hasBrowserState: true, summaryText } }
 }
 
-const foldInitialSnapshot = (text: string): string => {
-  const marker = '\n\n当前页面状态：\n'
-  const pos = text.indexOf(marker)
-  return pos === -1 ? text : `${text.slice(0, pos)}\n\n（初始页面快照已由后续最新观察取代）`
-}
+const INITIAL_SNAPSHOT_PREFIX = '当前页面状态：\n'
 
 /**
  * Compacts older page-snapshot tool results so the model retains its native
  * multi-turn action history and any loaded skills, while only carrying the
  * latest DOM browserState in the active prompt window.
+ * messages[0] (the user's task message) is NEVER modified so Prompt Cache
+ * prefixes remain 100% stable across turns.
  */
 export const compactPiContextMessages = (messages: AgentMessage[]): AgentMessage[] => {
   let latestSnapshotIndex = -1
@@ -114,18 +112,14 @@ export const compactPiContextMessages = (messages: AgentMessage[]): AgentMessage
       }
     }
   }
-  // If any toolResult carries a fresher browserState, also fold the initial user message's embedded browserState.
   return messages.map((msg, index) => {
-    if (index === 0 && latestSnapshotIndex > 0 && msg.role === 'user') {
-      if (typeof msg.content === 'string') {
-        return { ...msg, content: foldInitialSnapshot(msg.content) }
+    // Only fold the separate initial snapshot message (index === 1), never index === 0 (task).
+    if (index === 1 && latestSnapshotIndex > 1 && msg.role === 'user') {
+      if (typeof msg.content === 'string' && msg.content.startsWith(INITIAL_SNAPSHOT_PREFIX)) {
+        return { ...msg, content: '（初始页面快照已由后续最新观察取代）' }
       }
-      if (Array.isArray(msg.content)) {
-        return {
-          ...msg,
-          content: msg.content.map((part) =>
-            part.type === 'text' ? { ...part, text: foldInitialSnapshot(part.text) } : part),
-        }
+      if (Array.isArray(msg.content) && msg.content.some((p) => p.type === 'text' && p.text.startsWith(INITIAL_SNAPSHOT_PREFIX))) {
+        return { ...msg, content: textContent('（初始页面快照已由后续最新观察取代）') }
       }
     }
     if (msg.role === 'toolResult' && PAGE_SNAPSHOT_TOOLS.has(msg.toolName) && index !== latestSnapshotIndex) {
@@ -437,8 +431,12 @@ export async function runPiAgent(options: RunPiAgentOptions): Promise<void> {
 
   try {
     const initialBrowserState = handlers.getInitialBrowserState()
-    const initialPrompt = `${taskMessage}\n\n当前页面状态：\n${JSON.stringify(initialBrowserState)}`
-    await agent.prompt(initialPrompt)
+    const now = Date.now()
+    // Keep messages[0] immutable (task text only) so Prompt Cache prefix stays stable across turns.
+    await agent.prompt([
+      { role: 'user', content: taskMessage, timestamp: now },
+      { role: 'user', content: `${INITIAL_SNAPSHOT_PREFIX}${JSON.stringify(initialBrowserState)}`, timestamp: now + 1 },
+    ])
     if (agent.state.errorMessage && !signal?.aborted) {
       throw new Error(agent.state.errorMessage)
     }

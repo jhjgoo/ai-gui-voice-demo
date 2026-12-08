@@ -111,14 +111,16 @@ describe('pi-agent-runner', () => {
     expect(seenContexts[0]!.systemPrompt).not.toContain('一线城市')
     // Turn 2 receives loaded skill body in toolResult
     expect(seenContexts[1]!.texts.join('\n')).toContain('一线城市')
-    // Turn 3 has folded initial browserState while keeping latest browserState from turn 2
-    expect(seenContexts[2]!.texts[0]).not.toContain('初始超大DOM标记')
+    // Turn 3 keeps messages[0] (task) immutable and folds messages[1] (initial browserState) while keeping latest browserState from turn 2
+    expect(seenContexts[2]!.texts[0]).toContain('用户任务：帮我估算并填写出差申请')
+    expect(seenContexts[2]!.texts[1]).not.toContain('初始超大DOM标记')
     expect(seenContexts[2]!.texts.join('\n')).toContain('新鲜元素')
   })
 
-  it('folds older snapshot toolResults while preserving the latest one', () => {
+  it('folds older snapshot toolResults while keeping messages[0] immutable and preserving the latest snapshot', () => {
     const compacted = compactPiContextMessages([
-      { role: 'user', content: '任务\n\n当前页面状态：\n{"old":true}', timestamp: 1 },
+      { role: 'user', content: '任务', timestamp: 1 },
+      { role: 'user', content: '当前页面状态：\n{"old":true}', timestamp: 2 },
       {
         role: 'toolResult',
         toolCallId: 'c1',
@@ -126,7 +128,7 @@ describe('pi-agent-runner', () => {
         content: [{ type: 'text', text: '{"result":{"ok":1},"browserState":{"rev":1}}' }],
         details: { hasBrowserState: true, summaryText: '{"ok":1}' },
         isError: false,
-        timestamp: 2,
+        timestamp: 3,
       },
       {
         role: 'toolResult',
@@ -135,12 +137,13 @@ describe('pi-agent-runner', () => {
         content: [{ type: 'text', text: '{"result":{"ok":2},"browserState":{"rev":2}}' }],
         details: { hasBrowserState: true, summaryText: '{"ok":2}' },
         isError: false,
-        timestamp: 3,
+        timestamp: 4,
       },
     ])
-    expect(compacted[0]).toMatchObject({ content: '任务\n\n（初始页面快照已由后续最新观察取代）' })
-    expect((compacted[1] as { content: Array<{ text: string }> }).content[0]!.text).toBe('{"ok":1}')
-    expect((compacted[2] as { content: Array<{ text: string }> }).content[0]!.text).toContain('"rev":2')
+    expect(compacted[0]).toMatchObject({ content: '任务' })
+    expect(compacted[1]).toMatchObject({ content: '（初始页面快照已由后续最新观察取代）' })
+    expect((compacted[2] as { content: Array<{ text: string }> }).content[0]!.text).toBe('{"ok":1}')
+    expect((compacted[3] as { content: Array<{ text: string }> }).content[0]!.text).toContain('"rev":2')
   })
 
   it('drives AgentCore end-to-end through pi-agent-core with load_skill and native actions', async () => {
