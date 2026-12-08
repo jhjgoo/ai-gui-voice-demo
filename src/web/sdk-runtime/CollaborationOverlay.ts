@@ -1,4 +1,3 @@
-import type { ExecutionSnapshot } from '../../shared/runtime-protocol.js'
 import { ExecutionSettings, type ExecutionSettingsDefaults } from './ExecutionSettings.js'
 import type { RuntimeExecutionOptions } from './RuntimeClient.js'
 
@@ -26,7 +25,6 @@ export class CollaborationOverlay {
   private amendmentDraft = ''
   private controlPending = false
   private historyScrollTop: number | undefined
-  private executionSnapshot: ExecutionSnapshot | undefined
   private modalObserver: MutationObserver | undefined
   private modalStack: HTMLDialogElement[] = []
   private readonly home: Element | null
@@ -82,12 +80,9 @@ export class CollaborationOverlay {
     this.renderPanel()
   }
 
-  appendActivity(text: string, execution?: ExecutionSnapshot): void {
+  appendActivity(text: string): void {
     if (this.destroyed) return
     this.activities.push(text)
-    if (execution && (!this.executionSnapshot || execution.sequence > this.executionSnapshot.sequence)) {
-      this.executionSnapshot = execution
-    }
     this.renderPanel(true)
   }
 
@@ -109,7 +104,6 @@ export class CollaborationOverlay {
       this.collapsedForRun = false
       this.controlPending = false
       this.historyScrollTop = undefined
-      this.executionSnapshot = undefined
       this.compact?.remove()
       this.compact = undefined
       if (this.panel) this.panel.hidden = false
@@ -315,7 +309,7 @@ export class CollaborationOverlay {
     const children: HTMLElement[] = [header]
     if (!this.started) {
       const description = this.document.createElement('p')
-      description.textContent = '在当前页面协助操作；脚本模式执行确定性脚本，Agent 模式逐步处理，JEV 模式快速执行并在需要时回退。'
+      description.textContent = '在当前页面协助操作；脚本模式执行确定性脚本，Agent 模式逐步处理。'
       description.style.cssText = 'margin:12px 0 0;color:#738095;line-height:1.55;'
       children.push(description)
       children.push(this.settings.root)
@@ -351,29 +345,10 @@ export class CollaborationOverlay {
       const execution = this.settings.getValue()
       summary.textContent = execution.mode === 'scripted'
         ? '执行设置：脚本 / JSON'
-        : `执行设置：${execution.mode === 'jev' ? 'JEV' : 'Agent'} / ${execution.model} / ${execution.thinking ? '思考' : '不思考'}`
+        : `执行设置：Agent / ${execution.model} / ${execution.thinking ? '思考' : '不思考'}`
       summary.className = 'maycur-ai-meta'
       summary.style.cssText = 'margin:8px 0 0;'
       children.push(summary)
-      if (execution.mode !== 'scripted') {
-        const executionSummary = this.document.createElement('p')
-        executionSummary.dataset.executionSummary = 'true'
-        executionSummary.className = 'maycur-ai-meta'
-        executionSummary.style.cssText = 'margin:4px 0 0;white-space:pre-line;'
-        const snapshot = this.executionSnapshot
-        const reason = snapshot?.reason ?? snapshot?.reasonCode
-        const dispatched = snapshot?.jevDispatched ?? snapshot?.jevAccepted
-        const readbacks = snapshot?.jevReadbacks ?? snapshot?.jevActions
-        const fallbacks = snapshot?.jevFallbacks ?? snapshot?.llmRecoverCalls
-        executionSummary.textContent = snapshot
-          ? `${this.engineLabel(snapshot.engine)}\nJev：调用 ${snapshot.jevCalls}，判断采用 ${snapshot.jevAccepted}，动作发送 ${dispatched}，回读完成 ${readbacks}，转交恢复 ${fallbacks}；LLM：备值 ${snapshot.llmPlanCalls}，恢复 ${snapshot.llmRecoverCalls}，核对 ${snapshot.llmVerifyCalls}${reason ? `\n原因：${reason}` : ''}`
-          : '当前执行：统计不可用'
-        if (activityOnly) {
-          const previous = panel.querySelector<HTMLElement>('[data-execution-summary="true"]')
-          if (previous) previous.textContent = executionSummary.textContent
-        }
-        children.push(executionSummary)
-      }
     }
     if (this.offer) {
       const summary = this.document.createElement('p')
@@ -504,14 +479,5 @@ export class CollaborationOverlay {
     }
     panel.replaceChildren(...children)
     activity.scrollTop = this.historyScrollTop ?? activity.scrollHeight
-  }
-
-  private engineLabel(engine: ExecutionSnapshot['engine']): string {
-    return `当前执行：${{
-      jev: 'Jev',
-      llm_plan: 'LLM 备值',
-      llm_recover: 'LLM 恢复',
-      llm_verify: 'LLM 核对',
-    }[engine]}`
   }
 }

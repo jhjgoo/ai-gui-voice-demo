@@ -119,7 +119,7 @@ async function runAgent(page: Page, taskInput: string, steps: Step[], variant = 
         expect(context.gateway.resolve({ ...envelope, type: 'page.execute.result', payload: { result } })).toBe(true)
       } else throw new Error(`Unexpected runtime command ${message.type}`)
     })().catch(error => failures.push(error))
-  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: false }, taskInput, text => activities.push(text))
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false }, taskInput, text => activities.push(text))
   try {
     await core.run(context)
     if (failures.length) throw failures[0]

@@ -16,9 +16,9 @@ export const qualitySteps = [
   ['p0', npm, ['run', 'benchmark:p0']],
 ]
 export const deterministicOverrides = Object.freeze({
-  RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0', JEV_LOCAL_LIVE: '0',
+  RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0',
   ROUTING_REAL_MODEL: '0',
-  JEV_LOCAL_MODEL: 'bocha-jev-v1', MODEL_LOG_FILE: '', SERVER_LOG_FILE: '',
+  MODEL_LOG_FILE: '', SERVER_LOG_FILE: '',
   OPENSPEC_TELEMETRY: '0', DO_NOT_TRACK: '1', PLAYWRIGHT_CHANNEL: 'chrome',
   VERIFY_BUILD_OUTPUT: '0',
 })
@@ -27,7 +27,6 @@ export const deterministicEnvironment = (environment) => ({
   ...deterministicOverrides,
   OPENAI_API_KEY: '', OPENAI_BASE_URL: '', OPENAI_MODEL: '',
   GLM_API_KEY: '', ZHIPU_API_KEY: '', MIMO_API_KEY: '', DASHSCOPE_API_KEY: '',
-  BOCHA_JEV_API_KEY: '', TYPESAFE_API_KEY: '',
   LANGFUSE_PUBLIC_KEY: '', LANGFUSE_SECRET_KEY: '',
   PLAYWRIGHT_WEB_PORT: '', PLAYWRIGHT_AGENT_CORE_PORT: '',
   REAL_LLM_WEB_ORIGIN: '', REAL_LLM_AGENT_CORE_URL: '',

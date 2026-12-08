@@ -23,7 +23,9 @@
 
 **2026-10-21 隐藏目标恢复归档：** `recover-agent-hidden-target` 已按用户决定移入[归档索引](changes/archive/README.md)，其已采纳 delta 已同步到 `agent-execution` 主规格。归档时进度为 5/6；日常服务重启核对和用户真实大表单复验仍未执行，不因归档视为通过。
 
-**2026-12-08 普通 Agent 投影默认启用：** 按用户确认，普通 Agent 的宿主事务摘要/按需页面投影与通用活动交互区域投影均已默认启用并移除实验环境变量开关；摘要异常时仍保留代码内基础投影回退，且不影响 JEV/Gate/Scripted 分支或 SDK 协议。历史实验记录保留于[归档索引](changes/archive/README.md)。
+**2026-12-08 JEV 与 JEV Gate 运行时移除：** 按用户确认，已移除 `src/server/jev-*.ts`、JEV 模式与 JEV Gate 运行时代码、前端配置开关、JEV 环境变量及 JEV 专用测试与基准脚本；高副作用拦截保留宿主显式 `requiresUserAuthorization` 声明与普通 Agent `ask_user` 确认，防重复保留确定性守卫。历史研究、验证报告与归档 change 保持完整不删除。
+
+**2026-12-08 普通 Agent 投影默认启用：** 按用户确认，普通 Agent 的宿主事务摘要/按需页面投影与通用活动交互区域投影均已默认启用并移除实验环境变量开关；摘要异常时仍保留代码内基础投影回退，且不影响 Scripted 分支或 SDK 协议。历史实验记录保留于[归档索引](changes/archive/README.md)。
 
 **2026-10-10 历史记录：** 当日先修订局部 PLAN/JEV 工具循环规划，随后实施局部模块、原语适配和操作后核对。扩展真实局部任务通过 6/12，入口及约束核验仍失败；当时未切换日常入口或重启服务。[当轮报告](../docs/validation/2026-10-10-jev-route-outcome/REPORT.md)保留真实 provider、SDK 边界及全链验收的区别，原八类/十二类/R6 门槛未降低。该方向已按 2026-10-20 决定[暂挂归档](changes/archive/README.md)，不是当前开发任务。
 

@@ -13,7 +13,7 @@
 
 ## 适用范围
 
-- 项目／模块：AI GUI Runtime、AgentCore 普通 Agent/JEV 实验路径、浏览器 SDK、Demo Adapter、服务端协议与测试证据链
+- 项目／模块：AI GUI Runtime、AgentCore 普通 Agent、浏览器 SDK、Demo Adapter、服务端协议与测试证据链（历史 JEV/Gate 运行时已于 2026-12-08 移除）
 - 不适用范围：生产 Maycur 权限/审计/持久化断线恢复、真实 Maycur Adapter/UAT、语音、App/H5 及未授权真实业务数据操作
 
 ## 权威来源

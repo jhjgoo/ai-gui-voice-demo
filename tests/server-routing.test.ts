@@ -106,7 +106,7 @@ it.each(['task', 'tools', 'ready'])('ignores A cancellation-timeout receipts on 
   }
 }, 15_000)
 
-it.each([['agent', 'agent'], ['scripted', 'agent'], ['agent', 'scripted'], ['scripted', 'scripted'], ['jev', 'agent'], ['agent', 'jev'], ['jev', 'jev']])('keeps completed and simultaneous %s / %s tasks on their requesting sockets', async (modeA, modeB) => {
+it.each([['agent', 'agent'], ['scripted', 'agent'], ['agent', 'scripted'], ['scripted', 'scripted']])('keeps completed and simultaneous %s / %s tasks on their requesting sockets', async (modeA, modeB) => {
   const run = vi.spyOn(AgentCore.prototype, 'run').mockImplementation(async (context) => {
     context.emit({ type: 'task.ready_for_submit', sessionId: context.session.sessionId })
   })
@@ -364,33 +364,6 @@ it('rejects cross-socket acceptance and late results without stopping the owning
 })
 
 
-it('only sends execution snapshots to SDKs advertising metrics support', async () => {
-  const execution = { sequence: 1, engine: 'jev' as const, jevCalls: 2, jevAccepted: 1, jevActions: 3,
-    llmPlanCalls: 1, llmRecoverCalls: 0, llmVerifyCalls: 0 }
-  const run = vi.spyOn(AgentCore.prototype, 'run').mockImplementation(async context => {
-    context.activity?.('执行统计', execution)
-    context.emit({ type: 'task.ready_for_submit', sessionId: context.session.sessionId })
-  })
-  const server = createAgentServer({ validateBootstrapToken: () => true })
-  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
-  const connections: RoutingConnection[] = []
-  try {
-    for (const [pageId, version] of [['old-sdk', 'm2a'], ['new-sdk', 'm2a-jev-metrics-v1']]) {
-      const connection = await connectRoutingSocket(server, pageId!, version)
-      connections.push(connection)
-      const offer = await offerRoutingTask(connection, 'test metrics', 'jev')
-      await acceptRoutingTask(connection, offer)
-      const activity = connection.messages.find(m => m.type === 'activity.append' && m.activity.text === '执行统计')
-      expect(activity).toBeDefined()
-      expect(activity.activity.execution).toEqual(version === 'm2a' ? undefined : execution)
-    }
-  } finally {
-    connections.forEach(c => c.ws.terminate())
-    await new Promise<void>(resolve => server.close(() => resolve()))
-    run.mockRestore()
-  }
-})
-
 it('routes a waiting task amendment separately from question answers', async () => {
   const run = vi.spyOn(AgentCore.prototype, 'run').mockImplementation(async context => {
     context.waitingForUser = true
@@ -402,7 +375,7 @@ it('routes a waiting task amendment separately from question answers', async () 
   let connection: RoutingConnection | undefined
   try {
     connection = await connectRoutingSocket(server, 'amendment')
-    const offer = await offerRoutingTask(connection, 'Fill two records', 'jev')
+    const offer = await offerRoutingTask(connection, 'Fill two records', 'agent')
     const waiting = await acceptRoutingTask(connection, offer, 'waiting_user')
     connection.send({ type: 'task.resume', sessionId: waiting.sessionId, amendment: 'Change the second amount to 25' })
     await expect.poll(() => resume.mock.calls.length).toBe(1)
@@ -415,7 +388,8 @@ it('routes a waiting task amendment separately from question answers', async () 
 })
 
 
-it.each(['agent', 'jev'])('accepts a prompt %s answer while the previous run is still flushing telemetry', async mode => {
+it('accepts a prompt agent answer while the previous run is still flushing telemetry', async () => {
+  const mode = 'agent'
   let finishFlush!: () => void
   const flush = new Promise<void>(resolve => { finishFlush = resolve })
   const run = vi.spyOn(AgentCore.prototype, 'run').mockImplementation(async context => {
@@ -463,7 +437,7 @@ it('an earlier resume finalizer cannot remove the session of a later prompt answ
   let connection: RoutingConnection | undefined
   try {
     connection = await connectRoutingSocket(server, 'two-prompt-answers')
-    const offer = await offerRoutingTask(connection, 'Two answers', 'jev')
+    const offer = await offerRoutingTask(connection, 'Two answers', 'agent')
     const waiting = await acceptRoutingTask(connection, offer, 'waiting_user')
     connection.send({ type: 'user.answer', sessionId: waiting.sessionId, questionId: 'one', value: 'first', source: 'free_text' })
     await expect.poll(() => connection!.messages.filter(m => m.type === 'task.status' && m.status === 'waiting_user').length).toBe(2)

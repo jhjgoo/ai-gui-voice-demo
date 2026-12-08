@@ -225,7 +225,7 @@ it('registers without execution and starts an Agent run only after page.register
 
   client.start()
   socket.open()
-  expect(JSON.parse(socket.sent[0]!)).toMatchObject({ type: 'sdk.hello', sdkVersion: 'm2a-jev-metrics-v1' })
+  expect(JSON.parse(socket.sent[0]!)).toMatchObject({ type: 'sdk.hello', sdkVersion: 'm2a-runtime-v1' })
   expect(socket.sent.map((message) => JSON.parse(message).type)).toEqual(['sdk.hello', 'page.register'])
   expect(JSON.parse(socket.sent[1]!)).toEqual(expect.objectContaining({
     protocolVersion: 3, type: 'page.register', pageId: 'page-v3',
@@ -235,26 +235,6 @@ it('registers without execution and starts an Agent run only after page.register
   socket.receive({ protocolVersion: 3, messageId: 'registered-1', type: 'page.registered', pageId: 'page-v3' })
   expect(JSON.parse(socket.sent[2]!)).toEqual(expect.objectContaining({
     protocolVersion: 3, type: 'run.start', mode: 'agent', taskInput: '填写费用报销单', model: 'deepseek-v4-flash', thinking: true,
-  }))
-})
-
-it.each(['bocha-jev-v1', 'decision-model-preview'] as const)('starts a JEV run with selected decision provider %s', decisionModel => {
-  const socket = new FakeSocket()
-  const client = new RuntimeClient({
-    gatewayUrl: 'ws://gateway.test/runtime',
-    pageId: 'page-v3',
-    execution: { mode: 'jev', model: 'deepseek-v4-pro', thinking: false, jevModel: decisionModel, taskInput: '填写费用报销单' },
-    runtime: { observe: vi.fn(), execute: vi.fn() },
-    socketFactory: () => socket,
-    page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
-  })
-
-  client.start()
-  socket.open()
-  socket.receive({ protocolVersion: 3, messageId: 'registered-1', type: 'page.registered', pageId: 'page-v3' })
-
-  expect(JSON.parse(socket.sent[2]!)).toEqual(expect.objectContaining({
-    protocolVersion: 3, type: 'run.start', mode: 'jev', taskInput: '填写费用报销单', model: 'deepseek-v4-pro', thinking: false, jevModel: decisionModel,
   }))
 })
 

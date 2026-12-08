@@ -23,10 +23,11 @@ it('rejects the retired candidate protocol in both directions', () => {
   }).success).toBe(false)
 })
 
-it('accepts JEV as its own natural-language run mode and rejects missing task input', () => {
-  const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-jev',
-    mode: 'jev', taskInput: '填写费用申请', model: 'deepseek-v4-flash', thinking: false }
-  expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ mode: 'jev', taskInput: '填写费用申请' })
+it('rejects removed JEV run mode and missing task input', () => {
+  const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-agent',
+    mode: 'agent', taskInput: '填写费用申请', model: 'deepseek-v4-flash', thinking: false }
+  expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ mode: 'agent', taskInput: '填写费用申请' })
+  expect(sdkToCoreMessageSchema.safeParse({ ...request, mode: 'jev' }).success).toBe(false)
   expect(sdkToCoreMessageSchema.safeParse({ ...request, taskInput: undefined }).success).toBe(false)
   expect(sdkToCoreMessageSchema.safeParse({ ...request, mode: 'unknown' }).success).toBe(false)
 })
@@ -104,15 +105,6 @@ it('accepts both V3 run.start variants', () => {
     mode: 'scripted',
     runRef: 'expense-demo-001',
   })).toMatchObject({ type: 'run.start', mode: 'scripted' })
-})
-
-it('carries an independent Gate switch in all execution modes', () => {
-  for (const mode of ['agent', 'jev', 'scripted'] as const) {
-    const request = mode === 'scripted'
-      ? { ...envelope, type: 'run.start', workspaceId: 'w', mode, runRef: 'ref', gateEnabled: true }
-      : { ...envelope, type: 'run.start', workspaceId: 'w', mode, taskInput: 'Fill form', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }
-    expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ mode, gateEnabled: true })
-  }
 })
 
 it('keeps Runtime model selection on the shared Agent whitelist', () => {
@@ -281,30 +273,6 @@ it('accepts absolute execution snapshots on activity while keeping legacy activi
     activity: { id: 'activity-1', kind: 'progress', text: '正在执行', at: '2026-09-21T00:00:00.000Z' },
   }
   expect(coreToSdkMessageSchema.parse(activity)).toMatchObject({ activity: { text: '正在执行' } })
-  expect(coreToSdkMessageSchema.parse({
-    ...activity,
-    activity: {
-      ...activity.activity,
-      execution: {
-        sequence: 3, engine: 'llm_recover', jevCalls: 2, jevAccepted: 1, jevActions: 4,
-        jevDispatched: 5, jevReadbacks: 4, jevFallbacks: 1,
-        llmPlanCalls: 1, llmRecoverCalls: 1, llmVerifyCalls: 0,
-        reasonCode: 'LOW_CONFIDENCE', reason: 'JEV 置信度不足，正在恢复',
-      },
-    },
-  })).toMatchObject({ activity: { execution: {
-    sequence: 3, engine: 'llm_recover', jevActions: 4, jevDispatched: 5, jevReadbacks: 4, jevFallbacks: 1,
-  } } })
-  expect(() => coreToSdkMessageSchema.parse({
-    ...activity,
-    activity: {
-      ...activity.activity,
-      execution: {
-        sequence: 4, engine: 'jev', jevCalls: -1, jevAccepted: 0, jevActions: 0,
-        llmPlanCalls: 0, llmRecoverCalls: 0, llmVerifyCalls: 0,
-      },
-    },
-  })).toThrow()
 })
 
 it('accepts an authorization-required result and an authorized execute command', () => {
@@ -464,12 +432,4 @@ it('keeps bounded task amendments separate from question answers', () => {
   expect(sdkToCoreMessageSchema.parse(message)).toMatchObject({ amendment: 'Change Amount to 25' })
   for (const amendment of ['', '   ', 'x'.repeat(2001)])
     expect(() => sdkToCoreMessageSchema.parse({ ...message, amendment })).toThrow()
-})
-
-it.each(['jev', 'agent', 'scripted'])('accepts Aliyun for %s without accepting secrets from the browser', mode => {
-  const request = { ...envelope, type: 'run.start', workspaceId: 'workspace-aliyun', mode,
-    jevModel: 'decision-model-preview', gateEnabled: true,
-    ...(mode === 'scripted' ? { runRef: 'run-1' } : { taskInput: '填写说明', model: 'deepseek-v4-flash', thinking: false }) }
-  expect(sdkToCoreMessageSchema.parse(request)).toMatchObject({ jevModel: 'decision-model-preview' })
-  expect(sdkToCoreMessageSchema.safeParse({ ...request, apiKey: 'browser-secret' }).success).toBe(false)
 })

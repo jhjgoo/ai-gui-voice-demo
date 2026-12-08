@@ -1,4 +1,4 @@
-import type { AgentModel, JevModel } from '../../shared/protocol.js'
+import type { AgentModel } from '../../shared/protocol.js'
 import { createUuid } from './Uuid.js'
 import { pageActionBatchResultSchema, pageActionResultSchema, type PageObservation, type RuntimePageAction } from '../../shared/page-protocol.js'
 import {
@@ -42,8 +42,8 @@ type PageMetadata = {
 }
 
 export type RuntimeExecutionOptions =
-  | { mode: 'scripted', formSession: string, gateEnabled?: boolean, jevModel?: JevModel }
-  | { mode: 'agent' | 'jev', model: AgentModel, thinking: boolean, taskInput: string, gateEnabled?: boolean, jevModel?: JevModel }
+  | { mode: 'scripted', formSession: string }
+  | { mode: 'agent', model: AgentModel, thinking: boolean, taskInput: string }
 
 export type RuntimeClientOptions = {
   gatewayUrl: string
@@ -221,7 +221,7 @@ export class RuntimeClient {
       protocolVersion: 3,
       messageId: this.messageId(),
       type: 'sdk.hello',
-      sdkVersion: 'm2a-jev-metrics-v1',
+      sdkVersion: 'm2a-runtime-v1',
       page: this.options.page,
     })) return
     this.send({
@@ -557,7 +557,7 @@ export class RuntimeClient {
       const runRef = payload && typeof payload === 'object' && 'runRef' in payload
         && typeof payload.runRef === 'string' ? payload.runRef : undefined
       if (!response.ok || !runRef) throw new Error('脚本任务无效')
-      if (this.send({ protocolVersion: 3, messageId: this.messageId(), type: 'run.start', workspaceId: this.workspaceId, mode: 'scripted', runRef, gateEnabled: execution.gateEnabled ?? false, jevModel: execution.jevModel })) this.waitForStartup('task.offered')
+      if (this.send({ protocolVersion: 3, messageId: this.messageId(), type: 'run.start', workspaceId: this.workspaceId, mode: 'scripted', runRef })) this.waitForStartup('task.offered')
     } catch (error) {
       this.runStarted = false
       this.logger.error('runtime.scripted_run.failed', { message: error instanceof Error ? error.message : '脚本任务无效' })

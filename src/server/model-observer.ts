@@ -3,7 +3,6 @@ import { dirname, resolve } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import type { BaseMessage } from '@langchain/core/messages'
 import type { DecisionFailureStage } from './agent-decision-invoker.js'
-import type { JevProjectionSummary, JevQuestionKind } from './jev-context.js'
 import { createServerLogger } from './server-logger.js'
 
 export type ModelCallObservation = {
@@ -12,7 +11,7 @@ export type ModelCallObservation = {
   sessionId?: string
   callIndex: number
   model: string
-  purpose: 'agent' | 'compaction' | 'jev' | 'jev_gate' | 'jev_dispatch_status' | 'jev_dispatch_action' | 'jev_plan' | 'jev_plan_patch' | 'llm_recover' | 'llm_verify' | 'jev_tool_route' | 'jev_tool_arguments' | 'jev_result_check' | 'jev_candidate_score'
+  purpose: 'agent' | 'compaction' | 'llm_recover' | 'llm_verify'
   startedAt: string
   endedAt: string
   durationMs: number
@@ -55,33 +54,7 @@ export type ModelCallObservation = {
   projectionHistoryTransactionCount?: number
   projectionHistoryDigestCount?: number
   projectionOmissionReasons?: string[]
-  questionKind?: JevQuestionKind
-  projectionSummary?: JevProjectionSummary
   details?: Record<string, unknown>
-}
-
-export const jevObservationPurpose = (questions: Record<string, unknown>): Extract<ModelCallObservation['purpose'],
-  'jev' | 'jev_gate' | 'jev_dispatch_status' | 'jev_dispatch_action' | 'jev_tool_route' | 'jev_tool_arguments' | 'jev_result_check' | 'jev_candidate_score'> => {
-  const ids = Object.keys(questions)
-  if (ids.includes('tool')) return 'jev_tool_route'
-  if (ids.includes('arguments')) return 'jev_tool_arguments'
-  if (ids.some(id => /^(?:constraint_\d+_)?(?:satisfied|unsatisfied)$/.test(id))) return 'jev_result_check'
-  if (Object.values(questions).some(q => q && typeof q === 'object' && 'type' in q && q.type === 'score')) return 'jev_candidate_score'
-  if (ids.some(id => ['action_gate', 'retry_decision', 'repeat_judgment', 'risk_judgment'].includes(id))) return 'jev_gate'
-  if (ids.includes('goal_state') || ids.includes('readback_matches_goal')) return 'jev_dispatch_status'
-  if (ids.some(id => id === 'next_action' || id === 'operation_capability' || id.startsWith('target_') || id.startsWith('feasible_'))) return 'jev_dispatch_action'
-  return 'jev'
-}
-
-export const jevObservationQuestionKind = (questions: Record<string, unknown>): JevQuestionKind => {
-  const ids = Object.keys(questions)
-  if (ids.some(id => /^(?:constraint_\d+_)?(?:satisfied|unsatisfied)$/.test(id))) return 'completion'
-  if (ids.includes('tool') || ids.includes('arguments')) return 'dispatch'
-  if (ids.some(id => ['action_gate', 'retry_decision', 'repeat_judgment', 'risk_judgment'].includes(id))) return 'gate'
-  if (ids.includes('goal_state') || ids.includes('readback_matches_goal')) return 'completion'
-  if (ids.some(id => id === 'next_action' || id === 'operation_capability' || id.startsWith('target_') || id.startsWith('feasible_'))) return 'dispatch'
-  if (ids.includes('scope')) return 'region'
-  return 'binding'
 }
 
 export type ObserverEvent = {
@@ -114,9 +87,6 @@ type ModelObserverOptions = {
 }
 
 const DEFAULT_INGESTION_TIMEOUT_MS = 1_500
-const localOnlyLifecycleEvents = new Set([
-  'jev.decide.started', 'jev.decide.completed', 'jev.plan.started', 'jev.plan.validated',
-])
 
 const ingestionTimeout = (configured: number | undefined): number => {
   const value = configured ?? Number(process.env.LANGFUSE_INGESTION_TIMEOUT_MS)
@@ -335,7 +305,6 @@ export class ModelObserver {
       }),
     }
     if (this.filePath) appendFileSync(this.filePath, `${JSON.stringify(entry)}\n`, 'utf8')
-    if (localOnlyLifecycleEvents.has(entry.event) || entry.event === 'jev.projection' && !entry.reasonCode) return
     const execution = entry.event.startsWith('execution.')
     const eventId = execution ? `execution:${entry.decisionId ?? entry.episodeId ?? randomUUID()}` : randomUUID()
     if (execution) {
@@ -475,8 +444,6 @@ export class ModelObserver {
       projectionHistoryTransactionCount: entry.projectionHistoryTransactionCount,
       projectionHistoryDigestCount: entry.projectionHistoryDigestCount,
       projectionOmissionReasons: entry.projectionOmissionReasons,
-      questionKind: entry.questionKind,
-      projectionSummary: entry.projectionSummary,
       details: entry.details,
     }
     const attributes = [
@@ -500,9 +467,7 @@ export class ModelObserver {
       ...(entry.staleRecovery === undefined ? [] : [attribute('langfuse.observation.metadata.staleRecovery', entry.staleRecovery)]),
     ]
     const generationNames: Record<ModelCallObservation['purpose'], string> = {
-      agent: 'llm.agent', compaction: 'llm.compaction', jev: 'jev.decide',
-      jev_gate: 'jev.gate', jev_dispatch_status: 'jev.dispatch.status', jev_dispatch_action: 'jev.dispatch.action', jev_plan: 'jev.plan', jev_plan_patch: 'plan.patch',
-      jev_tool_route: 'jev.tool_route', jev_tool_arguments: 'jev.tool_arguments', jev_result_check: 'jev.result_check', jev_candidate_score: 'jev.candidate_score',
+      agent: 'llm.agent', compaction: 'llm.compaction',
       llm_recover: 'llm.recover', llm_verify: 'llm.verify',
     }
     const child = { traceId, spanId, parentSpanId: this.rootSpanId, name: generationNames[entry.purpose], startTimeUnixNano: String(Date.parse(entry.startedAt) * 1_000_000), endTimeUnixNano: String(Date.parse(entry.endedAt) * 1_000_000), attributes, status: entry.failure ? { code: 2, message: entry.failure } : { code: 1 } }

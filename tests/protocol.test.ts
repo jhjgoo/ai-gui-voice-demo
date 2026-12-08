@@ -12,10 +12,11 @@ import {
 } from '../src/shared/protocol.js'
 import { formSessionSchema, runRequestSchema } from '../src/demo/maycur-form-session.js'
 
-it('keeps JEV separate from agent and scripted execution options', () => {
-  for (const mode of ['scripted', 'agent', 'jev']) {
+it('accepts scripted and agent execution options and rejects removed JEV mode', () => {
+  for (const mode of ['scripted', 'agent']) {
     expect(runOptionsSchema.parse({ mode, model: 'deepseek-v4-flash', thinking: false }).mode).toBe(mode)
   }
+  expect(runOptionsSchema.safeParse({ mode: 'jev', model: 'deepseek-v4-flash', thinking: false }).success).toBe(false)
 })
 
 it('keeps the Agent model whitelist explicit', () => {

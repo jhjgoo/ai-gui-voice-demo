@@ -219,10 +219,7 @@ test('new and repeated execution statistics preserve controls, draft and selecti
   const pause = page.getByRole('button', { name: '暂停协作', exact: true })
   await pause.focus()
   const append = async (sequence: number) => page.evaluate(sequence => {
-    window.frontendQuality.overlay.appendActivity(`活动 ${sequence}`, {
-      sequence, engine: 'llm_plan', jevCalls: 0, jevAccepted: 0, jevActions: 0,
-      llmRecoverCalls: 0, llmPlanCalls: sequence, llmVerifyCalls: 0,
-    })
+    window.frontendQuality.overlay.appendActivity(`活动 ${sequence}`)
   }, sequence)
   await append(1)
   await expect(pause).toBeFocused()
@@ -230,7 +227,7 @@ test('new and repeated execution statistics preserve controls, draft and selecti
   await pause.focus()
   await append(2)
   await expect(pause).toBeFocused()
-  await expect(page.locator('[data-maycur-ai-panel]')).toContainText('备值 2')
+  await expect(page.locator('[data-maycur-ai-panel]')).toContainText('活动 2')
   await page.evaluate(() => window.frontendQuality.overlay.setTaskState('paused'))
   const draft = page.getByLabel('补充或修改当前任务')
   await draft.fill('保留输入草稿')
@@ -241,7 +238,7 @@ test('new and repeated execution statistics preserve controls, draft and selecti
   await expect(draft).toBeFocused()
   await expect(draft).toHaveValue('保留输入草稿')
   expect(await draft.evaluate(element => [(element as HTMLTextAreaElement).selectionStart, (element as HTMLTextAreaElement).selectionEnd])).toEqual([2, 4])
-  await expect(page.locator('[data-maycur-ai-panel]')).toContainText('备值 3')
+  await expect(page.locator('[data-maycur-ai-panel]')).toContainText('活动 3')
   await page.getByRole('button', { name: '继续协作', exact: true }).click()
   expect(await page.evaluate(() => window.frontendQuality.controls)).toEqual(['start', 'resume:保留输入草稿'])
 })

@@ -21,7 +21,6 @@ import { procurementObservation, repeatedAddDecision } from './fixtures/agent-re
 import { cityPickerLoopTraceFixture } from './fixtures/agent-city-picker-loop-trace.js'
 import { malformedDecisionTraceFixture } from './fixtures/agent-malformed-decision-trace.js'
 import { modelAliasesFor } from '../src/server/model-projection.js'
-import type { JevRequest } from '../src/server/jev-client.js'
 
 const session: FormSession = {
   sessionId: 'demo-expense-001',
@@ -1935,7 +1934,7 @@ it('uses execution settings from run.start for the offered Runtime task', async 
 
     const task = offerRuntimeTask.mock.results[0]?.value
     expect(task).not.toBeNull()
-    expect(task?.context.runOptions).toEqual({ mode: 'agent', model: 'deepseek-v4-flash', thinking: true, gateEnabled: false })
+    expect(task?.context.runOptions).toEqual({ mode: 'agent', model: 'deepseek-v4-flash', thinking: true })
     expect(task?.context.taskInput).toBe('填写客户拜访费用报销单')
   } finally {
     socket.close()
@@ -2657,7 +2656,7 @@ it('advertises unavailable Agent inference without exposing provider configurati
 
     expect(health.status).toBe(200)
     expect(health.headers.get('access-control-allow-methods')).toContain('GET')
-    expect(await health.json()).toEqual({ agentAvailable: false, jevAvailable: false })
+    expect(await health.json()).toEqual({ agentAvailable: false })
   } finally {
     if (previousApiKey === undefined) delete process.env.OPENAI_API_KEY
     else process.env.OPENAI_API_KEY = previousApiKey
@@ -4633,12 +4632,11 @@ it('lets SDK reject an expired targeted authorization without invalidating it by
         failure: { code: 'TRUSTED_ACTIVATION_REQUIRED' },
       } },
     }))
-  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true })
+  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false })
   primeAgentContext(context, current)
   context.coordinator.takeover(current.page.pageRevision)
   context.session = context.coordinator.snapshot()
-  context.pendingAuthorization = { questionId: 'gate-auth', authorizationId: 'gate-auth', action,
-    documentId: current.page.documentId, pageRevision: current.page.pageRevision }
+  context.pendingAuthorization = { questionId: 'gate-auth', authorizationId: 'gate-auth', action }
   task = { taskId: 'gate-approval-stale', context }
   const channel = { offer: () => true, sendTool: () => true, sendStatus: vi.fn(() => true),
     sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn() }
@@ -5498,178 +5496,6 @@ it('requires bounded alternatives to be emitted as quick options and keeps eleme
   expect(systemPrompt).toContain('问题中存在明确备选答案时，必须把每个备选答案放入 options')
   expect(systemPrompt).toContain('recommended=true')
   expect(systemPrompt).toContain('browserState.elements 的短 id 不是 scope ID')
-})
-
-it('uses the JEV action gate instead of locally vetoing a repeated action', async () => {
-  const current = procurementObservation(1, 1)
-  let modelCalls = 0
-  const model = {
-    bindTools: () => ({
-      invoke: async (input?: { tool_calls?: Array<{ args?: unknown }> }) => {
-        modelCalls += 1
-        return modelCalls <= 2
-          ? { tool_calls: [repeatedAddDecision(current, `gated-add-${modelCalls}`)] }
-          : { tool_calls: [] }
-      },
-    }),
-  }
-  const jevEvaluate = vi.fn(async (request: JevRequest) => {
-    return {
-      model: 'jev-test',
-      answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
-        const choice = id === 'repeat_judgment' ? 'needed' : 'ordinary'
-        return [id, { type: 'choice', choice, confidence: 1,
-          probabilities: Object.fromEntries(Object.keys(question.criteria ?? {}).map(key => [key, key === choice ? 1 : 0])) }]
-      })),
-      usage: { input_tokens: 1, output_tokens: 1 },
-    }
-  })
-  const requests: ToolMessage[] = []
-  const core = new AgentCore({ model: model as never, jevEvaluate, toolTimeoutMs: 1_000, maxSteps: 4 })
-  let context: ReturnType<AgentCore['createRun']>
-  context = core.createRun(session.sessionId, (event) => {
-    if (event.type !== 'tool.request') return
-    requests.push(event.message)
-    queueMicrotask(() => context.gateway.resolve(event.message.type === 'page.observe.request'
-      ? {
-        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
-        type: 'page.observe.result' as const,
-        payload: { result: { status: 'succeeded' as const, observation: current } },
-      }
-      : {
-        protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
-        type: 'page.execute.result' as const,
-        payload: { result: {
-          status: 'succeeded' as const, message: 'Action completed', observation: current,
-          dispatch: 'sent' as const, effect: 'not-applicable' as const,
-          evidence: [{ kind: 'event-dispatched' as const }],
-        } },
-      }))
-  }, { mode: 'agent', model: 'deepseek-v4-flash', thinking: false, gateEnabled: true }, '新增两条采购明细')
-
-  await core.run(context)
-
-  expect(requests.filter((request) => request.type === 'page.execute.request')).toHaveLength(2)
-  expect(jevEvaluate).toHaveBeenCalledTimes(3)
-})
-
-it('reobserves once at the common Agent dispatch seam before asking on persistent low Gate confidence', async () => {
-  const first = observation('gate-low-o1')
-  const refreshed = observation('gate-low-o2')
-  refreshed.page.pageRevision = 2
-  refreshed.elements.forEach(element => {
-    element.handle.pageRevision = 2
-    element.handle.observationId = refreshed.page.observationId
-  })
-  const evaluate = vi.fn(async (request: JevRequest) => ({
-    model: 'jev-test', usage: { input_tokens: 1, output_tokens: 1 },
-    answers: Object.fromEntries(Object.entries(request.questions).map(([id, question]) => {
-      const choice = id === 'repeat_judgment' ? 'needed' : 'ordinary'
-      return [id, { type: 'choice', choice, confidence: .5,
-        probabilities: Object.fromEntries(Object.keys(question.criteria ?? {}).map(key => [key, key === choice ? .51 : .245])) }]
-    })),
-  }))
-  const requests: ToolMessage[] = []
-  const questions: Array<import('../src/server/agent.js').RuntimeUserQuestion> = []
-  const core = new AgentCore({ jevEvaluate: evaluate, toolTimeoutMs: 1_000 })
-  let context: ReturnType<AgentCore['createRun']>
-  context = core.createRun('agent-gate-low', event => {
-    if (event.type !== 'tool.request') return
-    requests.push(event.message)
-    if (event.message.type !== 'page.observe.request') return
-    queueMicrotask(() => context.gateway.resolve({
-      protocolVersion: 1, sessionId: event.message.sessionId, requestId: event.message.requestId,
-      type: 'page.observe.result', payload: { result: { status: 'succeeded', observation: refreshed } },
-    }))
-  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Fill reference',
-  undefined, undefined, undefined, undefined, question => { questions.push(question); return true })
-  context.latestObservation = first
-
-  await core.runScripted(context, async port => {
-    await port.execute({ type: 'input', target: first.elements[0]!.handle, value: 'value' })
-  })
-
-  expect(requests.map(request => request.type)).toEqual(['page.observe.request'])
-  expect(evaluate).toHaveBeenCalledTimes(2)
-  expect(questions).toHaveLength(1)
-  expect(context.waitingForUser).toBe(true)
-})
-
-it('keeps scripted execution on the product-default Gate-off path', async () => {
-  const current = observation('scripted-gate-default')
-  const evaluate = vi.fn()
-  const requests: ToolMessage[] = []
-  const core = new AgentCore({ jevEvaluate: evaluate, toolTimeoutMs: 1_000 })
-  let context: ReturnType<AgentCore['createRun']>
-  context = core.createRun('scripted-gate-default', event => {
-    if (event.type !== 'tool.request') return
-    requests.push(event.message)
-    queueMicrotask(() => context.gateway.resolve(resultFor(event.message)))
-  }, { mode: 'scripted', model: 'deepseek-v4-pro', thinking: false })
-  context.latestObservation = current
-
-  await core.runScripted(context, async port => {
-    await port.execute({ type: 'input', target: current.elements[0]!.handle, value: 'value' })
-  })
-
-  expect(evaluate).not.toHaveBeenCalled()
-  expect(requests.map(request => request.type)).toEqual(['page.execute.request'])
-})
-
-it('rebinds a user-approved Gate action to the fresh observation before its one-time dispatch', async () => {
-  const current = observation('gate-approved-old')
-  const fresh = observation('gate-approved-fresh')
-  current.elements[0]!.instanceId = 'approved-input'
-  fresh.elements[0]!.instanceId = 'approved-input'
-  fresh.elements[0]!.handle.elementId = 'rotated-approved-handle'
-  const action = { type: 'input' as const, target: current.elements[0]!.handle, value: 'value',
-    expectedEffect: { kind: 'value' as const, target: current.elements[0]!.handle, equals: 'value' } }
-  const requests: ToolMessage[] = []
-  const core = new AgentCore({
-    model: { bindTools: () => ({ invoke: async () => ({ tool_calls: [{ name: 'finish_task', id: 'done', args: {
-      kind: 'ready_for_submit', message: 'done',
-    } }] }) }) } as never,
-    toolTimeoutMs: 1_000,
-  })
-  let task!: RuntimeTask
-  const context = core.createRun('gate-approved-fresh', event => {
-    if (event.type !== 'tool.request') return
-    requests.push(event.message)
-    queueMicrotask(() => task.recovery?.gateway.resolve(event.message.type === 'page.observe.request'
-      ? { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
-        type: 'page.observe.result' as const, payload: { result: { status: 'succeeded' as const, observation: fresh } } }
-      : { protocolVersion: 1 as const, sessionId: event.message.sessionId, requestId: event.message.requestId,
-        type: 'page.execute.result' as const, payload: { result: { status: 'succeeded' as const, message: 'done',
-          dispatch: 'sent' as const, effect: 'satisfied' as const, evidence: [], observation: fresh } } }))
-  }, { mode: 'agent', model: 'deepseek-v4-pro', thinking: false, gateEnabled: true }, 'Fill reference')
-  context.latestObservation = current
-  context.coordinator.takeover(current.page.pageRevision)
-  context.session = context.coordinator.snapshot()
-  context.waitingForUser = true
-  context.pendingAuthorization = { questionId: 'gate-approved', authorizationId: 'gate-approved', action, gateOnly: true,
-    documentId: current.page.documentId, pageRevision: current.page.pageRevision,
-    pageFingerprint: JSON.stringify({
-      documentId: current.page.documentId, url: current.page.url, title: current.page.title,
-      state: current.state, content: current.content,
-      elements: current.elements.map(element => ({ tagName: element.tagName, role: element.role,
-        accessibleName: element.accessibleName, value: element.control?.value ?? element.value,
-        state: element.state, availableActions: element.availableActions, choices: element.choices,
-        requiresUserAuthorization: element.requiresUserAuthorization })),
-    }) }
-  task = { taskId: 'gate-approved-fresh', context }
-  const channel = { offer: () => true, sendTool: () => true, sendStatus: vi.fn(() => true),
-    sendActivity: vi.fn(() => true), pause: vi.fn(), resume: vi.fn() }
-
-  await core.resumeRuntimeTask(task, channel, undefined, {
-    questionId: 'gate-approved', value: '确认执行一次', source: 'option', optionId: 'authorize',
-  })
-
-  const dispatched = requests.find(request => request.type === 'page.execute.request')
-  if (dispatched?.type === 'page.execute.request') expect(dispatched.payload.action).toMatchObject({
-    target: fresh.elements[0]!.handle, expectedEffect: { target: fresh.elements[0]!.handle },
-  })
-  expect(dispatched?.type === 'page.execute.request' ? dispatched.payload.action.target?.observationId : undefined)
-    .toBe(fresh.page.observationId)
 })
 
 it('normalizes anchored question options and keeps only the first recommendation', () => {

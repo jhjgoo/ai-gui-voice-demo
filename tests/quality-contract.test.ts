@@ -78,21 +78,20 @@ it('runs real child processes and stops at the first failed gate while retaining
 
 it('clears live opt-ins and credentials, and includes a separate P0 gate', () => {
   const environment = deterministicEnvironment({ RUN_REAL_LLM: '1', OPENAI_API_KEY: 'private',
-    LANGFUSE_SECRET_KEY: 'private', PLAYWRIGHT_WEB_PORT: '5173', JEV_LOCAL_LIVE: '1',
+    LANGFUSE_SECRET_KEY: 'private', PLAYWRIGHT_WEB_PORT: '5173',
     OPENSPEC_TELEMETRY: '1', PLAYWRIGHT_CHANNEL: 'inherited-channel', VERIFY_BUILD_OUTPUT: '1',
-    ZHIPU_API_KEY: 'private', BOCHA_JEV_API_KEY: 'private', TYPESAFE_API_KEY: 'private' })
+    ZHIPU_API_KEY: 'private' })
   expect(environment.RUN_REAL_LLM).toBe('0')
   expect(environment.OPENAI_API_KEY).toBe('')
   expect(environment.LANGFUSE_SECRET_KEY).toBe('')
   expect(environment.PLAYWRIGHT_WEB_PORT).toBe('')
-  expect(environment.JEV_LOCAL_LIVE).toBe('0')
   expect(environment.OPENSPEC_TELEMETRY).toBe('0')
   expect(environment.DO_NOT_TRACK).toBe('1')
-  expect([environment.ZHIPU_API_KEY, environment.BOCHA_JEV_API_KEY, environment.TYPESAFE_API_KEY]).toEqual(['', '', ''])
+  expect(environment.ZHIPU_API_KEY).toBe('')
   expect(deterministicOverrides).toEqual({
-    RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0', JEV_LOCAL_LIVE: '0',
+    RUN_REAL_LLM: '0', REAL_LLM_EXTERNAL: '0', P0_MODEL_STUB: '0',
     ROUTING_REAL_MODEL: '0',
-    JEV_LOCAL_MODEL: 'bocha-jev-v1', MODEL_LOG_FILE: '', SERVER_LOG_FILE: '',
+    MODEL_LOG_FILE: '', SERVER_LOG_FILE: '',
     OPENSPEC_TELEMETRY: '0', DO_NOT_TRACK: '1', PLAYWRIGHT_CHANNEL: 'chrome',
     VERIFY_BUILD_OUTPUT: '0',
   })
@@ -105,13 +104,11 @@ it.each(['environment', 'dotenv'])('pins routing, projection, model and log sink
   temporaryRoots.push(root)
   const inherited = {
     ROUTING_REAL_MODEL: '1',
-    JEV_LOCAL_MODEL: 'invalid-model',
     MODEL_LOG_FILE: resolve(root, 'daily-model.jsonl'),
     SERVER_LOG_FILE: resolve(root, 'daily-server.log'),
   }
   const expected = {
     ROUTING_REAL_MODEL: '0',
-    JEV_LOCAL_MODEL: 'bocha-jev-v1',
     MODEL_LOG_FILE: '',
     SERVER_LOG_FILE: '',
   }

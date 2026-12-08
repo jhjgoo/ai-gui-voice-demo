@@ -16,7 +16,7 @@ Prefer codebase-memory-mcp for code discovery: `search_graph`, `trace_path`, `ge
 
 # Architecture
 
-AgentCore owns reasoning and intelligent decisions. SDK owns generic observation, mechanical execution and readback; no business-word risk/repeat rules. Ordinary Agent remains ReAct. JEV has dedicated PLAN and Dispatch; optional cross-mode Gate is independent. See [architecture lessons](LESSONS.md#l05) when changing shared capabilities.
+AgentCore owns reasoning and intelligent decisions. SDK owns generic observation, mechanical execution and readback; no business-word risk/repeat rules. Ordinary Agent remains ReAct; historical JEV autonomous fill and JEV Gate runtimes were removed on 2026-12-08 (research and validation records remain archived). See [architecture lessons](LESSONS.md#l05) when changing shared capabilities.
 
 # 技术栈、常用检查与当前基线
 
@@ -24,7 +24,7 @@ AgentCore owns reasoning and intelligent decisions. SDK owns generic observation
 - **常用检查**：
   - 确定性全量门禁：`npm run verify:contract`
   - 快速单项检查：`npm run typecheck`、`npm run docs:check`、`npm run spec:check`、`npm test`、`npm run build`、`openspec validate --all --strict --no-interactive`、`git diff --check`
-- **当前基线（2026-12）**：JEV 自治填单与 Gate 已暂挂归档（保留为实验路径），主线为普通 Agent（ReAct）在大页面/长任务中的正确率与效率。活动变更以 [openspec/README.md](openspec/README.md) 与 `openspec list` 为准；真实模型、Langfuse 双轨对账与原业务页面 UAT 仍为显式开放边界，不得以确定性门禁通过替代。
+- **当前基线（2026-12）**：JEV 自治填单与 JEV Gate 运行时已于 2026-12-08 彻底移除（历史研究与验证证据保留于归档目录），主线聚焦普通 Agent（ReAct）在大页面/长任务中的正确率与效率。活动变更以 [openspec/README.md](openspec/README.md) 与 `openspec list` 为准；真实模型、Langfuse 双轨对账与原业务页面 UAT 仍为显式开放边界，不得以确定性门禁通过替代。
 
 # 分层测试护栏、活文档防漂移与分支规范
 

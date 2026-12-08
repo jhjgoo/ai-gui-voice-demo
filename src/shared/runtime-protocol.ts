@@ -1,4 +1,4 @@
-import { agentModelSchema, jevModelSchema } from './protocol.js'
+import { agentModelSchema } from './protocol.js'
 import { z } from 'zod'
 import {
   elementHandleSchema,
@@ -87,24 +87,6 @@ const toolResultValueSchema = z.discriminatedUnion('type', [
   }).strict(),
 ])
 
-export const executionSnapshotSchema = z.object({
-  sequence: z.number().int().nonnegative(),
-  engine: z.enum(['jev', 'llm_plan', 'llm_recover', 'llm_verify']),
-  jevCalls: z.number().int().nonnegative(),
-  jevAccepted: z.number().int().nonnegative(),
-  jevActions: z.number().int().nonnegative(),
-  jevDispatched: z.number().int().nonnegative().optional(),
-  jevReadbacks: z.number().int().nonnegative().optional(),
-  jevFallbacks: z.number().int().nonnegative().optional(),
-  llmPlanCalls: z.number().int().nonnegative(),
-  llmRecoverCalls: z.number().int().nonnegative(),
-  llmVerifyCalls: z.number().int().nonnegative(),
-  reasonCode: z.string().min(1).optional(),
-  reason: z.string().min(1).optional(),
-}).strict()
-
-export type ExecutionSnapshot = z.infer<typeof executionSnapshotSchema>
-
 const sdkToCoreMessageVariants = [
   baseMessageSchema.extend({
     type: z.literal('sdk.hello'),
@@ -125,20 +107,16 @@ const sdkToCoreMessageVariants = [
   baseMessageSchema.extend({
     type: z.literal('run.start'),
     workspaceId: z.string().min(1),
-    mode: z.enum(['agent', 'jev']),
+    mode: z.literal('agent'),
     taskInput: z.string().trim().min(1).max(2000),
     model: agentModelSchema,
     thinking: z.boolean(),
-    gateEnabled: z.boolean().optional(),
-    jevModel: jevModelSchema.optional(),
   }),
   baseMessageSchema.extend({
     type: z.literal('run.start'),
     workspaceId: z.string().min(1),
     mode: z.literal('scripted'),
     runRef: z.string().min(1),
-    gateEnabled: z.boolean().optional(),
-    jevModel: jevModelSchema.optional(),
   }),
   baseMessageSchema.extend({
     type: z.literal('task.accepted'),
@@ -230,7 +208,6 @@ const coreToSdkMessageVariants = [
       kind: z.string().min(1),
       text: z.string().min(1),
       at: z.string().min(1),
-      execution: executionSnapshotSchema.optional(),
     }).strict(),
   }),
   baseMessageSchema.extend({

@@ -3,45 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { HumanMessage } from '@langchain/core/messages'
 import { afterEach, expect, it, vi } from 'vitest'
-import { ModelObserver, jevObservationPurpose } from '../src/server/model-observer.js'
-import * as modelObserverApi from '../src/server/model-observer.js'
-import { jevBudget } from '../src/server/jev-context.js'
+import { ModelObserver } from '../src/server/model-observer.js'
 import { malformedDecisionTraceFixture } from './fixtures/agent-malformed-decision-trace.js'
 
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.useRealTimers()
-})
-
-it.each(['n0', 'e12', 's0', 'private-supplier'])('preserves fixed Jev budget byte distributions and only internal node IDs in summary mode (%s)', async (nodeId) => {
-  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
-  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
-  const directory = mkdtempSync(join(tmpdir(), 'maycur-observer-budget-'))
-  const filePath = join(directory, 'model.jsonl')
-  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
-  const observer = new ModelObserver({ traceId: 'budget-summary', model: 'jev', capturePrompts: false, filePath, fetch })
-  const nodes = [{ id: nodeId, label: 'private-supplier', value: 'private-value', authorization: false, 'private-field': 'private-value' }]
-  const budget = jevBudget('request', {
-    elements: nodes, nodes, state: { task: 'private-task' }, questions: { supplier: {} }, 'private-field': 'private-value',
-  }, 12, 2, nodes)
-  observer.recordEvent({ event: 'jev.budget', input: { budget }, output: budget })
-  await observer.flush()
-  const attributes = attributesOf(spansFrom(fetch).find(span => span.name === 'jev.budget'))
-  const summarized = JSON.parse(attributes['langfuse.observation.output']!)
-  expect(summarized).toMatchObject({
-    stage: 'request', limitKind: 'bytes', actual: budget.actual, limit: budget.limit,
-    fieldBytes: { elements: budget.fieldBytes.elements, nodes: budget.fieldBytes.nodes, state: budget.fieldBytes.state, questions: budget.fieldBytes.questions },
-    nodeFieldBytes: { id: budget.nodeFieldBytes.id, label: budget.nodeFieldBytes.label, value: budget.nodeFieldBytes.value, authorization: budget.nodeFieldBytes.authorization },
-    maxNodeBytes: budget.maxNodeBytes,
-  })
-  expect(JSON.parse(attributes['langfuse.observation.input']!).budget).toMatchObject({ fieldBytes: summarized.fieldBytes, nodeFieldBytes: summarized.nodeFieldBytes })
-  if (/^[nes]\d+$/.test(nodeId)) expect(summarized.maxNodeId).toBe(nodeId)
-  else expect(summarized).not.toHaveProperty('maxNodeId')
-  expect(summarized.fieldBytes).not.toHaveProperty('private-field')
-  expect(summarized.nodeFieldBytes).not.toHaveProperty('private-field')
-  expect(fetch.mock.calls.map(([, init]) => String(init?.body)).join('\n')).not.toContain('private-')
-  expect(readFileSync(filePath, 'utf8')).not.toContain('private-')
-  rmSync(directory, { recursive: true, force: true })
 })
 
 const spansFrom = (fetch: ReturnType<typeof vi.fn>) => fetch.mock.calls.flatMap(([, init]) =>
@@ -219,15 +186,15 @@ it.each(['failed', 'waiting_user', 'stopped'])('uses the actual terminal outcome
   expect(spansFrom(fetch)[0].status.code).toBe(outcome === 'failed' ? 2 : 1)
 })
 
-it('preserves captured Jev request/response JSON and unknown usage without inventing zero token counts', async () => {
+it('preserves captured request/response JSON and unknown usage without inventing zero token counts', async () => {
   vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
   vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
   const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
-  const observer = new ModelObserver({ traceId: 'jev-real-io', model: 'jev', filePath: false, capturePrompts: true, fetch })
+  const observer = new ModelObserver({ traceId: 'agent-real-io', model: 'deepseek-v4-flash', filePath: false, capturePrompts: true, fetch })
   const input = { state: { candidates: [{ id: 'c1', label: 'Synthetic supplier' }] }, questions: [{ key: 'supplier' }] }
-  const output = { answers: { supplier: { choice: 'c1', probabilities: [0.98, 0.02] } } }
+  const output = { decision: 'act' }
   observer.record({
-    callIndex: 1, model: 'jev', purpose: 'jev',
+    callIndex: 1, model: 'deepseek-v4-flash', purpose: 'agent',
     startedAt: new Date(0).toISOString(), endedAt: new Date(1).toISOString(), durationMs: 1,
     inputBytes: 100, outputBytes: 50, toolCalls: [], input, output,
     episodeId: 'episode', decisionId: 'decision', requestId: 'request',
@@ -235,7 +202,7 @@ it('preserves captured Jev request/response JSON and unknown usage without inven
     evidenceId: 'evidence-1', projectionCoverage: { shownCount: 12, totalCount: 30, omittedCount: 18 },
   })
   await observer.flush()
-  const attributes = attributesOf(spansFrom(fetch).find(span => span.name === 'jev.decide'))
+  const attributes = attributesOf(spansFrom(fetch).find(span => span.name === 'llm.agent'))
   expect(JSON.parse(attributes['langfuse.observation.input']!)).toEqual(input)
   expect(JSON.parse(attributes['langfuse.observation.output']!)).toEqual(output)
   expect(attributes).not.toHaveProperty('langfuse.observation.usage_details')
@@ -243,104 +210,6 @@ it('preserves captured Jev request/response JSON and unknown usage without inven
     episodeId: 'episode', decisionId: 'decision', requestId: 'request',
     taskRevision: 3, goalId: 'g-create', valueRevisions: { amount: 2 }, evidenceId: 'evidence-1',
     projectionCoverage: { shownCount: 12, totalCount: 30, omittedCount: 18 },
-  })
-})
-
-it('publishes one named JEV gate generation with its decision input and output', async () => {
-  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
-  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
-  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
-  const observer = new ModelObserver({ traceId: 'jev-gate-io', model: 'jev', filePath: false, capturePrompts: true, fetch })
-  const input = { state: { actionType: 'input', target: 'field' }, questions: { action_gate: { type: 'choice' } } }
-  const output = { answers: { action_gate: { choice: 'execute', confidence: .95 } } }
-  observer.record({
-    model: 'jev', purpose: 'jev_gate', startedAt: new Date(0).toISOString(), endedAt: new Date(1).toISOString(),
-    durationMs: 1, inputBytes: 50, outputBytes: 20, toolCalls: [], input, output,
-  })
-  await observer.flush()
-  const generations = spansFrom(fetch).filter(span => span.name === 'jev.gate')
-  expect(generations).toHaveLength(1)
-  expect(JSON.parse(attributesOf(generations[0])['langfuse.observation.input']!)).toEqual(input)
-  expect(JSON.parse(attributesOf(generations[0])['langfuse.observation.output']!)).toEqual(output)
-})
-
-it('separates gate, goal-status and action JEV calls by their question contracts', () => {
-  expect(jevObservationPurpose({ action_gate: {} })).toBe('jev_gate')
-  expect(jevObservationPurpose({ repeat_judgment: {}, risk_judgment: {} })).toBe('jev_gate')
-  expect(jevObservationPurpose({ goal_state: {} })).toBe('jev_dispatch_status')
-  expect(jevObservationPurpose({ readback_matches_goal: {} })).toBe('jev_dispatch_status')
-  expect(jevObservationPurpose({ feasible_c0: {}, feasible_c1: {} })).toBe('jev_dispatch_action')
-  expect(jevObservationPurpose({ operation_capability: {} })).toBe('jev_dispatch_action')
-  expect(jevObservationPurpose({ target_click: {} })).toBe('jev_dispatch_action')
-  expect(jevObservationPurpose({ next_action: {} })).toBe('jev_dispatch_action')
-  expect(jevObservationPurpose({ legacy_slot: {} })).toBe('jev')
-  const questionKind = (modelObserverApi as unknown as { jevObservationQuestionKind: (questions: Record<string, unknown>) => string }).jevObservationQuestionKind
-  expect(questionKind({ action_gate: {} })).toBe('gate')
-  expect(questionKind({ goal_state: {} })).toBe('completion')
-  expect(questionKind({ next_action: {}, candidate_feasible: {} })).toBe('dispatch')
-  expect(questionKind({ scope: {} })).toBe('region')
-  expect(questionKind({ slot_department: {} })).toBe('binding')
-})
-
-it.each(['satisfied', 'unsatisfied', 'constraint_0_satisfied', 'constraint_12_unsatisfied'])('keeps split result proposition %s observable as a result check', (key) => {
-  const questions = { [key]: { type: 'noul', condition: 'the original proposition' } }
-  expect(jevObservationPurpose(questions)).toBe('jev_result_check')
-  expect(modelObserverApi.jevObservationQuestionKind(questions)).toBe('completion')
-})
-
-it('does not reclassify unrelated or Gate questions as split result propositions', () => {
-  for (const key of ['constraint_satisfied', 'constraint_x_unsatisfied', 'constraint_0_satisfied_extra']) {
-    expect(jevObservationPurpose({ [key]: {} })).toBe('jev')
-    expect(modelObserverApi.jevObservationQuestionKind({ [key]: {} })).toBe('binding')
-  }
-  expect(modelObserverApi.jevObservationQuestionKind({ risk_judgment: { type: 'noul' } })).toBe('gate')
-})
-
-it('keeps JEV lifecycle diagnostics locally but shows one generation node remotely', async () => {
-  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
-  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
-  const directory = mkdtempSync(join(tmpdir(), 'maycur-observer-lifecycle-'))
-  const filePath = join(directory, 'model.jsonl')
-  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
-  const observer = new ModelObserver({ traceId: 'jev-lifecycle', model: 'jev', filePath, capturePrompts: true, fetch })
-  observer.recordEvent({ event: 'jev.decide.started', decisionId: 'd1', details: { providerCalled: true } })
-  observer.record({ callIndex: 1, model: 'jev', purpose: 'jev', startedAt: new Date(0).toISOString(), endedAt: new Date(1).toISOString(), durationMs: 1, inputBytes: 1, outputBytes: 1, toolCalls: [], input: { question: 'q' }, output: { answer: 'a' }, decisionId: 'd1' })
-  observer.recordEvent({ event: 'jev.decide.completed', decisionId: 'd1', details: { acceptedCount: 1 } })
-  await observer.flush()
-  expect(readFileSync(filePath, 'utf8')).toContain('jev.decide.started')
-  expect(readFileSync(filePath, 'utf8')).toContain('jev.decide.completed')
-  expect(spansFrom(fetch).filter(span => span.name.startsWith('jev.decide')).map(span => span.name)).toEqual(['jev.decide'])
-  rmSync(directory, { recursive: true, force: true })
-})
-
-it('serializes one completed generation per JEV request id with question and projection metadata', async () => {
-  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
-  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
-  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
-  const observer = new ModelObserver({ traceId: 'jev-request-once', model: 'jev', filePath: false, capturePrompts: true, fetch })
-  const projection = { questionKind: 'dispatch' as const, observationId: 'o7', included: { elements: 2, candidates: 2, values: 1 }, omitted: [{ region: 'page.background', reason: 'irrelevant' as const, expandable: true }], inputBytes: 320 }
-  const record = {
-    callIndex: 7, model: 'jev', purpose: 'jev_dispatch_action' as const,
-    startedAt: new Date(0).toISOString(), endedAt: new Date(1).toISOString(), durationMs: 1,
-    inputBytes: 320, outputBytes: 80, toolCalls: [], requestId: 'request-7',
-    questionKind: 'dispatch' as const, projectionSummary: projection,
-    details: { questionKind: 'dispatch', projection },
-    input: { goal: { id: 'g1' }, questions: [{ id: 'next_action' }], projection },
-    output: { selection: 'c1', probability: .61, margin: .03, disposition: 'rejected', reasonCode: 'LOW_CONFIDENCE' },
-  }
-  observer.record(record)
-  observer.record(record)
-  await observer.flush()
-
-  const generations = spansFrom(fetch).filter(span => span.name === 'jev.dispatch.action')
-  expect(generations).toHaveLength(1)
-  expect(generations[0]).toMatchObject({
-    startTimeUnixNano: String(Date.parse(record.startedAt) * 1_000_000),
-    endTimeUnixNano: String(Date.parse(record.endedAt) * 1_000_000),
-  })
-  expect(JSON.parse(attributesOf(generations[0])['langfuse.observation.metadata']!)).toMatchObject({
-    requestId: 'request-7', questionKind: 'dispatch', projectionSummary: projection,
-    details: { questionKind: 'dispatch', projection },
   })
 })
 
@@ -546,8 +415,6 @@ it('persists run correlation on calls and records routing events without consumi
 })
 
 it.each([
-  ['jev_plan', 'jev.plan'],
-  ['jev', 'jev.decide'],
   ['llm_recover', 'llm.recover'],
   ['llm_verify', 'llm.verify'],
   ['agent', 'llm.agent'],

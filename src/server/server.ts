@@ -90,7 +90,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
     markWaiting: () => void
   }>()
   const runtimeSockets = new Map<string, WebSocket>()
-  const executionSnapshotSockets = new Set<string>()
   const runtimeSocketBySession = new Map<string, string>()
   const inFlightToolRequestIds = new Map<string, string>()
   const scriptedRunRefs = new Map<string, { sessionId: string, runner: ScriptedRunner }>()
@@ -152,7 +151,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         return false
       }
     },
-    sendActivity: (sessionId, text, execution) => {
+    sendActivity: (sessionId, text) => {
       const socketId = runtimeSocketBySession.get(sessionId)
       const socket = socketId ? runtimeSockets.get(socketId) : undefined
       if (!socket) return false
@@ -162,9 +161,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
           messageId: randomUUID(),
           type: 'activity.append',
           sessionId,
-          activity: { id: randomUUID(), kind: 'progress', text, at: new Date().toISOString(),
-            ...(execution && socketId && executionSnapshotSockets.has(socketId) ? { execution } : {}),
-          },
+          activity: { id: randomUUID(), kind: 'progress', text, at: new Date().toISOString() },
         }))
         return true
       } catch {
@@ -224,8 +221,8 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       return false
     }
     const runOptions: RunOptions = execution.mode === 'scripted'
-      ? { ...m1DefaultRunOptions, gateEnabled: execution.gateEnabled ?? false, jevModel: execution.jevModel }
-      : { mode: execution.mode, model: execution.model, thinking: execution.thinking, gateEnabled: execution.gateEnabled ?? false, jevModel: execution.jevModel }
+      ? { ...m1DefaultRunOptions }
+      : { mode: execution.mode, model: execution.model, thinking: execution.thinking }
     const task = core.offerRuntimeTask(socketId, script?.sessionId ?? randomUUID(), runOptions, runtimeChannel,
       execution.mode !== 'scripted' ? execution.taskInput : undefined, execution.workspaceId)
     if (!task) {
@@ -257,7 +254,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       core.pauseRuntimeTask(active.task, runtimeChannel)
     }
     runtimeSockets.delete(socketId)
-    executionSnapshotSockets.delete(socketId)
   }
 
   runtimeServer.on('connection', (socket) => {
@@ -337,7 +333,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       }
 
       if (phase === 'hello' && message.type === 'sdk.hello') {
-        if (message.sdkVersion === 'm2a-jev-metrics-v1') executionSnapshotSockets.add(socketId)
         phase = 'register'
         return
       }
@@ -609,7 +604,7 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
   const server = createServer(async (request, response) => {
     if (request.method === 'GET' && request.url === '/health') {
       withCors(request, response)
-      writeJson(response, 200, { agentAvailable: core.agentAvailable(), jevAvailable: core.jevAvailable() })
+      writeJson(response, 200, { agentAvailable: core.agentAvailable() })
       return
     }
     if (request.url === '/demo/scripted-runs' && request.method === 'OPTIONS') {
@@ -699,10 +694,6 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
       if (run.options.mode !== 'scripted'
         && !core.agentAvailable()) {
         writeJson(response, 409, { message: 'Agent inference is unavailable' })
-        return
-      }
-      if (run.options.mode === 'jev' && !core.jevAvailable(run.options.jevModel ?? 'jev-1.13.0')) {
-        writeJson(response, 409, { message: 'JEV inference is unavailable: configure the selected provider API key' })
         return
       }
 

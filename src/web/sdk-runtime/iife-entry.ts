@@ -130,7 +130,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
       return
     }
     if (message.type === 'activity.append') {
-      overlay.appendActivity(message.activity.text, message.activity.execution)
+      overlay.appendActivity(message.activity.text)
       return
     }
     if (message.type === 'user.question') {

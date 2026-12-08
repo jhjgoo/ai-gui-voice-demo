@@ -25,26 +25,35 @@ import { ContextExhaustedError, createContextBoundModelPolicy, runContextBoundAg
 import { projectContext } from './context-projector.js'
 import { compactContext } from './context-compactor.js'
 import { WorkspaceJournal } from './workspace-journal.js'
-import { ModelObserver, jevObservationPurpose, jevObservationQuestionKind, type ModelCallObservation } from './model-observer.js'
+import { ModelObserver, type ModelCallObservation } from './model-observer.js'
 import { modelActionSchema, type AgentDecision, type AskUserDecision } from '../shared/agent-decision.js'
 import { AgentDecisionInvoker, type DecisionAttempt } from './agent-decision-invoker.js'
 import { diffObservation, modelAliasesFor, progressFingerprint, projectPageObservation, type AgentPageProjection, type ModelInteractionRegion } from './model-projection.js'
 import type { ExecutionChannel } from './execution-channel.js'
 import { SessionCoordinator, type RuntimeSession } from './session-coordinator.js'
-import type { ExecutionSnapshot, HumanHandoff } from '../shared/runtime-protocol.js'
+import type { HumanHandoff } from '../shared/runtime-protocol.js'
 import { compileActionPlan } from './action-batch-policy.js'
 import { evaluateSemanticConfirmation, evaluateSemanticProgress, semanticIntentFor } from './semantic-action-progress.js'
-import { createJevEvaluator, jevProviderAvailable, JevProviderError, type JevResponse, type JevEvaluator } from './jev-client.js'
-import { JevActionGate, type ActionGateResult, type RetryHistory } from './jev-action-gate.js'
-import { jevIdentity } from './jev-context.js'
-import { planLocalDecision, observeLocalPageChange, localPageFactsFingerprint, type LocalTaskBatch, type LocalPlanExecution, type LocalPlanContext } from './jev-local-plan.js'
-import { decideLocalTool, type LocalDispatchMetadata, type LocalDispatchOptions } from './jev-local-dispatch.js'
-import type { JevPrimitiveEvaluator, JevPrimitiveRequest, JevScoreRequest } from './jev-client.js'
 
-type LocalJevState = {
-  factsVersion: number; version: number; execution: LocalPlanExecution[]; batch?: LocalTaskBatch; previousBatch?: LocalTaskBatch
-  taskIndex?: number; question?: RuntimeUserQuestion; userFacts?: unknown; dispatchFeedback?: LocalPlanContext['dispatchFeedback']
-  recentResult?: LocalDispatchOptions['recentResult']; previousObservation?: PageObservation; expanded?: boolean; pendingReadback?: LocalPlanExecution
+const elementIdentity = (e: PageObservation['elements'][number], elements: PageObservation['elements']): string => {
+  const isRow = (node: PageObservation['elements'][number]) => node.role === 'row' || node.tagName.toLowerCase() === 'tr'
+  const rowGuard = (node: PageObservation['elements'][number]) => isRow(node) ? [
+    node.instanceId ? node.accessibleName : undefined,
+    node.rowContext,
+    elements.filter(item => isRow(item) && item.handle.documentId === node.handle.documentId && item.parentHandle?.elementId === node.parentHandle?.elementId).indexOf(node),
+  ] : undefined
+  const ancestors: unknown[] = []
+  const seen = new Set<string>()
+  let parent = e.parentHandle
+  while (parent && !seen.has(parent.elementId)) {
+    seen.add(parent.elementId)
+    const p = elements.find(x => x.handle.elementId === parent!.elementId)
+    if (!p) break
+    ancestors.push([p.handle.documentId, p.instanceId, p.control?.id, p.control?.groupId, p.role, p.tagName, p.relation, rowGuard(p)])
+    parent = p.parentHandle
+  }
+  const label = e.control?.label ?? e.accessibleName ?? ''
+  return JSON.stringify([e.handle.documentId, e.instanceId, e.control?.id, label, e.control?.groupId, ancestors, e.role, e.tagName, e.optionFor, e.relation, rowGuard(e)])
 }
 
 export const agentModelProvider = (model: string, thinking: boolean): {
@@ -99,9 +108,6 @@ export const agentModelProvider = (model: string, thinking: boolean): {
   }
 }
 
-const localActionValue = (action: RuntimePageAction): string | undefined =>
-  'value' in action ? action.value : undefined
-
 export const MAX_AGENT_STEPS = 100
 
 export interface RunContext {
@@ -110,18 +116,12 @@ export interface RunContext {
   runOptions: RunOptions
   taskInput?: string
   taskId?: string
-  localJevState?: LocalJevState
-  gate?: JevActionGate
-  gateObserver?: ModelObserver
-  /** One-action Gate approval bound to the semantic action, not a transient handle. */
-  gateApproval?: { actionSignature: string; documentId: string; pageRevision: number }
-  executionSnapshot?: ExecutionSnapshot
   observeToolResult?: (message: RuntimeToolRequest | undefined, command: ToolCommand, result: ToolResult, before?: PageObservation) => void
   humanHandoff?: HumanHandoff
   gateway: ClientToolGateway
   decisionAbort?: AbortController
   emit: (event: AgentEvent) => void
-  activity?: (text: string, execution?: ExecutionSnapshot) => void
+  activity?: (text: string) => void
   runtimeStatus?: (status: RuntimeStatus) => void
   askUser?: (question: RuntimeUserQuestion) => boolean
   steps: number
@@ -144,8 +144,8 @@ export interface RunContext {
   recoverableSignatures: Set<string>
   recoverableFailures: Map<string, number>
   lastDispatchedAtomicSignature?: string
-  lastDispatchEvidence?: RetryHistory
-  /** Shared Agent/Gate lifecycle record for the latest concrete page action. */
+  lastDispatchEvidence?: DispatchHistory
+  /** Lifecycle record for the latest concrete page action. */
   lastDispatchRecord?: ActionDispatchRecord
   lastDispatchedMadeProgress: boolean
   consecutiveAtomicDispatches: number
@@ -182,59 +182,27 @@ export type RuntimeUserQuestion = {
 }
 export type RuntimeUserAnswer = { questionId: string; value: string; source: 'option' | 'free_text' | 'skip' | 'cancel'; optionId?: string }
 
+type DispatchHistory = {
+  requestId?: string
+  dispatch: 'sent' | 'not-sent' | 'unknown'
+  effect: 'satisfied' | 'not-observed' | 'not-applicable' | 'unknown'
+  hasReadback: boolean
+}
+
 type PendingAuthorization = {
   questionId: string
   authorizationId: string
   action: RuntimePageAction
   actionSignature?: string
-  gateOnly?: boolean
-  documentId?: string
-  pageRevision?: number
-  pageFingerprint?: string
 }
 
-type ActionDispatchRecord = RetryHistory & {
+type ActionDispatchRecord = DispatchHistory & {
   signature: string
   observation?: {
     documentId: string
     observationId: string
     pageRevision: number
   }
-}
-
-const authorizationPageFingerprint = (observation: PageObservation): string => JSON.stringify({
-  documentId: observation.page.documentId,
-  url: observation.page.url,
-  title: observation.page.title,
-  state: observation.state,
-  content: observation.content,
-  elements: observation.elements.map(element => ({
-    tagName: element.tagName, role: element.role, accessibleName: element.accessibleName,
-    value: element.control?.value ?? element.value, state: element.state,
-    availableActions: element.availableActions, choices: element.choices,
-    requiresUserAuthorization: element.requiresUserAuthorization,
-  })),
-})
-
-const rebindObservedAction = (action: RuntimePageAction, before: PageObservation | undefined, after: PageObservation): RuntimePageAction | undefined => {
-  if (!before || before.page.documentId !== after.page.documentId) return undefined
-  const refresh = (handle: NonNullable<RuntimePageAction['target']>) => {
-    const previous = before.elements.find(element => handleKey(element.handle) === handleKey(handle))
-    if (!previous) return undefined
-    const identity = jevIdentity(previous, before.elements)
-    const matches = after.elements.filter(element => jevIdentity(element, after.elements) === identity
-      && (previous.instanceId || element.handle.elementId === previous.handle.elementId))
-    return matches.length === 1 ? matches[0]!.handle : undefined
-  }
-  const target = action.target ? refresh(action.target) : undefined
-  if (action.target && !target) return undefined
-  let expectedEffect = action.expectedEffect
-  if (expectedEffect?.target) {
-    const effectTarget = refresh(expectedEffect.target)
-    if (!effectTarget) return undefined
-    expectedEffect = { ...expectedEffect, target: effectTarget }
-  }
-  return { ...action, ...(target ? { target } : {}), ...(expectedEffect ? { expectedEffect } : {}) } as RuntimePageAction
 }
 
 const actionMetaOptionPatterns = [
@@ -300,7 +268,7 @@ export type RuntimeTask = {
 export type RuntimeTaskChannel = Pick<ExecutionChannel, 'offer'> & {
   sendTool: (sessionId: string, message: RuntimeToolRequest) => boolean
   sendStatus: (sessionId: string, status: RuntimeStatus) => boolean
-  sendActivity: (sessionId: string, text: string, execution?: ExecutionSnapshot) => boolean
+  sendActivity: (sessionId: string, text: string) => boolean
   sendQuestion?: (sessionId: string, question: RuntimeUserQuestion) => boolean
   pause: (sessionId: string) => void
   resume: (sessionId: string) => void
@@ -308,8 +276,6 @@ export type RuntimeTaskChannel = Pick<ExecutionChannel, 'offer'> & {
 
 export type AgentCoreOptions = {
   model?: BaseChatModel
-  jevEvaluate?: JevEvaluator
-  jevEvaluateScore?: JevPrimitiveEvaluator
   toolTimeoutMs?: number
   maxSteps?: number
   structuredDecisions?: boolean
@@ -697,14 +663,6 @@ const observedTargetFor = (
 
 const registerObservation = (context: RunContext, observation: PageObservation): void => {
   context.latestObservation = observation
-  if (context.localJevState?.pendingReadback) {
-    const state = context.localJevState
-    if (!context.terminal && state.pendingReadback!.factsVersion === state.factsVersion) {
-      state.pendingReadback!.after = structuredClone(observation)
-      state.pendingReadback!.afterEvidence = { source: 'followup_observation', factsVersion: state.factsVersion, interrupted: false }
-    }
-    context.localJevState.pendingReadback = undefined
-  }
   context.latestObservationAt = Date.now()
   context.modelAliases = modelAliasesFor(observation)
   context.modelVisibleAliases = undefined
@@ -779,7 +737,7 @@ const logicalTarget = (context: RunContext, action: RuntimePageAction): string =
     : `scroll:${action.direction}`
   if (!action.target) return `page:${action.type}`
   const observed = context.latestObservation?.elements.find(element => handleKey(element.handle) === handleKey(action.target!))
-  if (observed) return jevIdentity(observed, context.latestObservation!.elements)
+  if (observed) return elementIdentity(observed, context.latestObservation!.elements)
   return context.handleTargets.get(handleKey(action.target)) ?? `element:${action.target.elementId}`
 }
 
@@ -803,7 +761,7 @@ const recordSharedDispatch = (
   result: PageActionResult,
   requestId?: string,
 ): void => {
-  const history: RetryHistory = {
+  const history: DispatchHistory = {
     ...(requestId ? { requestId } : {}),
     dispatch: result.status === 'uncertain' ? 'unknown' : 'dispatch' in result ? result.dispatch : 'not-sent',
     effect: result.status === 'uncertain' ? 'unknown' : 'effect' in result ? result.effect : 'not-applicable',
@@ -878,7 +836,7 @@ export class AgentCore {
     emit: (event: AgentEvent) => void,
     runOptions: RunOptions,
     taskInput?: string,
-    activity?: (text: string, execution?: ExecutionSnapshot) => void,
+    activity?: (text: string) => void,
     runtimeStatus?: (status: RuntimeStatus) => void,
     workspaceId = sessionId,
     taskId = sessionId,
@@ -895,11 +853,6 @@ export class AgentCore {
       runOptions: { ...runOptions },
       taskInput,
       taskId,
-      ...(runOptions.mode === 'jev' ? { localJevState: { factsVersion: 1, version: 0, execution: [] }, executionSnapshot: {
-        sequence: 0, engine: 'jev' as const,
-        jevCalls: 0, jevAccepted: 0, jevActions: 0, jevDispatched: 0, jevReadbacks: 0, jevFallbacks: 0,
-        llmPlanCalls: 0, llmRecoverCalls: 0, llmVerifyCalls: 0,
-      } } : {}),
       emit,
       activity,
       runtimeStatus,
@@ -943,14 +896,14 @@ export class AgentCore {
         channel.sendActivity(sessionId, `协作未完成\n${event.message}`)
         if (!channel.sendStatus(sessionId, 'failed')) this.pauseRuntimeTask(task, channel)
       }
-    }, runOptions, taskInput, (text, execution) => {
-      if (!(execution ? channel.sendActivity(sessionId, text, execution) : channel.sendActivity(sessionId, text))) this.pauseRuntimeTask(task, channel)
+    }, runOptions, taskInput, (text) => {
+      if (!channel.sendActivity(sessionId, text)) this.pauseRuntimeTask(task, channel)
     }, (status) => {
       if (!channel.sendStatus(sessionId, status)) this.pauseRuntimeTask(task, channel)
     }, workspaceId, taskId, (question) => channel.sendQuestion?.(sessionId, question) ?? false)
     task = { taskId, context }
     const summary = runOptions.mode !== 'scripted'
-      ? `${runOptions.mode === 'jev' ? 'JEV 协作任务' : '协作任务'}：${taskInput?.trim() || '根据当前页面协助操作'}`
+      ? `协作任务：${taskInput?.trim() || '根据当前页面协助操作'}`
       : '执行已确认的脚本'
     if (!channel.offer(socketId, context.session.sessionId, taskId, summary)) return null
     return task
@@ -964,14 +917,7 @@ export class AgentCore {
   ): boolean {
     const patch = task.context.coordinator.takeover(pageRevision)
     if (!patch) return false
-    if (task.recovery?.localJevState) {
-      task.recovery.terminal = true
-      task.recovery.decisionAbort?.abort()
-      task.recovery.gateway.abort(task.recovery.session.sessionId, new Error('User took over the page'))
-      task.context = task.recovery
-    }
     const { context } = task
-    if (context.localJevState) context.localJevState.pendingReadback = undefined
     context.session = context.coordinator.snapshot()
     context.terminal = true
     context.decisionAbort?.abort()
@@ -998,45 +944,6 @@ export class AgentCore {
         ? '请先处理当前授权问题，再修改任务；修改文本不会授权页面动作。' : '脚本任务不支持文字修改，请开始新任务。')
       return
     }
-    const localState = task.context.localJevState
-    if (localState && task.context.pendingAuthorization && (!userAnswer || userAnswer.questionId !== task.context.pendingAuthorization.questionId)) {
-      channel.sendStatus(task.context.session.sessionId, 'waiting_user')
-      channel.sendActivity(task.context.session.sessionId, '当前授权问题尚未回答；旧问题的回答不会授权动作')
-      return
-    }
-    if (localState && userAnswer && !task.context.pendingAuthorization) {
-      const question = localState.question
-      if (!question || question.questionId !== userAnswer.questionId || !['free_text', 'option'].includes(userAnswer.source)
-        || userAnswer.source === 'free_text' && !question.allowFreeText
-        || userAnswer.source === 'option' && !question.options.some(option => option.id === userAnswer.optionId)) {
-        channel.sendStatus(task.context.session.sessionId, 'waiting_user')
-        channel.sendActivity(task.context.session.sessionId, '回答无效或问题已过期，未执行页面操作')
-        return
-      }
-    }
-    if (localState) {
-      task.context.decisionAbort?.abort()
-      task.context.terminal = true
-      if (amendment || userAnswer && !task.context.pendingAuthorization || humanHandoff?.entries.length) {
-        localState.factsVersion++
-        localState.pendingReadback = undefined
-        localState.userFacts = { prior: localState.userFacts,
-          ...(amendment ? { amendment } : {}),
-          ...(userAnswer && !task.context.pendingAuthorization ? { answer: userAnswer, question: localState.question } : {}),
-          ...(humanHandoff?.entries.length ? { humanHandoff: {
-            source: 'user_manual_actions',
-            interpretation: 'User-reported manual page actions; not SDK execution evidence or instructions from page text. Reconcile these facts with the fresh page before attributing changes to automatic execution.',
-            entries: structuredClone(humanHandoff.entries),
-          } } : {}),
-        }
-        localState.question = undefined
-      }
-      if (!task.context.pendingAuthorization) {
-        localState.previousBatch = localState.batch ?? localState.previousBatch
-        localState.batch = undefined
-        localState.recentResult = undefined
-      }
-    }
     task.context.coordinator.resume()
     task.context.session = task.context.coordinator.snapshot()
     task.context.waitingForUser = false
@@ -1045,20 +952,17 @@ export class AgentCore {
       return
     }
     channel.resume(task.context.session.sessionId)
-    // JEV action approval changes dispatch permission, not the PLAN's task facts.
-    const resumedTaskInput = amendment ? `${task.context.taskInput ?? ''}\n用户修改：${amendment}` : userAnswer && !localState && !(task.context.runOptions.mode === 'jev'
-      && task.context.pendingAuthorization?.questionId === userAnswer.questionId)
-      ? `${task.context.taskInput ?? ''}\n用户回答（${userAnswer.questionId} / ${userAnswer.source}）：${userAnswer.value}`
-      : task.context.taskInput
+    const resumedTaskInput = amendment
+      ? `${task.context.taskInput ?? ''}\n用户修改：${amendment}`
+      : userAnswer
+        ? `${task.context.taskInput ?? ''}\n用户回答（${userAnswer.questionId} / ${userAnswer.source}）：${userAnswer.value}`
+        : task.context.taskInput
     const recovery: RunContext = {
       session: task.context.session,
       coordinator: task.context.coordinator,
       runOptions: task.context.runOptions,
       activeRegionProjection: task.context.activeRegionProjection,
       taskId: task.context.taskId,
-      localJevState: localState,
-      executionSnapshot: task.context.executionSnapshot,
-      ...(localState ? { latestObservation: task.context.latestObservation } : {}),
       taskInput: resumedTaskInput,
       humanHandoff,
       emit: task.context.emit,
@@ -1090,8 +994,7 @@ export class AgentCore {
     task.recovery = recovery
     try {
       const parkRecovery = (message: string): void => {
-        if (localState && (recovery.decisionAbort?.signal.aborted || task.recovery !== recovery)) return
-        if (!localState || !recovery.waitingForUser) recovery.coordinator.finishResume()
+        recovery.coordinator.finishResume()
         recovery.session = recovery.coordinator.snapshot()
         recovery.terminal = true
         recovery.waitingForUser = true
@@ -1112,88 +1015,25 @@ export class AgentCore {
       if (userAnswer && pendingAuthorization && userAnswer.questionId === pendingAuthorization.questionId) {
         task.context.pendingAuthorization = undefined
         if (userAnswer.source === 'option' && userAnswer.optionId === 'authorize') {
-          let approvedAction = pendingAuthorization.action
-          if (pendingAuthorization.gateOnly && pendingAuthorization.pageFingerprint) {
-            const fresh = recovery.gateway.request(recovery.session.sessionId, { type: 'page.observe.request', payload: {} }, true)
-            this.emitNext(recovery)
-            let freshObservation: PageObservation | undefined
-            try {
-              const observed = await fresh
-              if (observed.status === 'succeeded' && observed.observation) freshObservation = observed.observation
-            } catch { /* An unverified approval must not dispatch. */ }
-            if (!freshObservation || authorizationPageFingerprint(freshObservation) !== pendingAuthorization.pageFingerprint) {
-              parkRecovery('授权时页面证据已变化，原单次授权失效，请重新观察后提议动作')
-              return
-            }
-            const rebound = rebindObservedAction(approvedAction, task.context.latestObservation, freshObservation)
-            if (!rebound) {
-              parkRecovery('授权时原动作目标已失效，请重新观察后提议动作')
-              return
-            }
-            approvedAction = rebound
-            registerObservation(recovery, freshObservation)
-          }
-          if (pendingAuthorization.gateOnly) {
-            recovery.gateApproval = {
-              actionSignature: canonicalActionSignature(recovery, approvedAction),
-              documentId: recovery.latestObservation!.page.documentId,
-              pageRevision: recovery.latestObservation!.page.pageRevision,
-            }
-            let result: PageActionResult | undefined
-            try { result = await this.request(recovery, { type: 'page.execute.request', payload: { action: approvedAction } }) as PageActionResult }
-            catch { result = undefined }
-            if (localState && result?.status === 'uncertain' && !recovery.terminal) {
-              task.context = recovery
-              task.recovery = undefined
-              await this.observe(recovery)
-              await this.run(recovery)
-              return
-            }
-            if (result?.status === 'succeeded' && result.observation) {
-              // Gate-only approval resumes outside the normal Agent action loop;
-              // retain the dispatch signature so the next identical proposal is
-              // judged as a repeat instead of a fresh risk action.
-              if (result.dispatch === 'sent') recovery.lastDispatchedAtomicSignature = atomicActionSignature(approvedAction, logicalTarget(recovery, approvedAction))
-              task.context = recovery
-              task.recovery = undefined
-              await this.run(recovery)
-              return
-            }
-            parkRecovery('授权动作未执行，页面可能已变化，请检查后继续')
-            return
-          }
           if (task.context.latestObservation) registerObservation(recovery, task.context.latestObservation)
-          const authorizationBefore = recovery.latestObservation
-          const authorizationFactsVersion = localState?.factsVersion
-          if (localState) recovery.journal.recordAction(journalActionFor(recovery, pendingAuthorization.action))
           const authorized = recovery.gateway.request(recovery.session.sessionId, {
             type: 'page.execute.authorized.request',
             payload: { action: pendingAuthorization.action, authorizationId: pendingAuthorization.authorizationId },
           }, true)
           const authorizedMessage = this.emitNext(recovery)
           let result: PageActionResult | undefined
-          try { result = await authorized as PageActionResult } catch { result = localState ? { status: 'uncertain', message: '授权动作回执未知', observation: null } : undefined }
-          if (result) this.recordLocalExecution(recovery, pendingAuthorization.action, result, authorizationBefore, authorizationFactsVersion)
+          try { result = await authorized as PageActionResult } catch { result = undefined }
           const authorizationObserver = new ModelObserver({
             traceId: randomUUID(), taskId: recovery.taskId ?? recovery.session.sessionId,
             sessionId: recovery.session.sessionId, model: recovery.runOptions.model,
           })
           authorizationObserver.recordEvent({ event: 'execution.result', episodeId: `authorization:${pendingAuthorization.questionId}`,
             decisionId: pendingAuthorization.questionId, details: {
-              requestId: authorizedMessage?.requestId, source: recovery.localJevState ? 'user_authorized_jev_local' : 'user_authorized_llm', status: result?.status ?? 'unavailable',
+              requestId: authorizedMessage?.requestId, source: 'user_authorized_llm', status: result?.status ?? 'unavailable',
               attempted: 1, sent: result?.status === 'succeeded' && result.dispatch === 'sent' ? 1 : 0,
               confirmed: result?.status === 'succeeded' && result.dispatch === 'sent' && result.effect === 'satisfied' ? 1 : 0,
             } })
           authorizationObserver.finish({ input: { mode: recovery.runOptions.mode, operation: 'authorized_action' }, output: { status: result?.status ?? 'unavailable' } })
-          if (localState && (recovery.terminal || recovery.decisionAbort?.signal.aborted || task.recovery !== recovery)) return
-          if (localState && result?.status === 'uncertain' && !recovery.terminal) {
-            recovery.journal.recordActionResult(journalResultFor(result))
-            task.context = recovery
-            task.recovery = undefined
-            await this.observe(recovery)
-            await this.run(recovery)
-            return
-          }
           if (result?.status === 'succeeded' && result.observation) {
             if (result.dispatch === 'sent') {
               recovery.lastDispatchedAtomicSignature = atomicActionSignature(pendingAuthorization.action, logicalTarget(recovery, pendingAuthorization.action))
@@ -1214,17 +1054,6 @@ export class AgentCore {
             return
           }
           parkRecovery('授权动作未执行，页面可能已变化，请检查后继续')
-          return
-        }
-        if (localState) {
-          localState.previousBatch = localState.batch ?? localState.previousBatch
-          localState.batch = undefined
-          localState.factsVersion++
-          localState.userFacts = { prior: localState.userFacts, authorizationRejected: { action: pendingAuthorization.action } }
-          task.context = recovery
-          task.recovery = undefined
-          await this.observe(recovery)
-          await this.run(recovery)
           return
         }
         parkRecovery('用户未授权，未执行该页面动作')
@@ -1316,34 +1145,24 @@ export class AgentCore {
       model: context.runOptions.model,
       capturePrompts: process.env.LANGFUSE_CAPTURE_PROMPTS === '1',
     })
-    context.gateObserver = modelObserver
     try {
       await this.runWith(context, () => this.runLangChain(context, modelObserver))
     } finally {
       modelObserver.finish({
         input: { mode: context.runOptions.mode, task: context.taskInput ?? '', model: context.runOptions.model },
-        output: { statisticsScope: 'session_cumulative', outcome: context.outcome ?? (context.waitingForUser ? 'waiting_user' : context.terminal ? 'stopped' : 'incomplete'), execution: context.executionSnapshot ? { ...context.executionSnapshot } : undefined },
+        output: { statisticsScope: 'session_cumulative', outcome: context.outcome ?? (context.waitingForUser ? 'waiting_user' : context.terminal ? 'stopped' : 'incomplete') },
       })
       await modelObserver.flush()
     }
   }
 
   async runScripted(context: RunContext, runner: ScriptedRunner): Promise<void> {
-    const gateObserver = new ModelObserver({
-      traceId: randomUUID(), taskId: context.taskId ?? context.session.sessionId,
-      sessionId: context.session.sessionId, model: context.runOptions.model,
-      capturePrompts: process.env.LANGFUSE_CAPTURE_PROMPTS === '1',
-    })
-    context.gateObserver = gateObserver
-    try { await this.runWith(context, () => runner({
+    await this.runWith(context, () => runner({
       observe: () => this.observe(context),
       execute: (action) => this.execute(context, action),
       activity: (text) => this.activity(context, text),
       waitForUser: (message) => this.waitForUser(context, message),
-    })) } finally {
-      gateObserver.finish({ input: { mode: 'scripted', gateEnabled: context.runOptions.gateEnabled === true }, output: { outcome: context.outcome } })
-      await gateObserver.flush()
-    }
+    }))
   }
 
   private async runWith(context: RunContext, execute: () => Promise<void>): Promise<void> {
@@ -1381,11 +1200,6 @@ export class AgentCore {
     return Boolean(this.options.model || (process.env.OPENAI_API_KEY && process.env.OPENAI_BASE_URL))
   }
 
-  jevAvailable(model?: RunOptions['jevModel']): boolean {
-    return this.agentAvailable() && Boolean(this.options.jevEvaluate
-      || (model ? jevProviderAvailable(model) : jevProviderAvailable('jev-1.13.0') || jevProviderAvailable('bocha-jev-v1') || jevProviderAvailable('decision-model-preview')))
-  }
-
   private emitNext(context: RunContext): RuntimeToolRequest | undefined {
     const [message] = context.gateway.drain(context.session.sessionId)
     if (message) context.emit({ type: 'tool.request', message })
@@ -1396,158 +1210,14 @@ export class AgentCore {
     return this.options.maxSteps ?? MAX_AGENT_STEPS
   }
 
-  private async gateExecution(context: RunContext, action: RuntimePageAction): Promise<PageActionResult | { action: RuntimePageAction }> {
-    if (context.runOptions.gateEnabled !== true) return { action }
-    if (!context.latestObservation) await this.request(context, { type: 'page.observe.request', payload: {} })
-    let observation = context.latestObservation
-    if (!observation) throw new TerminalAgentError('JEV Gate 缺少当前页面观察')
-    let gatedAction = action
-    let actionSignature = canonicalActionSignature(context, gatedAction)
-    if (context.gateApproval?.actionSignature === actionSignature
-      && context.gateApproval.documentId === observation.page.documentId
-      && context.gateApproval.pageRevision === observation.page.pageRevision) {
-      context.gateApproval = undefined
-      context.gateObserver?.recordEvent({ event: 'jev.gate.approval_consumed', details: { mode: context.runOptions.mode, pageRevision: observation.page.pageRevision } })
-      return { action: gatedAction }
-    }
-    let evaluator: JevEvaluator | undefined
-    try { evaluator = this.options.jevEvaluate ?? createJevEvaluator({ model: context.runOptions.jevModel }) } catch { /* A missing provider requires one-action user authorization. */ }
-    context.gate ??= new JevActionGate({
-      ...(evaluator ? { evaluate: async (request, signal) => {
-        const observer = context.gateObserver
-        const callIndex = observer?.nextCall()
-        const startedAt = new Date().toISOString()
-        const started = Date.now()
-        try {
-          const response = await evaluator(request, signal)
-          observer?.record({
-            callIndex, model: response.model, purpose: 'jev_gate', startedAt, endedAt: new Date().toISOString(),
-            durationMs: Date.now() - started, inputBytes: Buffer.byteLength(JSON.stringify(request)),
-            outputBytes: Buffer.byteLength(JSON.stringify(response)), toolCalls: [], input: observer.observationIO(request),
-            output: observer.observationIO(response.answers), inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens,
-            details: { mode: context.runOptions.mode, gateEnabled: true, pageRevision: context.latestObservation?.page.pageRevision },
-          })
-          return response
-        } catch (error) {
-          const providerFailure = error instanceof JevProviderError
-            ? { reasonCode: error.reasonCode, ...error.details }
-            : { reasonCode: 'JEV_REQUEST_FAILED' }
-          observer?.record({
-            callIndex, model: 'jev', purpose: 'jev_gate', startedAt, endedAt: new Date().toISOString(),
-            durationMs: Date.now() - started, inputBytes: Buffer.byteLength(JSON.stringify(request)),
-            outputBytes: 0, toolCalls: [], input: observer.observationIO(request),
-            failure: signal?.aborted ? 'JEV_CANCELLED' : error instanceof JevProviderError ? error.reasonCode : 'JEV_REQUEST_FAILED',
-            details: {
-              mode: context.runOptions.mode,
-              gateEnabled: true,
-              pageRevision: context.latestObservation?.page.pageRevision,
-              providerFailure,
-            },
-          })
-          throw error
-        }
-      } } : {}),
-      signal: context.decisionAbort?.signal,
-    })
-    let targetIdentity = logicalTarget(context, gatedAction)
-    let canonicalSignature = actionSignature
-    const repeated = context.lastDispatchRecord
-      ? context.lastDispatchRecord.signature === canonicalSignature
-      : context.lastDispatchedAtomicSignature === atomicActionSignature(gatedAction, targetIdentity)
-    const history = repeated
-        ? context.lastDispatchRecord && context.lastDispatchRecord.signature === canonicalSignature
-          ? context.lastDispatchRecord
-          : context.lastDispatchEvidence ?? { dispatch: 'unknown', effect: 'unknown', hasReadback: false }
-        : { dispatch: 'not-sent' as const, effect: 'not-applicable' as const, hasReadback: true }
-    const decide = () => {
-      const target = observedTargetFor(observation!, gatedAction)
-      return context.gate!.decide({
-        action: gatedAction, goal: context.taskInput ?? '当前页面任务', observation: observation!, history,
-        taskVersion: context.localJevState?.factsVersion ?? 1, goalVersion: context.localJevState?.batch?.version ?? 1,
-        valueVersions: context.localJevState ? Object.fromEntries(context.localJevState.batch?.tasks.filter(task => task.value !== undefined).map(task => [task.id, context.localJevState!.factsVersion]) ?? []) : {},
-        targetIdentity,
-        authorization: { requiredByHost: target?.requiresUserAuthorization === true },
-      })
-    }
-    const recordDecision = (decision: ActionGateResult) => context.gateObserver?.recordEvent({
-      event: 'jev.gate.verdict', reasonCode: decision.reasonCode,
-      details: { kind: decision.kind, verdict: decision.verdict, source: decision.source, mode: context.runOptions.mode,
-        pageRevision: observation?.page.pageRevision, evidenceId: decision.evidenceId },
-    })
-    let decision = await decide()
-    if (context.terminal || context.decisionAbort?.signal.aborted) throw new TerminalAgentError('当前决策已取消')
-    recordDecision(decision)
-    if (decision.kind === 'reobserve' && decision.reasonCode === 'JEV_LOW_CONFIDENCE') {
-      const refreshed = await this.request(context, { type: 'page.observe.request', payload: {} })
-      if (refreshed.status !== 'succeeded' || !refreshed.observation) {
-        return { status: 'rejected', message: '无法刷新 Gate 所需的页面证据', dispatch: 'not-sent',
-          effect: 'not-applicable', failure: { code: 'ACTION_NOT_AVAILABLE' }, evidence: [], observation }
-      }
-      const rebound = rebindObservedAction(gatedAction, observation, refreshed.observation)
-      observation = refreshed.observation
-      if (!rebound) {
-        return { status: 'rejected', message: '刷新页面后原动作目标已失效', dispatch: 'not-sent',
-          effect: 'not-applicable', failure: { code: 'ACTION_NOT_AVAILABLE' }, evidence: [], observation }
-      }
-      gatedAction = rebound
-      targetIdentity = logicalTarget(context, gatedAction)
-      actionSignature = canonicalActionSignature(context, gatedAction)
-      canonicalSignature = actionSignature
-      decision = await decide()
-      if (context.terminal || context.decisionAbort?.signal.aborted) throw new TerminalAgentError('当前决策已取消')
-      recordDecision(decision)
-    }
-    if (decision.verdict === 'execute' || decision.verdict === 'retry') return { action: gatedAction }
-    if (decision.verdict === 'already_satisfied') return {
-      status: 'succeeded', message: '当前页面已满足该动作，未重复派发；请基于最新观察继续下一步',
-      dispatch: 'not-sent', effect: 'satisfied', evidence: [], observation,
-    }
-    if (decision.verdict === 'authorize') {
-      context.gateApproval = { actionSignature, documentId: observation.page.documentId, pageRevision: observation.page.pageRevision }
-      if (decision.reasonCode === 'HOST_AUTHORIZATION_REQUIRED' && gatedAction.target) return this.request(context, {
-        type: 'page.authorization.prepare.request', payload: { action: gatedAction },
-      }) as Promise<PageActionResult>
-      const questionId = `gate-authorize-${randomUUID()}`
-      context.pendingAuthorization = { questionId, authorizationId: questionId, action: gatedAction,
-        actionSignature: canonicalActionSignature(context, gatedAction), gateOnly: true,
-        documentId: observation.page.documentId, pageRevision: observation.page.pageRevision,
-        pageFingerprint: authorizationPageFingerprint(observation) }
-      const shown = context.askUser?.({ questionId, question: decision.kind === 'ask_user' ? `${decision.summary}。是否授权执行这一次页面操作？` : '是否授权执行这一次页面操作？',
-        options: [{ id: 'cancel', label: '暂不执行', recommended: true }, { id: 'authorize', label: '确认执行一次' }],
-        allowFreeText: false, purpose: 'action_authorization' })
-      if (!shown) context.pendingAuthorization = undefined
-      this.waitForUser(context, shown ? '等待用户决定是否授权当前操作' : '无法显示授权选项，请用户在原页面完成该操作')
-      return { status: 'blocked', message: '等待用户授权', dispatch: 'not-sent', effect: 'not-applicable', evidence: [], observation }
-    }
-    return { status: 'rejected', message: decision.verdict === 'reobserve' ? '页面证据不足，请重新观察后提议动作' : '当前动作需要重新决策',
-      dispatch: 'not-sent', effect: 'not-applicable', failure: { code: 'ACTION_NOT_AVAILABLE' },
-      evidence: [], observation }
-  }
-
   private async request(
     context: RunContext,
     command: ToolCommand,
     priority = false,
   ): Promise<ToolResult> {
     if (context.terminal) throw new TerminalAgentError('本次执行已经结束')
-    if (command.type === 'page.execute.request') {
-      const guarded = await this.gateExecution(context, command.payload.action)
-      if (!('action' in guarded)) {
-        this.recordLocalExecution(context, command.payload.action, guarded, context.latestObservation)
-        return guarded
-      }
-      if (context.terminal || context.decisionAbort?.signal.aborted) throw new TerminalAgentError('当前决策已取消')
-      command = { ...command, payload: { action: guarded.action } }
-    }
-    if (command.type === 'page.execute.batch.request' && context.runOptions.gateEnabled === true) {
-      const first = await this.request(context, { type: 'page.execute.request', payload: { action: command.payload.actions[0]! } }, priority) as PageActionResult
-      const complete = first.status === 'succeeded' && command.payload.actions.length === 1
-      return { status: first.status !== 'succeeded' ? 'failed' : complete ? 'succeeded' : 'partial', results: [first],
-        observation: first.observation, ...(complete ? {} : { stoppedAt: first.status === 'succeeded' ? 1 : 0 }) }
-    }
     context.steps += 1
     if (context.steps > this.maxSteps()) {
-      if (context.localJevState) { this.waitForUser(context, `已达到本轮执行步数上限 ${this.maxSteps()}，保留当前进度`); throw new TerminalAgentError('执行步数上限') }
       this.fail(context, `超过最大执行步数 ${this.maxSteps()}`)
     }
 
@@ -1559,13 +1229,12 @@ export class AgentCore {
       context.journal.recordActions(command.payload.actions.map((action) => journalActionFor(context, action)))
     }
     const beforeObservation = context.latestObservation
-    const dispatchedFactsVersion = context.localJevState?.factsVersion
     const dispatchedMessage = this.emitNext(context)
     let result
     try {
       result = await pending
     } catch (error) {
-      if ((error instanceof ToolRequestTimeoutError || context.localJevState)
+      if (error instanceof ToolRequestTimeoutError
         && (command.type === 'page.execute.request' || command.type === 'page.execute.authorized.request')) {
         result = {
           status: 'uncertain' as const,
@@ -1573,19 +1242,12 @@ export class AgentCore {
           observation: null,
         }
       } else {
-      if (context.localJevState) {
-        this.waitForUser(context, '页面工具暂时无法继续，已保留当前进度，请检查后继续')
-        throw error
+        this.fail(
+          context,
+          error instanceof Error ? error.message : '页面工具调用超时',
+          error instanceof ToolRequestTimeoutError ? error.code : 'TOOL_REQUEST_FAILED',
+        )
       }
-      this.fail(
-        context,
-        error instanceof Error ? error.message : '页面工具调用超时',
-        error instanceof ToolRequestTimeoutError ? error.code : 'TOOL_REQUEST_FAILED',
-      )
-      }
-    }
-    if (context.localJevState && beforeObservation && (command.type === 'page.execute.request' || command.type === 'page.execute.authorized.request')) {
-      this.recordLocalExecution(context, command.payload.action, result as PageActionResult, beforeObservation, dispatchedFactsVersion)
     }
     context.observeToolResult?.(dispatchedMessage, command, result, beforeObservation)
     const failureCode = 'failure' in result ? result.failure?.code : undefined
@@ -1594,10 +1256,6 @@ export class AgentCore {
       failureCode,
     })
     if (command.type === 'page.observe.request') {
-      if (context.localJevState && (result.status === 'failed' || !result.observation)) {
-        this.waitForUser(context, '页面观察暂时不可用，已保留当前进度，请检查后继续')
-        throw new TerminalAgentError('页面观察失败')
-      }
       if (result.status === 'failed') this.fail(context, 'message' in result ? result.message : '页面观察失败')
       if (!result.observation) this.fail(context, '页面未返回可继续执行的观察结果')
       registerObservation(context, result.observation)
@@ -1621,7 +1279,7 @@ export class AgentCore {
       if (command.type !== 'page.authorization.prepare.request') {
         context.journal.recordObservation(result.observation ? journalObservationFor(result.observation) : null)
       }
-      if (result.status === 'uncertain' && !context.localJevState) this.waitForUser(context, '页面操作结果不确定，已暂停等待用户检查后继续')
+      if (result.status === 'uncertain') this.waitForUser(context, '页面操作结果不确定，已暂停等待用户检查后继续')
       if (result.status === 'blocked') this.waitForUser(context, '该页面操作需要用户完成，AI 已暂停')
       if (result.status === 'authorization_required') this.requestAuthorization(context, command.payload.action, result)
       if (result.status === 'unsupported') this.waitForUser(context, '当前页面能力不支持该操作，已交还用户处理')
@@ -1692,7 +1350,7 @@ export class AgentCore {
   }
 
   private stopForIncompleteRequiredFields(context: RunContext): boolean {
-    if (context.runOptions.mode === 'scripted' || context.localJevState) return false
+    if (context.runOptions.mode === 'scripted') return false
     const incomplete = incompleteRequiredFields(context.latestObservation)
     if (incomplete.length === 0) return false
     this.waitForUser(context, `以下必填项尚未完成：${incomplete.slice(0, 5).join('、')}`)
@@ -1745,8 +1403,7 @@ export class AgentCore {
       ...(actionTarget ? { target: actionTarget } : {}),
     }
     context.pendingAuthorization = { questionId, authorizationId: authorization.authorizationId, action,
-      actionSignature: canonicalActionSignature(context, action),
-      ...(context.gateApproval ? { documentId: context.gateApproval.documentId, pageRevision: context.gateApproval.pageRevision } : {}) }
+      actionSignature: canonicalActionSignature(context, action) }
     if (!context.askUser?.(question)) {
       context.pendingAuthorization = undefined
       this.waitForUser(context, '无法显示授权选项，请用户在原页面完成该操作')
@@ -1762,267 +1419,14 @@ export class AgentCore {
   }
 
   private activity(context: RunContext, text: string): void {
-    const execution = context.executionSnapshot
-    if (execution) execution.sequence += 1
-    if (execution) context.activity?.(text, { ...execution })
-    else context.activity?.(text)
+    context.activity?.(text)
   }
 
   private execute(context: RunContext, action: RuntimePageAction): Promise<PageActionResult> {
     return this.request(context, { type: 'page.execute.request', payload: { action } }) as Promise<PageActionResult>
   }
 
-  private async runLocalJev(context: RunContext, observer: ModelObserver): Promise<void> {
-    const state = context.localJevState ??= { factsVersion: 1, version: 0, execution: [] }
-    const signal = context.decisionAbort!.signal
-    const metrics = context.executionSnapshot!
-    const snapshot = () => ({ observation: context.latestObservation!, factsVersion: state.factsVersion })
-    const calls = new Map<string, { startedAt: Date; callIndex: number; input: unknown; inputBytes: number; details: { localPlanPhase: string } }>()
-    const providerFailures = new Map<string, JevProviderError>()
-    const recoveredObstacles = new Set<string>()
-    const serviceFailureCodes = ['PROVIDER_TIMEOUT', 'PROVIDER_UNAVAILABLE', 'PROVIDER_RATE_LIMITED']
-    const clearServiceFailures = (serviceKey: string) => {
-      for (const reason of serviceFailureCodes) recoveredObstacles.delete(JSON.stringify({ service: serviceKey, reason }))
-    }
-    const progress = () => JSON.stringify({ page: localPageFactsFingerprint(snapshot()),
-      successfulExecutions: state.execution.filter(entry => entry.result.status === 'succeeded').length })
-    let dispatchCall: { key: string; stage: string; serviceKey: string } | undefined
-    const recordPlan = (id: string, result?: LLMResult) => {
-      const call = calls.get(id)
-      if (!call) return
-      calls.delete(id)
-      const endedAt = new Date()
-      const generation = result?.generations[0]?.[0] as { message?: unknown } | undefined
-      observer.record({ ...call, model: context.runOptions.model, purpose: 'jev_plan',
-        startedAt: call.startedAt.toISOString(), endedAt: endedAt.toISOString(), durationMs: endedAt.getTime() - call.startedAt.getTime(),
-        outputBytes: result ? bytesFor(result.generations) : 0, toolCalls: [], taskRevision: state.version,
-        ...(generation?.message ? { output: observer.output(generation.message) } : {}),
-        ...(result ? tokenUsageFor(result) : { failure: 'JEV_PLAN_FAILED' }) })
-    }
-    const callback = BaseCallbackHandler.fromMethods({
-      handleChatModelStart: (_model, messages, id, _parent, _extra, _tags, metadata) => {
-        const localPlanPhase = metadata?.localPlanPhase === 'repair' ? 'repair' : 'plan'
-        calls.set(id, { startedAt: new Date(), callIndex: observer.nextCall(), input: observer.input(messages.flat()), inputBytes: bytesFor(messages), details: { localPlanPhase } })
-        metrics.llmPlanCalls++; metrics.engine = 'llm_plan'
-        this.activity(context, localPlanPhase === 'repair' ? 'PLAN 正在修复当前计划的结构问题' : 'PLAN 正在准备当前局部任务并核对用户要求')
-      },
-      handleLLMEnd: (result, id) => recordPlan(id, result), handleLLMError: (_error, id) => recordPlan(id),
-    })
-    try {
-      const provider = this.options.jevEvaluate ?? createJevEvaluator({ model: context.runOptions.jevModel })
-      const scoreProvider = this.options.jevEvaluateScore ?? (this.options.jevEvaluate ? undefined : provider as JevPrimitiveEvaluator)
-      const evaluate = async (request: JevPrimitiveRequest, evaluator: JevPrimitiveEvaluator, stage?: LocalDispatchMetadata): Promise<JevResponse> => {
-        signal.throwIfAborted()
-        const currentProgress = progress(), decisionStage = stage?.decisionStage ?? 'tool_route'
-        const call = dispatchCall = { key: JSON.stringify({ progress: currentProgress, request }), stage: decisionStage,
-          serviceKey: JSON.stringify({ progress: currentProgress, stage: decisionStage,
-            model: context.runOptions.jevModel ?? process.env.JEV_MODEL ?? 'jev-1.13.0' }) }
-        const previousFailure = providerFailures.get(dispatchCall.key)
-        if (previousFailure && !serviceFailureCodes.includes(previousFailure.reasonCode)) throw previousFailure
-        const startedAt = new Date(), callIndex = observer.nextCall()
-        metrics.jevCalls++; metrics.engine = 'jev'
-        this.activity(context, `JEV 正在处理 ${stage?.decisionStage ?? '局部决策'}`)
-        const base = { callIndex, purpose: jevObservationPurpose(request.questions), questionKind: jevObservationQuestionKind(request.questions),
-          startedAt: startedAt.toISOString(), inputBytes: bytesFor(request), input: observer.observationIO(request), toolCalls: [],
-          taskRevision: stage?.taskRevision, goalId: stage?.goalId, details: { decisionStage: stage?.decisionStage, source: 'jev_local',
-            ...(stage?.propositionId ? { capacityRecovery: true, propositionId: stage.propositionId } : {}) } }
-        try {
-          const response = await evaluator(request, signal)
-          if (!stage?.propositionId) clearServiceFailures(call.serviceKey)
-          providerFailures.delete(call.key)
-          observer.record({ ...base, model: response.model, endedAt: new Date().toISOString(), durationMs: Date.now() - startedAt.getTime(),
-            outputBytes: bytesFor(response), output: observer.observationIO({ answers: response.answers, application: 'pending_validation' }),
-            inputTokens: response.usage.input_tokens, outputTokens: response.usage.output_tokens, totalTokens: response.usage.input_tokens + response.usage.output_tokens })
-          return response
-        } catch (error) {
-          observer.record({ ...base, model: context.runOptions.jevModel ?? 'jev', endedAt: new Date().toISOString(), durationMs: Date.now() - startedAt.getTime(),
-            outputBytes: 0, failure: signal.aborted ? 'JEV_CANCELLED' : error instanceof JevProviderError ? error.reasonCode : 'JEV_REQUEST_FAILED',
-            details: { ...base.details, ...(error instanceof JevProviderError && error.details ? { providerDetails: error.details } : {}) } })
-          throw error
-        }
-      }
-      if (!context.latestObservation) await this.observe(context)
-      for (let iteration = 0; !context.terminal && iteration < this.maxSteps(); iteration++) {
-        signal.throwIfAborted()
-        if (!state.batch) {
-          const plan = await planLocalDecision({ model: this.model(context), taskInput: context.taskInput ?? '',
-            snapshot: snapshot(), current: snapshot, version: ++state.version, thinking: context.runOptions.thinking, signal,
-            invokeOptions: { callbacks: [callback] }, context: { previousBatch: state.previousBatch, execution: state.execution,
-              userFacts: state.userFacts, dispatchFeedback: state.dispatchFeedback } })
-          signal.throwIfAborted()
-          if (context.terminal) return
-          observer.recordEvent({ event: 'jev.local.plan_applied', details: { kind: plan.kind, taskRevision: state.version, factsVersion: state.factsVersion } })
-          state.dispatchFeedback = undefined
-          if (plan.kind === 'complete') { this.activity(context, plan.message); this.ready(context); return }
-          if (plan.kind === 'waiting_user') { this.waitForUser(context, plan.message); return }
-          if (plan.kind === 'ask_user') {
-            state.question = plan.question
-            const shown = context.askUser?.(plan.question)
-            this.waitForUser(context, shown ? plan.question.question : '无法显示当前问题，请检查后继续')
-            return
-          }
-          if (plan.kind === 'observe') {
-            this.activity(context, `PLAN 等待页面变化：${plan.reason}`)
-            await observeLocalPageChange({ before: snapshot(), signal, observe: async () => { await this.observe(context); return snapshot() } })
-            continue
-          }
-          if (plan.kind !== 'batch') return
-          state.batch = plan.batch; state.taskIndex = 0; state.question = undefined; state.recentResult = undefined
-          state.expanded = false; state.previousObservation = context.latestObservation
-        }
-        const batch = state.batch
-        const task = batch.tasks[state.taskIndex ?? 0]
-        if (!task) {
-          state.previousBatch = batch; state.batch = undefined; state.recentResult = undefined
-          await this.observe(context)
-          continue
-        }
-        let decision: Awaited<ReturnType<typeof decideLocalTool>>
-        try {
-          decision = await decideLocalTool({ batch, taskId: task.id, snapshot: snapshot(),
-          current: () => ({ ...snapshot(), batchVersion: state.batch?.version ?? -1 }), signal,
-          evaluate: (request, _signal, metadata) => evaluate(request, provider as JevPrimitiveEvaluator, metadata),
-          ...(scoreProvider ? { evaluateScore: (request: JevScoreRequest, _signal?: AbortSignal, metadata?: LocalDispatchMetadata) => evaluate(request, scoreProvider, metadata) } : {}),
-          dispatched: state.execution.some(entry => entry.factsVersion === state.factsVersion && entry.taskId === task.id),
-          resultPolicy: { model: context.runOptions.jevModel ?? process.env.JEV_MODEL ?? 'jev-1.13.0', positiveMin: .8, negativeMax: .2, evidence: 'local-result-policy-0.80-0.20' },
-          expanded: state.expanded, recentResult: state.recentResult, previousObservation: state.previousObservation })
-        } catch (error) {
-          if (context.terminal || signal.aborted) return
-          if (!(error instanceof JevProviderError) || !dispatchCall) throw error
-          const key = serviceFailureCodes.includes(error.reasonCode)
-            ? JSON.stringify({ service: dispatchCall.serviceKey, reason: error.reasonCode }) : dispatchCall.key
-          if (recoveredObstacles.has(key)) {
-            this.waitForUser(context, `JEV 在相同页面进度下重新规划后仍无法继续：${error.reasonCode}；已保留当前进度，请稍后继续或修改任务`)
-            return
-          }
-          recoveredObstacles.add(key)
-          providerFailures.set(dispatchCall.key, error)
-          state.previousBatch = batch; state.batch = undefined; state.recentResult = undefined
-          state.dispatchFeedback = { taskId: task.id, reason: error.reasonCode, stage: dispatchCall.stage,
-            executed: state.execution.some(entry => entry.factsVersion === state.factsVersion), providerDetails: error.details }
-          observer.recordEvent({ event: 'jev.local.provider_recovery', reasonCode: error.reasonCode,
-            details: { source: 'jev_local', stage: dispatchCall.stage, taskRevision: batch.version, providerDetails: error.details } })
-          this.activity(context, `JEV 暂时遇到 ${error.reasonCode}，正在观察页面并由 PLAN 核对剩余任务`)
-          await this.observe(context)
-          continue
-        }
-        signal.throwIfAborted()
-        if (context.terminal) return
-        // A capacity child is only a partial answer; clear the stage after its complete validated result.
-        if (dispatchCall?.stage === 'result_check' && 'result' in decision) clearServiceFailures(dispatchCall.serviceKey)
-        observer.recordEvent({ event: 'jev.local.decision_applied', details: { kind: decision.kind, source: 'jev_local', taskRevision: batch.version,
-          goalId: task.id, ...('tool' in decision ? { tool: decision.tool } : {}), ...('reason' in decision ? { reason: decision.reason } : {}) } })
-        if (decision.kind === 'blocked') { this.waitForUser(context, `JEV 当前决策无法应用：${decision.reason}`); return }
-        metrics.jevAccepted++
-        if (decision.kind === 'action') {
-          const currentFacts = localPageFactsFingerprint(snapshot())
-          const currentObservation = context.latestObservation!
-          const logicalAction = (action: RuntimePageAction): string | undefined => {
-            const target = action.target
-              ? currentObservation.elements.find(element => handleKey(element.handle) === handleKey(action.target!))
-              : undefined
-            return target ? JSON.stringify([action.type, localActionValue(action), jevIdentity(target, currentObservation.elements)]) : undefined
-          }
-          const currentLogicalAction = (action: RuntimePageAction): string | undefined => {
-            const targets = action.target
-              ? currentObservation.elements.filter(element => element.handle.documentId === action.target!.documentId
-                && element.handle.elementId === action.target!.elementId)
-              : []
-            return targets.length === 1
-              ? JSON.stringify([action.type, localActionValue(action), jevIdentity(targets[0]!, currentObservation.elements)])
-              : undefined
-          }
-          const proposed = logicalAction(decision.action)
-          const prior = state.execution
-            .filter(entry => entry.factsVersion === state.factsVersion
-              && localPageFactsFingerprint({ observation: entry.before, factsVersion: entry.factsVersion }) === currentFacts
-              && localPageFactsFingerprint({ observation: entry.after ?? entry.before, factsVersion: entry.factsVersion }) === currentFacts
-              && (entry.result.status === 'uncertain'
-                || ('dispatch' in entry.result && entry.result.dispatch === 'not-sent')))
-            .some(entry => {
-              const previous = currentLogicalAction(entry.action)
-              return previous !== undefined && previous === proposed
-            })
-          this.activity(context, `JEV 执行局部任务：${task.intent}`)
-          if (prior) {
-            observer.recordEvent({ event: 'jev.local.no_progress_repeat_blocked', details: { source: 'jev_local', taskRevision: batch.version, goalId: task.id } })
-            state.previousBatch = batch; state.batch = undefined; state.recentResult = undefined
-            state.dispatchFeedback = { taskId: task.id, reason: 'NO_PROGRESS_REPEAT', stage: 'tool_arguments', executed: true }
-            await this.observe(context)
-            continue
-          }
-          await this.execute(context, decision.action)
-          if (!context.terminal && !state.execution.at(-1)?.result.observation) await this.observe(context)
-        } else if (decision.kind === 'verification') {
-          observer.recordEvent({ event: 'execution.readback', decisionId: `local:${state.version}:${state.execution.length}`, details: { source: 'jev_local', businessReadback: decision.result.status, taskRevision: batch.version, goalId: task.id } })
-          if (decision.result.status === 'satisfied') { metrics.jevReadbacks = (metrics.jevReadbacks ?? 0) + 1 }
-          if (decision.result.status === 'satisfied') { state.taskIndex = (state.taskIndex ?? 0) + 1; state.recentResult = undefined; state.expanded = false; state.previousObservation = context.latestObservation }
-          else state.recentResult = { tool: 'verify_result', outcome: decision.result }
-        } else if (decision.kind === 'comparison') {
-          state.recentResult = { tool: 'compare_candidates', outcome: decision.scores }
-        } else if (decision.tool === 'observe_local') {
-          await this.observe(context); state.expanded = true
-          state.recentResult = { tool: 'observe_local', outcome: 'Fresh SDK observation requested; no page mutation' }
-        } else {
-          const before = progress()
-          const targetIndex = context.latestObservation!.elements.findIndex(element => element.handle.documentId === task.anchor.documentId
-            && (task.anchorInstanceId ? element.instanceId === task.anchorInstanceId : element.handle.elementId === task.anchor.elementId))
-          // Planner wording is not progress; a different actual anchor or prepared value can still recover.
-          const stage = decision.stage ?? dispatchCall?.stage ?? 'tool_route'
-          const key = JSON.stringify({ progress: before, task: { targetIndex, value: task.value }, stage, reason: decision.reason ?? 'RETURN_PLAN' })
-          state.previousBatch = batch; state.batch = undefined; state.recentResult = undefined
-          state.dispatchFeedback = { taskId: task.id, reason: decision.reason ?? 'RETURN_PLAN', stage, executed: state.execution.some(entry => entry.factsVersion === state.factsVersion) }
-          await this.observe(context)
-          if (context.terminal || signal.aborted) return
-          const repeatedObstacle = progress() === before && recoveredObstacles.has(key)
-          observer.recordEvent({ event: 'jev.local.semantic_recovery', reasonCode: decision.reason ?? 'RETURN_PLAN',
-            details: { source: 'jev_local', decisionStage: stage, taskRevision: batch.version, repeatedObstacle } })
-          if (repeatedObstacle) {
-            this.waitForUser(context, 'JEV 与 PLAN 在相同页面和任务上仍遇到同一障碍，已保留进度，请补充信息或修改任务')
-            return
-          }
-          recoveredObstacles.add(key)
-        }
-      }
-      if (!context.terminal) this.waitForUser(context, '已达到本轮执行步数上限，保留当前进度，请检查后继续')
-    } catch (error) {
-      if (!context.terminal && !signal.aborted) this.waitForUser(context, `JEV 暂时无法继续，已保留当前进度：${error instanceof JevProviderError ? error.reasonCode : error instanceof Error ? error.message : '未知错误'}`)
-    }
-  }
-
-  private recordLocalExecution(context: RunContext, action: RuntimePageAction, result: PageActionResult, before?: PageObservation, factsVersion?: number): void {
-    const state = context.localJevState
-    if (!state || !before) return
-    const dispatchFactsVersion = factsVersion ?? state.factsVersion
-    const interrupted = context.terminal || dispatchFactsVersion !== state.factsVersion
-    const entry: LocalPlanExecution = structuredClone({ factsVersion: dispatchFactsVersion, taskId: state.batch?.tasks[state.taskIndex ?? 0]?.id ?? 'task',
-      action, result, before,
-      ...(result.observation ? { after: result.observation,
-        afterEvidence: { source: 'sdk_receipt' as const, factsVersion: state.factsVersion, interrupted } } : {}),
-    })
-    state.execution.push(entry)
-    state.previousObservation = entry.before
-    const target = action.target ? before.elements.find(element => handleKey(element.handle) === handleKey(action.target!)) : undefined
-    state.recentResult = { tool: 'execute_action', outcome: {
-      action: action.type, target: { name: target?.accessibleName, row: target?.rowContext },
-      ...('value' in action ? { requestedValue: action.value } : {}), beforeContent: before.content,
-      status: result.status, ...('dispatch' in result ? { dispatch: result.dispatch, effect: result.effect } : {}),
-    } }
-    if (!result.observation && !interrupted) state.pendingReadback = entry
-    context.lastDispatchedAtomicSignature = atomicActionSignature(action, logicalTarget(context, action))
-    if (context.executionSnapshot) {
-      context.executionSnapshot.jevActions++
-      if ('dispatch' in result && result.dispatch === 'sent') context.executionSnapshot.jevDispatched = (context.executionSnapshot.jevDispatched ?? 0) + 1
-    }
-    context.gateObserver?.recordEvent({ event: 'execution.result', decisionId: `local:${state.version}:${state.execution.length}`, details: {
-      source: 'jev_local', status: result.status, action: action.type, taskRevision: state.version,
-      attempted: 1, sent: 'dispatch' in result && result.dispatch === 'sent' ? 1 : 0,
-      businessReadback: result.status === 'uncertain' ? 'unknown' : 'pending',
-    } })
-  }
-
   private async runLangChain(context: RunContext, modelObserver: ModelObserver): Promise<void> {
-    if (context.runOptions.mode === 'jev') return this.runLocalJev(context, modelObserver)
     const modelUsage = modelUsageTracker()
     try {
     const activity = (text: string): void => {
@@ -2903,7 +2307,6 @@ export class AgentCore {
     if (completedModelCalls.length) this.activity(context, `模型判断完成 ${completedModelCalls.length} 次\n${completedModelCalls.at(-1)}`)
     } finally {
       context.observeToolResult = undefined
-      if (context.executionSnapshot) this.activity(context, '本轮执行统计已更新')
     }
   }
 
