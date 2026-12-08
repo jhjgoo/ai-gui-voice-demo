@@ -14,7 +14,7 @@
 - **GUI 工具与护城河资产封装为 Pi 原生 `AgentTool`**：注册 `execute_page_actions`、`inspect_scope`、`ask_user`、`wait_page`、`finish_task`、`load_skill` 六个精简原生工具，继续复用 `model-projection.ts`（活动区域投影）、`context-projector.ts`（Prompt Cache 稳定前缀与 `historyDigest`）、`action-batch-policy.ts`（安全批执行边界）、`SessionCoordinator`（暂停/接管/宿主授权）与 `ModelObserver`（Langfuse 观测）；不引入 `pi-coding-agent` 的本地文件/shell 工具。
 - **新增 Skill 运行时能力（按需外挂业务知识与预估规则）**：
   - 服务端启动时扫描受信 `skills/` 目录下的 `SKILL.md` 元信息（`name` + `description`），仅将轻量目录摘要注入稳定系统前缀（保护 Prompt Cache，不把全量业务规则硬塞首屏）。
-  - 注册 `load_skill` 工具，由 Agent 按当前任务/页面按需加载对应 Skill 正文；Skill 中产生的预估值/建议值须严格遵守 [R03](../../../AGENTS.md#r03)（显式标注生成/估算来源与依据，未经用户确认不得冒充用户原始事实）。
+  - 注册 `load_skill` 工具，由 Agent 按当前任务/页面按需加载对应 Skill 正文；Skill 中产生的预估值/建议值须严格遵守 [R03](../../../../AGENTS.md#r03)（显式标注生成/估算来源与依据，未经用户确认不得冒充用户原始事实）。
   - 提供首个示范业务 Skill（`skills/travel-expense-estimation/SKILL.md`：差旅申请与预计消费金额估算指引），用于真实业务验证。
 - **支持运行中转向（Steering）接缝**：通过 `pi-agent-core` 的 `steer()` 机制承接用户中途补充或修改任务（`task.resume` / `amendment`），避免整条推理上下文重置。
 
@@ -39,5 +39,5 @@
 - **受影响代码**：
   - 新增：`src/server/pi-model-provider.ts`、`src/server/pi-agent-runner.ts`、`src/server/skill-registry.ts`、`skills/travel-expense-estimation/SKILL.md`
   - 修改：`src/server/agent.ts`（委托 `pi-agent-runner` 执行 Agent 模式，保留 `scripted` 与会话/授权/观测边界）、`src/server/model-observer.ts`（记录 `load_skill` 与 `pi-ai` usage/cache 指标）
-- **路线图映射**：归属 [roadmap.md](../../roadmap.md) 中「M2 后通用 Agent 稳定化与产品旅程 1/3（业务上下文、填写与估算）」，为 M3/M4 业务可用性提供可插拔 Skill 底座。
+- **路线图映射**：归属 [roadmap.md](../../../roadmap.md) 中「M2 后通用 Agent 稳定化与产品旅程 1/3（业务上下文、填写与估算）」，为 M3/M4 业务可用性提供可插拔 Skill 底座。
 - **来源路径**：2026-12-08 真实每刻 trace（`8c3388da` / `65955612` / `1b17040a`）Langfuse 实收分析；`badlogic/pi-mono`（`@mariozechner/pi-agent-core@0.73.1`、`@mariozechner/pi-ai@0.73.1`）。

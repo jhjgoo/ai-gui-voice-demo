@@ -31,27 +31,41 @@ const toolCall = (name, args) => ({
   function: { name, arguments: JSON.stringify(args) },
 })
 
-const parseToolResult = (last) => {
-  if (typeof last?.content !== 'string') return undefined
-  try { return JSON.parse(last.content) } catch { return undefined }
+const parseMessageJson = (message) => {
+  const raw = typeof message?.content === 'string'
+    ? message.content
+    : Array.isArray(message?.content)
+      ? message.content.map(part => (typeof part?.text === 'string' ? part.text : '')).join('\n')
+      : ''
+  const start = raw.indexOf('{')
+  if (start < 0) return undefined
+  try { return JSON.parse(raw.slice(start)) } catch { return undefined }
 }
 
-const nextPlannedCall = (messages) => {
-  const projection = parseToolResult(messages.at(-1))
-  const observation = projection?.browserState
-  const decision = (kind, actions = [], message = '') => toolCall('agent_decision', {
-    evaluationPreviousGoal: '根据当前页面与动作结果核对',
-    memory: `P0 固定夹具步骤 ${activePlan?.index ?? 0}`,
-    nextGoal: kind === 'actions' ? '继续填写当前任务' : '',
-    kind, actions, message, scopeIds: [], target: '',
-    questionId: '', question: '', options: [], allowFreeText: false,
-  })
+const nextPlannedCall = (messages, useNativeTools) => {
+  const lastPayload = parseMessageJson(messages.at(-1))
+  const observation = lastPayload?.browserState ?? (lastPayload?.elements ? lastPayload : undefined)
+  const decision = (kind, actions = [], message = '') => {
+    if (useNativeTools) {
+      if (kind === 'actions') return toolCall('execute_page_actions', { actions })
+      return toolCall('finish_task', { kind, message })
+    }
+    return toolCall('agent_decision', {
+      evaluationPreviousGoal: '根据当前页面与动作结果核对',
+      memory: `P0 固定夹具步骤 ${activePlan?.index ?? 0}`,
+      nextGoal: kind === 'actions' ? '继续填写当前任务' : '',
+      kind, actions, message, scopeIds: [], target: '',
+      questionId: '', question: '', options: [], allowFreeText: false,
+    })
+  }
   if (!observation?.elements) return decision('waiting_user', [], '没有当前页面观察')
   if (activePlan?.documentId !== observation.page.documentId) {
     activePlan = { documentId: observation.page.documentId, index: 0 }
   }
-  const lastTransaction = projection.agentHistory?.at(-1)
-  const results = lastTransaction?.entries?.filter(entry => entry.type === 'action.result') ?? []
+  const toolOutcome = lastPayload?.result ?? lastPayload
+  const results = useNativeTools
+    ? (Array.isArray(toolOutcome?.results) ? toolOutcome.results : toolOutcome?.status ? [{ status: toolOutcome.status }] : [])
+    : (lastPayload.agentHistory?.at(-1)?.entries?.filter(entry => entry.type === 'action.result') ?? [])
   if (activePlan.pending) {
     if (!results.length || results.some(result => result.status !== 'succeeded')) {
       return decision('waiting_user', [], '上一步动作未成功')
@@ -61,6 +75,14 @@ const nextPlannedCall = (messages) => {
   }
   const act = (type, target, value = '', completes = true) => {
     activePlan.pending = { completes }
+    if (useNativeTools) {
+      return decision('actions', [{
+        type,
+        target: target.id,
+        ...(value ? { value } : {}),
+        reason: `P0 固定任务操作 ${target.name}`,
+      }])
+    }
     return decision('actions', [{
       type, target: target.id, value, direction: '', amount: 0, key: '',
       reason: `P0 固定任务操作 ${target.name}`,
@@ -107,7 +129,9 @@ const modelStub = createServer((request, response) => {
     try { body = JSON.parse(raw) } catch {}
     const messages = Array.isArray(body.messages) ? body.messages : []
     const last = messages.at(-1)
-    const plannedCall = nextPlannedCall(messages)
+    const toolNames = Array.isArray(body.tools) ? body.tools.map((tool) => tool?.function?.name).filter(Boolean) : []
+    const useNativeTools = toolNames.includes('execute_page_actions')
+    const plannedCall = nextPlannedCall(messages, useNativeTools)
     const toolCalls = plannedCall ? [plannedCall] : []
     const invocation = {
       sequence: telemetry.length + 1,
@@ -116,12 +140,33 @@ const modelStub = createServer((request, response) => {
         role: last.role,
         toolCallId: last.tool_call_id,
         contentType: typeof last.content,
-        toolResultStatus: parseToolResult(last)?.status,
+        toolResultStatus: parseMessageJson(last)?.status,
       } : null,
-      toolNames: Array.isArray(body.tools) ? body.tools.map((tool) => tool?.function?.name).filter(Boolean) : [],
+      toolNames,
       returned: { finish: toolCalls.length ? 'tool_calls' : 'stop', toolCalls: toolCalls.map((call) => call.function) },
     }
     telemetry.push(invocation)
+    if (body.stream) {
+      response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' })
+      const chunkBase = {
+        id: `p0-stub-${invocation.sequence}`,
+        object: 'chat.completion.chunk',
+        created: 0,
+        model: body.model ?? 'p0-deterministic-stub',
+      }
+      const delta = toolCalls.length
+        ? { role: 'assistant', tool_calls: toolCalls.map((call, index) => ({ index, ...call })) }
+        : { role: 'assistant', content: '页面任务尚未完成。' }
+      response.write(`data: ${JSON.stringify({ ...chunkBase, choices: [{ index: 0, delta, finish_reason: null }] })}\n\n`)
+      response.write(`data: ${JSON.stringify({
+        ...chunkBase,
+        choices: [{ index: 0, delta: {}, finish_reason: toolCalls.length ? 'tool_calls' : 'stop' }],
+        usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+      })}\n\n`)
+      response.write('data: [DONE]\n\n')
+      response.end()
+      return
+    }
     response.writeHead(200, { 'content-type': 'application/json' })
     response.end(JSON.stringify({
       id: `p0-stub-${invocation.sequence}`,

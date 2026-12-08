@@ -45,6 +45,14 @@ MiMo 的 4 项未完成任务继续保留在归档任务清单中，不因归档
 
 上述三个 change 的 delta spec 已合并到现行主规格（`acceptance-evidence`、`agent-execution`、`page-observation-execution`、`sdk-bootstrap`）；未勾选的固定条件真实模型对照、默认开关采纳与原业务页面 UAT 仍保留在归档任务清单中，不因归档关闭。
 
+## 2026-12-08 `pi-agent-core` 引擎迁移与 Skill 按需加载
+
+| Change | 归档时进度 | 未完成 | 归档内容 |
+|---|---:|---:|---|
+| [pi-agent-skill-runtime](./2026-12-08-pi-agent-skill-runtime/proposal.md) | 10/10 | 0 | 普通 Agent 真实模型路径迁移至 `pi-agent-core` + `pi-ai`、原生多工具调用、服务端受信 `skills/` 按需加载、Langfuse `tool.*` 观测与真实每刻 Web 差旅验收（[`REPORT.md`](../../../docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md)） |
+
+该 change 的 delta spec 已合并到现行 `agent-execution` 与 `skill-runtime` 主规格；`@langchain/*` 保留供 `options.model` 确定性测试兼容路径使用，不替代 M3/M4 业务适配与效率基线验收。
+
 ## 仍按原路径保留的历史材料
 
 `docs/superpowers/plans/`、`docs/superpowers/specs/`、`docs/research/`、`docs/validation/`、`testing/requirements/` 和 `openspec/migration/` 下的历史 JEV 研究、计划、评审、测试条件及失败报告均保留原路径，作为来源和证据，不代表当前待实施项。文档来源与迁移去向见[迁移总表](../../migration/README.md)、[JEV 逐文审阅](../../migration/jev-review.md)、[未闭合历史项](../../migration/open-items.md)。

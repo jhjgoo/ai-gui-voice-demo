@@ -32,7 +32,7 @@ Agent SHALL 仅在当前任务与 Skill 描述匹配时通过 `load_skill` 工�
 
 ### Requirement: Grounded estimation provenance and user confirmation
 
-依据 Skill 规则生成的预估值或业务建议值 MUST 严格区分于用户原始输入事实（执行 [R03](../../../../../AGENTS.md#r03)）。当任务缺少必要业务字段且 Skill 提供合理预估规则时，Agent SHALL 在 `ask_user` 选项或建议说明中显式标注该值为“基于业务规则预估”及估算依据，由用户确认或用户事先明确授权后方可写入页面，MUST NOT 将未经授权的预估值静默冒充为用户已提供事实。
+依据 Skill 规则生成的预估值或业务建议值 MUST 严格区分于用户原始输入事实（执行 [R03](../../../../../../AGENTS.md#r03)）。当任务缺少必要业务字段且 Skill 提供合理预估规则时，Agent SHALL 在 `ask_user` 选项或建议说明中显式标注该值为“基于业务规则预估”及估算依据，由用户确认或用户事先明确授权后方可写入页面，MUST NOT 将未经授权的预估值静默冒充为用户已提供事实。
 
 #### Scenario: 缺少必填预算金额时给出带依据的预估选项
 - **WHEN** 用户未提供预计消费金额且当前已加载对应估算 Skill

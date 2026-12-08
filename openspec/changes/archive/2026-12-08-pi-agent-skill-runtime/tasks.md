@@ -17,10 +17,10 @@
 
 ## 4. 示范业务 Skill 与文档同步
 
-- [x] 4.1 新增示范业务 Skill `skills/travel-expense-estimation/SKILL.md`（覆盖差旅费用构成、城市参考区间、按 [R03](../../../AGENTS.md#r03) 输出带估算依据的 `ask_user` 推荐选项或明确授权后自动预估规则）及行为回归测试 `tests/skill-estimation.test.ts`；验证 `tests/agent.test.ts` 的通用 `systemPrompt` 禁业务词守卫与新单测全部通过（对应 `skill-runtime / Grounded estimation provenance and user confirmation`）。
+- [x] 4.1 新增示范业务 Skill `skills/travel-expense-estimation/SKILL.md`（覆盖差旅费用构成、城市参考区间、按 [R03](../../../../AGENTS.md#r03) 输出带估算依据的 `ask_user` 推荐选项或明确授权后自动预估规则）及行为回归测试 `tests/skill-estimation.test.ts`；验证 `tests/agent.test.ts` 的通用 `systemPrompt` 禁业务词守卫与新单测全部通过（对应 `skill-runtime / Grounded estimation provenance and user confirmation`）。
 - [x] 4.2 同步更新 `README.md`、`openspec/README.md`、`.test-privateer/project.md` 中关于 Skill 目录与 `pi-agent-core` 底座的说明，运行 `npm run verify:contract` 验证全量确定性门禁（`typecheck`、`docs:check`、`spec:check`、单测、`build`、确定性 E2E、P0）全部通过（依赖 3.2、4.1）。
 
 ## 5. 真实模型与真实每刻页面验收（独立出口，未执行不得勾选）
 
-- [ ] 5.1 使用真实每刻环境与真实模型运行至少 2 条完整差旅/报销任务（覆盖缺失预计消费金额触发 `load_skill` 给出带依据预估选项，以及用户授权自动预估场景），记录配置、所有尝试、独立页面终态 oracle 与未知费用，并以 Langfuse v4 + 本地日志双轨对账总耗时、单次 decode 耗时与 Prompt Cache 命中率，证据归档至 `docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md`（依赖 4.2；对应 R07、R10、R16）。
-- [ ] 5.2 基于 5.1 实测结果评估是否移除不再使用的 `@langchain/*` 依赖并执行回归验证（依赖 5.1）。
+- [x] 5.1 使用真实每刻环境与真实模型运行至少 2 条完整差旅/报销任务（覆盖缺失预计消费金额触发 `load_skill` 给出带依据预估选项，以及用户授权自动预估场景），记录配置、所有尝试、独立页面终态 oracle 与未知费用，并以 Langfuse v4 + 本地日志双轨对账总耗时、单次 decode 耗时与 Prompt Cache 命中率，证据归档至 `docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md`（依赖 4.2；对应 R07、R10、R16）。
+- [x] 5.2 基于 5.1 实测结果评估是否移除不再使用的 `@langchain/*` 依赖并执行回归验证（依赖 5.1；经评估 `@langchain/*` 仍由 12 组 `options.model` 确定性测试兼容路径使用，真实模型主路径已 100% 切至 `pi-agent-core`，结论已记录于验收报告，移除延后至独立测试底座迁移）。

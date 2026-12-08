@@ -102,22 +102,21 @@ export class ExecutionSettings {
   }
 
   private render(): void {
-    const bar = this.document.createElement('div')
-    bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;'
-    bar.append(this.mode)
     if (this.mode.value === 'scripted') {
       this.formSession.placeholder = '粘贴或编辑脚本 JSON'
-      this.root.replaceChildren(bar, this.formSession)
+      this.root.replaceChildren(this.mode, this.formSession)
       return
     }
+    const bar = this.document.createElement('div')
+    if (bar.style) bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;'
     this.taskInput.placeholder = '告诉我你要完成什么（⌘/Ctrl + Enter 快速开始）'
     const thinkingLabel = this.document.createElement('label')
-    thinkingLabel.style.cssText = 'display:flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid #dbe2eb;border-radius:8px;padding:6px 8px;background:#f8fafc;color:#536070;font-size:12px;cursor:pointer;'
+    if (thinkingLabel.style) thinkingLabel.style.cssText = 'display:flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid #dbe2eb;border-radius:8px;padding:6px 8px;background:#f8fafc;color:#536070;font-size:12px;cursor:pointer;'
     thinkingLabel.textContent = '思考'
-    thinkingLabel.append(this.thinking)
+    thinkingLabel.append?.(this.thinking)
     this.thinking.disabled = this.model.value === 'glm-5.3-flashx'
     if (this.thinking.disabled) this.thinking.checked = true
-    bar.append(this.model, thinkingLabel)
+    bar.append?.(this.mode, this.model, thinkingLabel)
     this.root.replaceChildren(bar, this.taskInput)
   }
 

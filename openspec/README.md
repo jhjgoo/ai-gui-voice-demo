@@ -11,8 +11,9 @@
 
 ## 未完成变更
 
-当前活动变更（以 `openspec list` 为准）：
-- [`pi-agent-skill-runtime`](changes/pi-agent-skill-runtime/proposal.md)：将 `AgentCore` 普通 Agent 循环迁移至 `@mariozechner/pi-agent-core` + `@mariozechner/pi-ai`，并新增服务端受信 `skills/` 按需加载机制（方案已就绪，待实施）。
+当前活动变更（以 `openspec list` 为准）：暂无活动变更。
+
+**2026-12-08 `pi-agent-skill-runtime` 归档：** [`pi-agent-skill-runtime`](changes/archive/2026-12-08-pi-agent-skill-runtime/proposal.md)（10/10）已按用户确认同步至 `agent-execution` 与 `skill-runtime` 主规格并移入[归档索引](changes/archive/README.md)；真实每刻 Web 差旅验收报告与 `@langchain/*` 依赖评估见 [`docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md`](../docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md)。该归档不替代 M3 真实 Maycur Web/App/H5 Adapter 验收或 M4 效率基线验收。
 
 **2026-12-07 归档更新：** `audit-quality-remediation`（19/19）、`agent-long-task-efficiency`（13/16，delta 已同步 `agent-execution` 主规格）与 `preserve-active-calendar-projection`（7/10，delta 已同步 `agent-execution` 与 `page-observation-execution` 主规格）已按用户确认移入[归档索引](changes/archive/README.md)。归档保留未勾选的真实模型/性能门槛/原业务 UAT 任务，不表示默认开关已切换或所有业务验收已关闭。
 
