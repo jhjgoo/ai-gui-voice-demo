@@ -58,7 +58,7 @@ const agentActionWireSchema = z.object({
   direction: z.enum(['', 'up', 'down', 'left', 'right']).describe('Scroll direction; use an empty string for non-scroll actions.'),
   amount: z.number().describe('Scroll amount; use 0 for non-scroll actions.'),
   key: z.enum(['', 'Enter', 'Space', 'Escape', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']).describe('Keyboard key; use an empty string for non-pressKey actions.'),
-  reason: z.string().describe('Short reason grounded only in userRequest and current browserState.'),
+  reason: z.string().describe('Very short reason (<=15 chars) grounded only in userRequest and current browserState.'),
 }).strict()
 
 const decisionOptionWireSchema = z.object({
@@ -69,9 +69,9 @@ const decisionOptionWireSchema = z.object({
 }).strict()
 
 export const agentDecisionWireSchema = z.object({
-  evaluationPreviousGoal: z.string(),
-  memory: z.string(),
-  nextGoal: z.string(),
+  evaluationPreviousGoal: z.string().describe('Ultra-brief status of previous step (<=20 chars).'),
+  memory: z.string().describe('Compact note (<=40 chars) of key facts not already visible on page; never repeat full userRequest or filled fields.'),
+  nextGoal: z.string().describe('Ultra-brief next step (<=20 chars).'),
   kind: z.enum(['actions', 'inspect_scope', 'ask_user', 'waiting_user', 'ready_for_submit', 'wait_page']),
   message: z.string().describe('Terminal message for waiting_user/ready_for_submit; use an empty string for other kinds.'),
   actions: z.array(agentActionWireSchema).describe('Actions for kind=actions; use an empty array for other kinds.'),
