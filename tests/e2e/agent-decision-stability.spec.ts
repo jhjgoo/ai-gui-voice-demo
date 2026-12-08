@@ -45,7 +45,7 @@ const initRuntime = async (page: Page, gateway: string, task = '完成字段任�
   }, { gatewayUrl: gateway, taskInput: task })
   const runtime = page.locator('[data-maycur-ai-runtime="true"]')
   await runtime.getByRole('button', { name: '打开 AI 协作' }).click(); await runtime.getByLabel('执行模式').selectOption('agent'); await runtime.getByRole('button', { name: '开始执行' }).click()
-  await expect(runtime.locator('[data-compact-latest]')).toContainText(/填写完成|执行失败|协作未完成|在原页面处理后/, { timeout: 15_000 })
+  await expect(runtime.locator('[data-maycur-ai-compact="true"]')).toContainText(/填写完成|执行失败|协作未完成|原页面处理后|等待确认信息/, { timeout: 15_000 })
   await runtime.getByRole('button', { name: '展开 AI 协作' }).click()
   return runtime
 }
@@ -72,5 +72,5 @@ test('performs one informed repair and keeps failed or waiting decisions incompl
 
 test('renders waiting_user as incomplete without ready', async ({ page }) => {
   const server = await startServer([toolCall(waiting(), 'waiting')])
-  try { const runtime = await initRuntime(page, server.gateway); await expect(runtime.getByText('等待你处理后继续协作')).toBeVisible({ timeout: 15_000 }); await expect(runtime.getByText('已准备好，请在页面中提交')).toHaveCount(0); expect(server.calls()).toBe(1) } finally { await cleanup(page, server.server) }
+  try { const runtime = await initRuntime(page, server.gateway); await expect(runtime.getByText(/等待你处理后继续协作|请在「信息确认」卡片中回复/).first()).toBeVisible({ timeout: 15_000 }); await expect(runtime.getByText('已准备好，请在页面中提交')).toHaveCount(0); expect(server.calls()).toBe(1) } finally { await cleanup(page, server.server) }
 })

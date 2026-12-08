@@ -145,8 +145,10 @@ export function init(config: RuntimeInit, document: Document = window.document):
         getReservedRects: () => overlay.getReservedRects(),
       })
       userQuestionPrompt.render(message, (answer) => {
+        overlay.setUserQuestionActive(false)
         client?.answerUserQuestion(message.sessionId, message.questionId, answer.value, answer.source, answer.optionId)
       })
+      overlay.setUserQuestionActive(true)
       overlay.setTaskState('waiting_user')
       return
     }
@@ -163,6 +165,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
       if (['executing', 'confirmed', 'resuming', 'ready_for_submit', 'failed', 'cancelled'].includes(message.status)) {
         userQuestionPrompt?.destroy()
         userQuestionPrompt = undefined
+        overlay.setUserQuestionActive(false)
       }
       return
     }

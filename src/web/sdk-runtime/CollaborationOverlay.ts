@@ -24,6 +24,7 @@ export class CollaborationOverlay {
   private collapsedForRun = false
   private amendmentDraft = ''
   private controlPending = false
+  private userQuestionActive = false
   private historyScrollTop: number | undefined
   private modalObserver: MutationObserver | undefined
   private modalStack: HTMLDialogElement[] = []
@@ -86,8 +87,15 @@ export class CollaborationOverlay {
     this.renderPanel(true)
   }
 
+  setUserQuestionActive(active: boolean): void {
+    if (this.destroyed || this.userQuestionActive === active) return
+    this.userQuestionActive = active
+    this.renderPanel()
+  }
+
   setTaskState(state: TaskState, onResume?: (amendment?: string) => void): void {
     if (this.destroyed) return
+    if (state !== 'waiting_user') this.userQuestionActive = false
     if (state === this.taskState && state !== 'idle') {
       if (onResume) this.onResume = onResume
       return
@@ -239,9 +247,13 @@ export class CollaborationOverlay {
     heading.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:12px;'
     const status = this.document.createElement('strong')
     status.style.cssText = 'flex:1;font-size:16px;line-height:1.35;'
-    status.textContent = ({ idle: 'AI 协作', running: 'AI · 协作进行中', pausing: 'AI · 正在暂停', paused: 'AI · 协作已暂停', waiting_user: 'AI · 等待你处理', resuming: 'AI · 正在继续', cancelling: 'AI · 正在取消', ready: 'AI · 填写已完成', failed: 'AI · 协作未完成', cancelled: 'AI · 任务已取消' })[this.taskState]
+    status.textContent = this.taskState === 'waiting_user' && this.userQuestionActive
+      ? 'AI · 等待确认信息'
+      : ({ idle: 'AI 协作', running: 'AI · 协作进行中', pausing: 'AI · 正在暂停', paused: 'AI · 协作已暂停', waiting_user: 'AI · 等待你处理', resuming: 'AI · 正在继续', cancelling: 'AI · 正在取消', ready: 'AI · 填写已完成', failed: 'AI · 协作未完成', cancelled: 'AI · 任务已取消' })[this.taskState]
     heading.append(status)
-    if (['running', 'paused', 'waiting_user', 'pausing', 'resuming', 'cancelling'].includes(this.taskState)) {
+    const showCompactControl = ['running', 'paused', 'waiting_user', 'pausing', 'resuming', 'cancelling'].includes(this.taskState)
+      && !(this.taskState === 'waiting_user' && this.userQuestionActive)
+    if (showCompactControl) {
       const control = this.document.createElement('button')
       control.type = 'button'
       control.style.cssText = 'border:1px solid #d7ddec;border-radius:8px;background:#fff;color:#4b5871;padding:6px 10px;font-size:13px;line-height:1.2;'
@@ -282,6 +294,8 @@ export class CollaborationOverlay {
     const hint = this.document.createElement('small')
     hint.textContent = this.taskState === 'running'
       ? '等待下一步 · 展开查看完整记录'
+      : this.taskState === 'waiting_user' && this.userQuestionActive
+        ? '请在「信息确认」卡片中回复 · 展开查看记录'
       : this.taskState === 'paused' || this.taskState === 'waiting_user'
         ? '原页面处理后点 ▶ 继续 · 展开查看详情'
         : '展开查看完整记录'
@@ -316,6 +330,10 @@ export class CollaborationOverlay {
         ? '协作未完成'
       : this.taskState === 'cancelled'
         ? '协作已结束'
+      : this.taskState === 'waiting_user'
+        ? (this.userQuestionActive ? '等待确认信息' : '等待你处理')
+      : this.taskState === 'paused'
+        ? '协作已暂停'
         : this.started ? '正在处理任务' : 'AI 协作'
     header.append(title)
     header.append(close)
@@ -364,23 +382,31 @@ export class CollaborationOverlay {
     if (this.offer) {
       const summary = this.document.createElement('p')
       summary.textContent = this.offer.summary
-      summary.style.cssText = 'margin:12px 0 0;color:#536070;font-size:13px;line-height:1.5;'
+      summary.style.cssText = 'margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#f8fafc;color:#475569;font-size:12px;line-height:1.5;'
       children.push(summary)
     }
     if (this.started && this.taskState !== 'idle') {
       const status = this.document.createElement('p')
       status.setAttribute('aria-live', 'polite')
-      status.textContent = {
-        running: '正在协作',
-        pausing: '正在暂停当前操作',
-        paused: '协作已暂停',
-        waiting_user: '等待你处理后继续协作',
-        resuming: '正在同步页面后继续协作',
-        cancelling: '正在结束本次协作',
-        ready: '已准备好，请在页面中提交',
-        failed: '协作未完成',
-        cancelled: '本次协作已结束',
-      }[this.taskState]
+      const statusColor = this.taskState === 'waiting_user' || this.taskState === 'paused'
+        ? '#5362e5'
+        : this.taskState === 'failed'
+          ? '#b42318'
+          : '#64748b'
+      status.style.cssText = `margin:10px 0 0;font-size:12px;font-weight:600;color:${statusColor};`
+      status.textContent = this.taskState === 'waiting_user' && this.userQuestionActive
+        ? '请在「信息确认」卡片中回复'
+        : {
+          running: '正在协作',
+          pausing: '正在暂停当前操作',
+          paused: '协作已暂停',
+          waiting_user: '等待你处理后继续协作',
+          resuming: '正在同步页面后继续协作',
+          cancelling: '正在结束本次协作',
+          ready: '已准备好，请在页面中提交',
+          failed: '协作未完成',
+          cancelled: '本次协作已结束',
+        }[this.taskState]
       children.push(status)
     }
     if (this.taskState === 'failed' && this.failureMessage) {
@@ -429,6 +455,9 @@ export class CollaborationOverlay {
         const atBottom = previous.scrollHeight - previous.clientHeight - scroll <= 24
         previous.replaceChildren(...Array.from(activity.children))
         previous.scrollTop = atBottom ? previous.scrollHeight : scroll
+        const waitingNoticeTitle = panel.querySelector?.<HTMLElement>('[data-waiting-notice-title="true"]')
+        const latestLine = this.activities.at(-1)?.split('\n')[0]?.trim()
+        if (waitingNoticeTitle && latestLine) waitingNoticeTitle.textContent = latestLine
         return
       }
     }
@@ -441,6 +470,12 @@ export class CollaborationOverlay {
       primary.disabled = this.controlPending
       primary.addEventListener('click', () => { if (!primary.disabled) this.requestControl('pause') })
       children.push(primary)
+    } else if (this.taskState === 'waiting_user' && this.userQuestionActive) {
+      const notice = this.document.createElement('div')
+      notice.dataset.questionNotice = 'true'
+      notice.style.cssText = 'margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#f7f8ff;border:1px solid #d9dff7;color:#3b49b8;font-size:12px;line-height:1.5;'
+      notice.textContent = '请在「信息确认」卡片中选择或补充回答，确认后将自动继续。'
+      children.push(notice)
     } else if (this.taskState === 'paused' || this.taskState === 'waiting_user') {
       const latestWaiting = this.activities.at(-1)?.split('\n')[0]?.trim()
       if (latestWaiting) {
@@ -448,6 +483,7 @@ export class CollaborationOverlay {
         notice.dataset.waitingNotice = 'true'
         notice.style.cssText = 'margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#f7f8ff;border:1px solid #d9dff7;color:#25324a;font-size:13px;line-height:1.5;'
         const noticeTitle = this.document.createElement('strong')
+        noticeTitle.dataset.waitingNoticeTitle = 'true'
         noticeTitle.style.cssText = 'display:block;font-size:13px;font-weight:600;margin-bottom:3px;color:#3b49b8;'
         noticeTitle.textContent = latestWaiting
         const noticeSub = this.document.createElement('span')

@@ -601,3 +601,59 @@ it('constrains the activity timeline and keeps the floating panel scrollable', (
   expect(opened.style.cssText).toContain('overflow-y:auto')
   overlay.destroy()
 })
+
+it('hides duplicate resume controls and amendment input while an anchored user question is active', () => {
+  const { shadowRoot } = createShadowRoot(true)
+  const overlay = new CollaborationOverlay(shadowRoot, vi.fn(), { taskInput: '协助填写差旅报销' })
+  const root = shadowRoot as unknown as FakeElement
+  const opened = openPanel(root)
+  const mode = find(opened, (item) => item.attributes.get('aria-label') === '执行模式')!
+  mode.value = 'agent'
+  mode.change()
+  find(opened, (item) => item.textContent === '开始执行')!.click()
+  overlay.renderOffer('协助填写差旅报销')
+  overlay.appendActivity('已完成：点击 添加费用明细')
+
+  overlay.setUserQuestionActive(true)
+  overlay.setTaskState('waiting_user')
+  overlay.appendActivity('高铁票与工作餐金额按哪种方案填写？')
+
+  const expanded = panel(root)!
+  expect(text(expanded)).toContain('等待确认信息')
+  expect(text(expanded)).not.toContain('正在处理任务')
+  expect(text(expanded)).toContain('请在「信息确认」卡片中选择或补充回答')
+  expect(find(expanded, (item) => item.textContent === '继续协作')).toBeUndefined()
+  expect(find(expanded, (item) => item.tagName === 'textarea')).toBeUndefined()
+  expect(find(expanded, (item) => item.dataset.waitingNotice === 'true')).toBeUndefined()
+  expect(find(expanded, (item) => item.textContent === '取消任务')).toBeDefined()
+
+  overlay.setTaskState('running')
+  overlay.setTaskState('waiting_user')
+  find(root, (item) => item.attributes.get('aria-label') === '展开 AI 协作')?.click()
+  const reopened = panel(root)!
+  expect(find(reopened, (item) => item.textContent === '继续协作')).toBeDefined()
+  expect(find(reopened, (item) => item.tagName === 'textarea')).toBeDefined()
+  overlay.destroy()
+})
+
+it('updates the waiting notice text when a new activity arrives in waiting_user state', () => {
+  const { shadowRoot } = createShadowRoot(true)
+  const overlay = new CollaborationOverlay(shadowRoot, vi.fn(), { taskInput: '协助填写差旅报销' })
+  const root = shadowRoot as unknown as FakeElement
+  const opened = openPanel(root)
+  const mode = find(opened, (item) => item.attributes.get('aria-label') === '执行模式')!
+  mode.value = 'agent'
+  mode.change()
+  find(opened, (item) => item.textContent === '开始执行')!.click()
+  overlay.renderOffer('协助填写差旅报销')
+  overlay.appendActivity('已完成：点击 添加费用明细')
+
+  overlay.setTaskState('waiting_user')
+  overlay.appendActivity('金额字段未发生变化，请手动确认后继续')
+
+  const notice = find(panel(root)!, (item) => item.dataset.waitingNotice === 'true')
+  expect(notice).toBeDefined()
+  expect(text(notice!)).toContain('金额字段未发生变化，请手动确认后继续')
+  expect(text(notice!)).not.toContain('已完成：点击 添加费用明细')
+  overlay.destroy()
+})
