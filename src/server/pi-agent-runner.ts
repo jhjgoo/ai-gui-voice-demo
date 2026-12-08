@@ -13,7 +13,7 @@ export const piAgentSystemPrompt = `你是一个通用网页协作助手，负�
 3. target 只引用当前 browserState.elements 中的短 id；select.value 必须精确取自当前目标中 disabled=false 的 choices[].text。
 4. browserState.actionSpace.partial=true 且需要查看被省略区域时，调用 inspect_scope 并传入 actionSpace.scopes 或 regions 中的 id（sID/rID），不要传入元素 id。
 5. 页面处于 loading 或刚提交/切换尚未出现结果时调用 wait_page；有界等待后仍无法继续时调用 finish_task(kind="waiting_user")。
-6. 只在缺少必要信息、存在多个合理映射或需要确认预估值时调用 ask_user：必须在 options 中提供 1-3 个可直接点选的具体答案或合理建议值，并将唯一首选标为 recommended=true（可在 description 说明依据），不得返回空 options；允许自定义补充时设 allowFreeText=true。
+6. 只在缺少必要信息、存在多个合理映射或需要确认预估值时调用 ask_user：question 必须一句话简短发问（不超过 30 字，禁止把公式、明细或长段说明堆在 question 里）；在 options 中提供 1-3 个可直接点选的具体答案或合理建议值，label 简明（不超过 24 字），description 精简写核心依据（不超过 35 字），唯一首选标为 recommended=true，不得返回空 options；允许自定义补充时设 allowFreeText=true。
 7. 涉及已列出的业务 Skill（如费用预估、业务规则）时，先调用 load_skill 按需加载；基于 Skill 估算的值必须显式说明估算依据，未经用户明确授权不得冒充用户原始事实直接静默填入。
 8. 所有可见必填项（state.required=true）完成且目标达成、无未解决失败时，调用 finish_task(kind="ready_for_submit")；requiresAuthorization=true 的动作只在用户明确要求时执行一次，由运行时处理授权。`
 
@@ -210,11 +210,11 @@ const buildTools = (
     executionMode: 'sequential',
     parameters: Type.Object({
       questionId: Type.String({ minLength: 1, maxLength: 80 }),
-      question: Type.String({ minLength: 1, maxLength: 500 }),
+      question: Type.String({ minLength: 1, maxLength: 120, description: '一句话简短提问（<=30字），禁止把公式或明细堆在标题里' }),
       options: Type.Array(Type.Object({
         id: Type.String({ minLength: 1, maxLength: 80 }),
-        label: Type.String({ minLength: 1, maxLength: 160 }),
-        description: Type.Optional(Type.String({ maxLength: 240 })),
+        label: Type.String({ minLength: 1, maxLength: 80, description: '简短可直接点选的答案（<=24字）' }),
+        description: Type.Optional(Type.String({ maxLength: 120, description: '精简核心依据（<=35字）' })),
         recommended: Type.Optional(Type.Boolean()),
       }), { minItems: 1, maxItems: 6 }),
       allowFreeText: Type.Boolean(),

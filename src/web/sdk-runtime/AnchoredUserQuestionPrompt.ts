@@ -25,7 +25,7 @@ export const organizeQuestionOptions = (options: QuestionOptionView[]): Question
   const primary = options[primaryIndex]
   if (!primary) throw new Error('A user question requires at least one choice or free text')
   const secondary = options.filter((_, index) => index !== primaryIndex)
-  const collapsed = secondary.length > 1
+  const collapsed = secondary.length > 2
   return {
     primary,
     secondary,
@@ -76,13 +76,13 @@ export class AnchoredUserQuestionPrompt {
     this.style = this.document.createElement('style')
     this.style.textContent = `
       .maycur-ai-question-layer{box-sizing:border-box;position:fixed;width:360px;max-width:calc(100vw - 20px);max-height:calc(100vh - 32px);overflow-y:auto;pointer-events:auto;z-index:2147483646;background:rgba(255,255,255,.98);border:1px solid #dfe5f2;border-radius:14px;box-shadow:0 14px 44px rgba(39,51,99,.18);padding:14px;color:#25324a;font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;}
-      .maycur-ai-question-kicker{display:block;margin-bottom:5px;color:#68758c;font-size:12px;font-weight:600;}
-      .maycur-ai-question-title{display:block;margin:0 0 11px;font-size:15px;line-height:1.4;font-weight:700;}
-      .maycur-ai-question-option{display:block;width:100%;margin:0 0 8px;padding:10px 11px;border:1px solid #d9e0ee;border-radius:10px;background:#fff;color:#25324a;text-align:left;cursor:pointer;}
+      .maycur-ai-question-kicker{display:block;margin-bottom:4px;color:#68758c;font-size:12px;font-weight:600;}
+      .maycur-ai-question-title{display:block;margin:0 0 10px;font-size:14px;line-height:1.45;font-weight:600;}
+      .maycur-ai-question-option{display:block;width:100%;margin:0 0 6px;padding:9px 11px;border:1px solid #d9e0ee;border-radius:10px;background:#fff;color:#25324a;text-align:left;cursor:pointer;}
       .maycur-ai-question-option:hover:enabled{border-color:#a9b6ef;background:#f7f8ff;}
       .maycur-ai-question-option[data-primary="true"]{border-color:#7d89e9;background:linear-gradient(180deg,#f7f8ff,#fff);}
-      .maycur-ai-question-option-label{display:block;font-weight:700;}
-      .maycur-ai-question-option-description{display:block;margin-top:2px;color:#68758c;font-size:12px;font-weight:400;}
+      .maycur-ai-question-option-label{display:block;font-size:13px;font-weight:600;line-height:1.35;}
+      .maycur-ai-question-option-description{display:block;margin-top:3px;color:#68758c;font-size:12px;font-weight:400;line-height:1.4;}
       .maycur-ai-question-toggle{width:100%;margin:2px 0 8px;border:0;background:transparent;color:#5362e5;font-weight:700;text-align:left;cursor:pointer;}
       .maycur-ai-question-more{margin:0 0 8px;}
       .maycur-ai-question-free{display:block;margin:2px 0 8px;border:0;background:transparent;color:#5362e5;font-weight:700;text-align:left;cursor:pointer;}

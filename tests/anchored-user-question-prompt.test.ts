@@ -35,13 +35,16 @@ describe('organizeQuestionOptions', () => {
     expect(view.toggleLabel).toBeUndefined()
   })
 
-  it('does not invent shortcut labels', () => {
+  it('shows up to three options directly without collapsing', () => {
     const view = organizeQuestionOptions([
-      { id: 'a', label: 'A 项目' },
+      { id: 'a', label: 'A 项目', recommended: true },
       { id: 'b', label: 'B 项目' },
       { id: 'c', label: 'C 项目' },
     ])
 
+    expect(view.collapsed).toBe(false)
+    expect(view.toggleLabel).toBeUndefined()
+    expect(view.secondary).toHaveLength(2)
     expect(JSON.stringify(view)).not.toMatch(/按 A|推荐不是默认|低风险/)
   })
 })
