@@ -16,11 +16,13 @@ export class ExecutionSettings {
   private readonly initialScript: string
   private readonly initialTaskInput: string
 
+  private onSubmitShortcut: (() => void) | undefined
+
   constructor(private readonly document: Document, defaults: ExecutionSettingsDefaults = {}) {
     this.initialScript = defaults.formSession ?? ''
     this.initialTaskInput = defaults.taskInput ?? ''
     this.root = document.createElement('section')
-    this.root.style.cssText = 'display:grid;gap:10px;margin-top:14px;'
+    this.root.style.cssText = 'display:grid;gap:10px;margin:12px 0 14px;'
     this.mode = document.createElement('select')
     this.mode.setAttribute('aria-label', '执行模式')
     this.mode.append(
@@ -28,7 +30,7 @@ export class ExecutionSettings {
       this.option(document, 'agent', 'Agent 模式'),
     )
     this.mode.value = 'scripted'
-    this.mode.style.cssText = 'width:100%;border:1px solid #dbe2eb;border-radius:8px;padding:8px 10px;background:#fff;color:#35415a;font:inherit;'
+    this.mode.style.cssText = 'flex:0 0 auto;border:1px solid #dbe2eb;border-radius:8px;padding:7px 9px;background:#f8fafc;color:#35415a;font-size:12px;font-weight:600;'
     this.mode.addEventListener('change', () => this.render())
     this.model = document.createElement('select')
     this.model.setAttribute('aria-label', '模型')
@@ -40,7 +42,7 @@ export class ExecutionSettings {
       this.option(document, 'qwen3.8-flash', 'Qwen3.8-Flash 高速'),
     )
     this.model.value = 'deepseek-v4-pro'
-    this.model.style.cssText = 'flex:1;min-width:0;border:1px solid #dbe2eb;border-radius:8px;padding:8px;background:#fff;color:#35415a;font:inherit;'
+    this.model.style.cssText = 'flex:1;min-width:0;border:1px solid #dbe2eb;border-radius:8px;padding:7px 8px;background:#f8fafc;color:#35415a;font-size:12px;'
     this.model.addEventListener('change', () => this.render())
     this.model.addEventListener('change', () => {
       this.thinking.checked = this.model.value === 'glm-5.3-flashx'
@@ -48,17 +50,27 @@ export class ExecutionSettings {
     this.thinking = document.createElement('input')
     this.thinking.type = 'checkbox'
     this.thinking.setAttribute('aria-label', '启用思考')
-    this.thinking.style.cssText = 'accent-color:#5362e5;'
+    this.thinking.style.cssText = 'accent-color:#5362e5;margin:0;'
     this.thinking.checked = this.model.value === 'glm-5.3-flashx'
     this.formSession = document.createElement('textarea')
     this.formSession.setAttribute('aria-label', '脚本 JSON')
     this.formSession.value = this.initialScript
-    this.formSession.style.cssText = 'width:100%;min-height:128px;resize:vertical;border:1px solid #cfd6e5;border-radius:9px;padding:10px;color:#41506a;background:#fff;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;'
+    this.formSession.style.cssText = 'width:100%;min-height:128px;resize:vertical;border:1px solid #d5dce8;border-radius:10px;padding:10px 12px;color:#25324a;background:#f8fafc;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;'
     this.taskInput = document.createElement('textarea')
     this.taskInput.setAttribute('aria-label', '任务描述')
     this.taskInput.value = this.initialTaskInput
-    this.taskInput.style.cssText = 'width:100%;min-height:96px;resize:vertical;border:1px solid #cfd6e5;border-radius:9px;padding:10px;color:#41506a;background:#fff;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'
+    this.taskInput.style.cssText = 'width:100%;min-height:104px;resize:vertical;border:1px solid #d5dce8;border-radius:10px;padding:10px 12px;color:#25324a;background:#f8fafc;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;'
+    this.taskInput.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+        event.preventDefault()
+        this.onSubmitShortcut?.()
+      }
+    })
     this.render()
+  }
+
+  setSubmitShortcut(handler: () => void): void {
+    this.onSubmitShortcut = handler
   }
 
   getValue(): RuntimeExecutionOptions {
@@ -90,32 +102,23 @@ export class ExecutionSettings {
   }
 
   private render(): void {
-    const modeLabel = this.documentLabel('执行方式', this.mode)
-    this.root.replaceChildren(modeLabel)
+    const bar = this.document.createElement('div')
+    bar.style.cssText = 'display:flex;gap:6px;align-items:center;flex-wrap:wrap;'
+    bar.append(this.mode)
     if (this.mode.value === 'scripted') {
       this.formSession.placeholder = '粘贴或编辑脚本 JSON'
-      this.root.append(this.formSession)
+      this.root.replaceChildren(bar, this.formSession)
       return
     }
-    this.taskInput.placeholder = '告诉我你要完成什么，我会在当前页面协助操作。'
-    const settings = this.document.createElement('div')
-    settings.style.cssText = 'display:flex;gap:8px;align-items:center;'
+    this.taskInput.placeholder = '告诉我你要完成什么（⌘/Ctrl + Enter 快速开始）'
     const thinkingLabel = this.document.createElement('label')
-    thinkingLabel.style.cssText = 'display:flex;align-items:center;gap:5px;white-space:nowrap;border:1px solid #dbe2eb;border-radius:8px;padding:8px;color:#536070;font-size:12px;'
+    thinkingLabel.style.cssText = 'display:flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid #dbe2eb;border-radius:8px;padding:6px 8px;background:#f8fafc;color:#536070;font-size:12px;cursor:pointer;'
     thinkingLabel.textContent = '思考'
     thinkingLabel.append(this.thinking)
     this.thinking.disabled = this.model.value === 'glm-5.3-flashx'
     if (this.thinking.disabled) this.thinking.checked = true
-    settings.append(this.model, thinkingLabel)
-    this.root.append(settings, this.taskInput)
-  }
-
-  private documentLabel(label: string, control: HTMLElement): HTMLLabelElement {
-    const element = this.document.createElement('label')
-    element.style.cssText = 'display:grid;gap:6px;color:#657386;font-size:12px;font-weight:600;'
-    element.textContent = label
-    element.append(control)
-    return element
+    bar.append(this.model, thinkingLabel)
+    this.root.replaceChildren(bar, this.taskInput)
   }
 
   private option(document: Document, value: string, label: string): HTMLOptionElement {

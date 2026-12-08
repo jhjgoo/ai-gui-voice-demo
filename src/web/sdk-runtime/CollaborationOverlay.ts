@@ -52,7 +52,7 @@ export class CollaborationOverlay {
     }
     this.settings = new ExecutionSettings(this.document, defaults)
     const style = this.document.createElement('style')
-    style.textContent = '*{box-sizing:border-box}.maycur-ai-panel,.maycur-ai-compact{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-size:13px!important;line-height:1.5!important;text-align:left!important;color:#25324a!important}.maycur-ai-panel p,.maycur-ai-compact p{margin:0}.maycur-ai-panel button,.maycur-ai-compact button{font-family:inherit;text-align:center}.button,button,textarea,select{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}button{cursor:pointer;font-size:13px}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #5362e5;outline-offset:2px;}button[data-maycur-ai-launcher][data-task-state=running]::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#22c55e;}.maycur-ai-primary{border:0;border-radius:9px;background:linear-gradient(135deg,#5362e5,#6658ed);color:#fff;font-weight:700;padding:11px 14px;width:100%;box-shadow:0 6px 14px rgba(83,98,229,.24)}.maycur-ai-secondary{border:1px solid #d7ddec;border-radius:9px;background:#fff;color:#3d4b64;font-weight:600;padding:10px 12px;width:100%}.maycur-ai-timeline{list-style:none;border-left:2px solid #e3e8f5;margin:14px 0 2px 5px;padding-left:14px;max-height:240px;overflow-y:auto;overscroll-behavior:contain}.maycur-ai-timeline li{position:relative;margin:10px 0;color:#46546b;font-size:13px;line-height:1.5}.maycur-ai-timeline li::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#2dbf89;left:-19px;top:6px}.maycur-ai-timeline li:last-child::before{background:#7c8aee}.maycur-ai-compact strong,.maycur-ai-panel header strong{font-size:16px;line-height:1.35}.maycur-ai-compact small,.maycur-ai-panel .maycur-ai-meta{font-size:12px;color:#8792a6}'
+    style.textContent = '*{box-sizing:border-box}.maycur-ai-panel,.maycur-ai-compact{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-size:13px!important;line-height:1.5!important;text-align:left!important;color:#25324a!important}.maycur-ai-panel p,.maycur-ai-compact p{margin:0}.maycur-ai-panel button,.maycur-ai-compact button{font-family:inherit;text-align:center}.button,button,textarea,select{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}button{cursor:pointer;font-size:13px}textarea:focus,select:focus{background:#fff!important;border-color:#6370ea!important}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #5362e5;outline-offset:2px;}button[data-maycur-ai-launcher][data-task-state=running]::after{content:"";position:absolute;top:3px;right:3px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#22c55e;}.maycur-ai-primary{border:0;border-radius:10px;background:linear-gradient(135deg,#5362e5,#6658ed);color:#fff;font-weight:600;padding:11px 14px;width:100%;box-shadow:0 6px 14px rgba(83,98,229,.22);transition:filter .15s ease}.maycur-ai-primary:hover:enabled{filter:brightness(1.05)}.maycur-ai-primary:disabled{opacity:.65;cursor:default}.maycur-ai-secondary{border:1px solid #d7ddec;border-radius:10px;background:#fff;color:#3d4b64;font-weight:600;padding:10px 12px;width:100%}.maycur-ai-secondary:hover:enabled{background:#f7f8fc}.maycur-ai-timeline{list-style:none;border-left:2px solid #e3e8f5;margin:14px 0 10px 5px;padding-left:14px;max-height:240px;overflow-y:auto;overscroll-behavior:contain}.maycur-ai-timeline li{position:relative;margin:10px 0;color:#46546b;font-size:13px;line-height:1.5}.maycur-ai-timeline li::before{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#2dbf89;left:-19px;top:6px}.maycur-ai-timeline li:last-child::before{background:#7c8aee}.maycur-ai-compact strong,.maycur-ai-panel header strong{font-size:16px;line-height:1.35}.maycur-ai-compact small,.maycur-ai-panel .maycur-ai-meta{font-size:12px;color:#8792a6}'
     this.launcher = this.document.createElement('button')
     this.launcher.type = 'button'
     this.launcher.dataset.maycurAiLauncher = 'true'
@@ -321,16 +321,12 @@ export class CollaborationOverlay {
     header.append(close)
     const children: HTMLElement[] = [header]
     if (!this.started) {
-      const description = this.document.createElement('p')
-      description.textContent = '在当前页面协助操作；脚本模式执行确定性脚本，Agent 模式逐步处理。'
-      description.style.cssText = 'margin:12px 0 0;color:#738095;line-height:1.55;'
-      children.push(description)
       children.push(this.settings.root)
       const start = this.document.createElement('button')
       start.type = 'button'
       start.textContent = '开始执行'
       start.className = 'maycur-ai-primary'
-      start.addEventListener('click', () => {
+      const submitStart = () => {
         if (this.started) return
         let execution: RuntimeExecutionOptions
         try {
@@ -345,7 +341,9 @@ export class CollaborationOverlay {
         this.settings.setDisabled(true)
         this.onStart(execution)
         this.renderPanel()
-      })
+      }
+      start.addEventListener('click', submitStart)
+      this.settings.setSubmitShortcut(submitStart)
       children.push(start)
       if (this.validationMessage) {
         const validation = this.document.createElement('p')
@@ -465,8 +463,15 @@ export class CollaborationOverlay {
         amendment.maxLength = 2000
         amendment.value = this.amendmentDraft
         amendment.disabled = this.controlPending
-        amendment.style.cssText = 'width:100%;min-height:64px;margin-bottom:8px;'
+        amendment.style.cssText = 'width:100%;min-height:64px;margin-bottom:12px;padding:9px 11px;border:1px solid #d5dce8;border-radius:10px;background:#f8fafc;color:#25324a;font:13px/1.5 inherit;resize:vertical;'
         amendment.addEventListener('input', () => { this.amendmentDraft = amendment.value })
+        amendment.addEventListener('keydown', (event) => {
+          if ((event.metaKey || event.ctrlKey) && event.key === 'Enter' && !primary.disabled) {
+            event.preventDefault()
+            primary.disabled = true
+            this.requestControl('resume')
+          }
+        })
         children.push(amendment)
       }
       primary.textContent = '继续协作'
