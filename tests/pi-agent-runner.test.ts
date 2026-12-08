@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createAssistantMessageEventStream, type AssistantMessage, type Model } from '@mariozechner/pi-ai'
 import type { StreamFn } from '@mariozechner/pi-agent-core'
 import { AgentCore } from '../src/server/agent.js'
+import { ModelObserver } from '../src/server/model-observer.js'
 import { compactPiContextMessages, piAgentSystemPrompt, runPiAgent } from '../src/server/pi-agent-runner.js'
 import { SkillRegistry } from '../src/server/skill-registry.js'
 import { resolve } from 'node:path'
@@ -202,5 +203,47 @@ describe('pi-agent-runner', () => {
         { id: 'zero', label: '0' },
       ],
     })
+  })
+
+  it('emits Langfuse tool spans and agent root span for pi-agent tool calls', async () => {
+    vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+    vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
+    const observer = new ModelObserver({ traceId: 'pi-tool-spans', model: 'deepseek-v4-flash', filePath: false, capturePrompts: true, fetch: fetchMock })
+    let step = 0
+    const streamFn: StreamFn = () => {
+      step += 1
+      if (step === 1) return makeStream(assistantToolCall('t1', 'load_skill', { name: 'travel-expense-estimation' }))
+      return makeStream(assistantToolCall('t2', 'finish_task', { kind: 'ready_for_submit', message: '完成' }))
+    }
+    try {
+      await runPiAgent({
+        modelConfig: { model: testModel, apiKey: 'k', thinkingLevel: 'off', onPayload: (p) => p },
+        taskMessage: '用户任务：差旅',
+        sessionId: 'pi-spans-session',
+        maxTurns: 5,
+        skillRegistry: new SkillRegistry(resolve(process.cwd(), 'skills')),
+        observer,
+        streamFn,
+        handlers: {
+          getInitialBrowserState: () => ({ pageRevision: 1, elements: [] }),
+          executeActions: vi.fn(async () => ({ summary: { status: 'succeeded' } })),
+          inspectScope: vi.fn(async () => ({ summary: { status: 'succeeded' } })),
+          askUser: vi.fn(async () => ({ summary: { status: 'waiting_user' }, terminate: true })),
+          waitPage: vi.fn(async () => ({ summary: { status: 'succeeded' } })),
+          finishTask: vi.fn(async () => ({ summary: { status: 'ready_for_submit' }, terminate: true })),
+        },
+      })
+      observer.finish({ input: { mode: 'agent' }, output: { outcome: 'ready_for_submit' } })
+      await observer.flush()
+      const spans = fetchMock.mock.calls.flatMap(([, init]) =>
+        JSON.parse(String((init as RequestInit | undefined)?.body)).resourceSpans[0].scopeSpans[0].spans as Array<{ name: string; attributes: Array<{ key: string; value: { stringValue?: string } }> }>)
+      const byName = new Map(spans.map((s) => [s.name, Object.fromEntries(s.attributes.map((a) => [a.key, a.value.stringValue]))]))
+      expect(byName.get('maycur-agent-run')?.['langfuse.observation.type']).toBe('agent')
+      expect(byName.get('tool.load_skill')?.['langfuse.observation.type']).toBe('tool')
+      expect(byName.get('tool.finish_task')?.['langfuse.observation.type']).toBe('tool')
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 })

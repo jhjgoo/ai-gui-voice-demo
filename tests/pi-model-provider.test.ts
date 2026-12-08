@@ -72,7 +72,7 @@ describe('extractPiTokenUsage', () => {
       },
     } as AssistantMessage
     expect(extractPiTokenUsage(message)).toEqual({
-      inputTokens: 20_000,
+      inputTokens: 4_000,
       cachedInputTokens: 16_000,
       outputTokens: 80,
       totalTokens: 20_080,

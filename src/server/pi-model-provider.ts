@@ -101,14 +101,13 @@ export const extractPiTokenUsage = (message: AssistantMessage): {
 } => {
   const usage = message.usage
   if (!usage) return {}
-  // pi-ai reports uncached input in usage.input and cached read in usage.cacheRead;
-  // sum them for total inputTokens while preserving cachedInputTokens for Langfuse input_cache_read.
+  // pi-ai already splits uncached input (usage.input) and cached read (usage.cacheRead).
+  // Pass them separately so Langfuse v4 usage_details (input + input_cache_read) never double-counts.
   const hasAny = usage.input > 0 || usage.cacheRead > 0 || usage.output > 0 || usage.totalTokens > 0
   if (!hasAny) return {}
-  const inputTokens = usage.input + usage.cacheRead
-  const totalTokens = usage.totalTokens > 0 ? usage.totalTokens : inputTokens + usage.output
+  const totalTokens = usage.totalTokens > 0 ? usage.totalTokens : usage.input + usage.cacheRead + usage.output
   return {
-    inputTokens,
+    inputTokens: usage.input,
     ...(usage.cacheRead > 0 ? { cachedInputTokens: usage.cacheRead } : {}),
     outputTokens: usage.output,
     totalTokens,

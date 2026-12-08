@@ -71,6 +71,17 @@ export type ObserverEvent = {
   output?: unknown
 }
 
+export type ObserverToolSpanInput = {
+  toolCallId: string
+  name: string
+  startedAt: string
+  endedAt: string
+  input?: unknown
+  output?: unknown
+  isError?: boolean
+  details?: Record<string, unknown>
+}
+
 export type ObserverEventInput = Omit<ObserverEvent, 'traceId' | 'taskId' | 'sessionId' | 'occurredAt'>
 export type ObserverFinishInput = { input?: unknown; output?: unknown }
 
@@ -325,6 +336,50 @@ export class ModelObserver {
     while (this.pending.size) await Promise.all(this.pending)
   }
 
+  recordToolSpan(span: ObserverToolSpanInput): void {
+    const input = this.observationIO(span.input)
+    const output = this.observationIO(span.output)
+    if (this.filePath) appendFileSync(this.filePath, `${JSON.stringify({
+      traceId: this.traceId,
+      taskId: this.options.taskId,
+      sessionId: this.options.sessionId,
+      event: `tool.${span.name}`,
+      toolCallId: span.toolCallId,
+      startedAt: span.startedAt,
+      endedAt: span.endedAt,
+      isError: span.isError === true,
+      input,
+      output,
+      ...(span.details ? { details: span.details } : {}),
+    })}\n`, 'utf8')
+    const pending = this.registry.enqueue(() => this.sendSpansToLangfuse([{
+      traceId: this.otelTraceId,
+      spanId: createHash('sha256').update(`${this.traceId}:tool:${span.toolCallId}`).digest('hex').slice(0, 16),
+      parentSpanId: this.rootSpanId,
+      name: `tool.${span.name}`,
+      startTimeUnixNano: String(Date.parse(span.startedAt) * 1_000_000),
+      endTimeUnixNano: String(Date.parse(span.endedAt) * 1_000_000),
+      attributes: [
+        this.attribute('langfuse.trace.name', 'maycur-agent-run'),
+        this.attribute('langfuse.observation.type', 'tool'),
+        this.attribute('langfuse.observation.input', input),
+        this.attribute('langfuse.observation.output', output),
+        this.attribute('langfuse.observation.metadata', {
+          toolCallId: span.toolCallId,
+          toolName: span.name,
+          isError: span.isError === true,
+          ...(span.details ? { details: span.details } : {}),
+        }),
+        ...(this.options.taskId ? [this.attribute('langfuse.observation.metadata.taskId', this.options.taskId)] : []),
+        ...(this.options.sessionId ? [this.attribute('langfuse.session.id', this.options.sessionId), this.attribute('langfuse.observation.metadata.sessionId', this.options.sessionId)] : []),
+      ],
+      status: span.isError ? { code: 2, message: 'Tool execution failed' } : { code: 1 },
+    }]))
+    if (!pending) return
+    this.pending.add(pending)
+    void pending.finally(() => this.pending.delete(pending))
+  }
+
   finish(summary: ObserverFinishInput = {}): void {
     if (this.finished) return
     this.finished = true
@@ -365,7 +420,7 @@ export class ModelObserver {
       endTimeUnixNano: String(Date.parse(endedAt) * 1_000_000),
       attributes: [
         this.attribute('langfuse.trace.name', 'maycur-agent-run'),
-        this.attribute('langfuse.observation.type', 'span'),
+        this.attribute('langfuse.observation.type', 'agent'),
         this.attribute('langfuse.observation.input', input),
         this.attribute('langfuse.observation.output', output),
         ...(this.options.taskId ? [this.attribute('langfuse.observation.metadata.taskId', this.options.taskId)] : []),

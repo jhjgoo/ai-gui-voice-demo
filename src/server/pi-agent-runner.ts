@@ -9,13 +9,13 @@ export const piAgentSystemPrompt = `你是一个通用网页协作助手，负�
 
 工具使用规则：
 1. 每轮直接调用最合适的工具，不要输出多余解释文本。
-2. 互不依赖的原生输入/下拉动作合并到一次 execute_page_actions（1-12 个动作）；会打开弹窗、改变页面结构或触发导航的动作单独执行。
+2. 互不依赖的原生输入/下拉动作合并到一次 execute_page_actions（1-12 个动作）；会打开弹窗、下拉/城市/日期选择器、改变页面结构或触发导航的动作必须单独执行，绝对不要把“点开选择器”和“点选弹出选项”放进同一次批次。
 3. target 只引用当前 browserState.elements 中的短 id；select.value 必须精确取自当前目标中 disabled=false 的 choices[].text。
 4. browserState.actionSpace.partial=true 且需要查看被省略区域时，调用 inspect_scope 并传入 actionSpace.scopes 或 regions 中的 id（sID/rID），不要传入元素 id。
 5. 页面处于 loading 或刚提交/切换尚未出现结果时调用 wait_page；有界等待后仍无法继续时调用 finish_task(kind="waiting_user")。
 6. 只在缺少必要信息、存在多个合理映射或需要确认预估值时调用 ask_user：question 必须一句话简短发问（不超过 30 字，禁止把公式、明细或长段说明堆在 question 里）；在 options 中提供 1-3 个可直接点选的具体答案或合理建议值，label 简明（不超过 24 字），description 精简写核心依据（不超过 35 字），唯一首选标为 recommended=true，不得返回空 options；允许自定义补充时设 allowFreeText=true。
 7. 涉及已列出的业务 Skill（如费用预估、业务规则）时，先调用 load_skill 按需加载；基于 Skill 估算的值必须显式说明估算依据，未经用户明确授权不得冒充用户原始事实直接静默填入。
-8. 所有可见必填项（state.required=true）完成且目标达成、无未解决失败时，调用 finish_task(kind="ready_for_submit")；requiresAuthorization=true 的动作只在用户明确要求时执行一次，由运行时处理授权。`
+8. 所有可见必填项（state.required=true）完成且目标达成、无未解决失败时，必须调用 finish_task(kind="ready_for_submit") 结束任务，禁止只输出纯文本而不调用 finish_task；requiresAuthorization=true 的动作只在用户明确要求时执行一次，由运行时处理授权。`
 
 export type PiPageActionInput = {
   type: 'click' | 'input' | 'select' | 'scroll' | 'pressKey' | 'focus'
@@ -66,6 +66,8 @@ export type RunPiAgentOptions = {
   signal?: AbortSignal
   streamFn?: StreamFn
   steeringMessages?: string[]
+  preloadedSkills?: string[]
+  onSkillLoaded?: (name: string) => void
   handlers: PiAgentRunnerHandlers
 }
 
@@ -147,6 +149,7 @@ const buildTools = (
   handlers: PiAgentRunnerHandlers,
   skillRegistry: SkillRegistry | undefined,
   observer: ModelObserver | undefined,
+  onSkillLoaded?: (name: string) => void,
 ): AgentTool<any>[] => {
   let skillLoads = 0
 
@@ -299,9 +302,10 @@ const buildTools = (
           }
         }
         handlers.onActivity?.(`已加载业务 Skill：${loaded.skill.name}`)
+        onSkillLoaded?.(loaded.skill.name)
         return {
           content: textContent(`# Skill: ${loaded.skill.name}\n\n${loaded.skill.body}`),
-          details: { hasBrowserState: false },
+          details: { hasBrowserState: false, summaryText: JSON.stringify({ ok: true, name: loaded.skill.name }) },
         }
       },
     }
@@ -312,13 +316,19 @@ const buildTools = (
 }
 
 export async function runPiAgent(options: RunPiAgentOptions): Promise<void> {
-  const { modelConfig, taskMessage, sessionId, maxTurns, skillRegistry, observer, signal, streamFn, steeringMessages, handlers } = options
-  const systemPrompt = `${piAgentSystemPrompt}${skillRegistry?.formatCatalogForPrompt() ?? ''}`
-  const tools = buildTools(handlers, skillRegistry, observer)
+  const { modelConfig, taskMessage, sessionId, maxTurns, skillRegistry, observer, signal, streamFn, steeringMessages, preloadedSkills, onSkillLoaded, handlers } = options
+  const preloadedBlocks = (preloadedSkills ?? [])
+    .map((name) => skillRegistry?.load(name))
+    .filter((res): res is { ok: true; skill: { name: string; description: string; body: string } } => Boolean(res?.ok))
+    .map((res) => `\n\n# 已加载业务 Skill（无需重复调用 load_skill）：${res.skill.name}\n${res.skill.body}`)
+    .join('')
+  const systemPrompt = `${piAgentSystemPrompt}${skillRegistry?.formatCatalogForPrompt() ?? ''}${preloadedBlocks}`
+  const tools = buildTools(handlers, skillRegistry, observer, onSkillLoaded)
 
   let turnStartedAt = Date.now()
   let lastPreparedMessages: AgentMessage[] = []
   let turnCount = 0
+  const pendingTools = new Map<string, { name: string; startedAt: string; args: unknown }>()
 
   const agent = new Agent({
     initialState: {
@@ -361,6 +371,32 @@ export async function runPiAgent(options: RunPiAgentOptions): Promise<void> {
       if (turnCount > maxTurns) {
         agent.abort()
       }
+      return
+    }
+    if (event.type === 'tool_execution_start') {
+      pendingTools.set(event.toolCallId, {
+        name: event.toolName,
+        startedAt: new Date().toISOString(),
+        args: event.args,
+      })
+      return
+    }
+    if (event.type === 'tool_execution_end') {
+      const started = pendingTools.get(event.toolCallId)
+      pendingTools.delete(event.toolCallId)
+      const details = event.result && typeof event.result === 'object' ? (event.result as { details?: SnapshotToolDetails }).details : undefined
+      const compactOutput = details?.summaryText
+        ? (() => { try { return JSON.parse(details.summaryText) } catch { return details.summaryText } })()
+        : event.result
+      observer?.recordToolSpan({
+        toolCallId: event.toolCallId,
+        name: event.toolName,
+        startedAt: started?.startedAt ?? new Date().toISOString(),
+        endedAt: new Date().toISOString(),
+        input: started?.args,
+        output: compactOutput,
+        isError: event.isError,
+      })
       return
     }
     if (event.type === 'message_end' && event.message.role === 'assistant') {

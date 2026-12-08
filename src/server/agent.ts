@@ -165,6 +165,7 @@ export interface RunContext {
   }
   pendingAuthorization?: PendingAuthorization
   authorizationInvalidated?: boolean
+  loadedSkillNames?: string[]
   journal: WorkspaceJournal
 }
 
@@ -993,6 +994,7 @@ export class AgentCore {
       consecutiveAtomicDispatches: humanHandoff ? 0 : task.context.consecutiveAtomicDispatches,
       repeatedWithoutProgress: 0,
       semanticNoProgress: new Map(),
+      loadedSkillNames: task.context.loadedSkillNames ? [...task.context.loadedSkillNames] : undefined,
       journal: task.context.journal,
       resumedFromUserAnswer: userAnswer !== undefined,
     }
@@ -1939,6 +1941,10 @@ export class AgentCore {
           observer: modelObserver,
           signal: context.decisionAbort?.signal,
           streamFn: this.options.piStreamFn,
+          preloadedSkills: context.loadedSkillNames,
+          onSkillLoaded: (name) => {
+            context.loadedSkillNames = [...new Set([...(context.loadedSkillNames ?? []), name])]
+          },
           handlers: {
             getInitialBrowserState: () => projectPiBrowserState(),
             executeActions: async (actions) => {
@@ -1947,10 +1953,11 @@ export class AgentCore {
               }
               const resolved = actions.map(normalizePiAction)
               const plan = compileActionPlan(resolved, context.latestObservation)
+              const executedPlannedCount = plan.kind === 'batch' ? plan.actions.length : 1
               context.lastBatchPolicy = {
                 proposedActionCount: resolved.length,
-                executedActionCount: plan.kind === 'batch' ? plan.actions.length : 1,
-                attemptedActionCount: plan.kind === 'batch' ? plan.actions.length : 1,
+                executedActionCount: executedPlannedCount,
+                attemptedActionCount: executedPlannedCount,
                 deferredActionCount: plan.deferredCount,
                 batchBoundary: plan.boundary,
               }
@@ -1958,9 +1965,27 @@ export class AgentCore {
                 ? await executePageActions.invoke({ actions: plan.actions })
                 : await executePageAction.invoke(plan.action)
               const parsed = (() => { try { return JSON.parse(String(rawResult)) } catch { return { status: 'unknown' } } })() as Record<string, unknown>
-              const { observation: _ignored, ...summary } = parsed
+              const { observation: _ignored, results: rawResults, ...restSummary } = parsed
+              const compactResults = Array.isArray(rawResults)
+                ? rawResults.map((item) => {
+                  if (!item || typeof item !== 'object') return item
+                  const { observation: _childObs, ...childRest } = item as Record<string, unknown>
+                  return childRest
+                })
+                : undefined
+              const validationErrors = context.latestObservation?.validationErrors
               return {
-                summary: { ...summary, pageRevision: context.latestObservation?.page.pageRevision },
+                summary: {
+                  ...restSummary,
+                  ...(compactResults ? { results: compactResults } : {}),
+                  pageRevision: context.latestObservation?.page.pageRevision,
+                  ...(plan.deferredCount > 0 ? {
+                    deferredCount: plan.deferredCount,
+                    batchBoundary: plan.boundary,
+                    note: `仅执行了前 ${executedPlannedCount} 项，其余 ${plan.deferredCount} 项因需等待弹窗/页面变化未执行，请基于最新 browserState 继续`,
+                  } : {}),
+                  ...(validationErrors?.length ? { validationErrors } : {}),
+                },
                 browserState: context.terminal ? undefined : projectPiBrowserState(),
                 terminate: context.terminal,
               }
