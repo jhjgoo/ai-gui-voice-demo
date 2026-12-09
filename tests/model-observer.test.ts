@@ -561,3 +561,55 @@ it('exports PLAN issue paths and recovery direction without exposing draft value
   expect(JSON.stringify(spans)).not.toContain('confidential')
   expect(attributes['langfuse.observation.status_message']).toContain('Task material validation failed')
 })
+
+it('sends dom.snapshot to Langfuse under the same trace without writing local JSONL logs', async () => {
+  vi.stubEnv('LANGFUSE_PUBLIC_KEY', 'public')
+  vi.stubEnv('LANGFUSE_SECRET_KEY', 'secret')
+  const directory = mkdtempSync(join(tmpdir(), 'maycur-model-observer-dom-'))
+  const filePath = join(directory, 'model.jsonl')
+  const fetch = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}', { status: 200 }))
+  const observer = new ModelObserver({
+    traceId: 'trace-dom-snap',
+    taskId: 'task-dom-snap',
+    sessionId: 'session-dom-snap',
+    model: 'deepseek-v4-flash',
+    capturePrompts: false,
+    filePath,
+    fetch,
+  })
+
+  observer.recordDomSnapshot({
+    pageRevision: 3,
+    triggerReason: 'initial',
+    route: { pathname: '/ng/travel', hash: '#/apply' },
+    fingerprint: '/ng/travel|#/apply|ctrls:3',
+    truncated: false,
+    bytes: 42,
+    nodeCount: 2,
+    skeleton: '<div id="ng-app" obs="el-1">差旅申请</div>\n',
+  })
+  await observer.flush()
+
+  const spans = spansFrom(fetch)
+  const domSpan = spans.find((span) => span.name === 'dom.snapshot')
+  expect(domSpan).toBeDefined()
+  const attrs = attributesOf(domSpan)
+  expect(attrs['langfuse.observation.type']).toBe('event')
+  expect(JSON.parse(attrs['langfuse.observation.input']!)).toMatchObject({
+    pageRevision: 3,
+    triggerReason: 'initial',
+    route: { pathname: '/ng/travel', hash: '#/apply' },
+    truncated: false,
+  })
+  expect(JSON.parse(attrs['langfuse.observation.output']!)).toEqual({
+    skeleton: '<div id="ng-app" obs="el-1">差旅申请</div>\n',
+  })
+  const localLog = (() => {
+    try { return readFileSync(filePath, 'utf8') } catch { return '' }
+  })()
+  expect(localLog).not.toContain('dom.snapshot')
+  expect(localLog).not.toContain('差旅申请')
+  expect(localLog).not.toContain('ng-app')
+  rmSync(directory, { recursive: true, force: true })
+  vi.unstubAllEnvs()
+})

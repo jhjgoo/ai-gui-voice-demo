@@ -10,7 +10,7 @@
 | M2a | 同页 IIFE、Shadow DOM、受认证 WebSocket、页面注册及工具通道 | 历史既定自动验收完成；静态脚本与动态注入共用 Runtime。生产 token 身份/页面/有效期集成仍需交付。 |
 | M2b | 可验证活动、简单候选、复杂候选原生 GUI 引导、暂停/接管/恢复 | 基础自动验收完成；当前协议不采用旧 session.patch/FormSession SDK 快照。后续工作台布局不回滚成旧侧栏。 |
 | M2C/M2D 与 M2 后稳定化 | PageController/Generic DOM、fallback/handoff、workspace/context、observability、structured Agent、来源路由、启动超时、锚定问题、加载等待 | 已纳入既有自动回归；真实长任务、弱网首启、移动端视觉/无障碍及真实业务证据并未因此补齐。 |
-| M3 | 真实 Maycur Web 与 App/H5 Adapter Spike：动态主表、顺序 Modal 明细、全屏 Modal、稳定定位和字段语义 | **未完成，真实适配尚未交付。** 以代表性真实 Web 和 App/H5 两套证据判断可适配性，不承诺全量单据。已有 PageAdapter 加载 seam/Demo Adapter 不替代本门槛。 |
+| M3 | 真实 Maycur Web 与 App/H5 Adapter Spike：动态主表、顺序 Modal 明细、全屏 Modal、稳定定位和字段语义 | **部分完成（M3-A Web `ng` 旗舰版已完成真实对照验收，见 [`REPORT.md`](../docs/validation/2026-12-maycur-web-adapter-spike/REPORT.md)；M3-B App/H5 与 `pms`/`aiaudit` 尚未交付）。** 以代表性真实 Web 和 App/H5 两套证据判断可适配性，不承诺全量单据。 |
 | M4 | 将 M3 证明的路径收敛为 Maycur 费用报销可用集成：填写、保存草稿、失败接管；附件仅提示/关联 | **未完成、效率未测。** 同信息条件下，达到草稿保存的总人工时间至少下降 30%，计入确认、接管、修改和返工。草稿保存与最终提交分开验收。 |
 | I1 | 独立标准表单路线的 Platform Connector Spike；读取定义、候选、创建草稿；初版可适配 MCP，后续可替换开放接口 | **未实现。** 不做标准表单 UI；M3 字段/子表单事实可约束契约，I1 不依赖 M4 完成。 |
 | I2 | Maycur 专用标准表单，展示填写主体、离散可信状态、来源与依据；用户确认后经 Connector 创建草稿 | **未实现。** 与 M4 验证不同交互路径；I2 证明价值后再讨论多平台通用渲染。 |

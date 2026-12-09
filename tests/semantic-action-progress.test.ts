@@ -47,4 +47,19 @@ describe('semantic action progress', () => {
     expect(evaluateSemanticProgress(semanticIntentFor(action, before), before, unchanged)).toBe('unchanged')
     expect(evaluateSemanticProgress(semanticIntentFor(action, before), before, confirmed)).toBe('changed')
   })
+
+  it('recognizes popup content change when opening a custom combobox without aria-expanded or controlId', () => {
+    const before = obs('')
+    before.elements[0]!.control = undefined
+    before.elements[0]!.accessibleName = '起止城市 - 出发地'
+    before.content = '新建行程\n起止城市\n出发地\n目的地'
+    const action = { type: 'click', target: before.elements[0]!.handle } as any
+    const unchanged = structuredClone(before)
+    unchanged.page.pageRevision += 1
+    const opened = structuredClone(unchanged)
+    opened.content = '新建行程\n起止城市\n热门城市\n杭州市\n上海市\n北京市'
+
+    expect(evaluateSemanticProgress(semanticIntentFor(action, before), before, unchanged)).toBe('unchanged')
+    expect(evaluateSemanticProgress(semanticIntentFor(action, before), before, opened)).toBe('changed')
+  })
 })

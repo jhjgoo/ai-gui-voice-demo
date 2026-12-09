@@ -327,6 +327,26 @@ export function createAgentServer(options: AgentServerOptions = {}): Server {
         phase = 'run'
       }
 
+      if (message.type === 'diagnostic.dom_snapshot') {
+        const captureEnabled = process.env.CAPTURE_DOM_SNAPSHOT === '1'
+        const recorded = captureEnabled && message.pageId === registeredPageId
+          ? core.recordDomSnapshot(message.sessionId, {
+              pageRevision: message.pageRevision,
+              triggerReason: message.triggerReason,
+              route: message.route,
+              fingerprint: message.fingerprint,
+              truncated: message.truncated,
+              bytes: message.bytes,
+              nodeCount: message.nodeCount,
+              skeleton: message.skeleton,
+            })
+          : false
+        logger.info('diagnostic.dom_snapshot', { sessionId: message.sessionId, pageId: message.pageId }, {
+          status: recorded ? 'recorded' : (captureEnabled ? 'unmatched' : 'disabled'),
+        })
+        return
+      }
+
       if (message.type === 'tool.result' && message.pageId === registeredPageId
         && consumeStaleToolRequest(message.sessionId, message.requestId)) {
         return

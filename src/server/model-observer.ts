@@ -84,6 +84,16 @@ export type ObserverToolSpanInput = {
 
 export type ObserverEventInput = Omit<ObserverEvent, 'traceId' | 'taskId' | 'sessionId' | 'occurredAt'>
 export type ObserverFinishInput = { input?: unknown; output?: unknown }
+export type ObserverDomSnapshotInput = {
+  pageRevision: number
+  triggerReason: 'initial' | 'structure_change' | 'action_failure'
+  route: { pathname: string; hash: string }
+  fingerprint: string
+  truncated: boolean
+  bytes: number
+  nodeCount: number
+  skeleton: string
+}
 
 type ModelObserverOptions = {
   traceId: string
@@ -326,6 +336,41 @@ export class ModelObserver {
       state.emitted = true
     }
     const pending = this.registry.enqueue(() => this.sendEventToLangfuse(entry, eventId))
+    if (!pending) return
+    this.pending.add(pending)
+    void pending.finally(() => this.pending.delete(pending))
+  }
+
+  recordDomSnapshot(snapshot: ObserverDomSnapshotInput): void {
+    const entry: ObserverEvent = {
+      traceId: this.traceId,
+      ...(this.options.taskId ? { taskId: this.options.taskId } : {}),
+      ...(this.options.sessionId ? { sessionId: this.options.sessionId } : {}),
+      occurredAt: new Date().toISOString(),
+      event: 'dom.snapshot',
+      details: {
+        pageRevision: snapshot.pageRevision,
+        triggerReason: snapshot.triggerReason,
+        route: snapshot.route,
+        truncated: snapshot.truncated,
+        bytes: snapshot.bytes,
+        nodeCount: snapshot.nodeCount,
+      },
+      input: {
+        pageRevision: snapshot.pageRevision,
+        triggerReason: snapshot.triggerReason,
+        route: snapshot.route,
+        fingerprint: snapshot.fingerprint,
+        truncated: snapshot.truncated,
+        bytes: snapshot.bytes,
+        nodeCount: snapshot.nodeCount,
+      },
+      output: {
+        skeleton: snapshot.skeleton,
+      },
+    }
+    // Intentionally skip local JSONL/stdout logging; DOM snapshots only go to remote Langfuse trace.
+    const pending = this.registry.enqueue(() => this.sendEventToLangfuse(entry, randomUUID()))
     if (!pending) return
     this.pending.add(pending)
     void pending.finally(() => this.pending.delete(pending))

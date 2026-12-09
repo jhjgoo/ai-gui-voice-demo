@@ -10,6 +10,7 @@ import { createRuntimeLogger, sanitizeRuntimeLogger, type RuntimeLogger } from '
 import type { UserTakeoverEvent } from './UserTakeoverDetector.js'
 import { HumanHandoffJournal } from './HumanHandoffJournal.js'
 import type { HumanHandoffEntry } from '../../shared/runtime-protocol.js'
+import { collectSanitizedDomSnapshot, DomSnapshotSessionTracker } from './DomSnapshotCollector.js'
 
 type UserTakeoverFact = {
   pageRevision: number
@@ -24,6 +25,7 @@ type RuntimePort = {
   executeBatch?(actions: RuntimePageAction[]): Promise<unknown>
   invalidateForUserTakeover?(target: EventTarget | null): UserTakeoverFact
   describeUserInteraction?(target: EventTarget | null): Omit<HumanHandoffEntry, 'eventType'>
+  getObservedElementIds?(): ReadonlyMap<Element, string>
 }
 
 type RuntimeSocket = {
@@ -58,6 +60,8 @@ export type RuntimeClientOptions = {
   onMessage?: (message: RuntimeMessage) => void
   onDisconnected?: () => void
   logger?: RuntimeLogger
+  captureDomSnapshot?: boolean
+  document?: Document
 }
 
 type ToolRequest = Extract<RuntimeMessage, { type: 'tool.request' }>
@@ -77,6 +81,7 @@ export class RuntimeClient {
   private startupTimer: ReturnType<typeof setTimeout> | undefined
   private toolQueue = Promise.resolve()
   private readonly journal: HumanHandoffJournal
+  private readonly domSnapshotTracker = new DomSnapshotSessionTracker()
 
   private readonly logger: RuntimeLogger
 
@@ -376,6 +381,7 @@ export class RuntimeClient {
         type: 'page.observe.result',
         payload: { result: { status: 'succeeded', observation } },
       })
+      this.maybeSendDomSnapshot(request, observation.page.pageRevision, false)
     } catch (error) {
       this.logger.error('runtime.observe.failed', { message: error instanceof Error ? error.message : 'Page observation did not complete' })
       this.sendToolResult(request, {
@@ -401,6 +407,11 @@ export class RuntimeClient {
         type: 'page.execute.result',
         payload: { result },
       })
+      this.maybeSendDomSnapshot(
+        request,
+        result.observation?.page.pageRevision ?? request.pageRevision,
+        result.status !== 'succeeded',
+      )
     } catch (error) {
       this.logger.error('runtime.execute.failed', { message: error instanceof Error ? error.message : 'Page action did not complete' })
       this.sendToolResult(request, {
@@ -424,6 +435,11 @@ export class RuntimeClient {
         await this.options.runtime.executeAuthorized(request.payload.command.payload.action, request.payload.command.payload.authorizationId),
       )
       this.sendToolResult(request, { type: 'page.execute.result', payload: { result } })
+      this.maybeSendDomSnapshot(
+        request,
+        result.observation?.page.pageRevision ?? request.pageRevision,
+        result.status !== 'succeeded',
+      )
     } catch (error) {
       this.logger.error('runtime.execute.authorized.failed', { message: error instanceof Error ? error.message : 'Authorized page action did not complete' })
       this.sendToolResult(request, {
@@ -445,6 +461,11 @@ export class RuntimeClient {
         type: 'page.execute.batch.result',
         payload: { result },
       })
+      this.maybeSendDomSnapshot(
+        request,
+        result.observation?.page.pageRevision ?? request.pageRevision,
+        result.status !== 'succeeded',
+      )
     } catch (error) {
       this.logger.error('runtime.execute.batch.failed', { message: error instanceof Error ? error.message : 'Page action batch did not complete' })
       const observation = await this.options.runtime.observe().catch(() => null)
@@ -459,6 +480,38 @@ export class RuntimeClient {
             observation,
           },
         },
+      })
+    }
+  }
+
+  private maybeSendDomSnapshot(request: ToolRequest, pageRevision: number, actionFailed: boolean): void {
+    if (!this.options.captureDomSnapshot) return
+    const targetDocument = this.options.document ?? (typeof document !== 'undefined' ? document : undefined)
+    if (!targetDocument) return
+    try {
+      const triggerReason = this.domSnapshotTracker.decideTrigger(targetDocument, { actionFailed })
+      if (!triggerReason) return
+      const snapshot = collectSanitizedDomSnapshot(targetDocument, {
+        elementIds: this.options.runtime.getObservedElementIds?.(),
+      })
+      this.send({
+        protocolVersion: 3,
+        messageId: this.messageId(),
+        type: 'diagnostic.dom_snapshot',
+        sessionId: request.sessionId,
+        pageId: request.pageId,
+        pageRevision,
+        triggerReason,
+        route: snapshot.route,
+        fingerprint: snapshot.fingerprint,
+        truncated: snapshot.truncated,
+        bytes: snapshot.bytes,
+        nodeCount: snapshot.nodeCount,
+        skeleton: snapshot.skeleton,
+      })
+    } catch (error) {
+      this.logger.error('runtime.dom_snapshot.failed', {
+        message: error instanceof Error ? error.message : 'DOM snapshot collection failed',
       })
     }
   }
@@ -490,7 +543,17 @@ export class RuntimeClient {
         return false
       }
       socket.send(serialized)
-      this.logger.debug('runtime.transport.sent', { type: outbound.data.type, message: outbound.data })
+      if (outbound.data.type === 'diagnostic.dom_snapshot') {
+        this.logger.debug('runtime.transport.sent', {
+          type: outbound.data.type,
+          pageRevision: outbound.data.pageRevision,
+          triggerReason: outbound.data.triggerReason,
+          bytes: outbound.data.bytes,
+          truncated: outbound.data.truncated,
+        })
+      } else {
+        this.logger.debug('runtime.transport.sent', { type: outbound.data.type, message: outbound.data })
+      }
       return true
     } catch (error) {
       this.logger.error('runtime.transport.send_failed', {

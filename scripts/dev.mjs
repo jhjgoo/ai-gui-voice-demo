@@ -150,6 +150,15 @@ process.once('SIGINT', () => stop())
 process.once('SIGTERM', () => stop())
 process.once('SIGHUP', () => stop())
 
+const hasNpmScript = (name) => {
+  try {
+    const pkg = JSON.parse(readFileSync(resolve(projectRoot, 'package.json'), 'utf8'))
+    return Boolean(pkg?.scripts && typeof pkg.scripts[name] === 'string')
+  } catch {
+    return false
+  }
+}
+
 const main = async () => {
   await recoverPreviousChildren()
   await recoverProjectPorts()
@@ -158,6 +167,7 @@ const main = async () => {
   const iifeMtimeMs = await stat(iifeOutput).then((file) => file.mtimeMs).catch(() => 0)
   start('dev:server:demo')
   start('dev:iife')
+  if (hasNpmScript('dev:adapter:maycur')) start('dev:adapter:maycur')
   await waitForFileUpdate(iifeOutput, iifeMtimeMs)
   if (stopping) return
   start('dev:web')

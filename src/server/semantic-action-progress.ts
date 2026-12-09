@@ -81,7 +81,10 @@ export function evaluateSemanticProgress(intent: SemanticIntent, before: PageObs
   if (intent.kind === 'open') {
     const b = before.elements.find(e => e.handle.elementId === intent.targetId)
     const a = after.elements.find(e => e.handle.elementId === intent.targetId)
-    return b?.state?.expanded !== true && a?.state?.expanded === true ? 'changed' : 'unchanged'
+    if (b?.state?.expanded !== true && a?.state?.expanded === true) return 'changed'
+    if (before.page.documentId === after.page.documentId && before.content !== after.content) return 'changed'
+    if ((after.interactionRegions?.length ?? 0) > (before.interactionRegions?.length ?? 0)) return 'changed'
+    return 'unchanged'
   }
   if (intent.kind === 'click') {
     if (before.page.documentId !== after.page.documentId) return 'unknown'

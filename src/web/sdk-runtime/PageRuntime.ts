@@ -4,7 +4,7 @@ import type { HumanHandoffEntry } from '../../shared/runtime-protocol.js'
 import { createRuntimeLogger, sanitizeRuntimeLogger, type RuntimeLogger } from './RuntimeLogger.js'
 import { DomObservation } from './DomObservation.js'
 import { DomActionExecutor, type AiActionWindow } from './DomActionExecutor.js'
-import { executePageAdapterPlan, type PageAdapter, type PageAdapterPrimitive } from './PageAdapter.js'
+import { executePageAdapterPlan, type PageAdapter, type PageAdapterPageSupplement, type PageAdapterPrimitive } from './PageAdapter.js'
 
 type BrowserState = { url: string, title: string, header: string, content: string, footer: string }
 type HighlightRect = { top: number, left: number, width: number, height: number }
@@ -65,6 +65,9 @@ export type PageControllerPort = {
   getPageMarker?(): Promise<string>
   getElementMarker?(index: number): Promise<string | undefined>
   getElementIdentity?(index: number): Promise<string | undefined>
+  getObservedElements?(): ReadonlyArray<{ element: Element, index: number }>
+  getPageSupplement?(): PageAdapterPageSupplement | undefined
+  isAdapterDisabled?(): boolean
   clickElement(index: number): Promise<ControllerResult>
   inputText(index: number, value: string): Promise<ControllerResult>
   selectOption(index: number, value: string): Promise<ControllerResult>
@@ -98,11 +101,13 @@ const completePostActionSettle = async (settle: PostActionSettle | undefined): P
 }
 
 const browserTemporalContext = () => {
+  const now = new Date()
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const localDate = new Intl.DateTimeFormat('en-CA', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(new Date())
-  return { localDate, timeZone }
+  }).format(now)
+  const weekday = new Intl.DateTimeFormat('zh-CN', { timeZone, weekday: 'long' }).format(now)
+  return { localDate, timeZone, weekday }
 }
 
 const settleDocumentAnimations = async (document: Document): Promise<void> => {
@@ -114,7 +119,7 @@ const settleDocumentAnimations = async (document: Document): Promise<void> => {
   if (!animations.length) return
   await Promise.race([
     Promise.allSettled(animations.map((animation) => animation.finished)),
-    new Promise<void>((resolve) => view.setTimeout(resolve, 400)),
+    new Promise<void>((resolve) => view.setTimeout(resolve, 150)),
   ])
 }
 
@@ -125,6 +130,8 @@ class SameDocumentController implements PageControllerPort {
   private indexedElements: IndexedElement[] = []
   private observedPageMarker = ''
   private readonly observedElementMarkers = new Map<number, string>()
+  private latestPageSupplement: PageAdapterPageSupplement | undefined
+  private adapterDisabled = false
   private readonly domObservation: DomObservation
   private readonly actionExecutor: DomActionExecutor
 
@@ -154,6 +161,8 @@ class SameDocumentController implements PageControllerPort {
     const observation = this.domObservation.observe(this.onDocumentsObserved)
     this.indexedElements = observation.elements
     this.observedPageMarker = observation.pageMarker
+    this.latestPageSupplement = observation.pageSupplement
+    this.adapterDisabled = Boolean(observation.adapterDisabled)
     this.observedElementMarkers.clear()
     for (const { snapshot, marker } of observation.elements) this.observedElementMarkers.set(snapshot.index, marker)
     return this.indexedElements.map(({ snapshot }) => snapshot)
@@ -190,6 +199,18 @@ class SameDocumentController implements PageControllerPort {
 
   async getElementIdentity(index: number): Promise<string | undefined> {
     return this.domObservation.elementIdentity(index)
+  }
+
+  getObservedElements(): ReadonlyArray<{ element: Element, index: number }> {
+    return this.indexedElements.map(({ element, snapshot }) => ({ element, index: snapshot.index }))
+  }
+
+  getPageSupplement(): PageAdapterPageSupplement | undefined {
+    return this.latestPageSupplement
+  }
+
+  isAdapterDisabled(): boolean {
+    return this.adapterDisabled
   }
 
   async clickElement(index: number): Promise<ControllerResult> {
@@ -403,6 +424,7 @@ export class PageRuntime {
   private readonly scrollOffsetsByControllerIndex = new Map<number, { x: number, y: number }>()
   private pageMarker: string | undefined
   private latestObservation: PageObservation | undefined
+  private adapterActiveForLatestObserve = true
   private readinessUrl: string | undefined
   private latestObservationWasLoading = false
   private readonly logger: RuntimeLogger
@@ -498,7 +520,36 @@ export class PageRuntime {
       if (offset) this.scrollOffsetsByIdentity.set(records[index]!.identity, offset)
     }
     const interactionRegions = this.interactionRegionsFor(snapshots, handlesByIndex)
-    const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title, temporalContext: browserTemporalContext() }, state: observationState, content: [state.header, state.content, state.footer].filter(Boolean).join('\n'), elements, ...(interactionRegions ? { interactionRegions } : {}), validationErrors: [] }
+    const pageSupplement = this.controller.getPageSupplement?.()
+    const adapterDisabled = this.controller.isAdapterDisabled?.() === true
+    this.adapterActiveForLatestObserve = !adapterDisabled && pageSupplement?.matched !== false
+    if (pageSupplement?.state === 'blocked') {
+      observationState = 'blocked'
+    } else if (pageSupplement?.state === 'loading' && observationState === 'ready') {
+      observationState = 'loading'
+    }
+    const validationErrors: Array<{ message: string }> = []
+    const seenErrors = new Set<string>()
+    for (const item of pageSupplement?.validationErrors ?? []) {
+      const msg = item.message?.trim()
+      if (!msg || seenErrors.has(msg)) continue
+      seenErrors.add(msg)
+      validationErrors.push({ message: msg })
+    }
+    if (this.adapter) {
+      this.logger.debug('adapter.observe', {
+        status: adapterDisabled ? 'disabled_for_document' : 'ready',
+        id: this.adapter.manifest?.id ?? this.adapter.platform ?? 'unnamed',
+        matched: pageSupplement ? pageSupplement.matched : true,
+        state: observationState,
+        errorCount: validationErrors.length,
+        ...(pageSupplement?.activeLayer ? { activeLayer: pageSupplement.activeLayer.kind } : {}),
+      })
+    }
+    const baseContent = [state.header, state.content, state.footer].filter(Boolean).join('\n')
+    const layerPrefix = pageSupplement?.activeLayer?.label ? `[当前层: ${pageSupplement.activeLayer.label}]` : ''
+    const content = [layerPrefix, baseContent].filter(Boolean).join('\n')
+    const observation = { page: { runtimeId: this.runtimeId, documentId: this.documentId, observationId: this.observationId, pageRevision: this.pageRevision, url: state.url, title: state.title, temporalContext: browserTemporalContext() }, state: observationState, content, elements, ...(interactionRegions ? { interactionRegions } : {}), validationErrors }
     this.latestObservation = observation
     this.logger.debug('page.observe', { observation })
     return observation
@@ -506,10 +557,12 @@ export class PageRuntime {
 
   async execute(action: RuntimePageAction, options: { observeAfter?: boolean, authorizationId?: string, prepareAuthorization?: boolean } = {}): Promise<PageActionResult> {
     let primitives: PageAdapterPrimitive[] | undefined
-    try {
-      primitives = this.latestObservation && this.adapter?.plan?.(action, this.latestObservation)
-    } catch {
-      primitives = undefined
+    if (this.adapterActiveForLatestObserve) {
+      try {
+        primitives = this.latestObservation && this.adapter?.plan?.(action, this.latestObservation)
+      } catch {
+        primitives = undefined
+      }
     }
     if (!primitives?.length) return this.executeCore(action, options)
     const planned = await executePageAdapterPlan(
@@ -523,6 +576,19 @@ export class PageRuntime {
 
   async executeAuthorized(action: RuntimePageAction, authorizationId: string): Promise<PageActionResult> {
     return this.executeCore(action, { authorizationId })
+  }
+
+  getObservedElementIds(): ReadonlyMap<Element, string> {
+    const entries = this.controller.getObservedElements?.()
+    if (!entries?.length) return new Map()
+    const idByIndex = new Map<number, string>()
+    for (const [elementId, index] of this.indexByElementId.entries()) idByIndex.set(index, elementId)
+    const result = new Map<Element, string>()
+    for (const { element, index } of entries) {
+      const elementId = idByIndex.get(index)
+      if (elementId) result.set(element, elementId)
+    }
+    return result
   }
 
   async prepareAuthorization(action: RuntimePageAction): Promise<PageActionResult> {
@@ -638,7 +704,13 @@ export class PageRuntime {
           : await this.observedResult('unsupported', result.message, [{ kind: 'unsupported-boundary' }], { code: 'DOCUMENT_UNAVAILABLE' })
         return this.logExecution(action, pageResult, evidence)
       }
-      const observation = options.observeAfter === false ? this.latestObservation! : await this.observe()
+      let observation = options.observeAfter === false ? this.latestObservation! : await this.observe()
+      if (options.observeAfter !== false && observation.state === 'loading') {
+        for (let attempt = 0; attempt < 3 && observation.state === 'loading'; attempt += 1) {
+          await new Promise<void>((resolve) => setTimeout(resolve, 300))
+          observation = await this.observe()
+        }
+      }
       const observeEndedAt = timingStart === undefined ? undefined : performance.now()
       const effect = action.expectedEffect
         ? this.expectedEffectSatisfied(action, effectIdentity, previousScrollOffsets)

@@ -25,7 +25,7 @@ import { ContextExhaustedError, createContextBoundModelPolicy, runContextBoundAg
 import { projectContext } from './context-projector.js'
 import { compactContext } from './context-compactor.js'
 import { WorkspaceJournal } from './workspace-journal.js'
-import { ModelObserver, type ModelCallObservation } from './model-observer.js'
+import { ModelObserver, type ModelCallObservation, type ObserverDomSnapshotInput } from './model-observer.js'
 import { modelActionSchema, type AgentDecision, type AskUserDecision } from '../shared/agent-decision.js'
 import { AgentDecisionInvoker, type DecisionAttempt } from './agent-decision-invoker.js'
 import { diffObservation, modelAliasesFor, progressFingerprint, projectPageObservation, type AgentPageProjection, type ModelInteractionRegion } from './model-projection.js'
@@ -313,13 +313,43 @@ browserState.actionSpace.partial=true 表示当前只展示完整动作空间的
 Runtime 的协议、授权和安全结果是最终边界。requiresAuthorization=true 的动作只在用户明确要求时提出一次，并等待 Runtime 和用户授权结果；用户已明确要求且该动作当前可见可用时，输出该页面动作一次，不要提前 ready_for_submit 或再用 ask_user 重复确认，后续授权由 Runtime 处理。授权未完成时不尝试替代目标。对会产生外部影响或难以撤销的动作，必须经过动作判断层决定是否请求用户授权，不根据按钮文案或具体业务名称硬编码。只有用户目标已达到，且剩余唯一动作标记为 requiresAuthorization=true、用户又未要求该动作时，才返回 ready_for_submit，不再调用页面动作。
 任务目标已达到且最近动作没有未解决的失败或不确定结果时，返回 ready_for_submit；缺少用户信息、需要用户处理不支持的操作或无法可靠继续时，返回 ask_user 或 waiting_user。不为重复确认而额外操作页面。`
 
-export const agentTaskMessage = (taskInput: string | undefined, humanHandoff?: HumanHandoff): string => {
-  const task = `用户任务：${taskInput?.trim() || '请先观察当前页面，再根据用户需求协助操作。'}`
-  if (!humanHandoff?.entries.length) return task
-  const entries = humanHandoff.entries.map((entry) =>
-    `${entry.eventType} ${entry.target.name ?? entry.target.role ?? '页面元素'}${entry.finalState ? `（${entry.finalState}）` : ''}`,
-  ).join('；')
-  return `${task}\n人工接管摘要（仅作路径提示，当前页面观察和当前句柄优先）：${entries}`
+const summarizeJournalProgress = (journal?: WorkspaceJournal): string | undefined => {
+  if (!journal) return undefined
+  const recent = journal.recentTransactions(12)
+  if (recent.length === 0) return undefined
+  const lines: string[] = []
+  for (const tx of recent) {
+    const actions = tx.entries.filter((e): e is Extract<typeof e, { type: 'action' }> => e.type === 'action')
+    const results = tx.entries.filter((e): e is Extract<typeof e, { type: 'action.result' }> => e.type === 'action.result')
+    if (actions.length === 0) continue
+    const summary = actions.slice(0, 3).map((a) => {
+      const target = (a.targetName ?? a.targetId ?? '').slice(0, 24)
+      const val = a.value ? `=${a.value.slice(0, 18)}` : ''
+      return `${a.actionType}(${target}${val})`
+    }).join('+')
+    const status = results.at(-1)?.status ?? 'unknown'
+    lines.push(`${summary}->${status}`)
+  }
+  if (lines.length === 0) return undefined
+  const joined = lines.join('；').slice(0, 620)
+  return `此前已执行步骤（请直接从当前页面中断处继续，勿关闭已打开弹窗或从头重复）：${joined}`
+}
+
+export const agentTaskMessage = (
+  taskInput: string | undefined,
+  humanHandoff?: HumanHandoff,
+  journal?: WorkspaceJournal,
+): string => {
+  const parts = [`用户任务：${taskInput?.trim() || '请先观察当前页面，再根据用户需求协助操作。'}`]
+  const historySummary = summarizeJournalProgress(journal)
+  if (historySummary) parts.push(historySummary)
+  if (humanHandoff?.entries.length) {
+    const entries = humanHandoff.entries.map((entry) =>
+      `${entry.eventType} ${entry.target.name ?? entry.target.role ?? '页面元素'}${entry.finalState ? `（${entry.finalState}）` : ''}`,
+    ).join('；')
+    parts.push(`人工接管摘要（仅作路径提示，当前页面观察和当前句柄优先）：${entries}`)
+  }
+  return parts.join('\n')
 }
 
 export const summarizeAgentProgress = ({
@@ -1148,6 +1178,15 @@ export class AgentCore {
     recovery.gateway.abort(recovery.session.sessionId, new TerminalAgentError('协作已暂停'))
   }
 
+  private readonly activeObservers = new Map<string, ModelObserver>()
+
+  recordDomSnapshot(sessionId: string, snapshot: ObserverDomSnapshotInput): boolean {
+    const observer = this.activeObservers.get(sessionId)
+    if (!observer) return false
+    observer.recordDomSnapshot(snapshot)
+    return true
+  }
+
   async run(context: RunContext): Promise<void> {
     const modelObserver = new ModelObserver({
       traceId: randomUUID(),
@@ -1156,9 +1195,11 @@ export class AgentCore {
       model: context.runOptions.model,
       capturePrompts: process.env.LANGFUSE_CAPTURE_PROMPTS === '1',
     })
+    this.activeObservers.set(context.session.sessionId, modelObserver)
     try {
       await this.runWith(context, () => this.runLangChain(context, modelObserver))
     } finally {
+      this.activeObservers.delete(context.session.sessionId)
       modelObserver.finish({
         input: { mode: context.runOptions.mode, task: context.taskInput ?? '', model: context.runOptions.model },
         output: { statisticsScope: 'session_cumulative', outcome: context.outcome ?? (context.waitingForUser ? 'waiting_user' : context.terminal ? 'stopped' : 'incomplete') },
@@ -1635,7 +1676,12 @@ export class AgentCore {
         semanticIntent,
         semanticProgress,
       })
-      const semanticKey = `${semanticIntent.controlId ?? 'unknown'}:${semanticIntent.kind}:${semanticIntent.value ?? ''}`
+      const semanticTarget = semanticIntent.controlId
+        ?? observedTarget?.instanceId
+        ?? observedTarget?.accessibleName
+        ?? semanticIntent.targetId
+        ?? 'unknown'
+      const semanticKey = `${semanticTarget}:${semanticIntent.kind}:${semanticIntent.value ?? ''}`
       if (result.status !== 'succeeded' || result.dispatch !== 'sent') {
         // Local rejections/stale results must not consume semantic retry budget.
       } else if (semanticProgress === 'changed') {
@@ -1661,6 +1707,15 @@ export class AgentCore {
           context.lastDispatchedMadeProgress = semanticProgress === 'changed'
             || semanticProgress === 'unknown' && beforeFingerprint !== afterFingerprint
           context.repeatedWithoutProgress = 0
+          if (
+            resolvedAction.type === 'click'
+            && context.consecutiveAtomicDispatches >= 3
+            && beforeObservation.page.url === context.latestObservation?.page.url
+            && !context.terminal
+          ) {
+            const targetLabel = observedTarget?.accessibleName || observedTarget?.control?.label || progress.completed
+            this.waitForUser(context, `连续多次点击「${targetLabel}」未产生页面跳转，已停止重复点击，请检查后继续`)
+          }
         }
         const strategyDetail = result.execution?.strategy === 'fallback'
           ? '\n常规方式未派发；已改用兼容交互方式。'
@@ -1935,7 +1990,7 @@ export class AgentCore {
       try {
         await runPiAgent({
           modelConfig,
-          taskMessage: agentTaskMessage(context.taskInput, context.humanHandoff),
+          taskMessage: agentTaskMessage(context.taskInput, context.humanHandoff, context.journal),
           sessionId: context.session.sessionId,
           maxTurns: this.maxSteps(),
           skillRegistry: this.skillRegistry,

@@ -1,5 +1,5 @@
 import type { Affordance, AvailableAction, InteractionRegion, PageElement } from '../../shared/page-protocol.js'
-import type { PageAdapter } from './PageAdapter.js'
+import type { PageAdapter, PageAdapterPageSupplement } from './PageAdapter.js'
 
 export type DomElementSnapshot = {
   index: number
@@ -41,7 +41,12 @@ export type DomInteractionRegionFact = {
 }
 
 export type ObservedDomElement = { element: HTMLElement, snapshot: DomElementSnapshot, marker: string }
-export type DomObservationResult = { elements: ObservedDomElement[], pageMarker: string }
+export type DomObservationResult = {
+  elements: ObservedDomElement[]
+  pageMarker: string
+  pageSupplement?: PageAdapterPageSupplement
+  adapterDisabled?: boolean
+}
 type DocumentContext = {
   document: Document
   key: string
@@ -66,6 +71,9 @@ const structuralRoles = new Set(['listbox', 'menu', 'tree', 'grid', 'menubar', '
 
 export class DomObservation {
   private adapterSupplementDisabled = false
+  private adapterMatchedCurrentObserve = true
+  private frameStyleCache?: WeakMap<Element, CSSStyleDeclaration | null>
+  private frameRectCache?: WeakMap<Element, DOMRect | null>
   private readonly stableIds = new WeakMap<HTMLElement, number>()
   private nextStableId = 0
   private observed: ObservedDomElement[] = []
@@ -90,6 +98,50 @@ export class DomObservation {
   constructor(private readonly document: Document, private readonly adapter?: PageAdapter) {}
 
   observe(onDocumentsObserved?: (documents: Document[]) => void): DomObservationResult {
+    this.frameStyleCache = new WeakMap()
+    this.frameRectCache = new WeakMap()
+    try {
+      return this.observeFrame(onDocumentsObserved)
+    } finally {
+      this.frameStyleCache = undefined
+      this.frameRectCache = undefined
+    }
+  }
+
+  private computedStyle(element: HTMLElement): CSSStyleDeclaration | undefined {
+    const cache = this.frameStyleCache
+    if (cache?.has(element)) return cache.get(element) ?? undefined
+    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
+    cache?.set(element, style ?? null)
+    return style
+  }
+
+  private boundingRect(element: HTMLElement): DOMRect | undefined {
+    const cache = this.frameRectCache
+    if (cache?.has(element)) return cache.get(element) ?? undefined
+    const rect = element.getBoundingClientRect?.()
+    cache?.set(element, rect ?? null)
+    return rect
+  }
+
+  private observeFrame(onDocumentsObserved?: (documents: Document[]) => void): DomObservationResult {
+    let pageSupplement: PageAdapterPageSupplement | undefined
+    this.adapterMatchedCurrentObserve = true
+    if (!this.adapterSupplementDisabled && typeof this.adapter?.observePage === 'function') {
+      try {
+        const result = this.adapter.observePage(this.document)
+        if (result === null || result?.matched === false) {
+          pageSupplement = { matched: false }
+          this.adapterMatchedCurrentObserve = false
+        } else if (result) {
+          pageSupplement = result
+        }
+      } catch {
+        this.adapterSupplementDisabled = true
+        this.adapterMatchedCurrentObserve = false
+        pageSupplement = undefined
+      }
+    }
     if (this.controlDocument !== this.document || this.controlDocumentRoot !== this.document.documentElement) {
       this.controlIds.clear()
       this.controlLabels.clear()
@@ -147,7 +199,12 @@ export class DomObservation {
       this.observed[anchorIndex]!.snapshot.interactionRegion = fact
     }
     this.clearActiveControl(true)
-    return { elements: this.observed, pageMarker: this.pageMarkerFor(contexts[0]!) }
+    return {
+      elements: this.observed,
+      pageMarker: this.pageMarkerFor(contexts[0]!),
+      ...(pageSupplement ? { pageSupplement } : {}),
+      ...(this.adapterSupplementDisabled ? { adapterDisabled: true } : {}),
+    }
   }
 
   elementAt(index: number): HTMLElement | undefined { return this.observed[index]?.element }
@@ -409,17 +466,17 @@ export class DomObservation {
 
   isVisible(element: HTMLElement): boolean {
     if (!element.isConnected || element.closest?.('[hidden], [inert], [aria-hidden="true"]')) return false
-    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
+    const style = this.computedStyle(element)
     if (style && (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0)) return false
-    const rect = element.getBoundingClientRect?.()
+    const rect = this.boundingRect(element)
     return !rect || rect.width > 0 && rect.height > 0
   }
 
   private isSurfacePresent(element: HTMLElement): boolean {
     if (!element.isConnected || element.closest?.('[hidden], [inert], [aria-hidden="true"]')) return false
-    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
+    const style = this.computedStyle(element)
     if (style && (style.display === 'none' || style.visibility === 'hidden')) return false
-    const rect = element.getBoundingClientRect?.()
+    const rect = this.boundingRect(element)
     return !rect || rect.width > 0 && rect.height > 0
   }
 
@@ -437,7 +494,7 @@ export class DomObservation {
   }
 
   scrollStateFor(element: HTMLElement): PageElement['scroll'] | undefined {
-    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
+    const style = this.computedStyle(element)
     const canScrollY = Boolean(style && /auto|scroll|overlay/.test(style.overflowY) && element.scrollHeight > element.clientHeight + 4)
     const canScrollX = Boolean(style && /auto|scroll|overlay/.test(style.overflowX) && element.scrollWidth > element.clientWidth + 4)
     if (!canScrollX && !canScrollY) return undefined
@@ -750,11 +807,17 @@ export class DomObservation {
   private isOverlayPortal(element: HTMLElement): boolean {
     const role = element.getAttribute('role') ?? ''
     if (['listbox', 'menu', 'tree', 'grid'].includes(role)) return true
-    const style = element.ownerDocument.defaultView?.getComputedStyle?.(element)
+    const style = this.computedStyle(element)
     if (!style || !['absolute', 'fixed'].includes(style.position)) return false
-    return [...element.querySelectorAll<HTMLElement>('*')]
-      .some((child) => this.isVisible(child) && (child.getAttribute('role') === 'option'
-        || child.ownerDocument.defaultView?.getComputedStyle?.(child).cursor === 'pointer'))
+    const semanticChild = element.querySelector<HTMLElement>('[role="option"], [role="menuitem"], [role="gridcell"]')
+    if (semanticChild && this.isVisible(semanticChild)) return true
+    const descendants = element.querySelectorAll<HTMLElement>('*')
+    const limit = Math.min(descendants.length, 60)
+    for (let i = 0; i < limit; i += 1) {
+      const child = descendants[i]!
+      if (this.isVisible(child) && this.computedStyle(child)?.cursor === 'pointer') return true
+    }
+    return false
   }
 
   private isReachable(element: HTMLElement, surfaces: HTMLElement[]): boolean {
@@ -782,7 +845,7 @@ export class DomObservation {
     const control = this.controlFor(element)
     const choice = this.choiceEvidenceFor(element)
     const state = choice?.selected === undefined ? baseState : { ...baseState, selected: choice.selected }
-      const supplement = this.adapterSupplementDisabled ? undefined : (() => {
+      const supplement = (this.adapterSupplementDisabled || !this.adapterMatchedCurrentObserve) ? undefined : (() => {
         try {
           return this.adapter?.supplement?.(element, {
             role: baseRole,
@@ -796,6 +859,7 @@ export class DomObservation {
       })()
     const affordances = supplement?.affordances ?? baseAffordances
     const accessibleName = supplement?.accessibleName ?? baseName
+    const supplementedValue = !select && !this.hasValue(element) ? supplement?.value : undefined
     return {
       index,
       documentKey,
@@ -805,6 +869,7 @@ export class DomObservation {
       ...(rowContext ? { rowContext } : {}),
       ...(select ? { value: select.value, choices: [...select.options].map((option) => ({ text: option.text, value: option.value, disabled: option.disabled })) } : {}),
       ...(!select && this.hasValue(element) ? { value: input?.type === 'password' && input.value ? '[redacted]' : this.valueFor(element) } : {}),
+      ...(supplementedValue !== undefined ? { value: supplementedValue } : {}),
       ...(state ? { state } : {}),
       ...(input ? { type: input.type } : tagName === 'button' && this.buttonIsSubmit(element as HTMLButtonElement) ? { type: 'submit' } : {}),
       affordances,

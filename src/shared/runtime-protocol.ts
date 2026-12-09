@@ -170,6 +170,22 @@ const sdkToCoreMessageVariants = [
     type: z.literal('task.cancel'),
     sessionId: z.string().min(1),
   }),
+  baseMessageSchema.extend({
+    type: z.literal('diagnostic.dom_snapshot'),
+    sessionId: z.string().min(1),
+    pageId: z.string().min(1),
+    pageRevision: z.number().int().nonnegative(),
+    triggerReason: z.enum(['initial', 'structure_change', 'action_failure']),
+    route: z.object({
+      pathname: z.string().max(200),
+      hash: z.string().max(200),
+    }).strict(),
+    fingerprint: z.string().min(1).max(600),
+    truncated: z.boolean(),
+    bytes: z.number().int().nonnegative(),
+    nodeCount: z.number().int().nonnegative(),
+    skeleton: z.string().max(64_000),
+  }),
 ] as const
 
 const coreToSdkMessageVariants = [

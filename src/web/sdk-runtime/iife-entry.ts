@@ -17,6 +17,9 @@ export type RuntimeInit = {
   platformAdapter?: { load: () => Promise<PageAdapter> }
   defaults?: ExecutionSettingsDefaults
   logLevel?: RuntimeLogLevel
+  diagnostics?: {
+    captureDomSnapshot?: boolean
+  }
 }
 
 export type RuntimeHandle = {
@@ -63,7 +66,7 @@ export function init(config: RuntimeInit, document: Document = window.document):
       (target) => target instanceof Node && root.contains(target),
     )
     takeoverDetector.start()
-    void loadPageAdapter(document, config.platformAdapter?.load)
+    void loadPageAdapter(document, config.platformAdapter?.load, logger)
       .then((adapter) => createPageRuntime(
         document,
         (fn) => takeoverDetector!.withAiAction(fn),
@@ -92,6 +95,8 @@ export function init(config: RuntimeInit, document: Document = window.document):
         onMessage: showMessage,
         onDisconnected: releaseClient,
         logger,
+        captureDomSnapshot: config.diagnostics?.captureDomSnapshot === true,
+        document,
       })
       overlay.setRunControls({
         pause: () => { client?.pause() },

@@ -1359,3 +1359,68 @@ it('keeps resolved form-button types as observation facts without turning them i
     }
   }
 })
+
+it('emits diagnostic.dom_snapshot only when captureDomSnapshot is explicitly enabled and deduplicates unchanged frames', async () => {
+  const makeFakeEl = (tag: string, attrs: Record<string, string> = {}, children: unknown[] = []) => ({
+    nodeType: 1,
+    tagName: tag.toUpperCase(),
+    id: attrs.id ?? '',
+    className: attrs.class ?? '',
+    attributes: Object.entries(attrs).map(([name, value]) => ({ name, value })),
+    children,
+    childNodes: children,
+    firstElementChild: children[0] ?? null,
+    hasAttribute: (name: string) => Object.keys(attrs).some((key) => key.toLowerCase() === name.toLowerCase()),
+    getAttribute: (name: string) => Object.entries(attrs).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1] ?? null,
+  })
+  const inputEl = makeFakeEl('input', { id: 'city', type: 'text', placeholder: '出发城市' })
+  const body = makeFakeEl('body', {}, [makeFakeEl('div', { id: 'ng-app' }, [inputEl])])
+  const fakeDoc = {
+    body,
+    documentElement: body,
+    location: { pathname: '/ng/travel', hash: '#/create' },
+    defaultView: {
+      location: { pathname: '/ng/travel', hash: '#/create' },
+      getComputedStyle: () => ({ display: 'block', visibility: 'visible' }),
+    },
+  } as unknown as Document
+
+  const runWithCapture = async (captureDomSnapshot: boolean) => {
+    const socket = new FakeSocket()
+    const client = new RuntimeClient({
+      gatewayUrl: 'ws://gateway.test/runtime',
+      pageId: 'page-1',
+      execution: defaultExecution,
+      runtime: {
+        observe: vi.fn(async () => observation),
+        execute: vi.fn(),
+        getObservedElementIds: () => new Map([[inputEl as unknown as Element, 'el-3']]),
+      },
+      socketFactory: () => socket,
+      page: { url: observation.page.url, title: observation.page.title, viewport: { width: 1280, height: 720 } },
+      captureDomSnapshot,
+      document: fakeDoc,
+    })
+    client.start()
+    socket.open()
+    socket.receive(toolRequest())
+    socket.receive({ ...toolRequest(), messageId: 'msg-obs-2', requestId: 'request-2' })
+    await vi.waitFor(() => expect(socket.sent.filter((m) => JSON.parse(m).type === 'tool.result')).toHaveLength(2))
+    return socket.sent.map((m) => JSON.parse(m)).filter((m) => m.type === 'diagnostic.dom_snapshot')
+  }
+
+  expect(await runWithCapture(false)).toHaveLength(0)
+
+  const snapshots = await runWithCapture(true)
+  expect(snapshots).toHaveLength(1)
+  expect(snapshots[0]).toMatchObject({
+    type: 'diagnostic.dom_snapshot',
+    sessionId: 'session-1',
+    pageId: 'page-1',
+    pageRevision: observation.page.pageRevision,
+    triggerReason: 'initial',
+    route: { pathname: '/ng/travel', hash: '#/create' },
+  })
+  expect(snapshots[0].skeleton).toContain('obs="el-3"')
+  expect(snapshots[0].skeleton).toContain('id="ng-app"')
+})

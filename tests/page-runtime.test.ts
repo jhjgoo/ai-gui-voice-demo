@@ -162,6 +162,7 @@ it('reports the browser-local date and time zone with each observation', async (
   expect(observation.page.temporalContext).toEqual({
     localDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    weekday: expect.stringMatching(/^星期[一二三四五六日天]$/),
   })
 })
 
@@ -807,4 +808,49 @@ it('isolates adapter loading failure to the current document', async () => {
   await expect(loadPageAdapter(firstDocument, load)).resolves.toBeUndefined()
   await expect(loadPageAdapter(secondDocument, load)).resolves.toBe(adapter)
   expect(load).toHaveBeenCalledTimes(2)
+})
+
+it('rejects adapters declaring an incompatible manifest apiVersion and logs unavailable status', async () => {
+  const doc = {} as Document
+  const debug = vi.fn()
+  const logger: RuntimeLogger = { debug, error: vi.fn() }
+  const incompatible = {
+    manifest: { id: 'maycur-web', version: '2.0.0', apiVersion: 2 },
+    observePage: () => ({ matched: true }),
+  } as unknown as PageAdapter
+
+  await expect(loadPageAdapter(doc, async () => incompatible, logger)).resolves.toBeUndefined()
+  expect(debug).toHaveBeenCalledWith('adapter.status', { status: 'unavailable', reason: 'incompatible_api_version' })
+})
+
+it('merges adapter pageSupplement loading state and deduplicated validation errors, and skips plan when unmatched', async () => {
+  const plan = vi.fn(() => [])
+  const adapter: PageAdapter = {
+    manifest: { id: 'maycur-web', version: '0.1.0', apiVersion: 1 },
+    plan,
+  }
+  const clickElement = vi.fn(async () => ({ success: true, message: 'clicked' }))
+  let supplement: { matched: boolean; state?: 'loading' | 'blocked'; validationErrors?: Array<{ message: string }> } = {
+    matched: true,
+    state: 'loading',
+    validationErrors: [{ message: '请选择部门' }, { message: '请选择部门' }, { message: '请填写金额' }],
+  }
+  const runtime = new PageRuntime(controller([
+    { index: 0, tagName: 'button', role: 'button', accessibleName: '提交' },
+  ], {
+    clickElement,
+    getPageSupplement: () => supplement,
+  }), undefined, undefined, adapter)
+
+  const loadingObs = await runtime.observe()
+  expect(loadingObs.state).toBe('loading')
+  expect(loadingObs.validationErrors).toEqual([{ message: '请选择部门' }, { message: '请填写金额' }])
+
+  supplement = { matched: false }
+  const unmatchedObs = await runtime.observe()
+  expect(unmatchedObs.state).toBe('ready')
+  expect(unmatchedObs.validationErrors).toEqual([])
+  await runtime.execute({ type: 'click', target: unmatchedObs.elements[0]!.handle })
+  expect(plan).not.toHaveBeenCalled()
+  expect(clickElement).toHaveBeenCalledOnce()
 })

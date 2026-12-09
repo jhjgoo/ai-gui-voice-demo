@@ -143,6 +143,7 @@ export const pageObservationSchema = z.object({
     temporalContext: z.object({
       localDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       timeZone: z.string().min(1),
+      weekday: z.string().min(1).optional(),
     }).strict().optional(),
   }),
   state: z.enum(['ready', 'loading', 'blocked']),
