@@ -1,7 +1,7 @@
 # M3-A 验收报告：Maycur Web Adapter Spike（`ng` 旗舰版费控）
 
 - **验收日期**：2026-12-08 ~ 2026-12-09
-- **关联变更**：[`maycur-web-adapter-spike`](../../../openspec/changes/maycur-web-adapter-spike/proposal.md)（分支 `feature/maycur-web-adapter-spike`）
+- **关联变更**：[`maycur-web-adapter-spike`](../../../openspec/changes/archive/2026-12-09-maycur-web-adapter-spike/proposal.md)（分支 `feature/maycur-web-adapter-spike`）
 - **交付产物与版本身份（R11）**：
   - 通用运行时：`dist/ai-page-runtime.iife.js`（零每刻 Adapter 代码污染，由 `tests/build-output.test.ts` 自动门禁校验）
   - 独立平台适配器：`dist/maycur-page-adapter.mjs`（`manifest: { id: 'maycur-ng-web', version: '0.1.0', apiVersion: 1 }`，支持跨源 ESM 动态挂载）

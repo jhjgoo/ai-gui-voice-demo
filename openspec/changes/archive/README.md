@@ -53,6 +53,14 @@ MiMo 的 4 项未完成任务继续保留在归档任务清单中，不因归档
 
 该 change 的 delta spec 已合并到现行 `agent-execution` 与 `skill-runtime` 主规格；`@langchain/*` 保留供 `options.model` 确定性测试兼容路径使用，不替代 M3/M4 业务适配与效率基线验收。
 
+## 2026-12-09 M3-A Maycur Web（`ng` 旗舰版）Adapter Spike
+
+| Change | 归档时进度 | 未完成 | 归档内容 |
+|---|---:|---:|---|
+| [maycur-web-adapter-spike](./2026-12-09-maycur-web-adapter-spike/proposal.md) | 9/9 | 0 | Opt-in 脱敏 DOM 骨架入 Langfuse 同 trace、`PageAdapter` v1 合同与 `dist/maycur-page-adapter.mjs` 物理隔离构建、Maycur `ng` 旗舰版 Web 复合组件适配及真机 A/B 验收（[`REPORT.md`](../../../docs/validation/2026-12-maycur-web-adapter-spike/REPORT.md)） |
+
+该 change 的 delta spec 已合并到现行 `maycur-web-adapter`、`execution-observability`、`page-observation-execution` 与 `sdk-bootstrap` 主规格；M3-B App/H5、其他产品线（`pms`/`aiaudit`）与 M4 效率门槛仍保持显式开放边界。
+
 ## 仍按原路径保留的历史材料
 
 `docs/superpowers/plans/`、`docs/superpowers/specs/`、`docs/research/`、`docs/validation/`、`testing/requirements/` 和 `openspec/migration/` 下的历史 JEV 研究、计划、评审、测试条件及失败报告均保留原路径，作为来源和证据，不代表当前待实施项。文档来源与迁移去向见[迁移总表](../../migration/README.md)、[JEV 逐文审阅](../../migration/jev-review.md)、[未闭合历史项](../../migration/open-items.md)。

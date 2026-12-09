@@ -11,8 +11,9 @@
 
 ## 未完成变更
 
-当前活动变更（以 `openspec list` 为准）：
-- [`maycur-web-adapter-spike`](changes/maycur-web-adapter-spike/proposal.md)（9/9，待同步归档）：M3-A 真实每刻 Web（`ng` 旗舰版）Adapter Spike 已完成三阶段实施、真机 A/B 验收与全量确定性门禁（证据见 [`REPORT.md`](../docs/validation/2026-12-maycur-web-adapter-spike/REPORT.md)）；M3-B App/H5、其他产品线及 M4 仍保持开放边界。
+当前活动变更（以 `openspec list` 为准）：暂无。
+
+**2026-12-09 `maycur-web-adapter-spike` 归档：** [`maycur-web-adapter-spike`](changes/archive/2026-12-09-maycur-web-adapter-spike/proposal.md)（9/9）已按用户确认同步至 `maycur-web-adapter`、`execution-observability`、`page-observation-execution` 与 `sdk-bootstrap` 主规格并移入[归档索引](changes/archive/README.md)；真实每刻 Web（`ng` 旗舰版）Generic vs Adapter 对照报告见 [`docs/validation/2026-12-maycur-web-adapter-spike/REPORT.md`](../docs/validation/2026-12-maycur-web-adapter-spike/REPORT.md)。M3-B App/H5、其他产品线（`pms`/`aiaudit`）、国际城市 Tab、附件上传及 M4 仍保持开放边界。
 
 **2026-12-08 `pi-agent-skill-runtime` 归档：** [`pi-agent-skill-runtime`](changes/archive/2026-12-08-pi-agent-skill-runtime/proposal.md)（10/10）已按用户确认同步至 `agent-execution` 与 `skill-runtime` 主规格并移入[归档索引](changes/archive/README.md)；真实每刻 Web 差旅验收报告与 `@langchain/*` 依赖评估见 [`docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md`](../docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md)。该归档不替代 M3 真实 Maycur Web/App/H5 Adapter 验收或 M4 效率基线验收。
 

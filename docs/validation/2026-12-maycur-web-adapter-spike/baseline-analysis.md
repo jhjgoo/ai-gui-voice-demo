@@ -1,7 +1,7 @@
 # M3-A 基线分析报告：真实每刻 Web（`ng` 旗舰版费控）通用模式 Trace 与 DOM 骨架对照
 
 - **采集日期**：2026-12-08
-- **关联变更**：[`maycur-web-adapter-spike`](../../openspec/changes/maycur-web-adapter-spike/proposal.md)（Task 1.3）
+- **关联变更**：[`maycur-web-adapter-spike`](../../../openspec/changes/archive/2026-12-09-maycur-web-adapter-spike/proposal.md)（Task 1.3）
 - **采集配置**：
   - 模型：`deepseek-v4-flash`（普通 Agent ReAct 模式，非思考模式，无 Adapter）
   - 开关：`CAPTURE_DOM_SNAPSHOT=1` + 客户端 `diagnostics: { captureDomSnapshot: true }`

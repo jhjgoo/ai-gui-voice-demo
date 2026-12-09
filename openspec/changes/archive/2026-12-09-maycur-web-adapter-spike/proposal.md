@@ -2,9 +2,9 @@
 
 ## Why
 
-在通用 ReAct + Skill 架构稳定落地后，真实每刻（Maycur）Web 差旅申请实测（[2026-12 实测报告](../../../docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md)）表明纯 Generic DOM 虽可 0 报错跑通，但单程差旅单仍需 27 次 LLM 调用、28 次 Tool 调用、耗时 49.2 秒；多城行程需跨 4 段 trace。主要摩擦集中在日期选择器、城市/远程搜索下拉、子表 Modal/Drawer 明细、异步 loading 与可见校验错误等每刻 Web 复杂交互。
+在通用 ReAct + Skill 架构稳定落地后，真实每刻（Maycur）Web 差旅申请实测（[2026-12 实测报告](../../../../docs/validation/2026-12-pi-agent-skill-runtime/REPORT.md)）表明纯 Generic DOM 虽可 0 报错跑通，但单程差旅单仍需 27 次 LLM 调用、28 次 Tool 调用、耗时 49.2 秒；多城行程需跨 4 段 trace。主要摩擦集中在日期选择器、城市/远程搜索下拉、子表 Modal/Drawer 明细、异步 loading 与可见校验错误等每刻 Web 复杂交互。
 
-按 [openspec/roadmap.md](../../roadmap.md) 里程碑排期，现已进入 **M3（真实 Maycur Web 与 App/H5 Adapter Spike）**。为避免盲猜 DOM 结构或堆砌无数据支撑的组件库，本变更先聚焦 **M3-A：Maycur Web Adapter Spike**，采用“显式采集真实脱敏 DOM 基线 → 升级 Adapter 合同并构建独立 Maycur Web Adapter → 同条件真机 Generic vs Adapter 量化对照”的数据驱动闭环。
+按 [openspec/roadmap.md](../../../roadmap.md) 里程碑排期，现已进入 **M3（真实 Maycur Web 与 App/H5 Adapter Spike）**。为避免盲猜 DOM 结构或堆砌无数据支撑的组件库，本变更先聚焦 **M3-A：Maycur Web Adapter Spike**，采用“显式采集真实脱敏 DOM 基线 → 升级 Adapter 合同并构建独立 Maycur Web Adapter → 同条件真机 Generic vs Adapter 量化对照”的数据驱动闭环。
 
 ## What Changes
 
@@ -39,7 +39,7 @@
 
 ## Impact
 
-- **里程碑映射**：对应 [openspec/roadmap.md](../../roadmap.md) 中的 **M3（Web 部分）**，受 [2026-08-19 Platform Adapter 轻量插件架构设计](../../../docs/superpowers/specs/2026-08-19-platform-adapter-plugin-architecture-design.md) 约束；保留既有 `M3` / `TCON-DOM-01` / `TCON-ACT-01` / `TCON-OBS-01` 编号。
+- **里程碑映射**：对应 [openspec/roadmap.md](../../../roadmap.md) 中的 **M3（Web 部分）**，受 [2026-08-19 Platform Adapter 轻量插件架构设计](../../../../docs/superpowers/specs/2026-08-19-platform-adapter-plugin-architecture-design.md) 约束；保留既有 `M3` / `TCON-DOM-01` / `TCON-ACT-01` / `TCON-OBS-01` 编号。
 - **影响模块**：
   - 协议与观测：`src/shared/runtime-protocol.ts`、`src/server/server.ts`、`src/server/model-observer.ts`、`src/web/sdk-runtime/RuntimeClient.ts`、`src/web/sdk-runtime/DomObservation.ts`。
   - SDK Adapter 底座：`src/web/sdk-runtime/PageAdapter.ts`、`src/web/sdk-runtime/PageRuntime.ts`、`src/web/sdk-runtime/iife-entry.ts`。

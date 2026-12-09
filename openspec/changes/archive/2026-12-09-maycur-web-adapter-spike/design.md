@@ -3,11 +3,11 @@
 ## Context
 
 参见 [proposal.md](proposal.md) 的背景与目标。当前仓库已经具备：
-- 浏览器侧 `PageAdapter` 接入缝：[PageAdapter.ts](../../../src/web/sdk-runtime/PageAdapter.ts)（`supplement` + `plan` + `loadPageAdapter` + `executePageAdapterPlan`）、[DomObservation.ts](../../../src/web/sdk-runtime/DomObservation.ts)、[PageRuntime.ts](../../../src/web/sdk-runtime/PageRuntime.ts)、[iife-entry.ts](../../../src/web/sdk-runtime/iife-entry.ts)（`RuntimeInit.platformAdapter.load`）。
-- 服务端可观测底座：[model-observer.ts](../../../src/server/model-observer.ts) 已支持向 Langfuse v4 同一 `traceId` 写入结构化 `ObserverEvent`（如 `skill.loaded`）和 `tool.*` span。
-- 构建配置：[vite.config.ts](../../../vite.config.ts) 已支持 `--mode iife` 输出 `dist/ai-page-runtime.iife.js`。
+- 浏览器侧 `PageAdapter` 接入缝：[PageAdapter.ts](../../../../src/web/sdk-runtime/PageAdapter.ts)（`supplement` + `plan` + `loadPageAdapter` + `executePageAdapterPlan`）、[DomObservation.ts](../../../../src/web/sdk-runtime/DomObservation.ts)、[PageRuntime.ts](../../../../src/web/sdk-runtime/PageRuntime.ts)、[iife-entry.ts](../../../../src/web/sdk-runtime/iife-entry.ts)（`RuntimeInit.platformAdapter.load`）。
+- 服务端可观测底座：[model-observer.ts](../../../../src/server/model-observer.ts) 已支持向 Langfuse v4 同一 `traceId` 写入结构化 `ObserverEvent`（如 `skill.loaded`）和 `tool.*` span。
+- 构建配置：[vite.config.ts](../../../../vite.config.ts) 已支持 `--mode iife` 输出 `dist/ai-page-runtime.iife.js`。
 
-本设计承接 [2026-08-19 Platform Adapter 轻量插件架构设计](../../../docs/superpowers/specs/2026-08-19-platform-adapter-plugin-architecture-design.md) 与 [openspec/roadmap.md](../../roadmap.md#L41-L53) 的约束，用最小、无过设计的演进方式完成 M3-A（Maycur Web Adapter Spike）。
+本设计承接 [2026-08-19 Platform Adapter 轻量插件架构设计](../../../../docs/superpowers/specs/2026-08-19-platform-adapter-plugin-architecture-design.md) 与 [openspec/roadmap.md](../../../roadmap.md#L41-L53) 的约束，用最小、无过设计的演进方式完成 M3-A（Maycur Web Adapter Spike）。
 
 ## Goals / Non-Goals
 
@@ -44,7 +44,7 @@
 
 ### 2. `PageAdapter` 合同扩展与向后兼容
 
-- **复用入口**：直接演进 [PageAdapter.ts](../../../src/web/sdk-runtime/PageAdapter.ts)、[DomObservation.ts](../../../src/web/sdk-runtime/DomObservation.ts) 和 [PageRuntime.ts](../../../src/web/sdk-runtime/PageRuntime.ts)，不新建第二套 Adapter 运行时。
+- **复用入口**：直接演进 [PageAdapter.ts](../../../../src/web/sdk-runtime/PageAdapter.ts)、[DomObservation.ts](../../../../src/web/sdk-runtime/DomObservation.ts) 和 [PageRuntime.ts](../../../../src/web/sdk-runtime/PageRuntime.ts)，不新建第二套 Adapter 运行时。
 - **扩展后的 `PageAdapter` 合同**：
   ```ts
   export type PageAdapterManifest = {
@@ -69,7 +69,7 @@
   }
   ```
 - **版本兼容与状态所有权**：
-  - `manifest` 在过渡期设为可选以兼容现有 [DemoPageAdapter.ts](../../../src/web/demo-adapter/DemoPageAdapter.ts) 及历史单测；但若提供了 `manifest`，`loadPageAdapter` MUST 校验 `manifest.id`、`manifest.version` 非空且 `manifest.apiVersion === 1`，不满足则拒绝启用并标记状态为 `unavailable`。
+  - `manifest` 在过渡期设为可选以兼容现有 [DemoPageAdapter.ts](../../../../src/web/demo-adapter/DemoPageAdapter.ts) 及历史单测；但若提供了 `manifest`，`loadPageAdapter` MUST 校验 `manifest.id`、`manifest.version` 非空且 `manifest.apiVersion === 1`，不满足则拒绝启用并标记状态为 `unavailable`。
   - Maycur Web Adapter 自身 MUST 声明完整 `manifest: { id: 'maycur-web', version: '0.1.0', apiVersion: 1 }`。
   - `DomObservation` 持有当前 document 的禁用标志（`adapterDisabledForDocument`）：`observePage()` 或 `supplement()` 任意一次抛错即对该 document 禁用 Adapter，并返回未受损的 Generic 观察结果；若 `observePage()` 返回 `null` 或 `{ matched: false }`，本轮跳过 `supplement()`（以及 `plan()` 的平台触发），零开销退回 Generic。
   - `observePage().state` 只能将页面状态收紧（如 `ready → loading`），不能把 Generic 判定的 `loading`/`blocked` 强行降级为 `ready`；`validationErrors` 做文本去重后合并进 `PageObservation.validationErrors`。
@@ -77,7 +77,7 @@
 
 ### 3. 独立构建产物与受信加载方式
 
-- **构建拆分**：在 [vite.config.ts](../../../vite.config.ts) 新增 `--mode adapter-maycur`（输出 `dist/maycur-page-adapter.mjs`，ESM 格式，导出 `maycurWebPageAdapter` 与 `default`），在 [package.json](../../../package.json) 的 `build` 与 `scripts/dev.mjs` 中纳入构建与产物校验；[tests/build-output.test.ts](../../../tests/build-output.test.ts) 增加断言确保 `dist/ai-page-runtime.iife.js` 不包含 `maycur-web` Adapter 标识，而 `dist/maycur-page-adapter.mjs` 可独立加载。
+- **构建拆分**：在 [vite.config.ts](../../../../vite.config.ts) 新增 `--mode adapter-maycur`（输出 `dist/maycur-page-adapter.mjs`，ESM 格式，导出 `maycurWebPageAdapter` 与 `default`），在 [package.json](../../../../package.json) 的 `build` 与 `scripts/dev.mjs` 中纳入构建与产物校验；[tests/build-output.test.ts](../../../../tests/build-output.test.ts) 增加断言确保 `dist/ai-page-runtime.iife.js` 不包含 `maycur-web` Adapter 标识，而 `dist/maycur-page-adapter.mjs` 可独立加载。
 - **书签 / 本地真机加载**：保持 `MaycurAiPageRuntime.init({ ..., platformAdapter: { load: () => import('http://127.0.0.1:5173/dist/maycur-page-adapter.mjs').then((m) => m.maycurWebPageAdapter) } })` 由宿主/书签侧显式传入，不接受服务端或 Agent 消息下发 URL。
 
 ### 4. 证据驱动的 Maycur Web Adapter 适配策略
